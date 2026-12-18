@@ -1,0 +1,15 @@
+[entity]
+id = "zumbi_cacador_abelhas"
+name = "Zumbi Caçador de Abelhas"
+base = "minecraft:zombie"
+spawn_egg = true
+
+[attributes]
+"minecraft:max_health" = 20.0
+"minecraft:movement_speed" = 0.23
+"minecraft:attack_damage" = 3.0
+
+# Tira a IA do zumbi (que persegue jogadores); quem manda é o script.
+[ai]
+vanilla_goals = false
+vanilla_targets = false

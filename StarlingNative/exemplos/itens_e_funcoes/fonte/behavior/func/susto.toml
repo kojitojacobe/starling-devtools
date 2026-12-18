@@ -1,0 +1,16 @@
+[func]
+script = "scripts/func/susto.lua"
+
+[[trigger]]
+type = "command"
+command = "susto"
+permission = 2
+args = [{ name = "vezes", type = "integer" }]
+
+[[trigger]]
+type = "timer"
+every = 12000
+chance = 0.05
+
+[[trigger]]
+type = "call"

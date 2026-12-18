@@ -1,0 +1,13 @@
+---
+name: starling-basicas
+description: Fundamentos de mod do Starling (Minecraft 26.3 em Rust): estrutura do .smod, manifesto, texturas (máx. 512x512), padrões obrigatórios. Use antes de criar ou revisar qualquer mod do Starling.
+---
+
+# Básicas
+
+1. Crie o mod com `python3 DevTools/Tools/novo_smod.py <id>` (`--geckolib` para modelos do Blockbench). Não monte a estrutura à mão.
+2. Leia `Documentacao/Basicas/README.md` (estrutura, manifesto, texturas, padrões).
+3. Detalhes oficiais em `Documentacao/Basicas/Docs-oficiais/` (comece por `for-agents.md`).
+4. Para qualquer hook, método ou tipo: `Documentacao/API/` (e os `.skill` de lá). Não invente nomes.
+5. Erros já cometidos e checklist final: `Documentacao/Erros/README.md`. Mod com `static` (Mutex/Atomic) ou save próprio: leia `Documentacao/Erros/EstadoGlobal.skill`.
+6. Empacote com `python3 -I DevTools/Tools/empacotar_smod.py <pasta>`; ele recusa textura acima de 512x512.

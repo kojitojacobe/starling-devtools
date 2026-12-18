@@ -1,0 +1,40 @@
+# Opções > Mods > Opções. Os scripts leem com config("grupo.nome").
+
+[geral]
+title = "Geral"
+
+[geral.boas_vindas]
+type = "toggle"
+default = true
+label = "Mensagem de boas-vindas"
+tooltip = "Avisa no chat quando alguém entra"
+
+[geral.dificuldade]
+type = "choice"
+options = ["facil", "normal", "dificil"]
+option_labels = ["Fácil", "Normal", "Difícil"]
+default = "normal"
+
+[sombra]
+title = "Sombra"
+
+[sombra.vida_extra]
+type = "range"
+min = 0
+max = 40
+step = 2
+default = 10
+label = "Vida extra"
+
+[sombra.luz_maxima]
+type = "range"
+min = 0
+max = 15
+default = 7
+label = "Some com luz acima de"
+
+[sombra.cor_do_susto]
+type = "color"
+default = "#300040"
+label = "Cor do susto"
+show_when = "geral.dificuldade == dificil"

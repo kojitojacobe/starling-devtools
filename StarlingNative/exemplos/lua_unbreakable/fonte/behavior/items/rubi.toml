@@ -1,0 +1,7 @@
+# Um item novo. "template" diz em qual item vanilla ele se baseia.
+id = "rubi"
+name = "Ruby of Mana"
+template = "minecraft:diamond"
+max_stack_size = 64
+rarity = "uncommon"
+texture = "assets/textures/item/rubi.png"

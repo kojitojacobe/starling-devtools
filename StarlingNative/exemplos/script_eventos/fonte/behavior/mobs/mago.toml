@@ -1,0 +1,8 @@
+[entity]
+id = "mago"
+name = "Mago"
+base = "minecraft:zombie"
+
+[entity.spawn_egg]
+base_color = "#2A2A6B"
+spot_color = "#C9A7FF"

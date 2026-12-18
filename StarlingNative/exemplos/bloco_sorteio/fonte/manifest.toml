@@ -1,0 +1,7 @@
+format_version = 1
+id = "bloco_sorteio"
+name = "Bloco da Sorte"
+version = "0.1.0"
+description = "Exemplo: um bloco que, quebrado, solta um item sorteado ([[drops]]) e às vezes uma surpresa (script de bloco)."
+author = "StarlingNative teste"
+uses_geckolib = false

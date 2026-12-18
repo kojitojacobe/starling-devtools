@@ -1,0 +1,7 @@
+format_version = 1
+id = "vanilla_forte"
+name = "Mobs Vanilla Fortes"
+version = "0.1.0"
+description = "Exemplo: zumbi e esqueleto vanilla modificados, mais um mob novo com ovo colorido."
+author = "StarlingNative teste"
+uses_geckolib = false

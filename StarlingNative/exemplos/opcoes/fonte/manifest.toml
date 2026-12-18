@@ -1,0 +1,7 @@
+format_version = 1
+id = "opcoes"
+name = "Opções"
+version = "0.1.0"
+description = "Exemplo: opções do mod (behavior/conf/config.toml), eventos do jogador e os métodos de jogador, montaria e luz."
+author = "StarlingNative teste"
+uses_geckolib = false

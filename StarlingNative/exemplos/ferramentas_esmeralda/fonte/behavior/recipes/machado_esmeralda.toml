@@ -1,0 +1,8 @@
+id = "machado_esmeralda"
+type = "shaped"
+pattern = ["EE ", "ES ", " S "]
+result = "ferramentas_esmeralda:machado_esmeralda"
+
+[ingredients]
+E = "minecraft:emerald"
+S = "minecraft:stick"

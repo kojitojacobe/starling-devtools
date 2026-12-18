@@ -1,0 +1,7 @@
+format_version = 1
+id = "script_eventos"
+name = "Script Eventos"
+version = "0.1.0"
+description = "Exemplo: todos os eventos e os métodos de mundo, atributos e itens do Lua."
+author = "StarlingNative teste"
+uses_geckolib = false

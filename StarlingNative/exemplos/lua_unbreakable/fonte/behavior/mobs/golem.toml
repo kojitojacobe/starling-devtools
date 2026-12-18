@@ -1,0 +1,3 @@
+[entity]
+id = "golem"
+base = "minecraft:zombie"

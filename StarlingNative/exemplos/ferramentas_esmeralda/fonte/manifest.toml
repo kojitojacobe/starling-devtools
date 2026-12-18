@@ -1,0 +1,7 @@
+format_version = 1
+id = "ferramentas_esmeralda"
+name = "Ferramentas de Esmeralda"
+version = "1.0.0"
+description = "Ferramentas verdes com dano e durabilidade acima de Netherite."
+author = "StarlingNative"
+uses_geckolib = false

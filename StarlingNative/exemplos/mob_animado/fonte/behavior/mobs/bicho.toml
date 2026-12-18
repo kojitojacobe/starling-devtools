@@ -1,0 +1,25 @@
+[entity]
+id = "bicho"
+name = "Bicho Animado"
+base = "minecraft:zombie"
+spawn_egg = { base_color = "#466E3C", spot_color = "#32405A" }
+
+[attributes]
+"minecraft:max_health" = 30.0
+"minecraft:movement_speed" = 0.28
+
+[visual]
+texture = "assets/textures/entity/bicho.png"
+model = "assets/geo/entity/bicho.geo.json"
+animation = "assets/animations/entity/bicho.animation.json"
+
+# idle e walk são obrigatórios; os outros nomes são livres e servem aos controls.
+[animations]
+idle = "animation.bicho.idle"
+walk = "animation.bicho.walk"
+run = "animation.bicho.run"
+swim = "animation.bicho.swim"
+death = "animation.bicho.death"
+roar = "animation.bicho.roar"
+attack = "animation.bicho.attack"
+angry = "animation.bicho.angry"

@@ -1,0 +1,8 @@
+[screen]
+image = "assets/textures/gui/olho.png"
+layout = "fit"
+fade_in = 5
+fade_out = 10
+frames = 2
+frame_time = 4
+sound = "minecraft:entity.warden.heartbeat"

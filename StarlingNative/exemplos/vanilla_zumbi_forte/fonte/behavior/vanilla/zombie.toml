@@ -1,0 +1,18 @@
+# Todo zumbi vanilla fica mais forte e solta osso a mais.
+[vanilla]
+target = "minecraft:zombie"
+existing = true
+
+[attributes]
+"minecraft:max_health" = 40
+"minecraft:attack_damage" = 6
+"minecraft:movement_speed" = 0.28
+
+[drops]
+mode = "add"
+
+[[drops.items]]
+item = "minecraft:bone"
+min_count = 1
+max_count = 2
+chance = 0.5

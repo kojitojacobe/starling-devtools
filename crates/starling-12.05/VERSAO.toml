@@ -1,0 +1,6 @@
+starling = "12.05"
+checkout = "starling-preview-2026.12.05"
+sunrise = "7a34d592d5da792abe8a003eaab564f2711a83fb"  # o pin que os mods usam em [native]
+copiado_em = "2026-12-11"
+crates = ["sunrise-mod-api", "sunrise-mod-vocab", "sunrise-mod-api-macros", "sunrise-core", "sunrise-mod-runtime"]
+gerado = "OUT_DIR do build de sunrise-mod-vocab (mod_api_generated*.rs etc.), do cache ~/.cache/starling-devtools"

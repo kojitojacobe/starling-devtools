@@ -1,0 +1,10 @@
+[func]
+script = "scripts/func/presente.lua"
+
+[[trigger]]
+type = "use_item"
+item = "minecraft:emerald"
+
+[[trigger]]
+type = "command"
+command = "presente"

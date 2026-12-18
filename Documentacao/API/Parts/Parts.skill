@@ -1,0 +1,28 @@
+---
+name: starling-parts
+description: Comportamento por tipo de objeto registrado pelo mod: `ItemPart`, `BlockPart`, `BlockEntityPart`, `EntityPart`, `MenuPart`, `FluidPart`, `MobEffectPart`. Starling preview-2026.12.05 (game 26.3, api 0.2). Use ao escrever ou revisar código Rust de mod nativo do Starling.
+---
+
+# Parts
+
+Comportamento por tipo de objeto registrado pelo mod: `ItemPart`, `BlockPart`, `BlockEntityPart`, `EntityPart`, `MenuPart`, `FluidPart`, `MobEffectPart`.
+
+Como usar: Use quando o comportamento é de UM item/bloco/entidade do mod, não de todos (aí é hook).
+Cada entrada traz o comentário oficial do código do jogo e a assinatura exata (sem corpo).
+
+Regras:
+- NUNCA invente nome de hook, método, campo ou tipo. Procure nestes arquivos, nos `*-complemento.md` (lacunas já achadas) e em `nomes-exportados.md`/`indice-api.json`. Se ainda faltar, procure no código do Starling (`crates/sunrise-mod-vocab/src/`), confira que não é `#[doc(hidden)]` e registre a lacuna em `Documentacao/Lacunas/README.md`.
+- Importe só de `mod_api` (`use mod_api::{...}`).
+- Leia a linha `Side:` do comentário: `server` exige `&mut dyn ServerHost`; `client`, `ClientHost`; `both`, os dois.
+- `None`/`false` costuma significar handle velho (objeto sumiu), lado errado ou valor recusado: trate sempre.
+- Antes de entregar: `python3 -I DevTools/Tools/compilar.py <mod>` (checagem rápida; `--cargo` compila de verdade) e o checklist de `Documentacao/Erros/README.md`.
+
+Arquivos (8, 220 KiB):
+- BlockEntityPart.md
+- BlockPart-1.md
+- BlockPart-2.md
+- EntityPart.md
+- FluidPart.md
+- ItemPart.md
+- MenuPart.md
+- MobEffectPart.md

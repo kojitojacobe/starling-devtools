@@ -1,0 +1,6 @@
+id = "pocao_paralisia"
+name = "Poção de Paralisia"
+
+[potion]
+color = "#660000"
+effects = [{ effect = "pocoes:paralisia", seconds = 8, level = 1 }]

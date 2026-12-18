@@ -1,0 +1,7 @@
+format_version = 1
+id = "itens_funcoes"
+name = "Itens e Funções"
+version = "0.1.0"
+description = "Exemplo: script de item, funções (comando, item, timer, call) e telas."
+author = "StarlingNative teste"
+uses_geckolib = false

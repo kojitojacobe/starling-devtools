@@ -1,0 +1,21 @@
+---
+name: starling-conteudo
+description: Conteúdo por dados do Starling: formato dos JSON em data/<id>/sunrise/ (block, item, creative_tab, mob_effect, menu, fluid), regras de recusa e onde ver o motivo. Starling preview-2026.12.05 (game 26.3, api 0.2). Use ao declarar blocos/itens por JSON ou ao ver "requested unknown block" de um bloco do próprio mod.
+---
+
+# Conteúdo por dados
+
+Formato de `data/<id>/sunrise/<tipo>/<nome>.json` e as regras que fazem o jogo recusar o conteúdo.
+
+Regras:
+- Uma declaração recusada derruba TODO o conteúdo do mod, e o motivo só vai para o log:
+  `Sunrise: mod <id> content not loaded: <motivo>`. Num mod nativo, a tela mostra
+  `requested unknown block`: procure `content not loaded` no `latest.log`.
+- Em `components` de item, só tipos que algum item vanilla tem por padrão (`minecraft:dyed_color` é recusado).
+- `state_properties` não pode repetir propriedade do template; `sounds` e `template` são vanilla.
+- NUNCA invente chave: as structs em declaracoes-1.md são o formato exato (`deny_unknown_fields` recusa o resto).
+- Antes de entregar: `python3 -I DevTools/Tools/compilar.py <mod>` (acusa P002) e o checklist de `Documentacao/Erros/README.md`.
+
+Arquivos (2, 27 KiB):
+- README.md
+- declaracoes-1.md

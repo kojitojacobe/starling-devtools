@@ -1,0 +1,7 @@
+id = "espada_esmeralda"
+name = "Espada Esmeralda"
+template = "minecraft:netherite_sword"
+max_damage = 4096
+attack_damage = 10.0
+rarity = "rare"
+texture = "assets/textures/item/espada_esmeralda.png"

@@ -1,0 +1,7 @@
+id = "machado_esmeralda"
+name = "Machado Esmeralda"
+template = "minecraft:netherite_axe"
+max_damage = 4096
+attack_damage = 12.0
+rarity = "rare"
+texture = "assets/textures/item/machado_esmeralda.png"

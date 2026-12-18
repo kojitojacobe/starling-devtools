@@ -1,0 +1,10 @@
+[entity]
+id = "zumbi_imortal"
+name = "Zumbi Imortal"
+base = "minecraft:zombie"
+invulnerable = true
+
+[attributes]
+"minecraft:max_health" = 20.0
+"minecraft:movement_speed" = 0.23
+"minecraft:attack_damage" = 3.0

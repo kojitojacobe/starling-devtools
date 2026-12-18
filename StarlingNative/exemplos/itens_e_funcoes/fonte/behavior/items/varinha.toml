@@ -1,0 +1,4 @@
+id = "varinha"
+name = "Varinha"
+template = "minecraft:stick"
+texture = "assets/textures/item/varinha.png"

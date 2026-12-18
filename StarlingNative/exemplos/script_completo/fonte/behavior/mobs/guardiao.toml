@@ -1,0 +1,8 @@
+[entity]
+id = "guardiao"
+name = "Guardião"
+base = "minecraft:skeleton"
+spawn_egg = true
+
+[ai]
+vanilla_targets = false

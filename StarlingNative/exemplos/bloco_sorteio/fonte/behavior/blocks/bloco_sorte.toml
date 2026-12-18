@@ -1,0 +1,24 @@
+name = "Lucky Block"
+template = "minecraft:gold_block"
+texture = "assets/textures/block/bloco_sorte.png"
+hardness = 1.0
+
+# A cada quebra, um sorteio entre as opções abaixo, pelo peso
+# (de 20 quebras: ~10 dão carvão, ~6 ferro, ~3 ouro, ~1 diamante).
+[[drops]]
+item = "minecraft:coal"
+weight = 10
+count = [1, 4]
+
+[[drops]]
+item = "minecraft:iron_ingot"
+weight = 6
+count = [1, 2]
+
+[[drops]]
+item = "minecraft:gold_ingot"
+weight = 3
+
+[[drops]]
+item = "minecraft:diamond"
+weight = 1

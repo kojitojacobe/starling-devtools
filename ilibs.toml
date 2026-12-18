@@ -1,0 +1,11 @@
+# iLibs: livrarias integradas da DevTools.
+# Cada uma fica em lib/<nome>/ e pode ser embutida num mod novo pelo Tools/novo_smod.py.
+# Ao atualizar uma lib, troque também a versão aqui e no lib/<nome>/VERSION
+# (o novo_smod.py recusa gerar o mod se as duas não baterem).
+
+[RustGeckoLib]
+versao = "0.4.0"
+pasta = "lib/RustGeckoLib"
+descricao = "Modelos e animações do Blockbench (.geo.json / .animation.json); adaptação do GeckoLib 4.9.6"
+licenca = "MIT (lib/RustGeckoLib/LICENSE)"
+uso = "python3 Tools/novo_smod.py <id> --geckolib"

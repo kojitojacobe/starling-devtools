@@ -1,0 +1,23 @@
+---
+name: starling-host
+description: Métodos chamados direto no host (`host.player(...)`, `host.commands().run_command(...)`, `host.levels()`...). Starling preview-2026.12.05 (game 26.3, api 0.2). Use ao escrever ou revisar código Rust de mod nativo do Starling.
+---
+
+# Host
+
+Métodos chamados direto no host (`host.player(...)`, `host.commands().run_command(...)`, `host.levels()`...).
+
+Como usar: Agrupados por área (`## `Trait` (area)`). Procure o nome do método com grep.
+Cada entrada traz o comentário oficial do código do jogo e a assinatura exata (sem corpo).
+
+Regras:
+- NUNCA invente nome de hook, método, campo ou tipo. Procure nestes arquivos, nos `*-complemento.md` (lacunas já achadas) e em `nomes-exportados.md`/`indice-api.json`. Se ainda faltar, procure no código do Starling (`crates/sunrise-mod-vocab/src/`), confira que não é `#[doc(hidden)]` e registre a lacuna em `Documentacao/Lacunas/README.md`.
+- Importe só de `mod_api` (`use mod_api::{...}`).
+- Leia a linha `Side:` do comentário: `server` exige `&mut dyn ServerHost`; `client`, `ClientHost`; `both`, os dois.
+- `None`/`false` costuma significar handle velho (objeto sumiu), lado errado ou valor recusado: trate sempre.
+- Antes de entregar: `python3 -I DevTools/Tools/compilar.py <mod>` (checagem rápida; `--cargo` compila de verdade) e o checklist de `Documentacao/Erros/README.md`.
+
+Arquivos (3, 243 KiB):
+- host-1.md
+- host-2.md
+- host-3.md

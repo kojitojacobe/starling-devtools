@@ -1,0 +1,12 @@
+# A ideia do usuário: lentidão a ponto de paralisar, com as partículas do efeito noutra cor.
+[func]
+script = "scripts/func/paralisar.lua"
+
+[[trigger]]
+type = "command"
+command = "paralisar"
+permission = 2
+args = [{ name = "segundos", type = "integer" }]
+
+[[trigger]]
+type = "call"

@@ -1,0 +1,60 @@
+# Estrutura do starmod (.star)
+
+```text
+meu_mod.star
+├── manifest.toml
+├── starconfig.toml         # opcional: como o compilador trata o mod (06-starconfig.md)
+├── assets/
+│   ├── textures/           # PNGs: entity/, item/, block/, gui/, particle/, mob_effect/
+│   ├── geo/                # modelos GeckoLib .geo.json
+│   ├── animations/         # animações GeckoLib .animation.json
+│   ├── sounds/             # ogg, wav, mp3 ou flac
+│   ├── sounds.json         # opcional: eventos de som no formato vanilla
+│   ├── shaders/            # filtros de tela .fsh (02-conteudo/filtros-de-tela.md)
+│   └── lang/               # JSON de idioma
+└── behavior/
+    ├── mobs/*.toml
+    ├── items/*.toml
+    ├── blocks/*.toml
+    ├── controls/*.toml
+    ├── recipes/*.toml
+    ├── spawn_rules/*.toml
+    ├── vanilla/<nome>.toml        # mobs vanilla modificados
+    ├── func/<nome>.toml           # funções (comando, item, timer, eventos do jogador, call)
+    ├── screens/<nome>.toml        # telas (imagens por cima do jogo)
+    ├── particles/<nome>.toml      # partículas próprias
+    ├── effects/<nome>.toml        # efeitos próprios (ícone, cor, modificadores)
+    ├── damage_types/<nome>.toml   # tipos de dano próprios (mensagem de morte)
+    ├── conf/config.toml           # opções do mod (Opções > Mods), lidas com config()
+    └── scripts/
+        ├── <mob-id>.lua           # script de um mob novo
+        ├── vanilla/<nome>.lua     # script de um mob vanilla
+        ├── items/<item-id>.lua    # script de um item
+        ├── blocks/<bloco-id>.lua  # script de um bloco
+        ├── effects/<efeito>.lua   # script de um efeito (on_added, on_tick, on_removed)
+        └── func/<nome>.lua        # script de uma função (o caminho vem do TOML)
+```
+
+Use caminhos relativos com `/`. Referências a assets nos TOMLs começam na raiz
+do `.star`, por exemplo `assets/textures/entity/new_mob.png`. As referências
+precisam apontar para arquivos que realmente estejam no pacote.
+
+## Onde cada pasta é explicada
+
+| Pasta | Página |
+| --- | --- |
+| `behavior/mobs/` | [mobs.md](../02-conteudo/mobs.md) |
+| `behavior/vanilla/` | [mobs-vanilla.md](../02-conteudo/mobs-vanilla.md) |
+| `behavior/controls/` | [controles-de-animacao.md](../02-conteudo/controles-de-animacao.md) |
+| `behavior/items/` | [itens.md](../02-conteudo/itens.md) |
+| `behavior/blocks/` | [blocos.md](../02-conteudo/blocos.md) |
+| `behavior/recipes/` | [receitas.md](../02-conteudo/receitas.md) |
+| `behavior/spawn_rules/` | [regras-de-spawn.md](../02-conteudo/regras-de-spawn.md) |
+| `behavior/effects/` | [efeitos-e-pocoes.md](../02-conteudo/efeitos-e-pocoes.md) |
+| `behavior/particles/` | [particulas.md](../02-conteudo/particulas.md) |
+| `behavior/damage_types/` | [tipos-de-dano.md](../02-conteudo/tipos-de-dano.md) |
+| `behavior/screens/` | [telas.md](../02-conteudo/telas.md) |
+| `behavior/conf/` | [opcoes-do-mod.md](../02-conteudo/opcoes-do-mod.md) |
+| `behavior/func/` | [funcoes.md](../03-scripts/07-funcoes.md) |
+| `behavior/scripts/` | [como os scripts funcionam](../03-scripts/01-como-funcionam.md) |
+| `assets/sounds/`, `assets/sounds.json` | [sons.md](../02-conteudo/sons.md) |

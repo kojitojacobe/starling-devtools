@@ -1,0 +1,1080 @@
+"""Mensagens do compilador em inglês (gerado por ferramentas/i18n_extrair.py; edite à mão as traduções).
+
+Cada chave é o modelo da mensagem em português, como está no código, com {} no lugar dos valores.
+"""
+
+EN = {
+    "'#' precisa de lista ou texto, não {}":
+        "'#' needs a list or text, not {}",
+    "'-' precisa de número ou vec, não {}":
+        "'-' needs a number or vec, not {}",
+    "'..' junta texto e número; para {} use tostring()":
+        "'..' joins text and numbers; for {} use tostring()",
+    "'.vars' só existe no próprio mob (o 1º parâmetro do evento)":
+        "'.vars' only exists on the mob itself (the event's 1st parameter)",
+    "'break' fora de um laço":
+        "'break' outside a loop",
+    "'math' e 'string' sozinhos não são valores; use math.floor(x), string.upper(t), ...":
+        "'math' and 'string' alone are not values; use math.floor(x), string.upper(t), ...",
+    "'return' precisa ser o último comando do bloco":
+        "'return' must be the last statement of the block",
+    "'vars' declarado duas vezes":
+        "'vars' declared twice",
+    "'{}' começou com nil, então só guarda entidade (não {})":
+        "'{}' started as nil, so it only holds an entity (not {})",
+    "'{}' de :{}() não aceita {}; valores: {}":
+        "'{}' of :{}() does not accept {}; values: {}",
+    "'{}' de :{}() precisa de uma cor; {} é {}":
+        "'{}' of :{}() needs a color; {} is {}",
+    '\'{}\' de :{}() precisa ser "main" (mão principal) ou "off" (mão secundária), escrito direto entre aspas':
+        '\'{}\' of :{}() must be "main" (main hand) or "off" (off hand), written directly in quotes',
+    "'{}' de :{}() precisa ser entidade ou vec, não {}":
+        "'{}' of :{}() must be an entity or vec, not {}",
+    "'{}' de :{}() precisa ser o nome da tela entre aspas":
+        "'{}' of :{}() must be the screen name in quotes",
+    "'{}' de :{}() precisa ser o nome do gatilho entre aspas":
+        "'{}' of :{}() must be the trigger name in quotes",
+    "'{}' de :{}() precisa ser um texto escrito direto, entre aspas":
+        "'{}' of :{}() must be text written directly, in quotes",
+    '\'{}\' de :{}() precisa ser uma cor entre aspas, ex.: "#FF0000"':
+        '\'{}\' of :{}() must be a color in quotes, e.g. "#FF0000"',
+    "'{}' de :{}() precisa ser {}, não {}":
+        "'{}' of :{}() must be {}, not {}",
+    "'{}' deve ser uma opção [{}.{}] com type e default (o único texto solto num grupo é title)":
+        "'{}' must be an option [{}.{}] with type and default (the only loose text in a group is title)",
+    "'{}' guarda {}; não dá para pôr {}":
+        "'{}' holds {}; you cannot put {} in it",
+    "'{}' já guarda {}":
+        "'{}' already holds {}",
+    "'{}' não funciona entre {} e {}":
+        "'{}' does not work between {} and {}",
+    "'{}' não é opção de {} ({}); a comparação seria sempre falsa":
+        "'{}' is not an option of {} ({}); the comparison would always be false",
+    "'{}' não é suportado":
+        "'{}' is not supported",
+    '\'{}\' precisa de "sounds": [...]':
+        '\'{}\' needs "sounds": [...]',
+    "'{}' precisa de dois números (veio {} e {})":
+        "'{}' needs two numbers (got {} and {})",
+    "'{}' recebe {} argumento(s), não {}":
+        "'{}' takes {} argument(s), not {}",
+    "'{}' é o próprio mob; não dá para trocar":
+        "'{}' is the mob itself; it cannot be replaced",
+    "'{}' é um evento: quem chama é o jogo":
+        "'{}' is an event: the game is the one that calls it",
+    "'{}' é uma constante":
+        "'{}' is a constant",
+    "'{}' é uma função do StarlingNative; escolha outro nome":
+        "'{}' is a StarlingNative function; pick another name",
+    "'{}' é uma variável, não uma função":
+        "'{}' is a variable, not a function",
+    "'{}': o arquivo do som {} não existe em assets/sounds/":
+        "'{}': the sound file {} does not exist in assets/sounds/",
+    "'{}.{}' não existe; use {}:{}() para métodos ou {}.vars.{} para variáveis":
+        "'{}.{}' does not exist; use {}:{}() for methods or {}.vars.{} for variables",
+    ':age() não recebe argumentos':
+        ':age() takes no arguments',
+    ':{}() não recebe argumentos':
+        ':{}() takes no arguments',
+    ':{}() precisa do mundo, e este evento roda sem acesso a ele; guarde o que precisar em mob.vars e faça no on_tick':
+        ':{}() needs the world, and this event runs without access to it; store what you need in mob.vars and do it in on_tick',
+    ':{}() recebe até {} argumento(s): {}':
+        ':{}() takes up to {} argument(s): {}',
+    ':{}() recebe {} argumento(s), veio {}':
+        ':{}() takes {} argument(s), got {}',
+    ':{}() só vale no próprio mob (o 1º parâmetro do evento)':
+        ":{}() only works on the mob itself (the event's 1st parameter)",
+    ":{}(): '{}' precisa ser {}, não {}":
+        ":{}(): '{}' must be {}, not {}",
+    'JSON de idioma inválido: {}':
+        'invalid language JSON: {}',
+    'JSON inválido: {}':
+        'invalid JSON: {}',
+    'TOML inválido: {}':
+        'invalid TOML: {}',
+    'ZIP descompactado excede o limite de {} MiB':
+        'uncompressed ZIP exceeds the {} MiB limit',
+    'ZIP inválido: {}':
+        'invalid ZIP: {}',
+    '[[drops.items]] deve ser uma lista de tabelas':
+        '[[drops.items]] must be a list of tables',
+    '[ai] precisa ser uma tabela':
+        '[ai] must be a table',
+    '[ai].{} deve ser true ou false':
+        '[ai].{} must be true or false',
+    '[animations] precisa ser uma tabela':
+        '[animations] must be a table',
+    "[animations].{} '{}' não existe em {}":
+        "[animations].{} '{}' does not exist in {}",
+    '[animations].{} obrigatório; informe o id GeckoLib que será tocado':
+        '[animations].{} is required; give the GeckoLib id that will be played',
+    "[animations]: nome '{}' inválido; use letras minúsculas, números e underscore":
+        "[animations]: invalid name '{}'; use lowercase letters, numbers and underscore",
+    '[attributes] precisa ser uma tabela':
+        '[attributes] must be a table',
+    '[damage_type] obrigatório, com death_message':
+        '[damage_type] is required, with death_message',
+    '[drops] mode = "replace" troca a loot table de {}; se outro mod também trocar, vale a do último carregado. Use mode = "add" para somar sem conflito':
+        '[drops] mode = "replace" replaces the loot table of {}; if another mod also replaces it, the last one loaded wins. Use mode = "add" to add without conflict',
+    '[drops] precisa ser uma tabela com mode e [[drops.items]]':
+        '[drops] must be a table with mode and [[drops.items]]',
+    '[drops].mode deve ser "add" (soma aos drops vanilla) ou "replace" (troca)':
+        '[drops].mode must be "add" (adds to vanilla drops) or "replace" (replaces them)',
+    '[effect] obrigatório, com name, category e color':
+        '[effect] is required, with name, category and color',
+    '[entity] precisa ser uma tabela':
+        '[entity] must be a table',
+    '[entity].allowed_in_peaceful deve ser booleano':
+        '[entity].allowed_in_peaceful must be a boolean',
+    '[entity].id obrigatório; use letras minúsculas, números e underscore':
+        '[entity].id is required; use lowercase letters, numbers and underscore',
+    '[entity].immune deve ser uma lista de tipos de dano, ex.: ["minecraft:fall"]':
+        '[entity].immune must be a list of damage types, e.g. ["minecraft:fall"]',
+    '[entity].invulnerable deve ser booleano':
+        '[entity].invulnerable must be a boolean',
+    '[entity].name deve ser texto não vazio':
+        '[entity].name must be non-empty text',
+    '[entity].size deve ser [largura, altura] ou [largura, altura, olhos], em blocos (maior que 0, até 64)':
+        '[entity].size must be [width, height] or [width, height, eyes], in blocks (greater than 0, up to 64)',
+    '[entity].spawn_egg deve ser true, false ou a tabela [entity.spawn_egg]':
+        '[entity].spawn_egg must be true, false or the table [entity.spawn_egg]',
+    '[entity].tags deve ser uma lista de ids namespace:caminho':
+        '[entity].tags must be a list of namespace:path ids',
+    '[entity].tags não pode repetir ids':
+        '[entity].tags cannot repeat ids',
+    '[entity].{} deve ser número finito e não negativo':
+        '[entity].{} must be a finite, non-negative number',
+    '[entity].{} deve ser true ou false':
+        '[entity].{} must be true or false',
+    '[func] obrigatório, com script = "scripts/func/<nome>.lua"':
+        '[func] is required, with script = "scripts/func/<name>.lua"',
+    '[func].script aponta para arquivo inexistente: {}':
+        '[func].script points to a missing file: {}',
+    '[func].script deve ser o caminho de um .lua dentro de behavior/':
+        '[func].script must be the path of a .lua inside behavior/',
+    '[func].script precisa estar em behavior/scripts/ (ex.: scripts/func/x.lua)':
+        '[func].script must be in behavior/scripts/ (e.g. scripts/func/x.lua)',
+    '[ingredients] declara símbolos não usados em pattern: {}':
+        '[ingredients] declares symbols not used in pattern: {}',
+    '[particle] obrigatório, com textures = ["assets/textures/particle/<nome>.png"]':
+        '[particle] is required, with textures = ["assets/textures/particle/<name>.png"]',
+    '[render] precisa ser uma tabela':
+        '[render] must be a table',
+    '[render].death_rotation deve ser um número de 0 a 360 (graus)':
+        '[render].death_rotation must be a number from 0 to 360 (degrees)',
+    '[render].head_bone deve ser o nome de um osso do modelo':
+        '[render].head_bone must be the name of a bone of the model',
+    "[render].head_bone: o osso '{}' não existe no modelo":
+        "[render].head_bone: the bone '{}' does not exist in the model",
+    '[render].{} deve ser true ou false':
+        '[render].{} must be true or false',
+    '[screen] obrigatório, com image = "assets/textures/gui/<nome>.png"':
+        '[screen] is required, with image = "assets/textures/gui/<name>.png"',
+    '[screen].anchor deve ser um de: {}':
+        '[screen].anchor must be one of: {}',
+    '[screen].hide_hud deve ser true ou false':
+        '[screen].hide_hud must be true or false',
+    '[screen].image aponta para arquivo inexistente: {}':
+        '[screen].image points to a missing file: {}',
+    '[screen].image deve ser um PNG em assets/textures/gui/':
+        '[screen].image must be a PNG in assets/textures/gui/',
+    '[screen].layer deve ser inteiro':
+        '[screen].layer must be an integer',
+    '[screen].layout deve ser fill, fit ou fixed':
+        '[screen].layout must be fill, fit or fixed',
+    '[screen].sound deve ser um id namespace:caminho':
+        '[screen].sound must be a namespace:path id',
+    '[screen].{} deve ser [x, y]':
+        '[screen].{} must be [x, y]',
+    '[screen].{} deve ser {} >= {}':
+        '[screen].{} must be {} >= {}',
+    '[sounds] precisa ser uma tabela':
+        '[sounds] must be a table',
+    "[sounds].{} deve ser 'none' ou um id namespace:caminho":
+        "[sounds].{} must be 'none' or a namespace:path id",
+    '[triggers] precisa ser uma tabela nome = animação':
+        '[triggers] must be a table name = animation',
+    '[vanilla] obrigatório, com target = "minecraft:<mob>"':
+        '[vanilla] is required, with target = "minecraft:<mob>"',
+    '[vanilla].existing deve ser true ou false':
+        '[vanilla].existing must be true or false',
+    '[vanilla].target deve ser o id de um mob vanilla, ex.: "minecraft:zombie"':
+        '[vanilla].target must be the id of a vanilla mob, e.g. "minecraft:zombie"',
+    '[visual] precisa ser uma tabela':
+        '[visual] must be a table',
+    '[visual] precisa ser uma tabela com texture e replaces':
+        '[visual] must be a table with texture and replaces',
+    '[visual] troca a textura vanilla {}.png; um resource pack ou outro mod que troque a mesma textura pode passar por cima':
+        '[visual] replaces the vanilla texture {}.png; a resource pack or another mod that replaces the same texture may override it',
+    '[visual] usa arquivos geo; defina uses_geckolib = true ou remova [visual] para herdar o visual da entidade base':
+        '[visual] uses geo files; set uses_geckolib = true or remove [visual] to inherit the visual of the base entity',
+    '[visual].glow deve apontar para um PNG existente em assets/textures/ (as partes que brilham no escuro)':
+        '[visual].glow must point to an existing PNG in assets/textures/ (the parts that glow in the dark)',
+    '[visual].replaces deve ser o caminho da textura vanilla sem .png, ex.: "entity/zombie/zombie"':
+        '[visual].replaces must be the path of the vanilla texture without .png, e.g. "entity/zombie/zombie"',
+    '[visual].texture aponta para arquivo inexistente: {}':
+        '[visual].texture points to a missing file: {}',
+    '[visual].texture deve ser um PNG em assets/textures/ do .star':
+        '[visual].texture must be a PNG in assets/textures/ of the .star',
+    '[visual].{} aponta para arquivo inexistente: {}':
+        '[visual].{} points to a missing file: {}',
+    '[visual].{} deve apontar para assets/{}/ e terminar em {}':
+        '[visual].{} must point to assets/{}/ and end in {}',
+    '[visual].{} obrigatório quando [visual] é declarado':
+        '[visual].{} is required when [visual] is declared',
+    '[when] precisa declarar idle e moving; os outros estados são opcionais':
+        '[when] must declare idle and moving; the other states are optional',
+    '[when] precisa ser uma tabela TOML':
+        '[when] must be a TOML table',
+    '[{}].{} aponta para [animations].{}, mas essa animação não foi declarada em {}':
+        '[{}].{} points to [animations].{}, but that animation was not declared in {}',
+    'a fonte de dano tem só .damage_type e .attacker':
+        'the damage source only has .damage_type and .attacker',
+    'a função já devolve {}; aqui devolve {}':
+        'the function already returns {}; here it returns {}',
+    'a imagem tem {} px de altura, que não divide em {} quadros iguais':
+        'the image is {} px tall, which does not split into {} equal frames',
+    'a raiz precisa ser objeto':
+        'the root must be an object',
+    'a raiz precisa ser um objeto { "evento": { "sounds": [...] } }':
+        'the root must be an object { "event": { "sounds": [...] } }',
+    'a raiz precisa ser uma tabela TOML':
+        'the root must be a TOML table',
+    'amount deve ser um número':
+        'amount must be a number',
+    'anchor, size e offset só valem com layout = "fixed"':
+        'anchor, size and offset only apply with layout = "fixed"',
+    'animation deve ser um de: {}':
+        'animation must be one of: {}',
+    'animation deve ser uma chave de [animations] do mob':
+        "animation must be a key of the mob's [animations]",
+    'args deve ser uma lista [{ name = ..., type = ... }]':
+        'args must be a list [{ name = ..., type = ... }]',
+    'args[{}] precisa de name (minúsculas) e type: {}':
+        'args[{}] needs name (lowercase) and type: {}',
+    'argumento sem valor':
+        'argument without a value',
+    'argumento {}: esperado {}, veio {}':
+        'argument {}: expected {}, got {}',
+    "arquivo GeckoLib precisa conter a tabela 'animations'":
+        "GeckoLib file must contain the 'animations' table",
+    'arquivo duplicado no ZIP':
+        'duplicate file in the ZIP',
+    'arquivo excede 64 MiB':
+        'file exceeds 64 MiB',
+    'arquivo executável não é permitido no addon':
+        'executable files are not allowed in the addon',
+    'arquivo não é um PNG válido':
+        'file is not a valid PNG',
+    'arquivo obrigatório ausente':
+        'required file missing',
+    'arquivo vazio; declare pelo menos um grupo, ex.: [geral.ligado]':
+        'empty file; declare at least one group, e.g. [general.enabled]',
+    'as opções do mod ficam num arquivo só: {}':
+        'the mod options live in a single file: {}',
+    'asset deve estar dentro de assets/: {}':
+        'asset must be inside assets/: {}',
+    'asset deve estar em assets/<tipo>/; tipos: {}':
+        'asset must be in assets/<type>/; types: {}',
+    'atribuição múltipla (a, b = ...) não é suportada':
+        'multiple assignment (a, b = ...) is not supported',
+    'atributo {} deve ser número finito':
+        'attribute {} must be a finite number',
+    'atributo {} deve ser número finito e não negativo':
+        'attribute {} must be a finite, non-negative number',
+    'atributo {} não pode ser negativo':
+        'attribute {} cannot be negative',
+    'attribute deve ser um id, ex.: "minecraft:movement_speed"':
+        'attribute must be an id, e.g. "minecraft:movement_speed"',
+    'author deve ser texto não vazio':
+        'author must be non-empty text',
+    'authors deve ser uma lista não vazia de textos':
+        'authors must be a non-empty list of texts',
+    'barra invertida no fim do arquivo':
+        'backslash at the end of the file',
+    'behavior/scripts/ só aceita arquivos .lua':
+        'behavior/scripts/ only accepts .lua files',
+    'biomes obrigatório; use ids/tags, lista não vazia ou seletor neoforge:any/or/and/not':
+        'biomes is required; use ids/tags, a non-empty list or a neoforge:any/or/and/not selector',
+    'cabeçalho de executável não é permitido':
+        'executable headers are not allowed',
+    'cada chave de [ingredients] deve ser um único caractere diferente de espaço':
+        'each key of [ingredients] must be a single character other than space',
+    "cada geometria precisa conter 'description' e 'bones'":
+        "each geometry must contain 'description' and 'bones'",
+    'cada valor de [entity].tags deve ser um id namespace:caminho válido':
+        'each value of [entity].tags must be a valid namespace:path id',
+    'call("{}") recebe a entidade e até {} argumento(s)':
+        'call("{}") takes the entity and up to {} argument(s)',
+    'call("{}"): argumento {} precisa ser {}, não {}':
+        'call("{}"): argument {} must be {}, not {}',
+    'call("{}", jogador): faltou a entidade (pode ser nil)':
+        'call("{}", player): the entity is missing (it can be nil)',
+    'call() precisa do mundo, e este evento roda sem acesso a ele':
+        'call() needs the world, and this event runs without access to it',
+    'call(): o 2º argumento precisa ser uma entidade, não {}':
+        'call(): the 2nd argument must be an entity, not {}',
+    'caminho de asset inválido: {}':
+        'invalid asset path: {}',
+    'caminho fora do formato; raiz aceita: manifest.toml, starconfig.toml, assets/ ou behavior/':
+        'path outside the format; accepted at the root: manifest.toml, starconfig.toml, assets/ or behavior/',
+    'caminho inseguro dentro do ZIP':
+        'unsafe path inside the ZIP',
+    "campo desconhecido '{}'":
+        "unknown field '{}'",
+    'capabilities não é mais usado: scripts em behavior/scripts/ não precisam ser declarados; apague a linha':
+        'capabilities is no longer used: scripts in behavior/scripts/ do not need to be declared; delete the line',
+    'caractere inesperado: {}':
+        'unexpected character: {}',
+    'category deve ser beneficial, harmful ou neutral':
+        'category must be beneficial, harmful or neutral',
+    'category inválida; opções: {}':
+        'invalid category; options: {}',
+    'chance deve ser um número de 0 a 1':
+        'chance must be a number from 0 to 1',
+    "colide por maiúsculas/minúsculas com '{}'":
+        "collides by upper/lower case with '{}'",
+    'color obrigatório, no formato "#RRGGBB"':
+        'color is required, in the format "#RRGGBB"',
+    'comando inválido: esperado atribuição ou chamada de função':
+        'invalid statement: expected an assignment or a function call',
+    'comando não suportado':
+        'unsupported statement',
+    'command deve ser o nome do comando, sem barra (ex.: "chuva")':
+        'command must be the command name, without a slash (e.g. "rain")',
+    'comparação entre {} e {} é sempre falsa no Lua; confira o script':
+        'comparing {} and {} is always false in Lua; check the script',
+    'config(): o starmod não tem behavior/conf/config.toml':
+        'config(): the starmod has no behavior/conf/config.toml',
+    "constante '{}' declarada duas vezes":
+        "constant '{}' declared twice",
+    "controle aponta para mob inexistente: '{}'":
+        "control points to a missing mob: '{}'",
+    'controller deve conter letras minúsculas, números ou underscore ("acoes" é o dos gatilhos)':
+        'controller must contain lowercase letters, numbers or underscore ("acoes" is the triggers one)',
+    'controls requer uses_geckolib = true no manifest':
+        'controls requires uses_geckolib = true in the manifest',
+    'cooking_time deve ser um inteiro positivo':
+        'cooking_time must be a positive integer',
+    'count deve ser um inteiro entre 1 e 64':
+        'count must be an integer between 1 and 64',
+    'death_message obrigatório e precisa ter %1$s (o nome de quem morreu)':
+        'death_message is required and must contain %1$s (the name of who died)',
+    'death_message_player precisa ter %1$s (e %2$s para o atacante)':
+        'death_message_player must contain %1$s (and %2$s for the attacker)',
+    'declare pelo menos um [[trigger]] ({})':
+        'declare at least one [[trigger]] ({})',
+    "declare uma variável por 'local'":
+        "declare one variable per 'local'",
+    'default de um toggle é true ou false':
+        'the default of a toggle is true or false',
+    'default de uma cor é "#RRGGBB", ex.: "#FF2020"':
+        'the default of a color is "#RRGGBB", e.g. "#FF2020"',
+    'default deve ser um número entre min e max ({} a {})':
+        'default must be a number between min and max ({} to {})',
+    'default deve ser uma das options: {}':
+        'default must be one of the options: {}',
+    'default obrigatório (o valor antes de o jogador mexer)':
+        'default is required (the value before the player changes it)',
+    'definições em behavior/{}/ precisam ser arquivos .toml':
+        'definitions in behavior/{}/ must be .toml files',
+    'drops deve ser uma lista de tabelas [[drops]]':
+        'drops must be a list of [[drops]] tables',
+    'drops[{}] deve ser uma tabela':
+        'drops[{}] must be a table',
+    'drops[{}].chance deve ser número entre 0 e 1':
+        'drops[{}].chance must be a number between 0 and 1',
+    'drops[{}].item deve ser um id namespace:caminho':
+        'drops[{}].item must be a namespace:path id',
+    'drops[{}].max_count deve ser inteiro entre min_count e 2147483647':
+        'drops[{}].max_count must be an integer between min_count and 2147483647',
+    'drops[{}].min_count deve ser inteiro entre 0 e 2147483647':
+        'drops[{}].min_count must be an integer between 0 and 2147483647',
+    "dê um valor inicial a '{}' (use nil para guardar uma entidade depois)":
+        "give '{}' an initial value (use nil to store an entity later)",
+    'easing desconhecido; use linear, step, catmullrom ou easeIn/easeOut/easeInOut + Sine, Quad, Cubic, Quart, Quint, Expo, Circ, Back, Elastic, Bounce':
+        'unknown easing; use linear, step, catmullrom or easeIn/easeOut/easeInOut + Sine, Quad, Cubic, Quart, Quint, Expo, Circ, Back, Elastic, Bounce',
+    'effects deve ser um de: {}':
+        'effects must be one of: {}',
+    'entity_types obrigatório; use ids/tags ou seletor neoforge:any/or/and/not':
+        'entity_types is required; use ids/tags or a neoforge:any/or/and/not selector',
+    'erro ao reler o .smod recém-gerado':
+        'error re-reading the freshly generated .smod',
+    'escape não suportado: \\{}':
+        'unsupported escape: \\{}',
+    'esperado {}, encontrado {}':
+        'expected {}, found {}',
+    'esperado(s) {} argumento(s), veio {}':
+        'expected {} argument(s), got {}',
+    'esta chamada não devolve valor':
+        'this call does not return a value',
+    'esta entidade só tem o id aqui; guarde em mob.vars e use no on_tick':
+        'this entity only has its id here; store it in mob.vars and use it in on_tick',
+    "estado desconhecido '{}'; aceitos: {}":
+        "unknown state '{}'; accepted: {}",
+    'este evento devolve {}, não {}':
+        'this event returns {}, not {}',
+    'este evento não devolve valor':
+        'this event does not return a value',
+    "evento desconhecido '{}'; eventos deste script: {}":
+        "unknown event '{}'; events of this script: {}",
+    'every deve ser um inteiro de ticks >= 1 (20 = 1 segundo)':
+        'every must be an integer number of ticks >= 1 (20 = 1 second)',
+    'exhaustion deve ser um número >= 0':
+        'exhaustion must be a number >= 0',
+    'experience deve ser um número finito não negativo':
+        'experience must be a finite, non-negative number',
+    'expressão esperada, encontrado {}':
+        'expression expected, found {}',
+    'expressão não suportada':
+        'unsupported expression',
+    'extensão de executável não é permitida':
+        'executable extensions are not allowed',
+    "faltou o argumento '{}': {}":
+        "missing argument '{}': {}",
+    'find devolve nil quando não acha, e o starmod não tem número opcional; use texto:contains(parte) para testar ou texto:position(parte) (0 se não achar)':
+        'find returns nil when nothing is found, and the starmod has no optional number; use text:contains(part) to test or text:position(part) (0 if not found)',
+    'format_version obrigatório e deve ser o inteiro 1':
+        'format_version is required and must be the integer 1',
+    'formato de áudio não suportado; use {}':
+        'unsupported audio format; use {}',
+    'frame_ticks deve ser inteiro de 1 a 200':
+        'frame_ticks must be an integer from 1 to 200',
+    'frame_ticks só vale com animation = "loop"':
+        'frame_ticks only applies with animation = "loop"',
+    "função '{}' declarada duas vezes":
+        "function '{}' declared twice",
+    "função '{}' não existe em behavior/func/ (funções: {})":
+        "function '{}' does not exist in behavior/func/ (functions: {})",
+    "função desconhecida '{}'{}":
+        "unknown function '{}'{}",
+    'funções anônimas não são suportadas; declare a função no topo do arquivo':
+        'anonymous functions are not supported; declare the function at the top of the file',
+    "funções com '.' ou ':' no nome não são suportadas; use um nome simples":
+        "functions with '.' or ':' in the name are not supported; use a simple name",
+    'funções locais só no topo do arquivo':
+        'local functions only at the top of the file',
+    'funções só no topo do arquivo':
+        'functions only at the top of the file',
+    "gatilho '{}': use letras minúsculas, números e underscore":
+        "trigger '{}': use lowercase letters, numbers and underscore",
+    "gatilho de animação '{}' não existe em [triggers] de behavior/controls/ (gatilhos: {})":
+        "animation trigger '{}' does not exist in [triggers] of behavior/controls/ (triggers: {})",
+    'gatilhos declarados em [triggers], mas nenhum script chama :play_animation(); eles nunca tocam':
+        'triggers declared in [triggers], but no script calls :play_animation(); they never play',
+    "gsub do starmod troca texto literal, sem padrões do Lua, e '{}' tem {}, que no Lua seriam padrão; use :replace(de, para) para trocar literalmente":
+        "the starmod's gsub replaces literal text, without Lua patterns, and '{}' has {}, which would be a pattern in Lua; use :replace(from, to) to replace literally",
+    'icon deve apontar para um PNG existente, ex.: assets/textures/mob_effect/x.png':
+        'icon must point to an existing PNG, e.g. assets/textures/mob_effect/x.png',
+    'id de bloco duplicado: {}':
+        'duplicate block id: {}',
+    'id de entidade duplicado: {}':
+        'duplicate entity id: {}',
+    'id de item duplicado: {}':
+        'duplicate item id: {}',
+    'id de receita duplicado: {}':
+        'duplicate recipe id: {}',
+    'id de regra de spawn duplicado: {}':
+        'duplicate spawn rule id: {}',
+    'id deve conter letras minúsculas, números ou underscore (até 64 caracteres)':
+        'id must contain lowercase letters, numbers or underscore (up to 64 characters)',
+    'id inválido {}; use namespace:nome, ex.: minecraft:smoke':
+        'invalid id {}; use namespace:name, e.g. minecraft:smoke',
+    'id obrigatório; use 1–64 letras minúsculas, números ou underscore':
+        'id is required; use 1-64 lowercase letters, numbers or underscore',
+    'informe author ou authors':
+        'give author or authors',
+    "ingrediente '{}' deve ser um id completo, como 'minecraft:emerald'":
+        "ingredient '{}' must be a full id, like 'minecraft:emerald'",
+    "ingrediente aponta para item StarlingNative inexistente: '{}'":
+        "ingredient points to a missing StarlingNative item: '{}'",
+    "ingredients[{}] deve ser um id completo, como 'minecraft:emerald'":
+        "ingredients[{}] must be a full id, like 'minecraft:emerald'",
+    'ipairs precisa de uma lista (como mob:nearby(...)), não {}':
+        'ipairs needs a list (like mob:nearby(...)), not {}',
+    "ipairs só dentro de 'for i, v in ipairs(lista) do'":
+        "ipairs only inside 'for i, v in ipairs(list) do'",
+    'item deve ser um id namespace:nome':
+        'item must be a namespace:name id',
+    "já existe um arquivo de controles para o mob '{}'":
+        "there is already a controls file for the mob '{}'",
+    'label deve ser um texto':
+        'label must be text',
+    "loot aponta para item StarlingNative inexistente: '{}'":
+        "loot points to a missing StarlingNative item: '{}'",
+    'math.{} não existe':
+        'math.{} does not exist',
+    'math.{} não existe (constantes: {})':
+        'math.{} does not exist (constants: {})',
+    'math.{} precisa de 2 ou mais números':
+        'math.{} needs 2 or more numbers',
+    "mob aponta para entidade StarlingNative inexistente: '{}'":
+        "mob points to a missing StarlingNative entity: '{}'",
+    'mob obrigatório; informe o id do mob em letras minúsculas, números ou underscore':
+        'mob is required; give the mob id in lowercase letters, numbers or underscore',
+    'mob.vars.{} guarda entidade, não {}':
+        'mob.vars.{} holds an entity, not {}',
+    'mob.vars.{} guarda {}, não {}':
+        'mob.vars.{} holds {}, not {}',
+    "mob.vars.{} não foi declarado em 'vars = {...}' no topo (declaradas: {})":
+        "mob.vars.{} was not declared in 'vars = {...}' at the top (declared: {})",
+    'mode deve ser um de: {}':
+        'mode must be one of: {}',
+    "modelo GeckoLib precisa ter uma lista 'minecraft:geometry' não vazia":
+        "GeckoLib model must have a non-empty 'minecraft:geometry' list",
+    'modifiers deve ser uma lista [[effect.modifiers]]':
+        'modifiers must be a list [[effect.modifiers]]',
+    'name deve ser texto não vazio':
+        'name must be non-empty text',
+    'nenhum script lê config(); as opções aparecem no menu, mas não mudam nada':
+        'no script reads config(); the options show up in the menu but change nothing',
+    'neste evento (sem acesso ao mundo) o mob só serve para mob.vars, mob:cooldown() e mob:age(); guarde o que precisar em mob.vars e use no on_tick':
+        'in this event (no access to the world) the mob only serves for mob.vars, mob:cooldown() and mob:age(); store what you need in mob.vars and use it in on_tick',
+    'neste evento a entidade não está disponível':
+        'the entity is not available in this event',
+    "no topo do arquivo só valem: 'vars = {...}', 'local NOME = valor' e funções (encontrado {})":
+        "at the top of the file only these are valid: 'vars = {...}', 'local NAME = value' and functions (found {})",
+    'nome da opção: letras minúsculas, números e underscore (até 30)':
+        'option name: lowercase letters, numbers and underscore (up to 30)',
+    'nome de grupo: letras minúsculas, números e underscore (até 30)':
+        'group name: lowercase letters, numbers and underscore (up to 30)',
+    'não dá para atribuir a um índice de lista':
+        'cannot assign to a list index',
+    'não dá para comparar {}':
+        'cannot compare {}',
+    'não dá para converter {} em texto':
+        'cannot convert {} to text',
+    'não dá para devolver a fonte de dano; devolva fonte.damage_type ou fonte.attacker':
+        'cannot return the damage source; return source.damage_type or source.attacker',
+    'não foi possível adicionar nome do mob: {}':
+        'could not add the mob name: {}',
+    'não foi possível adicionar nome do ovo: {}':
+        'could not add the egg name: {}',
+    'não foi possível ler do ZIP: {}':
+        'could not read from the ZIP: {}',
+    'não passe nil direto para uma função; passe uma variável':
+        'do not pass nil directly to a function; pass a variable',
+    'número fora do intervalo':
+        'number out of range',
+    'número malformado: {}':
+        'malformed number: {}',
+    'número não finito {}':
+        'non-finite number {}',
+    'o comando /{} já é declarado em {}':
+        'the command /{} is already declared in {}',
+    'o compilador só aceita starmods: o arquivo precisa ter a extensão .star (um zip com manifest.toml, behavior/ e assets/)':
+        'the compiler only accepts starmods: the file must have the .star extension (a zip with manifest.toml, behavior/ and assets/)',
+    "o evento {} não pode ser 'local function'":
+        "the event {} cannot be 'local function'",
+    "o for genérico só aceita 'for i, v in ipairs(lista) do'":
+        "the generic for only accepts 'for i, v in ipairs(list) do'",
+    'o for numérico precisa de números':
+        'the numeric for needs numbers',
+    'o grupo não tem opções; declare [{}.<nome>] com type e default':
+        'the group has no options; declare [{}.<name>] with type and default',
+    "o mob '{}' não tem visual GeckoLib ([visual] com model, texture e animation, e [animations] idle e walk); controls não teria efeito":
+        "the mob '{}' has no GeckoLib visual ([visual] with model, texture and animation, and [animations] idle and walk); controls would have no effect",
+    'o nome do arquivo da função deve usar letras minúsculas, números e underscore':
+        'the function file name must use lowercase letters, numbers and underscore',
+    'o nome do arquivo da partícula deve usar letras minúsculas, números e underscore':
+        'the particle file name must use lowercase letters, numbers and underscore',
+    'o nome do arquivo da tela deve usar letras minúsculas, números e underscore':
+        'the screen file name must use lowercase letters, numbers and underscore',
+    "o nome do arquivo deve corresponder ao id declarado em 'mob'":
+        "the file name must match the id declared in 'mob'",
+    'o nome do arquivo deve usar letras minúsculas, números e underscore':
+        'the file name must use lowercase letters, numbers and underscore',
+    'o nome do arquivo do efeito deve usar letras minúsculas, números e underscore':
+        'the effect file name must use lowercase letters, numbers and underscore',
+    'o nome do arquivo do tipo de dano deve usar letras minúsculas, números e underscore':
+        'the damage type file name must use lowercase letters, numbers and underscore',
+    'o nome do script de item vanilla é o id do item sem "minecraft:", ex.: filled_map.lua':
+        'the name of a vanilla item script is the item id without "minecraft:", e.g. filled_map.lua',
+    "o nome do script deve ser o de um arquivo de behavior/vanilla/: '{}.toml' não existe":
+        "the script name must be that of a file in behavior/vanilla/: '{}.toml' does not exist",
+    "o nome do script deve ser o de um efeito de behavior/effects/: '{}' não existe":
+        "the script name must be that of an effect in behavior/effects/: '{}' does not exist",
+    "o nome do script deve ser o id de um bloco de behavior/blocks/: '{}' não existe":
+        "the script name must be the id of a block in behavior/blocks/: '{}' does not exist",
+    "o nome do script deve ser o id de um item de behavior/items/: '{}' não existe":
+        "the script name must be the id of an item in behavior/items/: '{}' does not exist",
+    "o nome do script deve ser o id de um mob de behavior/mobs/: '{}' não existe":
+        "the script name must be the id of a mob in behavior/mobs/: '{}' does not exist",
+    'o renderer do Starling não informa ao GeckoLib quando o mob ataca; use um gatilho ([triggers]) e toque com mob:play_animation() no on_attack':
+        'the Starling renderer does not tell GeckoLib when the mob attacks; use a trigger ([triggers]) and play it with mob:play_animation() in on_attack',
+    "o script de uma função precisa de 'function run(jogador)'":
+        "a function script needs 'function run(player)'",
+    'o script {} não está no .star':
+        'the script {} is not in the .star',
+    'o ícone de efeito vanilla é 18x18; outro tamanho é esticado':
+        'the vanilla effect icon is 18x18; other sizes are stretched',
+    'operation deve ser um de: {}':
+        'operation must be one of: {}',
+    'operation inválida; opções: {}':
+        'invalid operation; options: {}',
+    'option_labels deve ter {} textos, na ordem de options':
+        'option_labels must have {} texts, in the order of options',
+    'options tem nomes repetidos':
+        'options has repeated names',
+    'options: lista com 2 ou mais nomes em minúsculas, ex.: ["facil", "dificil"] (o texto do menu vai em option_labels)':
+        'options: a list with 2 or more lowercase names, e.g. ["easy", "hard"] (the menu text goes in option_labels)',
+    "opção '{}' não existe em behavior/conf/config.toml (opções: {})":
+        "option '{}' does not exist in behavior/conf/config.toml (options: {})",
+    'order deve ser uma lista de estados':
+        'order must be a list of states',
+    'order precisa listar todos os estados de [when] (faltam: {})':
+        'order must list every state of [when] (missing: {})',
+    'order tem estados repetidos':
+        'order has repeated states',
+    'order: estados inválidos {} (idle é o que sobra, fica fora)':
+        'order: invalid states {} (idle is the leftover, it stays out)',
+    "ovo de spawn '{}' colide com item ou bloco declarado":
+        "spawn egg '{}' collides with a declared item or block",
+    "particle '{}' não existe em behavior/particles/":
+        "particle '{}' does not exist in behavior/particles/",
+    'particle deve ser um id de partícula, ex.: "meumod:sangue"':
+        'particle must be a particle id, e.g. "mymod:blood"',
+    'particle_color deve ser uma cor "#RRGGBB"':
+        'particle_color must be a color "#RRGGBB"',
+    'pattern deve ter de 1 a 3 linhas, cada uma com 1 a 3 caracteres':
+        'pattern must have 1 to 3 lines, each with 1 to 3 characters',
+    'pattern e ingredients não se aplicam a receitas de ferraria; use template, base e addition':
+        'pattern and ingredients do not apply to smithing recipes; use template, base and addition',
+    'pattern não se aplica a receitas de forno':
+        'pattern does not apply to furnace recipes',
+    'pattern só pode ser usado em receitas shaped':
+        'pattern can only be used in shaped recipes',
+    'pattern usa símbolos sem ingrediente: {}':
+        'pattern uses symbols without an ingredient: {}',
+    'permission deve ser de 0 (todos) a 4':
+        'permission must be from 0 (everyone) to 4',
+    'precisa ser uma tabela':
+        'must be a table',
+    'raiz do idioma precisa ser objeto':
+        'the language root must be an object',
+    'range precisa de min e max numéricos, com min < max':
+        'range needs numeric min and max, with min < max',
+    'receita de forno exige ingredients = "namespace:item" ou "#namespace:tag"':
+        'a furnace recipe requires ingredients = "namespace:item" or "#namespace:tag"',
+    'receita shaped precisa de [ingredients] com símbolos e ids de item':
+        'a shaped recipe needs [ingredients] with symbols and item ids',
+    'receita shapeless precisa de 1 a 9 ids em ingredients = [...]':
+        'a shapeless recipe needs 1 to 9 ids in ingredients = [...]',
+    "recursão ('{}' chamando a si mesma) não é suportada":
+        "recursion ('{}' calling itself) is not supported",
+    'referência de asset obrigatória e deve ser um caminho relativo':
+        'asset reference is required and must be a relative path',
+    "result aponta para item StarlingNative inexistente: '{}'":
+        "result points to a missing StarlingNative item: '{}'",
+    'result não pode ser minecraft:air':
+        'result cannot be minecraft:air',
+    "result obrigatório; use um id completo, como 'meu_addon:minha_espada'":
+        "result is required; use a full id, like 'my_addon:my_sword'",
+    'return com vários valores não é suportado':
+        'return with several values is not supported',
+    'run_threshold deve ser um número entre 0 e 1 (quanto as pernas mexem)':
+        'run_threshold must be a number between 0 and 1 (how much the legs move)',
+    'scaling deve ser um de: {}':
+        'scaling must be one of: {}',
+    'script Lua excede o limite de 1 MiB':
+        'Lua script exceeds the 1 MiB limit',
+    'script Lua precisa estar em UTF-8: {}':
+        'Lua script must be UTF-8: {}',
+    'script Lua vazio':
+        'empty Lua script',
+    'script fora do lugar: mobs em behavior/scripts/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/; outros só se um behavior/func/*.toml apontar para ele':
+        'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/; others only if a behavior/func/*.toml points to it',
+    "sem icon: o efeito aparece com a textura de 'faltando' no HUD":
+        "no icon: the effect shows the 'missing' texture in the HUD",
+    'show_when deve ser "grupo.opcao == nome", ex.: "spawn.modo == dificil"':
+        'show_when must be "group.option == name", e.g. "spawn.mode == hard"',
+    "show_when: '{}' não é opção de {} ({})":
+        "show_when: '{}' is not an option of {} ({})",
+    "show_when: '{}' precisa ser um choice declarado antes desta opção":
+        "show_when: '{}' must be a choice declared before this option",
+    "show_when: '{}' é um {}; só um choice controla o menu":
+        "show_when: '{}' is a {}; only a choice controls the menu",
+    'spawners deve ser uma lista TOML [[spawners]] não vazia':
+        'spawners must be a non-empty TOML list [[spawners]]',
+    'spawners[{}] deve ser uma tabela':
+        'spawners[{}] must be a table',
+    'spawners[{}].min_count não pode ser maior que max_count':
+        'spawners[{}].min_count cannot be greater than max_count',
+    'spawners[{}].mob deve ser um id local ou namespace:caminho':
+        'spawners[{}].mob must be a local id or namespace:path',
+    'spawners[{}].{} deve ser inteiro entre 1 e {}':
+        'spawners[{}].{} must be an integer between 1 and {}',
+    'speed deve ser um número maior que 0 e até 10 (1 = normal)':
+        'speed must be a number greater than 0 and up to 10 (1 = normal)',
+    'step deve ser > 0 e no máximo max - min ({})':
+        'step must be > 0 and at most max - min ({})',
+    'string.format precisa do formato escrito direto, ex.: string.format("%d/%d", a, b)':
+        'string.format needs the format written directly, e.g. string.format("%d/%d", a, b)',
+    'string.format: %{} não é suportado (use %s %d %i %f %x %X %%)':
+        'string.format: %{} is not supported (use %s %d %i %f %x %X %%)',
+    'string.format: %{} precisa de número, não {}':
+        'string.format: %{} needs a number, not {}',
+    'string.format: o formato pede mais valores do que os {} passados':
+        'string.format: the format asks for more values than the {} given',
+    'string.format: {} valor(es) sobrando para o formato':
+        'string.format: {} value(s) left over for the format',
+    'string.{} não existe no starmod (padrões do Lua não são suportados); funções de texto: {}':
+        'string.{} does not exist in the starmod (Lua patterns are not supported); text functions: {}',
+    'string.{}() precisa do texto como 1º argumento':
+        'string.{}() needs the text as the 1st argument',
+    'string.{}: o 1º argumento precisa ser texto, não {}':
+        'string.{}: the 1st argument must be text, not {}',
+    'symlink não é permitido':
+        'symlinks are not allowed',
+    'só dá para atribuir a uma variável ou campo':
+        'you can only assign to a variable or field',
+    'só dá para atribuir a variáveis locais, a mob.vars.nome e a v.x/v.y/v.z':
+        'you can only assign to local variables, to mob.vars.name and to v.x/v.y/v.z',
+    "só dá para chamar funções pelo nome (ou métodos com ':')":
+        "functions can only be called by name (or methods with ':')",
+    "tabelas {...} só valem na declaração 'vars'; para posições use vec(x, y, z)":
+        "{...} tables only work in the 'vars' declaration; for positions use vec(x, y, z)",
+    "tela '{}' não existe em behavior/screens/ (telas: {})":
+        "screen '{}' does not exist in behavior/screens/ (screens: {})",
+    'telas declaradas, mas nenhum script chama :show_screen(); elas não aparecem no jogo':
+        'screens declared, but no script calls :show_screen(); they never show up in the game',
+    'texto não tem :{}() (tem {})':
+        'text has no :{}() (it has {})',
+    'texto sem aspas de fechamento':
+        'text without a closing quote',
+    'textura inexistente: {}':
+        'missing texture: {}',
+    'textura inválida {}: use PNGs em assets/textures/particle/':
+        'invalid texture {}: use PNGs in assets/textures/particle/',
+    'textura {}x{}; dimensões permitidas: 1–{} em cada lado':
+        'texture {}x{}; allowed sizes: 1-{} on each side',
+    'texturas precisam ser PNG':
+        'textures must be PNG',
+    'texture aponta para arquivo inexistente: {}':
+        'texture points to a missing file: {}',
+    'texture deve apontar para um PNG em assets/textures/, ex.: assets/textures/item/meu_ovo.png':
+        'texture must point to a PNG in assets/textures/, e.g. assets/textures/item/my_egg.png',
+    'textures deve ser uma lista de PNGs em assets/textures/particle/':
+        'textures must be a list of PNGs in assets/textures/particle/',
+    'ticks de :cooldown() precisa ser número':
+        'the ticks of :cooldown() must be a number',
+    'title deve ser um texto':
+        'title must be text',
+    'todas as linhas de pattern precisam ter a mesma largura':
+        'every line of pattern must have the same width',
+    'todos os comandos com args de uma função precisam ter os mesmos tipos de argumento (eles viram os parâmetros do run)':
+        'every command with args of a function must have the same argument types (they become the parameters of run)',
+    'tooltip deve ser um texto':
+        'tooltip must be text',
+    'type deve ser um de: {}':
+        'type must be one of: {}',
+    'type obrigatório: {}':
+        'type is required: {}',
+    'type obrigatório; use shaped, shapeless, smithing, smelting, blasting, smoking ou campfire':
+        'type is required; use shaped, shapeless, smithing, smelting, blasting, smoking or campfire',
+    'um argumento do tipo text (o resto da linha) precisa ser o último':
+        'an argument of type text (the rest of the line) must be the last one',
+    'uma função não pode chamar a si mesma':
+        'a function cannot call itself',
+    'use call("nome_da_funcao", jogador), com o nome entre aspas':
+        'use call("function_name", player), with the name in quotes',
+    'use config("grupo.nome"), com o nome da opção entre aspas':
+        'use config("group.name"), with the option name in quotes',
+    'use mob:cooldown("nome", ticks), com o nome entre aspas':
+        'use mob:cooldown("name", ticks), with the name in quotes',
+    'use o nome de uma animação de [animations] ou { animation = ..., mode = ... }':
+        'use the name of an animation from [animations] or { animation = ..., mode = ... }',
+    'use particle OU particle_color, não os dois':
+        'use particle OR particle_color, not both',
+    'use texture OU as cores (base_color/spot_color), não os dois':
+        'use texture OR the colors (base_color/spot_color), not both',
+    'use {}.vars.nome (a tabela vars inteira não é um valor)':
+        'use {}.vars.name (the whole vars table is not a value)',
+    'uses_geckolib = true requer [visual] com textura, modelo e animação':
+        'uses_geckolib = true requires [visual] with texture, model and animation',
+    'uses_geckolib obrigatório e deve ser true ou false':
+        'uses_geckolib is required and must be true or false',
+    "variável '{}' não declarada; use 'local {} = ...' (variáveis globais não existem; para guardar entre ticks use mob.vars)":
+        "variable '{}' not declared; use 'local {} = ...' (global variables do not exist; to keep values between ticks use mob.vars)",
+    "variável desconhecida '{}'{}":
+        "unknown variable '{}'{}",
+    'vars precisa ser uma tabela: vars = { nome = valor, ... }':
+        'vars must be a table: vars = { name = value, ... }',
+    'vars.{} declarado duas vezes':
+        'vars.{} declared twice',
+    'vec não tem :{}() (tem {}; e .x .y .z)':
+        'vec has no :{}() (it has {}; and .x .y .z)',
+    'version obrigatório no formato semver, por exemplo 1.0.0':
+        'version is required in semver format, for example 1.0.0',
+    '{} deve ser número finito não negativo':
+        '{} must be a finite, non-negative number',
+    '{} deve ser um inteiro entre 0 e 200':
+        '{} must be an integer between 0 and 200',
+    '{} deve ser uma cor no formato "#RRGGBB"':
+        '{} must be a color in the format "#RRGGBB"',
+    '{} deve ser uma lista de {} números de {} a {}':
+        '{} must be a list of {} numbers from {} to {}',
+    '{} deve ser {} de {} a {}':
+        '{} must be {} from {} to {}',
+    '{} já é modificado em {}; junte tudo num arquivo só':
+        '{} is already modified in {}; put everything in a single file',
+    "{} longo sem fechamento '{}'":
+        "long {} without closing '{}'",
+    '{} não tem métodos':
+        '{} has no methods',
+    "{} não tem o campo '{}'":
+        "{} has no field '{}'",
+    '{} obrigatório e não pode ser vazio':
+        '{} is required and cannot be empty',
+    '{} obrigatório; use um id de item ou tag completo':
+        '{} is required; use a full item or tag id',
+    '{} precisa ser um grupo: [{}] com opções [{}.<nome>]':
+        '{} must be a group: [{}] with options [{}.<name>]',
+    '{} recebe no máximo {} parâmetro(s)':
+        '{} takes at most {} parameter(s)',
+    '{} repetido: um modificador por atributo':
+        '{} repeated: one modifier per attribute',
+    '{}.{} é número':
+        '{}.{} is a number',
+    'índice só vale em lista com número: lista[1]':
+        'index only works on a list with a number: list[1]',
+    '{} deve ser "pt" (português) ou "en" (inglês)':
+        '{} must be "pt" (Portuguese) or "en" (English)',
+    'depuracao deve ser true ou false':
+        'depuracao must be true or false',
+    'lua deve ser "5.4" ou "5.4-unbreakable"':
+        'lua must be "5.4" or "5.4-unbreakable"',
+    '[entity].base deve ser um template vivo aceito pelo Starling: {}':
+        '[entity].base must be a living template accepted by Starling: {}',
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, conf/, controls/, recipes/, spawn_rules/ ou scripts/{}':
+        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, conf/, controls/, recipes/, spawn_rules/ or scripts/{}',
+    'goto não é suportado':
+        'goto is not supported',
+    'método desconhecido :{}(){}':
+        'unknown method :{}(){}',
+    'valor inicial precisa ser um literal: número, texto, true/false{}':
+        'the initial value must be a literal: number, text, true/false{}',
+    '[potion] precisa ser uma tabela com color e effects':
+        '[potion] must be a table with color and effects',
+    '[potion].color deve ser uma cor "#RRGGBB"':
+        '[potion].color must be a color "#RRGGBB"',
+    '[potion].effects deve ser uma lista [{ effect = ..., seconds = ..., level = ... }]':
+        '[potion].effects must be a list [{ effect = ..., seconds = ..., level = ... }]',
+    'attack_damage deve ser um número finito maior que 0 e até 2048':
+        'attack_damage must be a finite number greater than 0 and up to 2048',
+    'attack_damage requer attack_speed para este template; o componente de modificadores substitui os modificadores do template':
+        'attack_damage requires attack_speed for this template; the modifiers component replaces the template modifiers',
+    'attack_speed deve ser um número finito entre -1024 e 1024':
+        'attack_speed must be a finite number between -1024 and 1024',
+    'attack_speed só pode ser usado junto com attack_damage':
+        'attack_speed can only be used together with attack_damage',
+    'cada [[drops]] é uma tabela com item, weight e count':
+        'each [[drops]] is a table with item, weight and count',
+    "campo desconhecido '{}' (use item, weight, count)":
+        "unknown field '{}' (use item, weight, count)",
+    "campo desconhecido em [potion]: '{}'":
+        "unknown field in [potion]: '{}'",
+    "campo desconhecido em {}: '{}'":
+        "unknown field in {}: '{}'",
+    "componente '{}' contém valor não JSON ou número não finito":
+        "component '{}' contains a non-JSON value or a non-finite number",
+    'componente inválido: {}; use namespace:id ou !namespace:id':
+        'invalid component: {}; use namespace:id or !namespace:id',
+    'components deve ser uma tabela de componentes JSON':
+        'components must be a table of JSON components',
+    "components não pode sobrescrever o campo gerado '{}'":
+        "components cannot overwrite the generated field '{}'",
+    'count deve ficar entre 0 e 64, com mínimo <= máximo':
+        'count must be between 0 and 64, with minimum <= maximum',
+    'count deve ser um inteiro ou [mínimo, máximo]':
+        'count must be an integer or [minimum, maximum]',
+    'drop_rolls deve ser inteiro entre 1 e 64':
+        'drop_rolls must be an integer between 1 and 64',
+    'drop_rolls só vale com [[drops]] (o sorteio)':
+        'drop_rolls only applies with [[drops]] (the draw)',
+    'drops = "self" precisa de item = true (não há item para soltar)':
+        'drops = "self" needs item = true (there is no item to drop)',
+    'drops deve ser "self", "none" ou uma lista [[drops]] com item, weight e count':
+        'drops must be "self", "none" or a list [[drops]] with item, weight and count',
+    'hardness deve ser -1 (inquebrável) ou não negativo':
+        'hardness must be -1 (unbreakable) or non-negative',
+    'id deve conter letras minúsculas, números ou underscore':
+        'id must contain lowercase letters, numbers or underscore',
+    'item deve ser booleano':
+        'item must be a boolean',
+    'item deve ser um id, ex.: "minecraft:diamond" ou "{}:rubi"':
+        'item must be an id, e.g. "minecraft:diamond" or "{}:ruby"',
+    'light deve estar entre 0 e 15':
+        'light must be between 0 and 15',
+    'map_color deve estar entre 0 e 61':
+        'map_color must be between 0 and 61',
+    'max_damage deve ser inteiro positivo':
+        'max_damage must be a positive integer',
+    'max_stack_size deve ser um inteiro entre 1 e 99':
+        'max_stack_size must be an integer between 1 and 99',
+    'model deve apontar para um JSON em assets/models/block/, ex.: assets/models/block/tripe.json':
+        'model must point to a JSON in assets/models/block/, e.g. assets/models/block/tripod.json',
+    'model deve apontar para um JSON em assets/models/item/, ex.: assets/models/item/camera.json':
+        'model must point to a JSON in assets/models/item/, e.g. assets/models/item/camera.json',
+    'model não existe: {}':
+        'model does not exist: {}',
+    'o modelo precisa de elements (os cubos) ou de um parent do Minecraft':
+        'the model needs elements (the cubes) or a Minecraft parent',
+    'o modelo precisa ser um objeto JSON':
+        'the model must be a JSON object',
+    'parent só pode ser um modelo do Minecraft (ex.: minecraft:block/cube_all)':
+        'parent can only be a Minecraft model (e.g. minecraft:block/cube_all)',
+    'parent só pode ser um modelo do Minecraft (ex.: minecraft:item/handheld); junte as partes num modelo só':
+        'parent can only be a Minecraft model (e.g. minecraft:item/handheld); merge the parts into a single model',
+    'rarity deve ser common, uncommon, rare ou epic':
+        'rarity must be common, uncommon, rare or epic',
+    "remoção de componente '{}' deve usar uma tabela vazia":
+        "removing component '{}' must use an empty table",
+    'sounds deve ser um id de bloco vanilla minecraft:nome':
+        'sounds must be a vanilla block id minecraft:name',
+    'template obrigatório e deve apontar para um bloco vanilla minecraft:nome':
+        'template is required and must point to a vanilla block minecraft:name',
+    'template obrigatório e deve apontar para um item vanilla minecraft:nome':
+        'template is required and must point to a vanilla item minecraft:name',
+    "textura '{}' = '{}': use '{}<caminho>' (o PNG em assets/textures/block/)":
+        "texture '{}' = '{}': use '{}<path>' (the PNG in assets/textures/block/)",
+    "textura '{}' = '{}': use '{}<caminho>' (o PNG em assets/textures/item/)":
+        "texture '{}' = '{}': use '{}<path>' (the PNG in assets/textures/item/)",
+    "textura '{}' aponta para {}, que não existe":
+        "texture '{}' points to {}, which does not exist",
+    'texture deve apontar para um PNG existente em assets/textures/block/':
+        'texture must point to an existing PNG in assets/textures/block/',
+    'texture deve apontar para um PNG existente em assets/textures/item/':
+        'texture must point to an existing PNG in assets/textures/item/',
+    'textures precisa ser um objeto':
+        'textures must be an object',
+    'use texture (cubo) ou model (modelo 3D), não os dois':
+        'use texture (cube) or model (3D model), not both',
+    'weight deve ser inteiro >= 1 (chance relativa às outras opções)':
+        'weight must be an integer >= 1 (chance relative to the other options)',
+    '{} deve ser finito':
+        '{} must be finite',
+    '{} deve ser finito entre {} e {}':
+        '{} must be finite between {} and {}',
+    '{} deve ser não negativo':
+        '{} must be non-negative',
+    '{} inválido; opções: {}':
+        'invalid {}; options: {}',
+    '{} precisa ser uma tabela':
+        '{} must be a table',
+    '{} tem tipo inválido':
+        '{} has an invalid type',
+    '{}.effect deve ser um id, ex.: "minecraft:speed" ou "meumod:paralisia"':
+        '{}.effect must be an id, e.g. "minecraft:speed" or "mymod:paralysis"',
+    '{}.level deve ser inteiro de 1 a 256 (1 = nível I)':
+        '{}.level must be an integer from 1 to 256 (1 = level I)',
+    '{}.seconds deve ser um número de segundos maior que 0':
+        '{}.seconds must be a number of seconds greater than 0',
+    'assets/shaders/ só aceita filtros de tela .fsh, sem subpastas':
+        'assets/shaders/ only accepts .fsh screen filters, without subfolders',
+    'o nome do arquivo do filtro deve usar letras minúsculas, números e underscore':
+        'the filter file name must use lowercase letters, numbers and underscore',
+    'o filtro precisa estar em UTF-8: {}':
+        'the filter must be UTF-8: {}',
+    "o filtro precisa de 'void main()', que escreve a cor em fragColor":
+        "the filter needs 'void main()', which writes the color to fragColor",
+    "com #version próprio, declare 'uniform sampler2D InSampler;' (a imagem do jogo)":
+        "with your own #version, declare 'uniform sampler2D InSampler;' (the game image)",
+    "filtro '{}' não existe em assets/shaders/ (filtros: {})":
+        "filter '{}' does not exist in assets/shaders/ (filters: {})",
+    "'{}' de :{}() precisa ser o nome do filtro entre aspas":
+        "'{}' of :{}() must be the filter name in quotes",
+    # Lua 5.4 Unbreakable (2026-12-18)
+    '\'class\' só existe no Lua 5.4 Unbreakable: ponha lua = "5.4-unbreakable" no starconfig.toml':
+        '\'class\' only exists in Lua 5.4 Unbreakable: set lua = "5.4-unbreakable" in starconfig.toml',
+    "'nil' não é um tipo; uma função que não devolve nada fica sem ': tipo'":
+        "'nil' is not a type; a function that returns nothing has no ': type'",
+    "'{}' de '{}' é {}, não {}":
+        "'{}' of '{}' is {}, not {}",
+    "'{}' foi declarado {}, mas o valor é entity":
+        "'{}' was declared {}, but the value is entity",
+    "'{}' foi declarado {}, mas o valor é {}":
+        "'{}' was declared {}, but the value is {}",
+    "'{}' precisa de tipo no Lua 5.4 Unbreakable: local {}: number = ...":
+        "'{}' needs a type in Lua 5.4 Unbreakable: local {}: number = ...",
+    "'{}' é {} e não aceita nil (só entity aceita)":
+        "'{}' is {} and does not accept nil (only entity does)",
+    'a fonte de dano não vai para variáveis; use fonte.damage_type ou fonte.attacker':
+        'the damage source does not go into variables; use source.damage_type or source.attacker',
+    'a função devolve {} (declarado), não {}':
+        'the function returns {} (declared), not {}',
+    'a função não declara o tipo de retorno; escreva function nome(...): {}':
+        'the function does not declare a return type; write function name(...): {}',
+    "campo '{}' precisa de tipo: {}: number = 0":
+        "field '{}' needs a type: {}: number = 0",
+    "campo '{}' repetido em {}":
+        "field '{}' repeated in {}",
+    "dentro de 'class' só valem campos (nome: tipo = valor) e métodos (function)":
+        "inside 'class' only fields (name: type = value) and methods (function) are allowed",
+    "esperado 'end' fechando a classe {}":
+        "expected 'end' closing class {}",
+    "funções com '.' ou ':' no nome não são suportadas; use um nome simples (métodos ficam dentro de 'class Nome ... end')":
+        "functions with '.' or ':' in the name are not supported; use a simple name (methods go inside 'class Name ... end')",
+    'init não devolve valor':
+        'init does not return a value',
+    'init roda sozinho em {}.new(...); não chame direto':
+        'init runs by itself in {}.new(...); do not call it directly',
+    "método '{}' repetido ou reservado em {}":
+        "method '{}' repeated or reserved in {}",
+    "no topo do arquivo só valem: 'vars = {...}', 'local NOME = valor', funções e classes (encontrado {})":
+        "at the top of the file only 'vars = {...}', 'local NAME = value', functions and classes are allowed (found {})",
+    "nome de classe inválido ou repetido: '{}'":
+        "invalid or repeated class name: '{}'",
+    'não dá para devolver a fonte de dano':
+        'the damage source cannot be returned',
+    'o 1º parâmetro de um método é self: function {}(self, ...)':
+        "a method's 1st parameter is self: function {}(self, ...)",
+    "o parâmetro '{}' de '{}' precisa de tipo no Lua 5.4 Unbreakable (ex.: {}: number)":
+        "parameter '{}' of '{}' needs a type in Lua 5.4 Unbreakable (e.g. {}: number)",
+    "o parâmetro '{}' de {} precisa de tipo: {}: {}":
+        "parameter '{}' of {} needs a type: {}: {}",
+    "o parâmetro '{}' de {} é {}, não {}":
+        "parameter '{}' of {} is {}, not {}",
+    'o valor inicial de {} precisa ser {}.new()':
+        'the initial value of {} must be {}.new()',
+    'self não leva tipo (já é a própria classe)':
+        'self takes no type (it is already the class itself)',
+    'só dá para atribuir a variáveis locais, a mob.vars.nome, a v.x/v.y/v.z e a campos de objeto (obj.campo)':
+        'you can only assign to local variables, mob.vars.name, v.x/v.y/v.z and object fields (obj.field)',
+    'tipo \': ...\' só existe no Lua 5.4 Unbreakable: ponha lua = "5.4-unbreakable" no starconfig.toml':
+        'type \': ...\' only exists in Lua 5.4 Unbreakable: set lua = "5.4-unbreakable" in starconfig.toml',
+    "tipo desconhecido '{}' em {} (tipos: {})":
+        "unknown type '{}' in {} (types: {})",
+    'vars.{} precisa de tipo no Lua 5.4 Unbreakable (ex.: {}: number = 0)':
+        'vars.{} needs a type in Lua 5.4 Unbreakable (e.g. {}: number = 0)',
+    '{} devolve {}, não {}':
+        '{} returns {}, not {}',
+    '{} devolve {}: escreva function {}(...): {}':
+        '{} returns {}: write function {}(...): {}',
+    '{} foi declarado {}, mas o valor é {}':
+        '{} was declared {}, but the value is {}',
+    "{} não devolve valor; tire o ': {}'":
+        "{} does not return a value; remove the ': {}'",
+    '{} não pode guardar uma classe':
+        '{} cannot hold a class',
+    '{} não pode ser do tipo {}':
+        '{} cannot be of type {}',
+    "{} não tem o campo '{}'{} (campos: {})":
+        "{} has no field '{}'{} (fields: {})",
+    '{} não tem o método :{}(){} (métodos: {})':
+        '{} has no method :{}(){} (methods: {})',
+    '{} precisa de tipo no Lua 5.4 Unbreakable (ex.: nome: number = 0)':
+        '{} needs a type in Lua 5.4 Unbreakable (e.g. name: number = 0)',
+    '{}.new() não recebe argumentos ({} não tem function init(self, ...))':
+        '{}.new() takes no arguments ({} has no function init(self, ...))',
+    '{}.new() precisa de argumentos (init), então não serve de valor inicial; crie o objeto num evento':
+        '{}.new() needs arguments (init), so it cannot be an initial value; create the object in an event',
+    '{}.{} guarda entity, não {}':
+        '{}.{} holds entity, not {}',
+    '{}.{} guarda {}, não {}':
+        '{}.{} holds {}, not {}',
+    '{}.{}() não existe; crie objetos com {}.new(...)':
+        '{}.{}() does not exist; create objects with {}.new(...)',
+    '{}.{}: da classe só se usa {}.new(...)':
+        '{}.{}: from the class itself only {}.new(...) is used',
+}

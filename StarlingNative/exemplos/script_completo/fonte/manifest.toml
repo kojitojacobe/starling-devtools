@@ -1,0 +1,7 @@
+format_version = 1
+id = "script_completo"
+name = "Teste de Script Completo"
+version = "0.1.0"
+description = "Exercita todos os recursos do StarlingNative (teste de regressão do compilador)."
+author = "StarlingNative"
+uses_geckolib = false

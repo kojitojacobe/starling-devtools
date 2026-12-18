@@ -1,0 +1,14 @@
+# Esqueletos novos: só soltam flechas de pena e mais nada (troca a loot table).
+[vanilla]
+target = "minecraft:skeleton"
+existing = false
+
+[attributes]
+"minecraft:max_health" = 30
+
+[drops]
+mode = "replace"
+
+[[drops.items]]
+item = "minecraft:feather"
+max_count = 3

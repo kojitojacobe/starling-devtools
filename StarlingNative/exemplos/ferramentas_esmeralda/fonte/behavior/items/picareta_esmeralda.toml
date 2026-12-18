@@ -1,0 +1,7 @@
+id = "picareta_esmeralda"
+name = "Picareta Esmeralda"
+template = "minecraft:netherite_pickaxe"
+max_damage = 4096
+attack_damage = 8.0
+rarity = "rare"
+texture = "assets/textures/item/picareta_esmeralda.png"

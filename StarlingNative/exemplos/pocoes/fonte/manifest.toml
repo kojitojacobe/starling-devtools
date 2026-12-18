@@ -1,0 +1,7 @@
+format_version = 1
+id = "pocoes"
+name = "Poções"
+version = "0.1.0"
+description = "Exemplo: partícula própria, efeito Paralisia com ícone, poção com script e função que paralisa."
+author = "StarlingNative teste"
+uses_geckolib = false

@@ -1,0 +1,7 @@
+format_version = 1
+id = "zumbi_imortal"
+name = "Zumbi Imortal"
+version = "0.1.0"
+description = "Mob de teste: zumbi imune a dano."
+author = "StarlingNative teste"
+uses_geckolib = false

@@ -1,0 +1,31 @@
+---
+name: starling-hooks
+description: Momentos do jogo que o mod escuta (métodos de `Hooks`), por tema, com os campos do evento. Starling preview-2026.12.05 (game 26.3, api 0.2). Use ao escrever ou revisar código Rust de mod nativo do Starling.
+---
+
+# Hooks
+
+Momentos do jogo que o mod escuta (métodos de `Hooks`), por tema, com os campos do evento.
+
+Como usar: Para achar um hook: `grep -rn '### `nome_do_hook`' Hooks/`. Procure por palavra: `grep -rln 'damage' Hooks/`.
+Cada entrada traz o comentário oficial do código do jogo e a assinatura exata (sem corpo).
+
+Regras:
+- NUNCA invente nome de hook, método, campo ou tipo. Procure nestes arquivos, nos `*-complemento.md` (lacunas já achadas) e em `nomes-exportados.md`/`indice-api.json`. Se ainda faltar, procure no código do Starling (`crates/sunrise-mod-vocab/src/`), confira que não é `#[doc(hidden)]` e registre a lacuna em `Documentacao/Lacunas/README.md`.
+- Importe só de `mod_api` (`use mod_api::{...}`).
+- Leia a linha `Side:` do comentário: `server` exige `&mut dyn ServerHost`; `client`, `ClientHost`; `both`, os dois.
+- `None`/`false` costuma significar handle velho (objeto sumiu), lado errado ou valor recusado: trate sempre.
+- Antes de entregar: `python3 -I DevTools/Tools/compilar.py <mod>` (checagem rápida; `--cargo` compila de verdade) e o checklist de `Documentacao/Erros/README.md`.
+
+Arquivos (11, 672 KiB):
+- 01-Ciclo-Registro-e-Servidor/hooks.md
+- 02-Entidades/hooks.md
+- 03-Seres-Vivos/hooks.md
+- 04-Jogador/hooks-1.md
+- 04-Jogador/hooks-2.md
+- 05-Blocos-Mundo-e-Fluidos/hooks.md
+- 06-Itens-Menus-e-Receitas/hooks.md
+- 07-Cliente-e-Render/hooks-1.md
+- 07-Cliente-e-Render/hooks-2.md
+- 07-Cliente-e-Render/hooks-3.md
+- 08-Outros/hooks.md

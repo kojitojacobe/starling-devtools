@@ -1,0 +1,7 @@
+format_version = 1
+id = "dados_salvos"
+name = "Dados Salvos"
+version = "0.1.0"
+description = "Exemplo: dados que ficam no save (mundo, jogador, entidade e bloco)."
+author = "StarlingNative"
+uses_geckolib = false

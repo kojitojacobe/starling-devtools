@@ -1,0 +1,71 @@
+---
+name: starling-registro
+description: Registro no hook `register` (`&mut dyn Registrar`): itens, blocos, entidades, atributos, partículas, payloads, teclas e mais. Starling preview-2026.12.05 (game 26.3, api 0.2). Use ao escrever ou revisar código Rust de mod nativo do Starling.
+---
+
+# Registro
+
+Registro no hook `register` (`&mut dyn Registrar`): itens, blocos, entidades, atributos, partículas, payloads, teclas e mais.
+
+Como usar: Um arquivo por área (`items.md`, `blocks.md`, `entity_types.md`...).
+Cada entrada traz o comentário oficial do código do jogo e a assinatura exata (sem corpo).
+
+Regras:
+- NUNCA invente nome de hook, método, campo ou tipo. Procure nestes arquivos, nos `*-complemento.md` (lacunas já achadas) e em `nomes-exportados.md`/`indice-api.json`. Se ainda faltar, procure no código do Starling (`crates/sunrise-mod-vocab/src/`), confira que não é `#[doc(hidden)]` e registre a lacuna em `Documentacao/Lacunas/README.md`.
+- Importe só de `mod_api` (`use mod_api::{...}`).
+- Leia a linha `Side:` do comentário: `server` exige `&mut dyn ServerHost`; `client`, `ClientHost`; `both`, os dois.
+- `None`/`false` costuma significar handle velho (objeto sumiu), lado errado ou valor recusado: trate sempre.
+- Antes de entregar: `python3 -I DevTools/Tools/compilar.py <mod>` (checagem rápida; `--cargo` compila de verdade) e o checklist de `Documentacao/Erros/README.md`.
+
+Arquivos (46, 145 KiB):
+- arm_poses.md
+- attachment_types.md
+- attributes.md
+- biome_modifiers.md
+- biome_regions.md
+- block_entities.md
+- blocks.md
+- capability_registration.md
+- command_arguments.md
+- configs.md
+- consume_effects.md
+- crafting_recipes.md
+- crash_sections.md
+- custom_stats.md
+- damage_types.md
+- datapack_registries.md
+- default_capabilities.md
+- dimensions.md
+- effects.md
+- enchanting_table_offsets.md
+- entities.md
+- entity_attributes.md
+- entity_selectors.md
+- entity_types.md
+- features.md
+- fluids.md
+- game_rules.md
+- items.md
+- key_mappings.md
+- loot_modifiers.md
+- loot_types.md
+- menus.md
+- mod_events.md
+- owned_namespaces.md
+- particles.md
+- payloads.md
+- recipe_books.md
+- recipe_serializers.md
+- registration_access.md
+- registration_refusal.md
+- settings.md
+- shared.md
+- spawn_placements.md
+- structures.md
+- tags.md
+- tickets.md
+
+Complementos (lacunas escritas à mão a partir do código do jogo; não são regerados):
+- key_mappings-complemento.md
+- payloads-complemento.md
+- settings-complemento.md

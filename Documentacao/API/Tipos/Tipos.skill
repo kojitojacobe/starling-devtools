@@ -1,0 +1,34 @@
+---
+name: starling-tipos
+description: Tipos centrais e do cliente (`HandRender`, `HandDrawContext`, `Hand`…): `Text`, `Command`/`CommandSource`/`CommandInvocation`, `ItemStack`, tipos de entidade e de mundo, `Flow`, `HostSide`. Starling preview-2026.12.05 (game 26.3, api 0.2). Use ao escrever ou revisar código Rust de mod nativo do Starling.
+---
+
+# Tipos
+
+Tipos centrais e do cliente (`HandRender`, `HandDrawContext`, `Hand`…): `Text`, `Command`/`CommandSource`/`CommandInvocation`, `ItemStack`, tipos de entidade e de mundo, `Flow`, `HostSide`.
+
+Como usar: Use para saber construtores e campos (`Text::literal`, `Command::op(..).executes(..)`).
+Cada entrada traz o comentário oficial do código do jogo e a assinatura exata (sem corpo).
+
+Regras:
+- NUNCA invente nome de hook, método, campo ou tipo. Procure nestes arquivos, nos `*-complemento.md` (lacunas já achadas) e em `nomes-exportados.md`/`indice-api.json`. Se ainda faltar, procure no código do Starling (`crates/sunrise-mod-vocab/src/`), confira que não é `#[doc(hidden)]` e registre a lacuna em `Documentacao/Lacunas/README.md`.
+- Importe só de `mod_api` (`use mod_api::{...}`); em função genérica (`H: ResourcesHost`) use `use mod_api::prelude::*;`.
+- Leia a linha `Side:` do comentário: `server` exige `&mut dyn ServerHost`; `client`, `ClientHost`; `both`, os dois.
+- `None`/`false` costuma significar handle velho (objeto sumiu), lado errado ou valor recusado: trate sempre.
+- Antes de entregar: `python3 -I DevTools/Tools/compilar.py <mod>` (checagem rápida; `--cargo` compila de verdade) e o checklist de `Documentacao/Erros/README.md`.
+
+Arquivos (9, 226 KiB):
+- client-types.md
+- command-types.md
+- entity-types.md
+- first_person.md
+- game.md
+- item-types.md
+- item_stack.md
+- text-mod.md
+- world-types.md
+
+Complementos (lacunas escritas à mão a partir do código do jogo; não são regerados):
+- block-states-complemento.md
+- block-click-complemento.md
+- prepared-drops-complemento.md

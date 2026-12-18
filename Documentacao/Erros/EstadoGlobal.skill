@@ -1,0 +1,94 @@
+---
+name: starling-estado-global
+description: Evita o erro de estado global que sobra entre mundos em mods nativos do Starling (Rust). Use ao escrever, portar, migrar ou revisar qualquer mod que tenha `static` com Mutex/RwLock/Atomic/OnceLock de dados, save próprio em arquivo, fila de tarefas, registro de entidades por id ou flag de "já carreguei".
+---
+
+# Estado global entre mundos
+
+## O erro
+
+Um `static` em Rust é do **processo**, não do mundo. No Starling (sobretudo no celular), sair de
+um mundo e entrar em outro **não reinicia o processo**: todo `static` continua com os dados do
+mundo anterior. O compilador não reclama e o primeiro mundo funciona, então o erro só aparece
+quando alguém troca de mundo.
+
+Já aconteceu duas vezes:
+- **Nightmare.JAR:** mapa por id de entidade sobrando. Como o jogo reaproveita ids,
+  `/nightmare clear` podia apagar uma vaca com o mesmo id.
+- **Knock Knock (PlayMate) 0.2.0:** nenhum `static` era zerado (jogo, noites sem dormir, fila da
+  IA, registro de entidades, HUD, hitboxes). Além disso, o save do mundo era lido uma vez só,
+  com `static LOADED: AtomicBool` e `if !LOADED.swap(true) { ler state.txt }`. No 2º mundo o
+  flag já estava `true`: o save dele nunca era lido, o esconde-esconde do mundo anterior
+  continuava, e na gravação seguinte o estado do 1º mundo **sobrescrevia o save do 2º**.
+
+## Regra
+
+Todo `static` com dado de mundo tem um caminho de limpeza:
+
+1. **`server_stopping`**: grave o save próprio aqui. O mundo ainda está carregado e
+   `host.world_dir()` ainda responde. Não confie só na gravação periódica (a cada N ticks), que
+   perde os últimos segundos.
+2. **`server_stopped`**: zere tudo (`*g = None`, `vec.clear()`, flags de carga de volta a `false`).
+   Cada módulo com estado expõe um `pub fn reset()`, e o hook chama todos.
+3. **`entity_leave_level`**: tire a entidade dos mapas por id. Na 12.05 esse hook recebe
+   `HostSide<'_>` e roda **nos dois lados**: filtre `HostSide::Server(_)` se o mapa for do servidor.
+4. **Id guardado é só pista**: antes de agir sobre ele, confira que ainda é do tipo esperado
+   (`e.kind(host).and_then(|k| k.id(host))`).
+5. **Flag de "carregar uma vez"** (`LOADED`, `INIT`, `DONE`) é estado de mundo: volta a `false`
+   no `server_stopped`.
+6. **Cliente:** caches do cliente (HUD, animação por entidade) são podados quando a entidade some
+   e zerados na saída do mundo.
+
+O que é de verdade do processo fica como está, mas marcado com
+`// devtools: processo` na linha (ou até 2 linhas acima). Exemplos: semente de RNG, contadores
+de diagnóstico do render, chaves de setting/payload em `OnceLock` preenchidas no `register`.
+
+## Modelo
+
+```rust
+// game.rs
+static GAME: Mutex<Option<Game>> = Mutex::new(None);
+static LOADED: AtomicBool = AtomicBool::new(false);
+
+pub fn server_stopping(host: &mut dyn ServerHost) {
+    if LOADED.load(Ordering::Relaxed) {           // nunca carregou = não sobrescreve o save
+        if let Some(dir) = host.world_dir() { write_save(&dir); }
+    }
+}
+
+pub fn reset() {
+    if let Ok(mut g) = GAME.lock() { *g = None; }
+    LOADED.store(false, Ordering::Relaxed);
+}
+
+// lib.rs (dentro do impl Hooks)
+fn server_stopping(&self, host: &mut dyn ServerHost, _: &mut ServerStoppingEvent) {
+    game::server_stopping(host);
+}
+
+fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {
+    game::reset();
+    ai::reset();
+    entities::reset();
+    hud::reset_server();
+}
+
+fn entity_leave_level(&self, host: HostSide<'_>, event: &mut EntityLeaveLevelEvent<'_>) {
+    if !matches!(host, HostSide::Server(_)) { return; }
+    entities::forget(event.entity);
+}
+```
+
+Cuidado com o Mutex (ver `04-concorrencia.md`): o `reset()` não pode ser chamado de dentro de um
+`with(|g| ...)` que já trava o mesmo `static`.
+
+## Como conferir
+
+- `python3 -I DevTools/Tools/compilar.py <mod>` avisa:
+  - **G001**: há `static` com Mutex/RwLock/Atomic/Cell e o mod não tem `server_stopped`;
+  - **G002**: há `server_stopped`, mas o arquivo do `static` não tem função `reset*`/`clear*`.
+  Para cada aviso, zere o static ou marque `// devtools: processo` se não for dado de mundo.
+- No teste: jogue num mundo, saia, **entre em outro mundo** e confira que nada veio junto
+  (mobs, contadores, HUD, timers) e que o save do 2º mundo foi lido.
+
+Detalhes e histórico: `Documentacao/Erros/06-estado-global.md`.

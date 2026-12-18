@@ -1,0 +1,6 @@
+[particle]
+textures = ["assets/textures/particle/sangue.png"]
+lifetime = 30
+gravity = 1.0
+size = [0.08, 0.04]
+alpha = [1.0, 0.3]

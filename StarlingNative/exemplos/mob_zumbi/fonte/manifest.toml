@@ -1,0 +1,7 @@
+format_version = 1
+id = "mob_teste"
+name = "Mob Teste"
+version = "0.1.0"
+description = "Addon de teste do StarlingNative"
+author = "StarlingNative DevTools"
+uses_geckolib = true

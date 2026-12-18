@@ -1,0 +1,4 @@
+name = "Counter Block"
+template = "minecraft:stone"
+texture = "assets/textures/block/contador.png"
+hardness = 1.0

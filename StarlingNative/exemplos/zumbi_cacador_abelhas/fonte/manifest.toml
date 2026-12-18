@@ -1,0 +1,7 @@
+format_version = 1
+id = "zumbi_cacador_abelhas"
+name = "Zumbi Caçador de Abelhas"
+version = "0.2.0"
+description = "Um zumbi que ignora jogadores e caça abelhas."
+author = "Kojito"
+uses_geckolib = false

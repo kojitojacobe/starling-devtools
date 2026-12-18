@@ -1,0 +1,70 @@
+---
+name: starling-handles
+description: Métodos dos objetos do jogo: `EntityRef`, `LivingRef`, `MobRef`, `PlayerRef`, `LevelRef`, `ItemEntityRef`... Starling preview-2026.12.05 (game 26.3, api 0.2). Use ao escrever ou revisar código Rust de mod nativo do Starling.
+---
+
+# Handles
+
+Métodos dos objetos do jogo: `EntityRef`, `LivingRef`, `MobRef`, `PlayerRef`, `LevelRef`, `ItemEntityRef`...
+
+Como usar: Um arquivo por tipo (os grandes vêm em partes -1, -2). Para achar: `grep -rn '### `set_velocity`' Handles/`.
+Cada entrada traz o comentário oficial do código do jogo e a assinatura exata (sem corpo).
+
+Regras:
+- NUNCA invente nome de hook, método, campo ou tipo. Procure nestes arquivos, nos `*-complemento.md` (lacunas já achadas) e em `nomes-exportados.md`/`indice-api.json`. Se ainda faltar, procure no código do Starling (`crates/sunrise-mod-vocab/src/`), confira que não é `#[doc(hidden)]` e registre a lacuna em `Documentacao/Lacunas/README.md`.
+- Importe só de `mod_api` (`use mod_api::{...}`).
+- Leia a linha `Side:` do comentário: `server` exige `&mut dyn ServerHost`; `client`, `ClientHost`; `both`, os dois.
+- `None`/`false` costuma significar handle velho (objeto sumiu), lado errado ou valor recusado: trate sempre.
+- Antes de entregar: `python3 -I DevTools/Tools/compilar.py <mod>` (checagem rápida; `--cargo` compila de verdade) e o checklist de `Documentacao/Erros/README.md`.
+
+Arquivos (50, 564 KiB):
+- AudioStreamRef.md
+- BlockEntityRef.md
+- BlockEntityTypeKey.md
+- BlockKey.md
+- BossBarRef.md
+- ChunkRef.md
+- ChunkRequestRef.md
+- DimensionKey.md
+- DisplayRef.md
+- DragonRef.md
+- EffectKey.md
+- EnchantmentKey.md
+- EntityRef-1.md
+- EntityRef-2.md
+- EntityTypeKey.md
+- ExperienceOrbRef.md
+- FishingHookRef.md
+- FluidKey.md
+- InstanceGroupRef.md
+- ItemEntityRef.md
+- ItemKey.md
+- LevelRef-1.md
+- LevelRef-2.md
+- LivingRef.md
+- MenuKey.md
+- MenuRef.md
+- MerchantRef.md
+- MeshRef.md
+- MicRef.md
+- MinecartRef.md
+- MobRef.md
+- ModKeyMappingRef.md
+- ObjectiveRef.md
+- PlacementModifierRef.md
+- PlayerRef-1.md
+- PlayerRef-2.md
+- PoolElementRef.md
+- PreparedItemRef.md
+- ProjectileRef.md
+- RaidRef.md
+- RenderTargetRef.md
+- SoundRef.md
+- StorageBufferRef.md
+- StructureProcessorRef.md
+- TeamRef.md
+- UniformBufferRef.md
+- VanillaKeyMappingRef.md
+- VisualTextCharacterRef.md
+- WaterTicket.md
+- WorldClockRef.md

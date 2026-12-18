@@ -1,0 +1,17 @@
+[entity]
+id = "new_mob"
+name = "Mob Teste"
+base = "minecraft:zombie"
+
+[attributes]
+"minecraft:max_health" = 20.0
+"minecraft:movement_speed" = 0.25
+
+[visual]
+texture = "assets/textures/entity/new_mob.png"
+model = "assets/geo/entity/new_mob.geo.json"
+animation = "assets/animations/entity/new_mob.animation.json"
+
+[animations]
+idle = "animation.new_mob.idle"
+walk = "animation.new_mob.walk"

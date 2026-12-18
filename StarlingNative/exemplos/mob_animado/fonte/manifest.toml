@@ -1,0 +1,7 @@
+format_version = 1
+id = "mob_animado"
+name = "Mob Animado"
+version = "0.1.0"
+description = "Exemplo dos controles de animação: estados, modos, velocidade, gatilhos tocados por script e opções de render."
+author = "StarlingNative DevTools"
+uses_geckolib = true

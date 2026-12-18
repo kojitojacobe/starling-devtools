@@ -1,0 +1,23 @@
+mob = "bicho"
+controller = "locomotion"
+transition_ticks = 4
+speed = 1.0
+easing = "easeInOutSine"
+run_threshold = 0.5
+
+[when]
+idle = "idle"
+moving = "walk"
+running = "run"
+in_water = "swim"
+dead = { animation = "death", mode = "hold" }
+
+[triggers]
+rugido = "roar"                                  # toca uma vez
+golpe = "attack"
+furioso = { animation = "angry", mode = "loop" } # repete até stop_animation
+
+[render]
+head_bone = "cabeca"
+death_rotation = 0        # a animação de morte já tomba o corpo
+keyframe_sounds = true    # o rugido tem um som no keyframe

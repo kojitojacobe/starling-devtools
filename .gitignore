@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Rust (builds de teste)
+target/
+
+# Logs do compilador StarlingNative
+StarlingNative/logs/
+*.log
+
+# Ferramentas de mods Java (descompilador): ficam só na máquina local
+java/
