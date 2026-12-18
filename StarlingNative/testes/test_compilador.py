@@ -35,6 +35,7 @@ EXEMPLOS = [
     "exemplos/opcoes/opcoes.star",
     "exemplos/dados_salvos/dados_salvos.star",
     "exemplos/lua_unbreakable/lua_unbreakable.star",
+    "exemplos/eventos_novos/eventos_novos.star",
 ]
 
 # (script, trecho esperado na mensagem de erro)
@@ -615,6 +616,26 @@ class RecursosDoBoiled(unittest.TestCase):
                       "function run(jogador)\n  jogador:set_weather(\"snow\")\nend\n"}, tmp)
         self.assertTrue(any("thunder" in d.message for d in ctx.exception.diagnostics))
 
+    def test_gatilhos_da_110(self):
+        from core.func import PLAYER_TRIGGERS
+        from core.native.librs import PLAYER_HOOKS
+        self.assertEqual(set(PLAYER_TRIGGERS), set(PLAYER_HOOKS))
+        novos = ("stop_digging", "creative_item", "grindstone", "advancement_step", "swing", "beacon",
+                 "item_cooldown", "lectern_page", "loom", "map", "open_sign", "pick_block", "recipe_book",
+                 "spectate", "stonecutter", "lectern_take", "end_gateway", "age_lock", "level_down", "siege")
+        self.assertEqual(len(novos), 20)
+        f = '[func]\nscript = "scripts/func/x.lua"\n' + "".join(f'[[trigger]]\ntype = "{t}"\n' for t in novos)
+        lua = "function run(jogador)\n  jogador:tell(\"oi\")\nend\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            lib = compilar({"behavior/func/x.toml": f, "behavior/scripts/func/x.lua": lua}, tmp)["src/lib.rs"].decode()
+        for t in novos:
+            self.assertEqual(lib.count(f"fn {PLAYER_HOOKS[t][0]}(&self, host"), 1, t)
+        # condições: só o critério ganho e só quando perde níveis
+        self.assertIn("if !matches!(event.progress_type, mod_api::ProgressType::Grant) {\n            return;", lib)
+        self.assertIn("if event.levels >= 0 {\n            return Flow::Continue;", lib)
+        # quem devolve Flow só observa
+        self.assertIn("fn village_siege(&self, host: &mut dyn ServerHost, event: &mut VillageSiegeEvent<'_>) -> Flow", lib)
+
     def test_sons_sem_sounds_json(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = compilar({"assets/sounds/tbo/grito.ogg": b"OggS"}, tmp)
@@ -1000,15 +1021,77 @@ class Documentacao(unittest.TestCase):
 
     def test_links_entre_paginas(self):
         import re
-        paginas = [RAIZ / "README.md", *sorted((RAIZ / "docs").rglob("*.md"))]
+        paginas = [RAIZ / "README.md", RAIZ / "README.pt-BR.md", *sorted((RAIZ / "docs").rglob("*.md"))]
         for pagina in paginas:
             texto = pagina.read_text(encoding="utf-8")
             for alvo in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", texto):
                 if alvo.startswith(("http://", "https://")):
                     continue
                 with self.subTest(f"{pagina.relative_to(RAIZ)} -> {alvo}"):
-                    self.assertTrue((pagina.parent / alvo).exists())
+                    from urllib.parse import unquote
+                    self.assertTrue((pagina.parent / unquote(alvo)).exists())
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EventosNovos110(unittest.TestCase):
+    """Os 21 eventos da 1.1.0: cada um gera o seu hook, uma vez só."""
+    MOB = '[entity]\nid = "m"\nbase = "minecraft:wolf"\n'
+    ITEM = 'name = "I"\ntemplate = "minecraft:bow"\n'
+    MOB_LUA = ("function on_mount(mob, v, s)\n  return true\nend\n"
+               "function on_ridden(mob, p, s)\n  return true\nend\n"
+               "function on_tame(mob, j)\n  return false\nend\n"
+               "function on_breed(mob, p, f)\nend\n"
+               "function on_projectile(mob, p, t)\n  return t ~= \"minecraft:arrow\"\nend\n"
+               "function on_equip(mob, e, i)\nend\n"
+               "function on_xp_drop(mob, n)\n  return n * 2\nend\n"
+               "function on_teleport(mob, de, para)\nend\n"
+               "function on_knockback(mob, f)\n  return f / 2\nend\n"
+               "function on_totem(mob)\n  return true\nend\n"
+               "function on_drown(mob, d)\n  return 0\nend\n")
+    ITEM_LUA = ("function on_use_start(j)\n  return true\nend\n"
+                "function on_using(j, n)\nend\n"
+                "function on_release(j, n)\n  return true\nend\n"
+                "function on_toss(j)\n  return false\nend\n"
+                "function on_pickup(j, n)\nend\n"
+                "function on_craft(j, n)\nend\n"
+                "function on_smelt(j, n)\nend\n"
+                "function on_broken(j)\nend\n"
+                "function on_select(j, n)\nend\n"
+                "function on_critical(j, t, m)\n  return m * 2\nend\n")
+    HOOKS = ("entity_mount", "animal_tame", "entity_breed", "projectile_impact", "living_equipment_change",
+             "living_experience_drop", "entity_teleport", "living_knockback", "living_use_totem", "living_drown",
+             "living_entity_use_item_start", "living_entity_use_item_tick", "living_entity_use_item_stop",
+             "item_toss", "item_picked_up_post", "item_crafted", "item_smelted", "player_destroy_item",
+             "player_switch_hotbar_slot_post", "critical_hit")
+
+    def compilar_tudo(self, extra=None):
+        arquivos = {"behavior/mobs/m.toml": self.MOB, "behavior/scripts/m.lua": self.MOB_LUA,
+                    "behavior/items/i.toml": self.ITEM, "behavior/scripts/items/i.lua": self.ITEM_LUA}
+        arquivos.update(extra or {})
+        with tempfile.TemporaryDirectory() as tmp:
+            return compilar(arquivos, tmp)
+
+    def test_cada_evento_gera_o_hook(self):
+        lib = self.compilar_tudo()["src/lib.rs"].decode()
+        for hook in self.HOOKS:
+            self.assertEqual(lib.count(f"fn {hook}("), 1, hook)
+
+    def test_divide_o_hook_com_os_gatilhos_das_funcoes(self):
+        func = ('[func]\nscript = "scripts/func/f.lua"\n'
+                + "".join(f'[[trigger]]\ntype = "{t}"\n' for t in ("toss", "craft", "hotbar", "pickup_item")))
+        lib = self.compilar_tudo({"behavior/func/f.toml": func,
+                                  "behavior/scripts/func/f.lua": "function run(j)\nend\n"})["src/lib.rs"].decode()
+        for hook in ("item_toss", "item_crafted", "player_switch_hotbar_slot_post", "item_picked_up_post"):
+            self.assertEqual(lib.count(f"fn {hook}("), 1, hook)
+        toss = lib[lib.index("fn item_toss("):]
+        toss = toss[:toss.index("\n    }\n")]
+        self.assertIn("item_i::on_toss(", toss)
+        self.assertIn("func_f::run(", toss)
+
+    def test_retorno_errado_e_recusado(self):
+        lua = "function on_xp_drop(mob, n)\n  return \"muito\"\nend\n"
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError):
+            compilar({"behavior/mobs/m.toml": self.MOB, "behavior/scripts/m.lua": lua}, tmp)

@@ -1,0 +1,44 @@
+# Os 20 gatilhos do jogador da 1.1.0: cada um avisa na barra de ação.
+[func]
+script = "scripts/func/gatilhos.lua"
+
+[[trigger]]
+type = "stop_digging"
+[[trigger]]
+type = "creative_item"
+[[trigger]]
+type = "grindstone"
+[[trigger]]
+type = "advancement_step"
+[[trigger]]
+type = "swing"
+[[trigger]]
+type = "beacon"
+[[trigger]]
+type = "item_cooldown"
+[[trigger]]
+type = "lectern_page"
+[[trigger]]
+type = "loom"
+[[trigger]]
+type = "map"
+[[trigger]]
+type = "open_sign"
+[[trigger]]
+type = "pick_block"
+[[trigger]]
+type = "recipe_book"
+[[trigger]]
+type = "spectate"
+[[trigger]]
+type = "stonecutter"
+[[trigger]]
+type = "lectern_take"
+[[trigger]]
+type = "end_gateway"
+[[trigger]]
+type = "age_lock"
+[[trigger]]
+type = "level_down"
+[[trigger]]
+type = "siege"

@@ -15,6 +15,9 @@ python3 -m unittest discover -s testes                # testes do compilador
 python3 docs/gerar_referencia.py                      # regera docs/04-referencia/ depois de mudar o core
 ```
 
+Para ver as texturas, os itens e as partículas de um `.star` sem compilar, abra o
+[`Native View/index.html`](Native%20View/README.pt-BR.md) no navegador (experimental).
+
 **Documentação: [docs/README.md](docs/README.md)**
 
 | Pasta | O que tem |

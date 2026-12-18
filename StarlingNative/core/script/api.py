@@ -56,6 +56,39 @@ EVENTS = {
                      "quando o mob cai no chão (distância da queda); devolva a nova distância (0 = sem dano)", names=("mob", "distancia")),
     "on_target": Event((SELF, ID), False, BOOL,
                        "quando o mob escolhe um alvo novo; devolva false para recusar", names=("mob", "alvo")),
+    # 1.1.0: eventos novos de mob
+    "on_mount": Event((SELF, ENT, BOOL), True, BOOL,
+                      "o mob sobe (montando = true) ou desce (false) de um veículo ou montaria; devolva false para "
+                      "impedir", names=("mob", "veiculo", "montando")),
+    "on_ridden": Event((SELF, ENT, BOOL), True, BOOL,
+                       "alguém sobe (montando = true) ou desce (false) do mob; devolva false para impedir",
+                       names=("mob", "passageiro", "montando")),
+    "on_tame": Event((SELF, ENT), True, BOOL,
+                     "um jogador acertou a tentativa de domar o mob; devolva false para ela falhar",
+                     names=("mob", "jogador")),
+    "on_breed": Event((SELF, ENT, ENT), True, None,
+                      "o mob cruzou com outro (parceiro, filhote; o filhote pode ser nil)",
+                      names=("mob", "parceiro", "filhote")),
+    "on_projectile": Event((SELF, ENT, STR), True, BOOL,
+                           "um projétil vai acertar o mob (o projétil, o tipo dele); devolva false para ele "
+                           "atravessar sem efeito", names=("mob", "projetil", "tipo")),
+    "on_equip": Event((SELF, STR, STR), True, None,
+                      "um encaixe do equipamento do mob mudou (encaixe: main, off, head, chest, legs, feet, body "
+                      "ou saddle; o item novo, minecraft:air se ficou vazio)", names=("mob", "encaixe", "item")),
+    "on_xp_drop": Event((SELF, NUM), True, NUM,
+                        "o mob morreu e vai soltar experiência; devolva a nova quantidade (0 = nenhuma)",
+                        names=("mob", "quantidade")),
+    "on_teleport": Event((SELF, VEC, VEC), True, None,
+                         "o mob foi teleportado (de onde, para onde)", names=("mob", "de", "para")),
+    "on_knockback": Event((SELF, NUM), False, NUM,
+                          "o mob vai ser empurrado por um golpe (força); devolva a nova força (0 = sem empurrão)",
+                          names=("mob", "forca")),
+    "on_totem": Event((SELF,), False, BOOL,
+                      "um Totem da Imortalidade vai salvar o mob; devolva false para o totem não agir",
+                      names=("mob",)),
+    "on_drown": Event((SELF, NUM), False, NUM,
+                      "o mob vai tomar dano por afogamento (dano); devolva o novo dano (0 = não se afoga neste tick)",
+                      names=("mob", "dano")),
 }
 
 # Scripts de item (`behavior/scripts/items/<item>.lua`): o 1º parâmetro é o jogador que usa o item.
@@ -68,6 +101,29 @@ ITEM_EVENTS = {
                       "o jogador quebra um bloco com o item (centro do bloco, id); devolva false para impedir", names=("jogador", "ponto", "bloco")),
     "on_hold": Event((SELF,), True, None, "a cada tick com o item na mão principal", names=("jogador",)),
     "on_consume": Event((SELF,), True, None, "terminou de usar o item (comer, beber)", names=("jogador",)),
+    # 1.1.0: eventos novos de item
+    "on_use_start": Event((SELF,), True, BOOL,
+                          "começou a usar o item segurando o botão (comer, beber, puxar o arco, escudo); devolva "
+                          "false para impedir", names=("jogador",)),
+    "on_using": Event((SELF, NUM), True, None,
+                      "a cada tick enquanto segura o uso (ticks que faltam para terminar)", names=("jogador", "faltam")),
+    "on_release": Event((SELF, NUM), True, BOOL,
+                        "soltou o uso antes do fim, como ao atirar com o arco (ticks que faltavam); devolva false "
+                        "para o item não agir (o arco não atira)", names=("jogador", "faltavam")),
+    "on_toss": Event((SELF,), True, BOOL, "jogou o item no chão (tecla Q); devolva false para impedir",
+                     names=("jogador",)),
+    "on_pickup": Event((SELF, NUM), True, None, "pegou o item do chão (quantidade)", names=("jogador", "quantidade")),
+    "on_craft": Event((SELF, NUM), True, None, "fabricou o item numa bancada (quantidade)",
+                      names=("jogador", "quantidade")),
+    "on_smelt": Event((SELF, NUM), True, None, "tirou o item pronto de uma fornalha (quantidade)",
+                      names=("jogador", "quantidade")),
+    "on_broken": Event((SELF,), True, None, "o item quebrou de tanto uso (ferramenta, arma, armadura)",
+                       names=("jogador",)),
+    "on_select": Event((SELF, NUM), True, None, "passou a segurar o item ao trocar de espaço na barra (espaço, 1 a 9)",
+                       names=("jogador", "espaco")),
+    "on_critical": Event((SELF, STR, NUM), True, NUM,
+                         "acertou um golpe crítico com o item (tipo do alvo, multiplicador do dano, 1.5 no normal); "
+                         "devolva o novo multiplicador", names=("jogador", "tipo", "multiplicador")),
     "on_screenshot": Event((SELF,), True, None,
                            "F2 com o item na mão principal: a captura não vira PNG; dentro deste evento "
                            ":take_photo() e :take_photo_into() usam a imagem da tela em vez dos raios",

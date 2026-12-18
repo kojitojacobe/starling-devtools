@@ -33,4 +33,5 @@ and must keep the credits of the original authors.
 | --- | --- |
 | `crates/` | PolyForm Shield 1.0.0 with the Sunrise Additional Terms (`crates/starling-12.05/LICENSE`). Required Notice: Copyright The Sunrise contributors (https://github.com/sunrise-org/sunrise) |
 | `Documentacao/Basicas/Docs-oficiais/` | Copied from the Starling/Sunrise docs, same license as `crates/` |
+| `StarlingNative/Native View/vendor/` | MIT (`vendor/LICENSE-three.txt`): three.js r147 by the three.js authors, copied unchanged |
 | `lib/RustGeckoLib/` | MIT (`lib/RustGeckoLib/LICENSE`, `lib/RustGeckoLib/NOTICE.md`); adaptation of GeckoLib by Gecko and the GeckoLib team |

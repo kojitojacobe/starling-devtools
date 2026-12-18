@@ -10,5 +10,5 @@ compilador aceita.
 | [metodos-leitura.md](metodos-leitura.md) | métodos que leem o mundo | 101 |
 | [metodos-acao.md](metodos-acao.md) | métodos que mudam o mundo | 120 |
 | [globais.md](globais.md) | funções globais, `vec`, `cooldown`/`age`, `config()` | 13 entradas |
-| [eventos.md](eventos.md) | eventos de mob, item, bloco, efeito e função | 26 |
-| [gatilhos.md](gatilhos.md) | gatilhos de `behavior/func/` | 55 |
+| [eventos.md](eventos.md) | eventos de mob, item, bloco, efeito e função | 47 |
+| [gatilhos.md](gatilhos.md) | gatilhos de `behavior/func/` | 75 |

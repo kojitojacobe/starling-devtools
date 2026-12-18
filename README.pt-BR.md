@@ -18,7 +18,7 @@ mods do Starling conseguem fazer, não um produto acabado para jogadores.
 
 | | |
 | --- | --- |
-| **Versão** | 1.0.0 ([changelog](CHANGELOG.md), em inglês) |
+| **Versão** | 1.1.0 ([changelog](CHANGELOG.md), em inglês) |
 | **Jogo** | Starling 0.9.2 (API da preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requisitos** | Python 3.11 ou mais novo (só a biblioteca padrão). Rust e cargo só para mods nativos |
 | **Licença** | GPL-3.0-only, com manutenção dos créditos e exceção para mods ([NOTICE.md](NOTICE.md)) |
@@ -69,6 +69,8 @@ de pesquisa e desenvolvimento.
 | RustGeckoLib | Usada em mods publicados; segue de perto o comportamento do GeckoLib |
 | Compilador StarlingNative | Experimental: compilador e testes completos, recursos principais testados no jogo; os métodos de script mais novos (dados salvos, mundo, inventário) por enquanto só foram conferidos por compilação |
 | Lua 5.4 Unbreakable | Experimental: modo de linguagem tipada novo, introduzido na 1.0.0 |
+| Native View | Experimental, introduzido na 1.1.0: mostra texturas, itens e partículas de um `.star` no navegador; uma prévia que pode ser diferente do jogo |
+| Eventos e gatilhos da 1.1.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 
 Na prática: construa com confiança, teste cada mod no jogo antes de publicar e relate o
 que se comportar diferente da documentação.
@@ -313,6 +315,14 @@ texturas grandes demais são recusados na compilação, cada um com uma sugestã
 Catorze starmods de exemplo completos estão em
 [`StarlingNative/exemplos/`](StarlingNative/exemplos/), de um item simples a mobs
 animados, poções, menu de opções e dados salvos.
+
+
+### Native View (experimental)
+
+[`StarlingNative/Native View/`](StarlingNative/Native%20View/README.pt-BR.md) é um
+visualizador que roda no navegador: abra o `index.html`, escolha um `.star` e veja as
+texturas, os itens e as partículas (com a física e a animação de quadros) sem compilar e
+sem abrir o jogo. Blocos e modelos de mob estão planejados.
 
 ---
 

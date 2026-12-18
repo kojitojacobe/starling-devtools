@@ -15,6 +15,9 @@ python3 -m unittest discover -s testes                # compiler tests
 python3 docs/gerar_referencia.py                      # regenerates docs/04-referencia/ after changing the core
 ```
 
+To see the textures, items and particles of a `.star` without building it, open
+[`Native View/index.html`](Native%20View/README.md) in a browser (experimental).
+
 What a starmod can do: new mobs (with GeckoLib models and animations), vanilla mob
 changes, items, blocks, recipes, spawn rules, effects and potions, particles, screen
 filters, damage types, screens, mod options, and Lua scripts for mobs, items, blocks,

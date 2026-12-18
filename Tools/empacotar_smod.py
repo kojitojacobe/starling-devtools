@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Empacota um native mod Sunrise (.smod = zip plano).
 
-Uso: python3 -I empacotar_smod.py <pasta_do_mod> [saida.smod]
+Uso: python3 -I empacotar_smod.py <pasta_do_mod> [saida.smod] [--max-textura N] [--incluir PASTA]...
 
 Regras (nova base, docs/modding/src/reference/manifest.md e
 how-to/native-mods/03-data-files.md#package-contents; leitor em
@@ -15,7 +15,17 @@ crates/sunrise-mod-package/src/manifest.rs:1100-1560):
   native/, rust/, sunrise-native.json, horizon-mixin.toml e horizon-mod.toml.
 - Confere o manifesto ([native] sunrise = 40 hex minúsculos, api = "0.2") e a
   dependência canônica do SDK no Cargo.toml; todo .json precisa parsear.
-- Texturas (.png) de no máximo 512x512 (regra do projeto; maiores são descartadas sem aviso).
+- assets/<ns>/ e data/<ns>/ só nos namespaces do mod (o id e os de `namespaces`); minecraft só em
+  data/minecraft/tags/ e assets/minecraft/atlases/; c e neoforge só em tags (a cerca de
+  how-to/content-mods.md, "Namespaces and limits").
+- Texturas (.png) de no máximo 512x512 (regra do projeto; maiores são descartadas sem aviso),
+  menos as de assets/<ns>/textures/particle/, que entram em qualquer tamanho.
+  `--max-textura N` sobe o limite para um mod cujos assets não podem ser mudados (texturas de
+  item vão para o atlas, que aceita até 32768 por lado; as de entidade continuam no limite).
+- `--incluir PASTA` (pode repetir) leva uma pasta da raiz como fonte: arquivos que o código lê
+  com `include_str!`/`include_bytes!` (o Starling aceita qualquer arquivo de fonte no pacote desde
+  25/11; builds anteriores recusam). Esses arquivos não são lidos pelo jogo, então o JSON deles
+  não precisa parsear (podem ter comentários, como os packs do TaCZ).
 """
 import json
 import re
@@ -25,6 +35,7 @@ import zipfile
 from pathlib import Path
 
 SKIP_DIRS = {".git", "target", ".sunrise"}
+EXTRA_DIRS: set = set()
 ROOT_FILES = {"sunrise-mod.toml", "icon.png", "Cargo.toml", "Cargo.lock", "build.rs"}
 DOC_PREFIXES = ("README", "LICENSE", "LICENCE", "COPYING", "NOTICE")
 EXEC_EXT = {"exe", "dll", "so", "dylib", "class", "jar", "com", "bat", "cmd", "ps1", "wasm"}
@@ -45,6 +56,8 @@ def wanted(rel: str) -> bool:
         return rel.startswith(DOC_PREFIXES)
     if parts[0] == "src":
         return rel.endswith((".rs", ".toml"))
+    if parts[0] in EXTRA_DIRS:
+        return True
     return parts[0] in ("assets", "data")
 
 
@@ -131,21 +144,64 @@ def check_entry(mod: Path, rel: str) -> None:
         if cab[:8] != b"\x89PNG\r\n\x1a\n" or cab[12:16] != b"IHDR":
             fail(f"{rel}: não é um PNG válido")
         w, h = int.from_bytes(cab[16:20], "big"), int.from_bytes(cab[20:24], "big")
-        if w > MAX_TEXTURA or h > MAX_TEXTURA:
+        # Texturas de partícula entram em qualquer tamanho (o atlas de partículas e o da interface
+        # aceitam; sunrise-client-render/src/hud/atlas_pack.rs).
+        particula = len(parts) >= 4 and parts[2] == "textures" and parts[3] == "particle"
+        if not particula and (w > MAX_TEXTURA or h > MAX_TEXTURA):
             fail(f"{rel}: textura {w}x{h}; o máximo é {MAX_TEXTURA}x{MAX_TEXTURA}")
-    if rel.endswith(".json"):
+    if rel.endswith(".json") and parts[0] in ("assets", "data"):
         try:
             json.loads(p.read_text(encoding="utf-8"))
         except (ValueError, UnicodeDecodeError) as e:
             fail(f"{rel}: JSON inválido ({e})")
 
 
+def check_namespaces(man: dict, chosen: list) -> None:
+    """A cerca de namespaces do Starling: o leitor recusa o pacote inteiro se um arquivo cair fora."""
+    own = {man.get("id")} | set(man.get("namespaces", []))
+    for rel in chosen:
+        parts = rel.split("/")
+        if parts[0] not in ("assets", "data") or len(parts) < 3:
+            continue
+        ns = parts[1]
+        if ns in own:
+            continue
+        if parts[0] == "data" and ns in ("minecraft", "c", "neoforge") and parts[2] == "tags":
+            continue
+        if parts[0] == "assets" and ns == "minecraft" and parts[2] == "atlases":
+            continue
+        if parts[0] == "data" and ns == "sunrise" and parts[2] == "tags":
+            continue
+        fail(f"{rel}: namespace '{ns}' não é do mod; declare em sunrise-mod.toml: namespaces = [\"{ns}\"]")
+
+
 def main() -> None:
-    if len(sys.argv) < 2:
+    global MAX_TEXTURA
+    args = sys.argv[1:]
+    if any(a in ("-h", "--help") for a in args):
+        print(__doc__)
+        return
+    if "--max-textura" in args:
+        k = args.index("--max-textura")
+        try:
+            MAX_TEXTURA = int(args[k + 1])
+        except (IndexError, ValueError):
+            sys.exit("--max-textura precisa de um número (ex.: --max-textura 1024)")
+        del args[k:k + 2]
+    while "--incluir" in args:
+        k = args.index("--incluir")
+        if k + 1 >= len(args):
+            sys.exit("--incluir precisa de uma pasta da raiz do mod (ex.: --incluir pack)")
+        nome = args[k + 1].strip("/")
+        if "/" in nome or nome in SKIP_DIRS or nome in ("src", "assets", "data", "native", "rust"):
+            sys.exit(f"--incluir {nome}: precisa ser uma pasta da raiz que não seja src, assets, data, native, rust nem {sorted(SKIP_DIRS)}")
+        EXTRA_DIRS.add(nome)
+        del args[k:k + 2]
+    if len(args) < 1:
         sys.exit(__doc__)
-    mod = Path(sys.argv[1]).resolve()
+    mod = Path(args[0]).resolve()
     man = check_manifest(mod)
-    out = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else mod.parent / f"{mod.name}.smod"
+    out = Path(args[1]).resolve() if len(args) > 1 else mod.parent / f"{mod.name}.smod"
     for bad in ("native", "rust", "sunrise-native.json", "horizon-mixin.toml"):
         if (mod / bad).exists():
             fail(f"{bad}: caminho de entrada antigo, recusado pelo leitor")
@@ -153,6 +209,7 @@ def main() -> None:
     chosen = [f for f in files if wanted(f)]
     for rel in chosen:
         check_entry(mod, rel)
+    check_namespaces(man, chosen)
     tmp = out.with_suffix(out.suffix + ".tmp")
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
         for rel in chosen:

@@ -211,6 +211,248 @@ def _more_events(scripts: list, methods: list, imports: set) -> None:
             "        if aceita == Some(false) {\n            return Flow::Cancel;\n        }\n        Flow::Continue\n    }")
 
 
+# Nome do encaixe de equipamento como o script vê (on_equip).
+_SLOT_NAMES = (
+    "            mod_api::EquipmentSlot::MainHand => \"main\",\n"
+    "            mod_api::EquipmentSlot::OffHand => \"off\",\n"
+    "            mod_api::EquipmentSlot::Head => \"head\",\n"
+    "            mod_api::EquipmentSlot::Chest => \"chest\",\n"
+    "            mod_api::EquipmentSlot::Legs => \"legs\",\n"
+    "            mod_api::EquipmentSlot::Feet => \"feet\",\n"
+    "            mod_api::EquipmentSlot::Body => \"body\",\n"
+    "            mod_api::EquipmentSlot::Saddle => \"saddle\",\n")
+
+
+def _mob_events_110(scripts: list, methods: list, imports: set) -> None:
+    """Eventos de mob da 1.1.0: on_mount, on_ridden, on_tame, on_breed, on_projectile, on_equip,
+    on_xp_drop, on_teleport, on_knockback, on_totem e on_drown."""
+    has = lambda ev: [s for s in scripts if ev in s.events]  # noqa: E731
+    if has("on_mount") or has("on_ridden"):
+        imports |= {"EntityMountEvent", "Flow"}
+        body = [f"        if event.kind == {s.module}::KIND\n"
+                "            && let Some(e) = host.entity(event.entity)\n"
+                f"            && {s.module}::mount(host, e, veiculo, event.mounting) == Some(false)\n"
+                "        {\n            return Flow::Cancel;\n        }" for s in has("on_mount")]
+        body += [f"        if event.vehicle_kind == {s.module}::KIND\n"
+                 "            && let Some(e) = veiculo\n"
+                 f"            && {s.module}::ridden(host, e, passageiro, event.mounting) == Some(false)\n"
+                 "        {\n            return Flow::Cancel;\n        }" for s in has("on_ridden")]
+        methods.append(
+            "    /// on_mount (o mob sobe ou desce) e on_ridden (sobem ou descem do mob).\n"
+            "    fn entity_mount(&self, host: &mut dyn ServerHost, event: &mut EntityMountEvent<'_>) -> Flow {\n"
+            "        let veiculo = host.entity(event.vehicle);\n"
+            "        let passageiro = host.entity(event.entity);\n"
+            "        let _ = (veiculo, passageiro);\n"
+            + "\n".join(body) + "\n        Flow::Continue\n    }")
+    if has("on_tame"):
+        imports |= {"AnimalTameEvent", "Flow"}
+        body = "\n".join(
+            f"        if event.kind == {s.module}::KIND && {s.module}::tame(host, e, jogador) == Some(false) {{\n"
+            "            return Flow::Cancel;\n        }" for s in has("on_tame"))
+        methods.append(
+            "    /// on_tame: a tentativa de domar deu certo (antes de o mob ficar domado).\n"
+            "    fn animal_tame(&self, host: &mut dyn ServerHost, event: &mut AnimalTameEvent<'_>) -> Flow {\n"
+            "        let Some(e) = host.entity(event.entity) else { return Flow::Continue };\n"
+            "        let jogador = host.entity(event.tamer_entity_id as u32);\n"
+            f"{body}\n        Flow::Continue\n    }}")
+    if has("on_breed"):
+        imports |= {"EntityBreedEvent"}
+        arms = "\n".join(f"            Some({i}) => {s.module}::breed(host, e, parceiro, filhote),"
+                         for i, s in enumerate(scripts) if "on_breed" in s.events)
+        methods.append(
+            "    /// on_breed: dois mobs cruzaram.\n"
+            "    fn entity_breed(&self, host: &mut dyn ServerHost, event: &mut EntityBreedEvent) {\n"
+            "        let Some(e) = host.entity(event.parent) else { return };\n"
+            "        let parceiro = host.entity(event.partner);\n"
+            "        let filhote = event.child.and_then(|id| host.entity(id));\n"
+            "        match sm_rt::kind_of(event.parent) {\n"
+            f"{arms}\n            _ => {{}}\n        }}\n    }}")
+    if has("on_projectile"):
+        imports |= {"ProjectileImpactEvent", "Flow"}
+        body = "\n".join(
+            f"        if event.entity_kind == {s.module}::KIND && {s.module}::projectile(host, e, projetil, event.kind) == Some(false) {{\n"
+            "            return Flow::Cancel;\n        }" for s in has("on_projectile"))
+        methods.append(
+            "    /// on_projectile: um projétil vai acertar o mob.\n"
+            "    fn projectile_impact(&self, host: &mut dyn ServerHost, event: &mut ProjectileImpactEvent<'_>) -> Flow {\n"
+            "        let Some(e) = event.entity.and_then(|id| host.entity(id)) else { return Flow::Continue };\n"
+            "        let projetil = host.entity(event.projectile);\n"
+            f"{body}\n        Flow::Continue\n    }}")
+    if has("on_equip"):
+        imports |= {"LivingEquipmentChangeEvent"}
+        arms = "\n".join(f"            Some({i}) => {s.module}::equip(host, e, encaixe, &item),"
+                         for i, s in enumerate(scripts) if "on_equip" in s.events)
+        methods.append(
+            "    /// on_equip: um encaixe do equipamento do mob mudou.\n"
+            "    fn living_equipment_change(&self, host: &mut dyn ServerHost, event: &mut LivingEquipmentChangeEvent<'_>) {\n"
+            "        let e = event.entity.entity();\n"
+            "        let Some(dono) = sm_rt::kind_of(e.id()) else { return };\n"
+            "        let item = event\n            .to\n            .as_ref()\n"
+            "            .and_then(|v| v.item().id(&*host).map(str::to_string))\n"
+            "            .unwrap_or_else(|| \"minecraft:air\".to_string());\n"
+            "        let encaixe = match event.slot {\n" + _SLOT_NAMES + "        };\n"
+            "        match Some(dono) {\n"
+            f"{arms}\n            _ => {{}}\n        }}\n    }}")
+    if has("on_xp_drop"):
+        imports |= {"LivingExperienceDropEvent", "Flow"}
+        body = "\n".join(
+            f"        if event.kind == {s.module}::KIND\n"
+            f"            && let Some(n) = {s.module}::xp_drop(host, e, f64::from(event.amount))\n"
+            "        {\n            event.amount = n.max(0.0).round() as i32;\n        }" for s in has("on_xp_drop"))
+        methods.append(
+            "    /// on_xp_drop: o mob morreu e vai soltar experiência.\n"
+            "    fn living_experience_drop(&self, host: &mut dyn ServerHost, event: &mut LivingExperienceDropEvent<'_>) -> Flow {\n"
+            "        let Some(e) = host.entity(event.entity) else { return Flow::Continue };\n"
+            f"{body}\n        Flow::Continue\n    }}")
+    if has("on_teleport"):
+        imports |= {"EntityTeleportEvent"}
+        arms = "\n".join(f"            Some({i}) => {s.module}::teleport(host, e, event.from, event.to),"
+                         for i, s in enumerate(scripts) if "on_teleport" in s.events)
+        methods.append(
+            "    /// on_teleport: o mob foi teleportado.\n"
+            "    fn entity_teleport(&self, host: &mut dyn ServerHost, event: &mut EntityTeleportEvent<'_>) {\n"
+            "        let Some(e) = host.entity(event.entity) else { return };\n"
+            "        match sm_rt::kind_of(event.entity) {\n"
+            f"{arms}\n            _ => {{}}\n        }}\n    }}")
+    if has("on_knockback"):
+        imports |= {"LivingKnockbackEvent", "LevelRandomHost", "Flow"}
+        body = "\n".join(
+            f"        if event.kind == {s.module}::KIND\n"
+            f"            && let Some(f) = {s.module}::knockback(event.entity as u32, f64::from(event.strength))\n"
+            "        {\n            if f <= 0.0 {\n                return Flow::Cancel;\n            }\n"
+            "            event.strength = f as f32;\n        }" for s in has("on_knockback"))
+        methods.append(
+            "    /// on_knockback: o mob vai ser empurrado por um golpe.\n"
+            "    fn living_knockback(&self, _: &mut dyn LevelRandomHost, event: &mut LivingKnockbackEvent<'_>) -> Flow {\n"
+            f"{body}\n        Flow::Continue\n    }}")
+    if has("on_totem"):
+        imports |= {"LivingUseTotemEvent", "HitHost", "Flow"}
+        body = "\n".join(
+            f"        if event.kind == {s.module}::KIND && {s.module}::totem(event.entity as u32) == Some(false) {{\n"
+            "            return Flow::Cancel;\n        }" for s in has("on_totem"))
+        methods.append(
+            "    /// on_totem: um totem vai salvar o mob.\n"
+            "    fn living_use_totem(&self, _: &mut dyn HitHost, event: &mut LivingUseTotemEvent<'_>) -> Flow {\n"
+            f"{body}\n        Flow::Continue\n    }}")
+    if has("on_drown"):
+        imports |= {"LivingDrownEvent", "LoopContext", "Flow"}
+        body = "\n".join(
+            f"        if event.kind == {s.module}::KIND\n"
+            f"            && let Some(d) = {s.module}::drown(event.entity, f64::from(event.damage_amount))\n"
+            "        {\n            if d <= 0.0 {\n                return Flow::Cancel;\n            }\n"
+            "            event.damage_amount = d as f32;\n        }" for s in has("on_drown"))
+        methods.append(
+            "    /// on_drown: o mob vai tomar dano por afogamento.\n"
+            "    fn living_drown(&self, _: &dyn LoopContext, event: &mut LivingDrownEvent<'_>) -> Flow {\n"
+            f"{body}\n        Flow::Continue\n    }}")
+
+
+# Itens da 1.1.0 que dividem o hook com gatilhos das funções: gatilho -> linhas do script.
+def _item_extra_110(items: list, player_extra: dict) -> None:
+    has = lambda ev: [s for s in items if ev in s.events]  # noqa: E731
+    for s in has("on_toss"):
+        player_extra.setdefault("toss", []).append(
+            "        if let Some(p) = host.player(event.player) {\n"
+            "            let id = event\n                .item\n"
+            "                .with_stack(&*host, |v| v.item().id(&*host).map(str::to_string))\n"
+            "                .flatten()\n                .unwrap_or_default();\n"
+            f"            if id == {s.module}::KIND && {s.module}::on_toss(host, p.entity()) == Some(false) {{\n"
+            "                return Flow::Cancel;\n            }\n        }")
+    for s in has("on_pickup"):
+        player_extra.setdefault("pickup_item", []).append(
+            f"        if sm_rt::stack_id(&*host, event.original) == {s.module}::KIND\n"
+            "            && let Some(p) = host.player(event.player)\n        {\n"
+            f"            {s.module}::on_pickup(host, p.entity(), f64::from(event.original.count()));\n        }}")
+    for s in has("on_craft"):
+        player_extra.setdefault("craft", []).append(
+            f"        if sm_rt::stack_id(&*host, event.stack) == {s.module}::KIND\n"
+            "            && let Some(p) = host.player(event.player)\n        {\n"
+            f"            {s.module}::on_craft(host, p.entity(), f64::from(event.stack.count()));\n        }}")
+    for s in has("on_select"):
+        player_extra.setdefault("hotbar", []).append(
+            "        if let Some(p) = host.player(event.player)\n"
+            f"            && sm_rt::held_item(&*host, Some(p.entity())) == {s.module}::KIND\n        {{\n"
+            f"            {s.module}::on_select(host, p.entity(), f64::from(event.new_slot + 1));\n        }}")
+
+
+def _item_events_110(items: list, methods: list, imports: set) -> None:
+    """Eventos de item da 1.1.0 com hook próprio: on_use_start, on_using, on_release, on_smelt,
+    on_broken e on_critical."""
+    has = lambda ev: [s for s in items if ev in s.events]  # noqa: E731
+    jogador = ("        let HostSide::Server(host) = host else { return Flow::Continue };\n"
+               "        let Some(e) = event.entity.and_then(|id| host.entity(id as u32)) else { return Flow::Continue };\n"
+               "        if host.living(e).and_then(|l| l.player(&*host)).is_none() {\n"
+               "            return Flow::Continue;\n        }\n"
+               "        let id = sm_rt::stack_id(&*host, event.stack);\n")
+    if has("on_use_start"):
+        imports |= {"HostSide", "Flow", "LivingEntityUseItemStartEvent"}
+        body = "\n".join(
+            f"        if id == {s.module}::KIND && {s.module}::on_use_start(host, e) == Some(false) {{\n"
+            "            return Flow::Cancel;\n        }" for s in has("on_use_start"))
+        methods.append(
+            "    /// on_use_start: o jogador começou a usar o item.\n"
+            "    fn living_entity_use_item_start(&self, host: HostSide<'_>, event: &mut LivingEntityUseItemStartEvent<'_>) -> Flow {\n"
+            + jogador + f"{body}\n        Flow::Continue\n    }}")
+    if has("on_using"):
+        imports |= {"HostSide", "Flow", "LivingEntityUseItemTickEvent"}
+        body = "\n".join(
+            f"        if id == {s.module}::KIND {{\n"
+            f"            {s.module}::on_using(host, e, f64::from(event.duration));\n        }}" for s in has("on_using"))
+        methods.append(
+            "    /// on_using: a cada tick de uso (só observa: cancelar aqui terminaria o uso, como comer).\n"
+            "    fn living_entity_use_item_tick(&self, host: HostSide<'_>, event: &mut LivingEntityUseItemTickEvent<'_>) -> Flow {\n"
+            + jogador + f"{body}\n        Flow::Continue\n    }}")
+    if has("on_release"):
+        imports |= {"HostSide", "Flow", "LivingEntityUseItemStopEvent"}
+        body = "\n".join(
+            f"        if id == {s.module}::KIND && {s.module}::on_release(host, e, f64::from(event.duration)) == Some(false) {{\n"
+            "            return Flow::Cancel;\n        }" for s in has("on_release"))
+        methods.append(
+            "    /// on_release: o jogador soltou o uso antes do fim (o arco atira aqui).\n"
+            "    fn living_entity_use_item_stop(&self, host: HostSide<'_>, event: &mut LivingEntityUseItemStopEvent<'_>) -> Flow {\n"
+            + jogador + f"{body}\n        Flow::Continue\n    }}")
+    if has("on_smelt"):
+        imports |= {"HostSide", "ItemSmeltedEvent"}
+        body = "\n".join(
+            f"        if id == {s.module}::KIND {{\n"
+            f"            {s.module}::on_smelt(host, e, quantos);\n        }}" for s in has("on_smelt"))
+        methods.append(
+            "    /// on_smelt: o jogador tirou o item pronto da fornalha.\n"
+            "    fn item_smelted(&self, host: HostSide<'_>, event: &mut ItemSmeltedEvent<'_>) {\n"
+            "        let HostSide::Server(host) = host else { return };\n"
+            "        let e = event.player.entity();\n"
+            "        let id = event.stack.item().id(&*host).unwrap_or(\"\").to_string();\n"
+            "        let quantos = f64::from(event.amount_removed);\n"
+            f"{body}\n    }}")
+    if has("on_broken"):
+        imports |= {"HostSide", "PlayerDestroyItemEvent"}
+        body = "\n".join(
+            f"        if id == {s.module}::KIND {{\n            {s.module}::on_broken(host, e);\n        }}"
+            for s in has("on_broken"))
+        methods.append(
+            "    /// on_broken: o item quebrou de tanto uso.\n"
+            "    fn player_destroy_item(&self, host: HostSide<'_>, event: &mut PlayerDestroyItemEvent<'_>) {\n"
+            "        let HostSide::Server(host) = host else { return };\n"
+            "        let Some(e) = host.entity(event.player_entity_id as u32) else { return };\n"
+            "        let id = sm_rt::stack_id(&*host, event.original);\n"
+            f"{body}\n    }}")
+    if has("on_critical"):
+        imports |= {"HostSide", "CriticalHitEvent"}
+        body = "\n".join(
+            f"        if id == {s.module}::KIND\n"
+            f"            && let Some(m) = {s.module}::on_critical(host, e, event.target_kind, f64::from(event.damage_multiplier))\n"
+            "        {\n            event.damage_multiplier = m.max(0.0) as f32;\n        }" for s in has("on_critical"))
+        methods.append(
+            "    /// on_critical: golpe crítico com o item na mão (só no servidor).\n"
+            "    fn critical_hit(&self, host: HostSide<'_>, event: &mut CriticalHitEvent<'_>) {\n"
+            "        let HostSide::Server(host) = host else { return };\n"
+            "        if !event.critical {\n            return;\n        }\n"
+            "        let Some(p) = host.players().acting_player() else { return };\n"
+            "        let e = p.entity();\n"
+            "        let id = sm_rt::held_item(&*host, Some(e));\n"
+            f"{body}\n    }}")
+
+
 COMMAND_HELPERS = """/// Argumentos dos comandos das funções.
 #[allow(dead_code)] // só os tipos que os comandos usam
 fn arg_txt(c: &CommandInvocation, nome: &str) -> String {
@@ -305,9 +547,32 @@ PLAYER_HOOKS = {
     "item_frame": ("player_item_frame_change", "PlayerItemFrameChangeEvent", ''),
     "flower_pot": ("player_flower_pot_manipulate", "PlayerFlowerPotManipulateEvent", ''),
     "bow_draw": ("arrow_nock", "ArrowNockEvent", ''),
+    # 1.1.0: só hooks cuja documentação vale para quem joga sozinho (os "A guest's ..." ficaram de fora)
+    "stop_digging": ("block_damage_abort", "BlockDamageAbortEvent", ''),
+    "creative_item": ("creative_slot", "CreativeSlotEvent", ''),
+    "grindstone": ("grindstone_take", "GrindstoneTakeEvent", ''),
+    "advancement_step": ("player_advancement_progress", "PlayerAdvancementProgressEvent",
+                         '        if !matches!(event.progress_type, mod_api::ProgressType::Grant) {{\n            return{ret};\n        }}\n'),
+    "swing": ("player_attack_cooldown_reset", "PlayerAttackCooldownResetEvent", ''),
+    "beacon": ("player_change_beacon_effect", "PlayerChangeBeaconEffectEvent", ''),
+    "item_cooldown": ("player_item_cooldown", "PlayerItemCooldownEvent", ''),
+    "lectern_page": ("player_lectern_page_change", "PlayerLecternPageChangeEvent", ''),
+    "loom": ("player_loom_pattern_select", "PlayerLoomPatternSelectEvent", ''),
+    "map": ("player_map_filled", "PlayerMapFilledEvent", ''),
+    "open_sign": ("player_open_sign", "PlayerOpenSignEvent", ''),
+    "pick_block": ("player_pick_item", "PlayerPickItemEvent", ''),
+    "recipe_book": ("player_recipe_book_click", "PlayerRecipeBookClickEvent", ''),
+    "spectate": ("player_start_spectating_entity", "PlayerStartSpectatingEntityEvent", ''),
+    "stonecutter": ("player_stonecutter_recipe_select", "PlayerStonecutterRecipeSelectEvent", ''),
+    "lectern_take": ("player_take_lectern_book", "PlayerTakeLecternBookEvent", ''),
+    "end_gateway": ("player_teleport_end_gateway", "PlayerTeleportEndGatewayEvent", ''),
+    "age_lock": ("player_toggle_entity_age_lock", "PlayerToggleEntityAgeLockEvent", ''),
+    "level_down": ("player_xp_level_change", "PlayerXpLevelChangeEvent",
+                   '        if event.levels >= 0 {{\n            return{ret};\n        }}\n'),
+    "siege": ("village_siege", "VillageSiegeEvent", ''),
 }
 # Hooks que devolvem Flow (o gatilho só observa: Flow::Continue) e os eventos sem `<'_>`.
-PLAYER_HOOKS_FLOW = {"item_toss", "server_chat", "player_bed_enter", "player_fish", "player_edit_book", "bucket_empty", "hanging_place", "sign_changed", "player_xp_change", "armor_stand_manipulate", "arrow_nock", "player_shear_entity", "player_game_mode_changed", "player_toggle_flight", "pickup_xp", "player_set_spawn", "player_swap_hands", "player_recipe_discovered"}
+PLAYER_HOOKS_FLOW = {"creative_slot", "grindstone_take", "player_item_cooldown", "player_pick_item", "player_teleport_end_gateway", "player_xp_level_change", "village_siege", "item_toss", "server_chat", "player_bed_enter", "player_fish", "player_edit_book", "bucket_empty", "hanging_place", "sign_changed", "player_xp_change", "armor_stand_manipulate", "arrow_nock", "player_shear_entity", "player_game_mode_changed", "player_toggle_flight", "pickup_xp", "player_set_spawn", "player_swap_hands", "player_recipe_discovered"}
 PLAYER_EVENTS_NO_LIFETIME = {"ItemTossEvent", "PlayerSwitchHotbarSlotPostEvent"}
 
 
@@ -457,11 +722,12 @@ def _items_and_funcs(parts: "NativeParts", methods: list, imports: set, register
         if flow:
             body += "        Flow::Continue\n"
         quem = " e ".join(filter(None, [f"gatilho {trig} das funções" if chosen else "",
-                                        "fotos" if extra else ""]))
+                                        "linhas extras (scripts de item, fotos)" if extra else ""]))
         lifetime = "" if event in PLAYER_EVENTS_NO_LIFETIME else "<'_>"
         methods.append(
             f"    /// {quem[0].upper() + quem[1:]}.\n"
-            f"    fn {hook}(&self, {'host' if chosen else '_'}: &mut dyn ServerHost, event: &mut {event}{lifetime})"
+            f"    fn {hook}(&self, {'host' if chosen or any('host' in line for line in extra) else '_'}: "
+            f"&mut dyn ServerHost, event: &mut {event}{lifetime})"
             f"{' -> Flow' if flow else ''} {{\n"
             + body + "    }")
     # --- comandos
@@ -831,6 +1097,8 @@ def lib_rs(parts: NativeParts) -> str:
         server_tick.append("        sm_foto::tick(host);")
         for trig in ("leave", "respawn", "dimension"):
             player_extra.setdefault(trig, []).append("        sm_foto::esquecer(event.player);")
+    _item_extra_110(parts.items, player_extra)
+    _item_events_110(parts.items, methods, imports)
     _items_and_funcs(parts, methods, imports, register_commands, server_tick, player_extra)
     _effects(parts, methods, imports, register_extra, server_tick, helpers)
     if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.uses_photo or (parts.uses_screen and all_scripts):
@@ -932,6 +1200,7 @@ def lib_rs(parts: NativeParts) -> str:
                 f"{arms}\n        Flow::Continue\n    }}"
             )
         _more_events(scripts, methods, imports)
+        _mob_events_110(scripts, methods, imports)
 
     if immune_lines and not immune_done:
         imports |= {"HitHost", "LivingIncomingDamageEvent", "Flow"}

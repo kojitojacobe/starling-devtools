@@ -11,3 +11,6 @@ StarlingNative/logs/
 
 # Ferramentas de mods Java (descompilador): ficam só na máquina local
 java/
+
+# notas internas de design (não publicadas)
+StarlingNative/planos/

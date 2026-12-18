@@ -16,7 +16,7 @@ mods can do, not a finished product for players.
 
 | | |
 | --- | --- |
-| **Version** | 1.0.0 ([changelog](CHANGELOG.md)) |
+| **Version** | 1.1.0 ([changelog](CHANGELOG.md)) |
 | **Game** | Starling 0.9.2 (API of preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requirements** | Python 3.11 or newer (standard library only). Rust and cargo only for native mods |
 | **License** | GPL-3.0-only, with author attribution and a mod exception ([NOTICE.md](NOTICE.md)) |
@@ -72,6 +72,8 @@ tools first.
 | RustGeckoLib | Used in released mods; follows GeckoLib behaviour closely |
 | StarlingNative compiler | Experimental: the compiler and its tests are complete, and the core features have been tested in the game, but the newest script methods (saved data, world, inventory) have only been verified by compilation so far |
 | Lua 5.4 Unbreakable | Experimental: a new typed language mode, introduced in 1.0.0 |
+| Native View | Experimental, introduced in 1.1.0: shows textures, items and particles of a `.star` in the browser; a preview that can differ from the game |
+| Events and triggers of 1.1.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 
 In practice: build with confidence, test every mod in the game before publishing it, and
 report anything that behaves differently from the documentation.
@@ -316,6 +318,13 @@ are all refused at build time, each with a suggestion.
 | `docs/03-scripts/` | The script language, events of each kind, functions, limits, Lua 5.4 Unbreakable |
 | `docs/04-referencia/` | Generated reference of every method, event, trigger and global |
 | `docs/05-desenvolvimento/` | How the compiler works and how to extend it |
+
+### Native View (experimental)
+
+[`StarlingNative/Native View/`](StarlingNative/Native%20View/README.md) is a viewer that
+runs in the browser: open `index.html`, pick a `.star`, and see its textures, items and
+particles (with their physics and frame animations) without building it or opening the
+game. Blocks and mob models are planned.
 
 Fourteen complete example starmods are in
 [`StarlingNative/exemplos/`](StarlingNative/exemplos/), from a single item to animated

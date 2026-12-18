@@ -1,0 +1,4 @@
+id = "cajado"
+name = "Cajado"
+template = "minecraft:bow"
+texture = "assets/textures/item/varinha.png"

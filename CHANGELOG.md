@@ -1,5 +1,70 @@
 # Changelog
 
+## DevTools 1.1.0 (2026-12-18)
+
+Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
+`.smod`. Mods built with 1.0.0 keep compiling without changes.
+
+### What is new
+
+StarlingNative
+
+- 21 new script events.
+  - Mob scripts: `on_tame`, `on_mount`, `on_ridden`, `on_breed`, `on_projectile`,
+    `on_equip`, `on_xp_drop`, `on_teleport`, `on_knockback`, `on_totem` and `on_drown`.
+  - Item scripts: `on_use_start`, `on_using`, `on_release`, `on_toss`, `on_pickup`,
+    `on_craft`, `on_smelt`, `on_broken`, `on_select` and `on_critical`.
+  - Many of them can cancel what happens (return `false`) or change a value (return
+    the new number): taming, mounting, projectile hits, experience dropped, knockback,
+    drowning damage, tossing the item, the bow shot and the critical hit multiplier.
+- 20 new player triggers for functions: `stop_digging`, `creative_item`, `grindstone`,
+  `advancement_step`, `swing`, `beacon`, `item_cooldown`, `lectern_page`, `loom`, `map`,
+  `open_sign`, `pick_block`, `recipe_book`, `spectate`, `stonecutter`, `lectern_take`,
+  `end_gateway`, `age_lock`, `level_down` and `siege`. Only hooks that Starling documents
+  as heard in a single-player world were chosen.
+- In total, starmods now reach 36 more Starling hooks than in 1.0.0 (130 in all).
+- New example `exemplos/eventos_novos`: a guardian wolf and a staff that use every new
+  event, and a function that listens to the 20 new triggers.
+
+Native View (experimental)
+
+- A viewer that runs in the browser, with no install and no internet. Open
+  `StarlingNative/Native View/index.html`, pick a `.star`, and see its textures, items and
+  particles without building the mod or opening the game.
+- Particles follow Starling's own rules (gravity, friction, ground, lifetime, size,
+  alpha and frame animations), with play, pause, restart and spawn rate.
+- Whatever cannot be shown exactly as in the game gets a yellow notice. Blocks and mob
+  models will come in a later version.
+
+Tools
+
+- `pack_smod.py` checks the namespace of every file and names the missing
+  `namespaces = [...]` entry, instead of the package being refused in the launcher.
+- `pack_smod.py`: particle textures (`textures/particle/`) are accepted at any size, as
+  Starling accepts them; new `--max-textura N` for mods whose textures must not be changed,
+  and `--incluir FOLDER` to ship files the code reads with `include_str!`/`include_bytes!`.
+
+### Fixes
+
+- `pack_smod.py --help` showed an error instead of the help.
+- The `.smod` files of the examples were regenerated: some were older than the 1.0.0
+  compiler.
+- The documentation link test now accepts folder names with spaces.
+
+### How to use
+
+1. Starmods: use the new events in `behavior/scripts/` and the new triggers in
+   `behavior/func/*.toml` (`[[trigger]] type = "swing"`). The pages
+   `docs/03-scripts/03-scripts-de-mob.md`, `04-scripts-de-item.md` and `07-funcoes.md`
+   have a section on each.
+2. Native View: open `StarlingNative/Native View/index.html` in a browser and click
+   **Abrir .star**.
+
+### Credits
+
+Kojito Jacobe, with Claude (Anthropic). Native View uses three.js r147 by the three.js
+authors (MIT, `StarlingNative/Native View/vendor/LICENSE-three.txt`), copied unchanged.
+
 ## DevTools 1.0.0 (2026-12-18)
 
 This is the final version of DevTools 1.0. From now on, updates only fix bugs or keep

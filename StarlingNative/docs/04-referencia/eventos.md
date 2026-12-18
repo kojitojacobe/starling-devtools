@@ -21,6 +21,17 @@ Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config
 | `on_heal(mob, quanto)` | não | número | antes de o mob se curar; devolva a nova cura (0 cancela) |
 | `on_fall(mob, distancia)` | não | número | quando o mob cai no chão (distância da queda); devolva a nova distância (0 = sem dano) |
 | `on_target(mob, alvo)` | não | booleano | quando o mob escolhe um alvo novo; devolva false para recusar |
+| `on_mount(mob, veiculo, montando)` | sim | booleano | o mob sobe (montando = true) ou desce (false) de um veículo ou montaria; devolva false para impedir |
+| `on_ridden(mob, passageiro, montando)` | sim | booleano | alguém sobe (montando = true) ou desce (false) do mob; devolva false para impedir |
+| `on_tame(mob, jogador)` | sim | booleano | um jogador acertou a tentativa de domar o mob; devolva false para ela falhar |
+| `on_breed(mob, parceiro, filhote)` | sim | — | o mob cruzou com outro (parceiro, filhote; o filhote pode ser nil) |
+| `on_projectile(mob, projetil, tipo)` | sim | booleano | um projétil vai acertar o mob (o projétil, o tipo dele); devolva false para ele atravessar sem efeito |
+| `on_equip(mob, encaixe, item)` | sim | — | um encaixe do equipamento do mob mudou (encaixe: main, off, head, chest, legs, feet, body ou saddle; o item novo, minecraft:air se ficou vazio) |
+| `on_xp_drop(mob, quantidade)` | sim | número | o mob morreu e vai soltar experiência; devolva a nova quantidade (0 = nenhuma) |
+| `on_teleport(mob, de, para)` | sim | — | o mob foi teleportado (de onde, para onde) |
+| `on_knockback(mob, forca)` | não | número | o mob vai ser empurrado por um golpe (força); devolva a nova força (0 = sem empurrão) |
+| `on_totem(mob)` | não | booleano | um Totem da Imortalidade vai salvar o mob; devolva false para o totem não agir |
+| `on_drown(mob, dano)` | não | número | o mob vai tomar dano por afogamento (dano); devolva o novo dano (0 = não se afoga neste tick) |
 
 ## Item (`behavior/scripts/items/<item-id>.lua`)
 
@@ -32,6 +43,16 @@ Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config
 | `on_break(jogador, ponto, bloco)` | sim | booleano | o jogador quebra um bloco com o item (centro do bloco, id); devolva false para impedir |
 | `on_hold(jogador)` | sim | — | a cada tick com o item na mão principal |
 | `on_consume(jogador)` | sim | — | terminou de usar o item (comer, beber) |
+| `on_use_start(jogador)` | sim | booleano | começou a usar o item segurando o botão (comer, beber, puxar o arco, escudo); devolva false para impedir |
+| `on_using(jogador, faltam)` | sim | — | a cada tick enquanto segura o uso (ticks que faltam para terminar) |
+| `on_release(jogador, faltavam)` | sim | booleano | soltou o uso antes do fim, como ao atirar com o arco (ticks que faltavam); devolva false para o item não agir (o arco não atira) |
+| `on_toss(jogador)` | sim | booleano | jogou o item no chão (tecla Q); devolva false para impedir |
+| `on_pickup(jogador, quantidade)` | sim | — | pegou o item do chão (quantidade) |
+| `on_craft(jogador, quantidade)` | sim | — | fabricou o item numa bancada (quantidade) |
+| `on_smelt(jogador, quantidade)` | sim | — | tirou o item pronto de uma fornalha (quantidade) |
+| `on_broken(jogador)` | sim | — | o item quebrou de tanto uso (ferramenta, arma, armadura) |
+| `on_select(jogador, espaco)` | sim | — | passou a segurar o item ao trocar de espaço na barra (espaço, 1 a 9) |
+| `on_critical(jogador, tipo, multiplicador)` | sim | número | acertou um golpe crítico com o item (tipo do alvo, multiplicador do dano, 1.5 no normal); devolva o novo multiplicador |
 | `on_screenshot(jogador)` | sim | — | F2 com o item na mão principal: a captura não vira PNG; dentro deste evento :take_photo() e :take_photo_into() usam a imagem da tela em vez dos raios |
 
 ## Bloco (`behavior/scripts/blocks/<bloco-id>.lua`)

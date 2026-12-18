@@ -1566,11 +1566,20 @@ class Compiler:
             "on_kill": ("kill", ", vitima: u32, tipo: &str", ", Some(vitima), tipo.to_string()"),
             "on_lightning": ("lightning", "", ""),
             "on_interact": ("interact", ", item: &str, jogador: rt::Ent", ", item.to_string(), jogador"),
+            "on_mount": ("mount", ", veiculo: rt::Ent, montando: bool", ", veiculo, montando"),
+            "on_ridden": ("ridden", ", passageiro: rt::Ent, montando: bool", ", passageiro, montando"),
+            "on_tame": ("tame", ", jogador: rt::Ent", ", jogador"),
+            "on_breed": ("breed", ", parceiro: rt::Ent, filhote: rt::Ent", ", parceiro, filhote"),
+            "on_projectile": ("projectile", ", projetil: rt::Ent, tipo: &str", ", projetil, tipo.to_string()"),
+            "on_equip": ("equip", ", encaixe: &str, item: &str", ", encaixe.to_string(), item.to_string()"),
+            "on_xp_drop": ("xp_drop", ", quantidade: f64", ", quantidade"),
+            "on_teleport": ("teleport", ", de: [f64; 3], para: [f64; 3]", ", de, para"),
         }
         for ev, (fn, params, args) in full_extra.items():
             if ev not in events:
                 continue
-            ret = " -> Option<bool>" if self.events[ev].returns else ""
+            spec = self.events[ev]
+            ret = f" -> Option<{api.RUST_TYPE[spec.returns]}>" if spec.returns else ""
             call = f"ev_{ev}(h, &mut st, Some(e){args})"
             wrappers += [f"pub fn {fn}(h: &mut dyn ServerHost, e: EntityRef{params}){ret} {{",
                          "    let mut st = STATE.take(e.id());",
@@ -1581,13 +1590,17 @@ class Compiler:
             "on_heal": ("heal", "quanto: f64", "quanto", "f64"),
             "on_fall": ("fall", "distancia: f64", "distancia", "f64"),
             "on_target": ("target", "alvo: Option<u32>", "alvo", "bool"),
+            "on_knockback": ("knockback", "forca: f64", "forca", "f64"),
+            "on_totem": ("totem", "", "", "bool"),
+            "on_drown": ("drown", "dano: f64", "dano", "f64"),
         }
         for ev, (fn, params, args, rtype) in light.items():
             if ev not in events:
                 continue
-            wrappers += [f"pub fn {fn}(id: u32, {params}) -> Option<{rtype}> {{",
+            sep = ", " if params else ""
+            wrappers += [f"pub fn {fn}(id: u32{sep}{params}) -> Option<{rtype}> {{",
                          "    let mut st = STATE.take(id);",
-                         f"    let r = ev_{ev}(&mut st, {args});",
+                         f"    let r = ev_{ev}(&mut st{sep}{args});",
                          "    STATE.put(id, st);", "    r", "}"]
         if self.script_type != "mob":
             wrappers = self.other_wrappers(events)

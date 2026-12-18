@@ -95,6 +95,27 @@ PLAYER_TRIGGERS = {
     "item_frame": "põe, gira, tira o item de uma moldura ou a quebra",
     "flower_pot": "planta algo num vaso de flor",
     "bow_draw": "começa a puxar o arco",
+    # 1.1.0
+    "stop_digging": "para de quebrar um bloco antes de ele quebrar",
+    "creative_item": "pega ou põe um item pelo inventário do criativo",
+    "grindstone": "pega o resultado do rebolo (tira encantamentos)",
+    "advancement_step": "cumpre um critério de um avanço (um passo, não o avanço inteiro)",
+    "swing": "golpeia com a mão (balança a arma), acertando ou não",
+    "beacon": "escolhe os efeitos de um sinalizador",
+    "item_cooldown": "um item entra em recarga (pérola do End, escudo, item com `:cooldown()`)",
+    "lectern_page": "vira a página do livro de um atril",
+    "loom": "escolhe um padrão no tear",
+    "map": "preenche um mapa vazio",
+    "open_sign": "abre uma placa para escrever",
+    "pick_block": "pega um bloco ou mob com o botão do meio (escolher bloco)",
+    "recipe_book": "clica numa receita do livro de receitas",
+    "spectate": "passa a ver pelos olhos de um mob no modo espectador",
+    "stonecutter": "escolhe uma receita no cortador de pedra",
+    "lectern_take": "tira o livro de um atril",
+    "end_gateway": "vai passar por um portal de passagem do End",
+    "age_lock": "trava ou destrava o crescimento de um filhote com um dente-de-leão dourado",
+    "level_down": "perde níveis de experiência (encantar, bigorna, comando)",
+    "siege": "um cerco de zumbis começa perto de uma vila onde ele está",
 }
 # Todos os gatilhos, com o que a documentação diz de cada um (docs/ é gerada daqui).
 TRIGGER_DOCS = {

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Native View</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="drawer-btn" id="drawer-btn" type="button">Conteúdo</button>
+    <h1>Native View</h1>
+    <span class="badge" title="Ferramenta experimental: pode mostrar algo diferente do jogo">Experimental</span>
+    <label class="open-btn">
+      Abrir .star
+      <input type="file" id="file-input" accept=".star">
+    </label>
+    <span class="mod-name" id="mod-name"></span>
+  </header>
+  <main class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <section class="stage">
+      <div class="warnings" id="warnings" hidden></div>
+      <div class="view" id="view">
+        <p class="empty" id="empty"><span>Abra um arquivo .star para ver o conteúdo do seu mod.<br>
+          Você também pode arrastar o arquivo para esta página.<br><br>
+          <small>Ferramenta experimental: o que aparece aqui é uma prévia e pode ser diferente do jogo.<br>
+          Confira sempre no Starling antes de publicar o mod.</small></span></p>
+      </div>
+      <div class="panel" id="panel"></div>
+    </section>
+  </main>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="js/star.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/texture.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/particle.js"></script>
+  <script src="js/app.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () { NV.app.start(); });</script>
+</body>
+</html>

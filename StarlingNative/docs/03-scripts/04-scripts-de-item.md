@@ -24,6 +24,31 @@ function on_use(jogador)
 end
 ```
 
+## Eventos novos da 1.1.0
+
+- `on_use_start`, `on_using` e `on_release` acompanham o uso segurando o botão (comer,
+  beber, arco, escudo, luneta). `on_use_start` devolve `false` para o uso não começar;
+  `on_using` roda a cada tick com os ticks que faltam e só observa; `on_release` roda
+  quando a pessoa solta antes do fim (é aí que o arco atira) e devolve `false` para o
+  item não agir.
+- `on_toss` devolve `false` para o item não sair da mão (tecla Q).
+- `on_pickup`, `on_craft` e `on_smelt` recebem a quantidade.
+- `on_broken` roda quando o item quebra de tanto uso; `on_select`, quando a pessoa troca
+  de espaço na barra e passa a segurar o item (espaço de 1 a 9).
+- `on_critical` roda num golpe crítico com o item na mão; recebe o tipo do alvo e o
+  multiplicador (1.5 no normal) e devolve o novo multiplicador.
+
+```lua
+function on_critical(jogador, tipo, multiplicador)
+  if tipo == "minecraft:zombie" then
+    return multiplicador * 2
+  end
+  return multiplicador
+end
+```
+
+Exemplo completo: [exemplos/eventos_novos](../../exemplos/eventos_novos/fonte/behavior/scripts/items/cajado.lua).
+
 ## Fotos (`:take_photo`)
 
 `jogador:take_photo(modelo?, preto_e_branco?, nome?, alcance?)` fotografa o que o
