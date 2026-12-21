@@ -10,6 +10,7 @@ gatilho, mude core/script/api.py ou core/func/__init__.py e rode este script. O 
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -32,7 +33,10 @@ def _assinatura(nome: str, m: api.Method) -> str:
 
 def _padrao(rust: str) -> str:
     """Valor padrão de um argumento opcional, como o Lua mostraria."""
-    texto = rust.replace("_f64", "").replace("String::from(", "").rstrip(")")
+    if rust == "String::new()":
+        return '""'
+    texto = rust.replace("String::from(", "").rstrip(")")
+    texto = re.sub(r"(-?\d+)\.0_f64\b", r"\1", texto).replace("_f64", "")
     if texto.startswith("[") and texto.endswith("]"):
         return "vec(" + texto[1:-1] + ")"
     return texto

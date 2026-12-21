@@ -1,0 +1,175 @@
+"""Montagem do arquivo Rust final: struct de estado, funções públicas e classes."""
+from __future__ import annotations
+
+from .. import api
+from ..api import BOOL, ENT, NUM, STR, VEC
+from .comum import rust_str
+
+
+class Modulo:
+    """Montagem do arquivo Rust final: struct de estado, funções públicas e classes."""
+
+    def other_wrappers(self, events: set) -> list[str]:
+        """Funções públicas dos scripts de item (estado por jogador) e de função (estado global)."""
+        rust_in = {VEC: ("[f64; 3]", "{}"), STR: ("&str", "{}.to_string()"), ENT: ("rt::Ent", "{}"),
+                   NUM: ("f64", "{}"), BOOL: ("bool", "{}")}
+        out = []
+        for ev in sorted(events):
+            spec = self.events[ev]
+            extra = spec.params[1:]
+            names = [f"p{i}" for i in range(len(extra))]
+            if self.script_type == "func":
+                params = ["e: rt::Ent"] + [f"{n}: {'String' if t == STR else rust_in[t][0]}" for n, t in zip(names, extra)]
+                args = ["e"] + names
+                key = "0"
+                fn = "run"
+            else:
+                params = ["e: EntityRef"] + [f"{n}: {rust_in[t][0]}" for n, t in zip(names, extra)]
+                args = ["Some(e)"] + [rust_in[t][1].format(n) for n, t in zip(names, extra)]
+                key = "e.id()"
+                fn = ev  # on_use, on_break...: "use" e "break" são palavras reservadas do Rust
+            ret = f" -> Option<{api.RUST_TYPE[spec.returns]}>" if spec.returns else ""
+            call = f"ev_{ev}(h, &mut st, {', '.join(args)})"
+            out += [f"pub fn {fn}(h: &mut dyn ServerHost, {', '.join(params)}){ret} {{",
+                    f"    let mut st = STATE.take({key});",
+                    "    st.age = rt::now();",
+                    f"    let r = {call};" if ret else f"    {call};",
+                    f"    STATE.put({key}, st);"] + (["    r"] if ret else []) + ["}"]
+        return out
+
+    def class_structs(self) -> list[str]:
+        """Uma struct Rust por classe; o objeto é `rt::Obj<K_Nome>` (referência, como uma tabela do Lua)."""
+        out = []
+        for name, info in self.classes.items():
+            out.append(f"/// class {name} (Lua 5.4 Unbreakable)")
+            out.append(f"pub struct K_{name} {{")
+            for f, (typ, _) in info.fields.items():
+                out.append(f"    pub f_{f}: {'Option<u32>' if typ == ENT else self.rt(typ)},")
+            out += ["}", "", f"impl Default for K_{name} {{", "    fn default() -> Self {", "        Self {"]
+            for f, (_, init) in info.fields.items():
+                out.append(f"            f_{f}: {init},")
+            out += ["        }", "    }", "}", ""]
+        return out
+
+    def module_source(self, events: set) -> str:
+        consts = []
+        for name, (typ, lit) in sorted(self.consts.items()):
+            rtype = "&str" if typ == STR else api.RUST_TYPE[typ]
+            consts.append(f"const C_{name}: {rtype} = {lit};")
+        fields = ["    pub age: f64,"]
+        inits = ["            age: 0.0,"]
+        for name, (typ, init) in self.vars.items():
+            rtype = "Option<u32>" if typ == ENT else self.rt(typ)
+            fields.append(f"    pub v_{name}: {rtype},")
+            inits.append(f"            v_{name}: {init},")
+        n = len(self.cooldowns)
+        fields.append(f"    pub cd: [f64; {n}],")
+        inits.append(f"            cd: [0.0; {n}],")
+        kind = self.kind
+        wrappers = [
+            "/// Um tick do servidor: conta a idade e roda o on_tick.",
+            "pub fn tick(h: &mut dyn ServerHost, e: EntityRef) {",
+            "    let mut st = STATE.take(e.id());",
+            "    st.age += 1.0;",
+            "    ev_on_tick(h, &mut st, Some(e));" if "on_tick" in events else "",
+            "    STATE.put(e.id(), st);",
+            "}",
+        ]
+        if "on_spawn" in events:
+            wrappers += ["pub fn spawn(h: &mut dyn ServerHost, e: EntityRef) {",
+                         "    let mut st = STATE.take(e.id());",
+                         "    ev_on_spawn(h, &mut st, Some(e));",
+                         "    STATE.put(e.id(), st);", "}"]
+        if "on_death" in events:
+            wrappers += ["pub fn death(h: &mut dyn ServerHost, e: EntityRef, fonte: &rt::Fonte) {",
+                         "    let mut st = STATE.take(e.id());",
+                         "    ev_on_death(h, &mut st, Some(e), fonte);",
+                         "    STATE.put(e.id(), st);", "}"]
+        if "on_hurt" in events:
+            wrappers += ["pub fn hurt(id: u32, dano: f64, fonte: &rt::Fonte) -> Option<f64> {",
+                         "    let mut st = STATE.take(id);",
+                         "    let r = ev_on_hurt(&mut st, dano, fonte);",
+                         "    STATE.put(id, st);", "    r", "}"]
+        if "on_attack" in events:
+            wrappers += ["pub fn attack(id: u32, alvo: u32, dano: f64, tipo: &str) -> Option<f64> {",
+                         "    let mut st = STATE.take(id);",
+                         "    let r = ev_on_attack(&mut st, Some(alvo), dano, tipo.to_string());",
+                         "    STATE.put(id, st);", "    r", "}"]
+        # Eventos com mundo (ServerHost): (evento, função pública, parâmetros, argumentos do ev_).
+        full_extra = {
+            "on_load": ("load", "", ""),
+            "on_kill": ("kill", ", vitima: u32, tipo: &str", ", Some(vitima), tipo.to_string()"),
+            "on_lightning": ("lightning", "", ""),
+            "on_interact": ("interact", ", item: &str, jogador: rt::Ent", ", item.to_string(), jogador"),
+            "on_mount": ("mount", ", veiculo: rt::Ent, montando: bool", ", veiculo, montando"),
+            "on_ridden": ("ridden", ", passageiro: rt::Ent, montando: bool", ", passageiro, montando"),
+            "on_tame": ("tame", ", jogador: rt::Ent", ", jogador"),
+            "on_breed": ("breed", ", parceiro: rt::Ent, filhote: rt::Ent", ", parceiro, filhote"),
+            "on_projectile": ("projectile", ", projetil: rt::Ent, tipo: &str", ", projetil, tipo.to_string()"),
+            "on_equip": ("equip", ", encaixe: &str, item: &str", ", encaixe.to_string(), item.to_string()"),
+            "on_xp_drop": ("xp_drop", ", quantidade: f64", ", quantidade"),
+            "on_teleport": ("teleport", ", de: [f64; 3], para: [f64; 3]", ", de, para"),
+        }
+        for ev, (fn, params, args) in full_extra.items():
+            if ev not in events:
+                continue
+            spec = self.events[ev]
+            ret = f" -> Option<{api.RUST_TYPE[spec.returns]}>" if spec.returns else ""
+            call = f"ev_{ev}(h, &mut st, Some(e){args})"
+            wrappers += [f"pub fn {fn}(h: &mut dyn ServerHost, e: EntityRef{params}){ret} {{",
+                         "    let mut st = STATE.take(e.id());",
+                         f"    let r = {call};" if ret else f"    {call};",
+                         "    STATE.put(e.id(), st);"] + (["    r"] if ret else []) + ["}"]
+        # Eventos só com o estado: (função pública, parâmetros, argumentos, tipo devolvido).
+        light = {
+            "on_heal": ("heal", "quanto: f64", "quanto", "f64"),
+            "on_fall": ("fall", "distancia: f64", "distancia", "f64"),
+            "on_target": ("target", "alvo: Option<u32>", "alvo", "bool"),
+            "on_knockback": ("knockback", "forca: f64", "forca", "f64"),
+            "on_totem": ("totem", "", "", "bool"),
+            "on_drown": ("drown", "dano: f64", "dano", "f64"),
+        }
+        for ev, (fn, params, args, rtype) in light.items():
+            if ev not in events:
+                continue
+            sep = ", " if params else ""
+            wrappers += [f"pub fn {fn}(id: u32{sep}{params}) -> Option<{rtype}> {{",
+                         "    let mut st = STATE.take(id);",
+                         f"    let r = ev_{ev}(&mut st{sep}{args});",
+                         "    STATE.put(id, st);", "    r", "}"]
+        if self.script_type != "mob":
+            wrappers = self.other_wrappers(events)
+        wrappers += ["pub fn leave(id: u32) {", "    STATE.remove(id);", "}",
+                     "pub fn reset() {", "    STATE.reset();", "}"]
+        return "\n".join([
+            f"//! Gerado pelo StarlingNative a partir de {self.path}. Edite o script, não este arquivo.",
+            "#![allow(unused_mut, unused_variables, unused_assignments, unused_parens, unused_braces, unused_imports,",
+            "         unreachable_code, non_snake_case, non_camel_case_types, dead_code, clippy::all)]",
+            "",
+            "use crate::sm_rt as rt;",
+            "use mod_api::{EntityRef, ServerHost};",
+            "",
+            f"pub const KIND: &str = {rust_str(kind)};",
+            f"const MOD_ID: &str = {rust_str(self.mod_id)};",
+            *consts,
+            "",
+            *self.class_structs(),
+            "pub struct St {",
+            *fields,
+            "}",
+            "",
+            "impl Default for St {",
+            "    fn default() -> Self {",
+            "        Self {",
+            *inits,
+            "        }",
+            "    }",
+            "}",
+            "",
+            "pub static STATE: rt::Table<St> = rt::Table::new();",
+            "",
+            *[w for w in wrappers if w != ""],
+            "",
+            *self.event_sources,
+            *self.helper_sources,
+        ]) + "\n"

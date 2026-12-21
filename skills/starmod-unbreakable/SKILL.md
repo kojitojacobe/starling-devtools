@@ -5,7 +5,7 @@ description: "Use ao escrever, converter ou revisar scripts de starmod em Lua 5.
 
 # Lua 5.4 Unbreakable
 
-Doc completa: `StarlingNative/docs/03-scripts/09-lua-unbreakable.md`.
+Doc completa: `StarlingNative/docs/avancado/02-lua-unbreakable.md`.
 Liga com `lua = "5.4-unbreakable"` no `starconfig.toml`: vale para todos os scripts do starmod.
 
 ## Tipos

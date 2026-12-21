@@ -2,6 +2,8 @@
 
 English | [Português](README.pt-BR.md)
 
+**Documentation website (Portuguese): https://kojitojacobe.github.io/starling-devtools/**
+
 A compiler, written in Python, that turns **starmods** (`.star`: TOML + Lua scripts +
 assets) into `.smod`, the mod format of Starling. Whoever writes the addon does not
 write Rust: the Lua scripts are translated to Rust at compile time, and mistakes show up
@@ -39,7 +41,7 @@ Compiler messages are in Portuguese by default; `idioma_erros = "en"` in
 | --- | --- |
 | [docs/01-comecando/](docs/01-comecando/01-o-que-e.md) | what it is, compiling, `.star` layout, manifest, examples |
 | docs/02-conteudo/ | one page per kind of TOML file (mobs, items, effects, options...) |
-| [docs/03-scripts/](docs/03-scripts/01-como-funcionam.md) | Lua scripts: language, mobs, items, blocks, effects, functions, [Lua 5.4 Unbreakable](docs/03-scripts/09-lua-unbreakable.md) |
+| [docs/03-scripts/](docs/03-scripts/01-como-funcionam.md) | Lua scripts: language, mobs, items, blocks, effects, functions, [Lua 5.4 Unbreakable](docs/avancado/02-lua-unbreakable.md) |
 | [docs/04-referencia/](docs/04-referencia/README.md) | every method, event and trigger (generated from the code) |
 | docs/05-desenvolvimento/ | architecture, tests, adding features, keeping the docs up to date |
 | `exemplos/` | example starmods (source in `fonte/`, plus the `.star` and `.smod`) |

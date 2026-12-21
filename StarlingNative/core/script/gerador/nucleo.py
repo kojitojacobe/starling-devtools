@@ -1,0 +1,212 @@
+"""A classe Compiler: junta as partes do gerador e roda a compilação de um script."""
+from __future__ import annotations
+
+from .. import api
+from ..api import BOOL, ENT, ID, LIST, NAMESPACE, NIL, NUM, SELF, STR, UNIT, VEC, EVENTS
+from ..lexer import ScriptError
+from ..parser import Chunk, Function
+from .comum import POISON, BUILTINS, RUST_TYPE, TYPE_NAMES, TYPE_WORDS, ClassInfo, rust_str, Ctx, ScriptResult
+from .declaracoes import Declaracoes
+from .funcoes import Funcoes
+from .comandos import Comandos
+from .expressoes import Expressoes
+from .chamadas import Chamadas
+from .metodos import Metodos
+from .texto import Texto
+from .modulo import Modulo
+
+
+class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Texto, Modulo):
+    """Um script Lua -> um módulo Rust. Cada parte (mixin) fica no seu arquivo; ver README.md desta pasta."""
+
+    def __init__(self, path: str, mod_id: str, mob_id: str, chunk: Chunk, kind: str | None = None,
+                 events: dict | None = None, script_type: str = "mob", funcs: dict | None = None,
+                 screens: list | None = None, anims: list | None = None, config=None,
+                 shaders: list | None = None, starcfg=None):
+        self.config = config  # core.conf.Config (behavior/conf/config.toml) ou None
+        self.shaders = shaders or []  # filtros de tela de assets/shaders/
+        self.starcfg = starcfg  # core.starconfig.StarConfig ou None
+        self.anims = anims or []  # nomes dos gatilhos de animação ([triggers] dos controls)
+        self.uses_anim = False
+        self.events = events if events is not None else EVENTS
+        self.script_type = script_type  # "mob", "item", "block", "func" ou "effect"
+        self.funcs = funcs or {}  # nome -> tipos dos argumentos do run (para call)
+        self.screens = screens or []  # nomes das telas, na ordem do índice
+        self.uses_screen = False
+        self.uses_effect_color = False
+        self.uses_photo = False
+        self.uses_photo_view = False
+        self.path = path
+        self.mod_id = mod_id
+        self.mob_id = mob_id
+        self.kind = kind or f"{mod_id}:{mob_id}"
+        self.chunk = chunk
+        self.errors: list[ScriptError] = []
+        self.keys = api.Keys()
+        self.vars: dict[str, tuple[str, str]] = {}  # nome -> (tipo, valor inicial Rust)
+        self.consts: dict[str, tuple[str, str]] = {}  # nome -> (tipo, literal Rust)
+        self.functions: dict[str, Function] = {}
+        self.helpers: dict[tuple, tuple[str, str]] = {}  # chave -> (nome Rust, tipo de retorno)
+        self.in_progress: set = set()
+        self.helper_sources: list[str] = []
+        self.event_sources: list[str] = []
+        self.cooldowns: dict[str, int] = {}
+        self.unbreakable = bool(starcfg is not None and getattr(starcfg, "unbreakable", False))
+        self.classes: dict[str, ClassInfo] = {}
+
+    # ------------------------------------------------------------ utilidades
+    def err(self, node, message: str) -> ScriptError:
+        return ScriptError(node.line, node.col, message)
+
+    def rt(self, typ: str) -> str:
+        """Tipo Rust de um tipo do script (classes viram `rt::Obj<K_Nome>`)."""
+        if typ in self.classes:
+            return f"rt::Obj<K_{typ}>"
+        return RUST_TYPE[typ]
+
+    def rdefault(self, typ: str) -> str:
+        if typ in self.classes:
+            return f"rt::obj_new(K_{typ}::default())"
+        return api.RUST_DEFAULT[typ]
+
+    def type_of(self, tref, what: str, allow=None) -> str:
+        """Tipo interno de um `: tipo` escrito no script (Unbreakable)."""
+        if tref.name in TYPE_NAMES:
+            typ = TYPE_NAMES[tref.name]
+        elif tref.name in self.classes:
+            typ = tref.name
+        else:
+            nomes = ", ".join(list(TYPE_NAMES) + sorted(self.classes))
+            raise self.err(tref, f"tipo desconhecido '{tref.name}' em {what} (tipos: {nomes})")
+        if allow is not None and typ not in allow:
+            raise self.err(tref, f"{what} não pode ser do tipo {tref.name}")
+        return typ
+
+    @staticmethod
+    def word(typ: str) -> str:
+        """Nome do tipo como se escreve no Unbreakable (para mensagens)."""
+        if typ == ID or typ == SELF:
+            return "entity"
+        return TYPE_WORDS.get(typ, typ)
+
+    @staticmethod
+    def fits(declared: str, actual: str) -> bool:
+        """O valor `actual` cabe numa variável/parâmetro declarado `declared`?"""
+        if declared == actual:
+            return True
+        return declared == ENT and actual in (SELF, ID, NIL)
+
+    def truthy(self, code: str, typ: str) -> str:
+        if typ == BOOL:
+            return code
+        if typ in (ENT, ID):
+            return f"({code}).is_some()"
+        if typ == NIL:
+            return "false"
+        return f"{{ let _ = {code}; true }}"
+
+    def value(self, node, ctx: Ctx) -> tuple[str, str]:
+        """Expressão como valor (self vira a entidade)."""
+        code, typ = self.expr(node, ctx)
+        if typ == SELF:
+            if code is None:
+                raise self.err(node, "neste evento (sem acesso ao mundo) o mob só serve para mob.vars, "
+                                     "mob:cooldown() e mob:age(); guarde o que precisar em mob.vars e use no on_tick")
+            return code, ENT
+        if typ == NAMESPACE:
+            raise self.err(node, "'math' e 'string' sozinhos não são valores; use math.floor(x), string.upper(t), ...")
+        if typ == UNIT:
+            raise self.err(node, "esta chamada não devolve valor")
+        return code, typ
+
+    def to_text(self, code: str, typ: str, node) -> str:
+        if typ == STR:
+            return code
+        if typ == NUM:
+            return f"rt::fmt_num({code})"
+        if typ == BOOL:
+            return f"({code}).to_string()"
+        if typ == VEC:
+            return f"rt::fmt_vec({code})"
+        if typ == ENT:
+            return f'(if ({code}).is_some() {{ String::from("entidade") }} else {{ String::from("nil") }})'
+        if typ == ID:
+            return f'(match {code} {{ Some(i) => format!("entidade #{{i}}"), None => String::from("nil") }})'
+        if typ == NIL:
+            return 'String::from("nil")'
+        if typ == LIST:
+            return f'format!("lista({{}})", ({code}).len())'
+        if typ in self.classes:
+            return f'{{ let _ = {code}; String::from({rust_str(typ)}) }}'
+        raise self.err(node, f"não dá para converter {typ} em texto")
+
+    def compile(self) -> ScriptResult | None:
+        chunk = self.chunk
+        self.compile_classes()
+        if chunk.vars is not None:
+            for name, expr, tok, tref in chunk.vars.items:
+                if name in self.vars:
+                    self.errors.append(ScriptError(tok.line, tok.col, f"vars.{name} declarado duas vezes"))
+                    continue
+                try:
+                    if self.unbreakable and tref is None:
+                        raise ScriptError(tok.line, tok.col, f"vars.{name} precisa de tipo no Lua 5.4 Unbreakable "
+                                                             f"(ex.: {name}: number = 0)")
+                    typ, init = self.typed_literal(expr, tref, f"vars.{name}", True, True, True)
+                except ScriptError as e:
+                    self.errors.append(e)
+                    self.vars[name] = (POISON, "")
+                    continue
+                if typ == STR:
+                    init = f"String::from({init})"
+                self.vars[name] = (typ, init)
+        for c in chunk.constants:
+            if c.name in self.consts:
+                self.errors.append(self.err(c, f"constante '{c.name}' declarada duas vezes"))
+                continue
+            try:
+                self.consts[c.name] = self.typed_literal(c.value, c.vtype, f"a constante '{c.name}'",
+                                                         False, False, False)
+            except ScriptError as e:
+                self.errors.append(e)
+        for f in chunk.functions:
+            if f.name in self.functions:
+                self.errors.append(self.err(f, f"função '{f.name}' declarada duas vezes"))
+            elif f.name in BUILTINS:
+                self.errors.append(self.err(f, f"'{f.name}' é uma função do StarlingNative; escolha outro nome"))
+            else:
+                self.functions[f.name] = f
+            if (f.name.startswith("on_") or f.name == "run") and f.name not in self.events:
+                self.errors.append(self.err(f, f"evento desconhecido '{f.name}'; eventos deste script: "
+                                               f"{', '.join(self.events)}"))
+        if self.script_type == "func" and "run" not in self.functions:
+            self.errors.append(ScriptError(1, 1, "o script de uma função precisa de 'function run(jogador)'"))
+        events = set()
+        for name, f in self.functions.items():
+            if name not in self.events:
+                continue
+            ev = self.events[name]
+            if f.is_local:
+                self.errors.append(self.err(f, f"o evento {name} não pode ser 'local function'"))
+                continue
+            if len(f.params) > len(ev.params):
+                self.errors.append(self.err(f, f"{name} recebe no máximo {len(ev.params)} parâmetro(s)"))
+                continue
+            before = len(self.errors)
+            try:
+                source = self.compile_event(name, f, ev)
+            except ScriptError as e:
+                self.errors.append(e)
+                continue
+            if len(self.errors) == before:
+                self.event_sources.append(source)
+                events.add(name)
+        if self.unbreakable:
+            self.check_uncalled()
+        if self.errors:
+            return None
+        module = {"mob": f"script_{self.mob_id}", "item": f"item_{self.mob_id}", "block": f"block_{self.mob_id}",
+                  "func": f"func_{self.mob_id}", "effect": f"effect_{self.mob_id}"}[self.script_type]
+        return ScriptResult(module, self.module_source(events), events, self.keys, uses_screen=self.uses_screen,
+                            uses_effect_color=self.uses_effect_color, uses_anim=self.uses_anim, kind=self.kind,
+                            uses_photo=self.uses_photo, uses_photo_view=self.uses_photo_view)

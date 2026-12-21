@@ -1,0 +1,12 @@
+---
+// Cartão de um método de entidade (escrito por docs/referencia_site.py).
+import Cartao from './Cartao.astro';
+interface Props {
+	nome: string;
+	assinatura: string;
+	selos: string[];
+}
+const { nome, assinatura, selos } = Astro.props;
+---
+
+<Cartao ancora={nome} assinatura={assinatura} selos={selos} idNoTitulo><slot /></Cartao>

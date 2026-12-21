@@ -19,7 +19,7 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/behaviors/spawn_rules.py` | Validação e geração de modifiers de spawn em biomas |
 | `core/script/lexer.py`, `parser.py` | Lua (subconjunto) -> tokens -> árvore |
 | `core/script/api.py` | O que o script enxerga: tipos, eventos, métodos e padrões |
-| `core/script/gerador.py` | Confere tipos e escreve `src/script_<mob>.rs` |
+| `core/script/gerador/` | Confere tipos e escreve `src/script_<mob>.rs`; um arquivo por assunto (comandos, expressões, chamadas, métodos...), mapa no `README.md` da pasta |
 | `core/script/runtime.rs` | Funções Rust que o código gerado chama (vai para o mod como `src/sm_rt.rs`) |
 | `core/native/librs.py` | `src/lib.rs` (hooks) e `Cargo.toml` |
 | `core/native/geckolib.py` | Cópia da RustGeckoLib para `src/geckolib/` |

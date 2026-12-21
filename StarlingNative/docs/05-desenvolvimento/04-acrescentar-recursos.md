@@ -18,7 +18,7 @@ novo vem com validação, um teste de sucesso, um teste de erro e a documentaç�
 
 1. Acrescente o `Event` em `core/script/api.py` (`EVENTS`, `ITEM_EVENTS` ou
    `EFFECT_EVENTS`), com `names` (os nomes dos parâmetros) e `doc`.
-2. Gere a chamada em `core/script/gerador.py` (`module_source`) e o hook em
+2. Gere a chamada em `core/script/gerador/modulo.py` (`module_source`) e o hook em
    `core/native/librs.py`.
 3. Regere a referência.
 
@@ -37,7 +37,7 @@ novo vem com validação, um teste de sucesso, um teste de erro e a documentaç�
    quando for um tipo novo de arquivo; cada tipo novo ganha a sua pasta).
 2. Se for uma pasta nova de `behavior/`, acrescente em `ALLOWED_BEHAVIOR_DIRS`
    (`core/compiler/pipeline.py`) e na árvore de
-   [../01-comecando/03-estrutura-do-starmod.md](../01-comecando/03-estrutura-do-starmod.md).
+   [../01-comecando/04-estrutura-do-starmod.md](../01-comecando/04-estrutura-do-starmod.md).
 3. Documente o campo na página de `docs/02-conteudo/` e, se for tópico novo, crie a
    página e ponha no índice [../README.md](../README.md).
 

@@ -6,7 +6,7 @@ documente em README.md (seção "Scripts Lua").
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 # ---------------------------------------------------------------- tipos
 NUM, BOOL, STR, ENT, VEC, LIST, ID, FONTE, SELF, NIL, UNIT, NAMESPACE = (
@@ -186,10 +186,13 @@ class Method:
     rust: str  # {h} = host, {s} = a entidade, {0}.. = argumentos
     write: bool = False  # True: muda o mundo
     doc: str = ""
+    cliente: bool = False  # manda algo para a tela/cliente do jogador (o script continua no servidor)
+    so_jogador: bool = False  # não faz nada (ou devolve o neutro) se a entidade não é jogador
+    exemplo: str = ""  # exemplo de uso para o site; vazio = montado a partir dos tipos
 
 
-def _m(args, returns, rust, write=False, doc=""):
-    return Method(tuple(args), returns, rust, write, doc)
+def _m(args, returns, rust, write=False, doc="", *, cliente=False, so_jogador=False, exemplo=""):
+    return Method(tuple(args), returns, rust, write, doc, cliente, so_jogador, exemplo)
 
 
 # Argumentos LITERAL que só aceitam alguns valores: (método, argumento) -> valores.
@@ -603,6 +606,31 @@ METHODS: dict[str, Method] = {
     "set_no_ai": _m([Arg("ligado", BOOL)], UNIT, "rt::set_no_ai(h, {s}, {0})", True,
                     "desliga a IA do mob (fica parado como estátua; :move_to não anda enquanto ligado)"),
 }
+
+# Conferidos no código (runtime.rs, foto.rs, core/screens): o script roda sempre no servidor; estes
+# mandam algo para o cliente do jogador (tela, câmera, filtro, animação, quadro da foto).
+CLIENTE = {
+    "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "play_animation",
+    "stop_animation", "add_post_effect", "remove_post_effect", "clear_post_effects", "show_photo_list",
+    "take_photo", "take_photo_into",
+}
+# Conferidos no código: sem jogador, não fazem nada ou devolvem o valor neutro.
+SO_JOGADOR = {
+    "count_item", "item_cooldown", "gamemode", "food", "xp_level", "selected_slot", "tell", "set_food", "give_xp",
+    "give", "action_bar", "set_item_cooldown", "take_item", "set_xp_level", "add_post_effect", "remove_post_effect",
+    "clear_post_effects", "player_text", "set_player_text", "show_title", "set_spawnpoint", "clear_inventory",
+    "set_gamemode", "is_creative", "is_spectator", "saturation", "set_saturation", "add_exhaustion", "xp_total",
+    "is_flying", "set_can_fly", "set_selected_slot", "inventory_item", "show_screen", "hide_screen", "flash",
+    "show_text", "view_from", "view_reset", "in_remote_view", "take_photo", "take_photo_into", "print_photo",
+    "photo_list_take", "show_photo_list", "unstack_photo", "remove_photo_frames", "copy_photo", "edit_photo",
+    "add_chromatic_layer",
+}
+# Exemplos escritos à mão para o site (substituem o automático).
+EXEMPLOS: dict[str, str] = {}
+for _nome in CLIENTE | SO_JOGADOR | set(EXEMPLOS):
+    METHODS[_nome] = replace(METHODS[_nome], cliente=_nome in CLIENTE, so_jogador=_nome in SO_JOGADOR,
+                             exemplo=EXEMPLOS.get(_nome, ""))
+
 
 # Métodos do próprio mob (só no 1º parâmetro do evento): usam o estado, não o mundo, e por isso
 # valem também em on_hurt/on_attack.

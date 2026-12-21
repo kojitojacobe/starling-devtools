@@ -4,10 +4,13 @@
 
 | Pasta | O que tem | Como atualizar |
 | --- | --- | --- |
-| `docs/01-comecando/` | o que é, compilar, estrutura, manifesto, exemplos | à mão |
+| `docs/01-comecando/` | o que é, compilar, primeiro starmod, estrutura, manifesto, starconfig | à mão |
+| `docs/tutoriais/` | passo a passo de um tema por vez | à mão; os blocos com `title="..."` são compilados pelo teste |
 | `docs/02-conteudo/` | uma página por tipo de arquivo TOML de `behavior/` | à mão |
 | `docs/03-scripts/` | guias dos scripts (como funcionam, linguagem, cada tipo de script) | à mão |
 | `docs/04-referencia/` | métodos, eventos, gatilhos e funções globais | **gerada**: `python3 docs/gerar_referencia.py` |
+| `docs/avancado/` | onde o código roda, Unbreakable, dados salvos, desempenho, erros | à mão; os erros da página de erros são conferidos pelo teste |
+| `docs/exemplos/` | a galeria dos exemplos | à mão |
 | `docs/05-desenvolvimento/` | arquitetura, empacotamento, testes, como acrescentar recursos | à mão |
 
 ## Regras
@@ -29,3 +32,23 @@
 python3 docs/gerar_referencia.py        # regera docs/04-referencia/
 python3 -m unittest discover -s testes  # test_referencia_em_dia confere se ficou em dia
 ```
+
+## O site
+
+O site (https://kojitojacobe.github.io/starling-devtools/) é montado a partir desta pasta pelo
+`site/sincronizar.py` e se publica sozinho a cada push na `main` que mexa no StarlingNative
+(workflow `.github/workflows/site.yml` na raiz do repositório). Detalhes em `site/README.md`.
+
+- **Página nova:** um `.md` em `docs/<pasta>/NN-nome.md`, com `# Título` na 1ª linha. O número
+  dá a ordem no menu; o endereço fica `/<seção>/nome/`. Nada para mexer no site.
+- **Seção nova:** uma pasta nova em `docs/`, uma linha em `SECOES` (`site/sincronizar.py`) e uma
+  em `sidebar` (`site/astro.config.mjs`).
+- **Avisos:** use os do GitHub (`> [!TIP]`, `> [!NOTE]`, `> [!WARNING]`); no site viram caixas.
+- **Arquivos de um tutorial:** cada arquivo do mod num bloco com o caminho
+  (```` ```toml title="behavior/items/rubi.toml" ````) e um bloco `title="manifest.toml"`. O teste
+  `test_tutoriais_compilam` junta os blocos e compila.
+- **Método novo:** além do `api.py`, ponha o nome numa categoria em `CATEGORIAS`
+  (`docs/referencia_site.py`); marque-o em `CLIENTE` ou `SO_JOGADOR` (`api.py`) se for o caso. O
+  teste `test_todo_metodo_tem_uma_categoria` avisa se esquecer.
+- **Ver antes de publicar:** em `site/`, `npm install` (uma vez) e `npm run dev`. Precisa do Node
+  22.23.4 ou mais novo.

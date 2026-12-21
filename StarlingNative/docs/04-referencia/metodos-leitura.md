@@ -110,4 +110,4 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:owner()` | entidade | dono (animal domado, flecha, projétil) ou nil |
 | `:uuid()` | texto | identificador fixo da entidade, ex.: "1f3a...-..." (não muda ao recarregar) |
 
-`?` = opcional. Padrões: `:nearest` raio = 16.0; `:nearby` raio = 16.0; `:looking_at` distancia = 5.0; `:looking_at_entity` alcance = 5.0.
+`?` = opcional. Padrões: `:nearest` raio = 16; `:nearby` raio = 16; `:looking_at` distancia = 5; `:looking_at_entity` alcance = 5.

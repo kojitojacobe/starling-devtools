@@ -129,6 +129,19 @@ def compilar(arquivos: dict[str, bytes | str], tmp: str, avisos: list | None = N
 
 
 class Formato(unittest.TestCase):
+    def test_gerador_sem_metodo_repetido(self):
+        """Cada parte do gerador (core/script/gerador/) tem métodos próprios; um nome repetido esconderia o outro."""
+        from core.script.gerador import Compiler
+        dono = {}
+        for parte in Compiler.__mro__:
+            if parte is object:
+                continue
+            for nome in vars(parte):
+                if nome.startswith("__"):
+                    continue
+                self.assertNotIn(nome, dono, f"'{nome}' está em {dono.get(nome)} e em {parte.__name__}")
+                dono[nome] = parte.__name__
+
     def test_so_aceita_star(self):
         with tempfile.TemporaryDirectory() as tmp:
             zpath = Path(tmp) / "a.zip"

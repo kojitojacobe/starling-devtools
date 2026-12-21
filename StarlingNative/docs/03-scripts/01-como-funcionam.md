@@ -47,7 +47,7 @@ function on_hurt(mob, dano, fonte)
 end
 ```
 
-Exemplos completos: `exemplos/zumbi_cacador_abelhas/` e `exemplos/script_completo/`
+Exemplos completos: `exemplos/zumbi_cacador_abelhas/` e `exemplos/opcoes/`. Mais na [galeria de exemplos](../exemplos/01-galeria.md).
 (este usa todos os recursos e serve de teste de regressão).
 
 ## Onde cada script fica

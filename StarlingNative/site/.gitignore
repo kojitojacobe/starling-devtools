@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.astro/
+# Montado pelo sincronizar.py a partir de ../docs/ (só a capa, index.mdx, é escrita aqui):
+src/content/docs/*/
+src/data/contagens.json

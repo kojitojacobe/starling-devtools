@@ -1,0 +1,19 @@
+---
+// Rodapé: o padrão do Starlight + o aviso de projeto da comunidade.
+import Padrao from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Padrao />
+<p class="aviso">
+	Projeto da comunidade, não oficial do Starling. Fontes Geist, Geist Mono e Pixelify Sans sob a
+	<a href="https://openfontlicense.org">SIL Open Font License</a>.
+</p>
+
+<style>
+	.aviso {
+		margin-top: 1.5rem;
+		text-align: center;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+</style>

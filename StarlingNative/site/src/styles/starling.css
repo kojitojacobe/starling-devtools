@@ -1,0 +1,81 @@
+/* Tema do site com as cores e fontes do Starling
+   (tiradas de crates/sunrise-theme/tokens.css do código do Starling).
+   Para trocar uma cor, mude só a variável aqui. */
+
+/* Escuro: o tema "glass" do Starling */
+:root {
+	--sl-font: 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
+	--sl-font-mono: 'Geist Mono', ui-monospace, monospace;
+	--sn-font-pixel: 'Pixelify Sans', 'Geist Sans', ui-sans-serif, sans-serif;
+
+	--sl-color-accent-low: #1f2350;
+	--sl-color-accent: #4f60e6;
+	--sl-color-accent-high: #9daff7;
+
+	--sl-color-white: #f4f3fb;
+	--sl-color-gray-1: #e4e3f0;
+	--sl-color-gray-2: #c3c1d9;
+	--sl-color-gray-3: #8f8cae;
+	--sl-color-gray-4: #5a5878;
+	--sl-color-gray-5: #34334f;
+	--sl-color-gray-6: #19192e;
+	--sl-color-black: #0f1220;
+
+	--sn-cartao-fundo: #15172a;
+	--sn-selo-leitura: #4ade80;
+	--sn-selo-acao: #f2c46b;
+	--sn-selo-servidor: #9daff7;
+	--sn-selo-cliente: #f0a6ff;
+	--sn-selo-jogador: #7fd8f7;
+	--sn-selo-sem-mundo: #ff8a8a;
+}
+
+/* Claro: o tema padrão do Starling */
+:root[data-theme='light'] {
+	--sl-color-accent-low: #ddd4f3;
+	--sl-color-accent: #5333c9;
+	--sl-color-accent-high: #3a2694;
+
+	--sl-color-white: #1b1530;
+	--sl-color-gray-1: #3b3354;
+	--sl-color-gray-2: #585071;
+	--sl-color-gray-3: #5e5679; /* 4,8:1 sobre o cabeçalho dos cartões (AA) */
+	--sl-color-gray-4: #a59ec0;
+	--sl-color-gray-5: #e4ddf4;
+	--sl-color-gray-6: #f3f0fb;
+	--sl-color-gray-7: #f8f6fd;
+	--sl-color-black: #f8f6fd;
+
+	--sl-color-bg-nav: #ece7f7;
+	--sl-color-bg-sidebar: #ece7f7;
+
+	--sn-cartao-fundo: #ffffff;
+	--sn-selo-leitura: #136336;
+	--sn-selo-acao: #7a4f00;
+	--sn-selo-servidor: #5333c9;
+	--sn-selo-cliente: #8a2a9e;
+	--sn-selo-jogador: #1d5f86;
+	--sn-selo-sem-mundo: #a3301d;
+}
+
+/* Título da capa em pixel, como os títulos do Starling */
+.hero h1 {
+	font-family: var(--sn-font-pixel);
+	font-weight: 600;
+	letter-spacing: 0.01em;
+}
+
+.sl-markdown-content code:not(pre code) {
+	border-radius: 0.3rem;
+}
+
+/* Capa: o ícone em pixel art, sem ocupar a tela inteira */
+.hero > img {
+	width: min(16rem, 60vw);
+	image-rendering: pixelated;
+}
+@media (max-width: 50rem) {
+	.hero > img {
+		width: 8rem;
+	}
+}

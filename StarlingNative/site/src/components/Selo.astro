@@ -1,0 +1,44 @@
+---
+// Selo de um cartão da referência. `tipo` é um dos nomes de SELOS abaixo
+// (os mesmos que docs/referencia_site.py escreve nos cartões).
+interface Props {
+	tipo: string;
+}
+const SELOS: Record<string, { texto: string; dica: string }> = {
+	leitura: { texto: 'Leitura', dica: 'Só lê o mundo, não muda nada.' },
+	acao: { texto: 'Ação', dica: 'Muda o mundo.' },
+	servidor: { texto: 'Servidor', dica: 'Roda no servidor (todo script do starmod roda no servidor).' },
+	cliente: { texto: 'Efeito no cliente', dica: 'Também manda algo para o cliente do jogador.' },
+	jogador: { texto: 'Só jogadores', dica: 'Num mob não faz nada ou devolve o valor neutro.' },
+	'com-mundo': { texto: 'Com acesso ao mundo', dica: 'Pode ler e mudar o mundo com os métodos.' },
+	'sem-mundo': { texto: 'Sem acesso ao mundo', dica: 'Só contas, vars, :cooldown(), :age() e config().' },
+};
+const { tipo } = Astro.props;
+const selo = SELOS[tipo];
+if (!selo) throw new Error(`Selo desconhecido: ${tipo}`);
+---
+
+<a class={`selo selo-${tipo}`} title={selo.dica} href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/referencia/#os-selos`}
+	>{selo.texto}</a
+>
+
+<style>
+	.selo {
+		display: inline-block;
+		padding: 0.05rem 0.55rem;
+		border-radius: 999px;
+		border: 1px solid currentColor;
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		text-decoration: none;
+		line-height: 1.6;
+		white-space: nowrap;
+	}
+	.selo-leitura { color: var(--sn-selo-leitura); }
+	.selo-acao { color: var(--sn-selo-acao); }
+	.selo-servidor { color: var(--sn-selo-servidor); }
+	.selo-cliente { color: var(--sn-selo-cliente); }
+	.selo-jogador { color: var(--sn-selo-jogador); }
+	.selo-com-mundo { color: var(--sn-selo-leitura); }
+	.selo-sem-mundo { color: var(--sn-selo-sem-mundo); }
+</style>

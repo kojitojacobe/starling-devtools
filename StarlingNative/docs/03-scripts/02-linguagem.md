@@ -22,7 +22,7 @@ com valor inicial literal: número, texto, `true/false`, `nil` (entidade) ou
 `vec(x, y, z)`. Leia e escreva com `mob.vars.nome`. Entidades são guardadas pelo id
 e voltam como `nil` quando a entidade some. O estado é zerado quando o mob sai do
 mundo e quando o servidor para (não é salvo no mundo). Para guardar algo que
-sobreviva ao fechar o jogo, use os dados salvos (próxima seção).
+sobreviva ao fechar o jogo, use os [dados salvos](../avancado/03-dados-salvos.md).
 
 `mob:cooldown("nome", ticks)` devolve `true` quando passaram `ticks` desde a última
 vez e recomeça a contagem; o nome tem de ser texto entre aspas. `mob:age()` conta
@@ -30,31 +30,8 @@ os ticks desde que o script começou a cuidar do mob.
 
 ## Dados salvos
 
-O que precisa ficar no save usa métodos próprios. Cada starmod tem os seus dados
-(dois mods com a mesma chave não se misturam):
-
-| Onde | Ler | Mudar | Guarda |
-| --- | --- | --- | --- |
-| no mundo (vale para todos) | `:world_number("chave")` | `:set_world_number`, `:add_world_number` | número inteiro |
-| numa entidade (mob ou jogador) | `:entity_number("chave")` | `:set_entity_number`, `:add_entity_number` | número inteiro |
-| num bloco | `:block_number(ponto, "chave")` | `:set_block_number`, `:add_block_number`, `:clear_block_data` | número inteiro |
-| num jogador | `:player_text("chave")` | `:set_player_text` | texto (sobrevive à morte) |
-| no item da mão | `:item_number`, `:item_data` | `:set_item_number`, `:set_item_data` | número ou texto |
-
-```lua
-function run(jogador)
-  local n = jogador:add_world_number("visitas")      -- soma 1 e devolve o total
-  jogador:tell("Visita número " .. tostring(n))
-  if jogador:player_text("classe") == "" then
-    jogador:set_player_text("classe", "mago")
-  end
-end
-```
-
-Os números do mundo e das entidades ficam no placar do jogo (como `/scoreboard`), nos
-objetivos `sn.<id do mod>` (mundo), `sn.<id do mod>.<chave>` (entidades) e
-`sn.<id do mod>#blocks` (blocos): por isso são inteiros (`2.6` vira `3`). Os números
-de um bloco não somem quando ele quebra: chame `:clear_block_data(ponto)` no `on_break`. O que não existe lê `0` (número) ou `""` (texto).
+Para guardar algo que sobreviva ao fechar o jogo (no mundo, numa entidade, num bloco
+ou no jogador), veja [Dados salvos](../avancado/03-dados-salvos.md).
 
 ## Texto
 

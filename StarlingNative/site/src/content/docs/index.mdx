@@ -1,0 +1,78 @@
+---
+title: StarlingNative
+description: Crie mods para o Starling com TOML e Lua, sem escrever Rust.
+template: splash
+hero:
+  title: StarlingNative
+  tagline: Crie mods para o Starling com TOML e Lua, sem escrever Rust. Os erros aparecem antes de o mod chegar ao jogo.
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: Começar
+      link: /starling-devtools/introducao/o-que-e/
+      icon: right-arrow
+    - text: Referência
+      link: /starling-devtools/referencia/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import contagens from '../../data/contagens.json';
+
+## Um mob em duas partes
+
+O comportamento fica num script Lua. O compilador traduz tudo para Rust e entrega um `.smod`,
+pronto para o Starling.
+
+```toml title="behavior/mobs/guarda.toml"
+[entity]
+id = "guarda"
+name = "Guarda"
+base = "minecraft:zombie"
+
+[attributes]
+"minecraft:max_health" = 40.0
+```
+
+```lua title="behavior/scripts/guarda.lua"
+function on_tick(mob)
+  local alvo = mob:nearest("player", 12)
+  if alvo ~= nil and mob:cooldown("grito", 100) then
+    alvo:tell("O guarda viu você!")
+    mob:move_to(alvo)
+  end
+end
+```
+
+<CardGrid>
+	<Card title="Conteúdo em TOML" icon="document">
+		Mobs, itens, blocos, receitas, efeitos, poções, partículas, telas e opções do mod, cada um num
+		arquivo simples.
+	</Card>
+	<Card title={`${contagens.metodos} métodos prontos`} icon="puzzle">
+		{contagens.eventos} eventos e {contagens.gatilhos} gatilhos de função para mobs, itens, blocos,
+		efeitos e comandos, com dados salvos no mundo.
+	</Card>
+	<Card title="Erros antes de abrir o jogo" icon="approve-check">
+		Tipos, nomes e argumentos são conferidos na compilação, com a linha e uma sugestão do que
+		corrigir.
+	</Card>
+	<Card title="Lua com tipos e classes" icon="seti:lua">
+		O modo Lua 5.4 Unbreakable exige tipos em tudo e traz classes, para mods maiores.
+	</Card>
+</CardGrid>
+
+## Por onde começar
+
+<CardGrid>
+	<LinkCard title="Seu primeiro starmod" description="Do zero a um item funcionando no celular." href="/starling-devtools/introducao/primeiro-starmod/" />
+	<LinkCard title="Tutoriais" description="Item, bloco, mob com IA, comando e poção, passo a passo." href="/starling-devtools/tutoriais/item-com-receita/" />
+	<LinkCard title="Onde o código roda" description="Servidor, cliente e eventos com e sem acesso ao mundo." href="/starling-devtools/avancado/onde-o-codigo-roda/" />
+	<LinkCard title="Referência" description="Cada método e evento, com parâmetros, tipos e valores padrão." href="/starling-devtools/referencia/" />
+</CardGrid>
+
+## Outras ferramentas do DevTools
+
+O StarlingNative faz parte do [Starling DevTools](https://github.com/kojitojacobe/starling-devtools),
+que também tem o verificador de mods nativos, a busca de API e a RustGeckoLib (modelos e
+animações Bedrock para mods em Rust).

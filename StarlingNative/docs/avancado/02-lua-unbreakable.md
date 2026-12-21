@@ -94,11 +94,11 @@ end
 - Um objeto pode ficar em `vars` para durar entre os ticks:
   `vars = { mago: Mago = Mago.new() }`. Isso só vale para classes sem `init` com
   argumentos. O objeto não é salvo no mundo: para guardar no save, use os
-  [dados salvos](02-linguagem.md#dados-salvos).
+  [dados salvos](03-dados-salvos.md).
 - Classes valem só dentro do script em que foram escritas.
 
 ## O que continua igual
 
-Todo o resto da [linguagem](02-linguagem.md) continua valendo: métodos de entidade,
+Todo o resto da [linguagem](../03-scripts/02-linguagem.md) continua valendo: métodos de entidade,
 funções de texto, `math`, `call()`, `config()`, `cooldown`, sem recursão e sem tabelas
 `{...}` fora de `vars`.

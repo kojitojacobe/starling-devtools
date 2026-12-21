@@ -7,9 +7,13 @@ para o Starling, sem que quem cria o addon escreva Rust.
 
 | Quero... | Vá para |
 | --- | --- |
+| criar meu primeiro mod | [01-comecando/03-primeiro-starmod.md](01-comecando/03-primeiro-starmod.md) |
 | entender o que é e onde fica cada coisa | [01-comecando/01-o-que-e.md](01-comecando/01-o-que-e.md) |
 | compilar e instalar um starmod | [01-comecando/02-compilar-e-instalar.md](01-comecando/02-compilar-e-instalar.md) |
-| saber as pastas de um `.star` | [01-comecando/03-estrutura-do-starmod.md](01-comecando/03-estrutura-do-starmod.md) |
+| saber as pastas de um `.star` | [01-comecando/04-estrutura-do-starmod.md](01-comecando/04-estrutura-do-starmod.md) |
+| aprender passo a passo | os [tutoriais](tutoriais/01-item-com-receita.md) |
+| saber se algo roda no servidor ou no cliente | [avancado/01-onde-o-codigo-roda.md](avancado/01-onde-o-codigo-roda.md) |
+| entender um erro do compilador | [avancado/05-erros-do-compilador.md](avancado/05-erros-do-compilador.md) |
 | ver os erros em inglês ou ligar a depuração | [01-comecando/06-starconfig.md](01-comecando/06-starconfig.md) |
 | criar um mob, item, bloco, efeito... | a seção 02, logo abaixo |
 | programar um comportamento | [03-scripts/01-como-funcionam.md](03-scripts/01-como-funcionam.md) |
@@ -20,10 +24,20 @@ para o Starling, sem que quem cria o addon escreva Rust.
 
 1. [O que é o StarlingNative](01-comecando/01-o-que-e.md): ideia e mapa das pastas
 2. [Compilar e instalar](01-comecando/02-compilar-e-instalar.md): CLI, ferramentas `novo_starmod.py` e `empacotar_starmod.py`, avisos, logs, instalação
-3. [Estrutura do starmod](01-comecando/03-estrutura-do-starmod.md): a árvore de um `.star`
-4. [Manifesto](01-comecando/04-manifesto.md): `manifest.toml`
-5. [Exemplos](01-comecando/05-exemplos.md): os starmods de `exemplos/` e o que cada um mostra
+3. [Seu primeiro starmod](01-comecando/03-primeiro-starmod.md): do zero a um item funcionando no jogo
+4. [Estrutura do starmod](01-comecando/04-estrutura-do-starmod.md): a árvore de um `.star`
+5. [Manifesto](01-comecando/05-manifesto.md): `manifest.toml`
 6. [Configuração do compilador](01-comecando/06-starconfig.md): `starconfig.toml` (idioma, depuração, versão do Lua)
+
+## Tutoriais
+
+Um tema por vez, cada um terminando num mod que compila.
+
+1. [Item com receita](tutoriais/01-item-com-receita.md): espada com dano, durabilidade, receitas e `on_hit`
+2. [Bloco com drop sorteado](tutoriais/02-bloco-com-drop-sorteado.md): `[[drops]]` por peso, `on_break`, número salvo no mundo
+3. [Mob com IA](tutoriais/03-mob-com-ia.md): `[ai]`, `on_tick`, `vars`, `:cooldown()`, `on_hurt`
+4. [Comando e função](tutoriais/04-comando-e-funcao.md): `/casa`, argumentos, `timer`, números salvos no jogador
+5. [Poção com efeito próprio](tutoriais/05-pocao-com-efeito-proprio.md): efeito, script de efeito, `[potion]`
 
 ## 02. Conteúdo: os arquivos TOML
 
@@ -56,7 +70,14 @@ Uma página por pasta de `behavior/` (e os sons de `assets/`).
 6. [Scripts de efeito](03-scripts/06-scripts-de-efeito.md)
 7. [Funções](03-scripts/07-funcoes.md): comandos, timers, eventos do jogador, `call()`
 8. [O que ainda não existe](03-scripts/08-limitacoes.md)
-9. [Lua 5.4 Unbreakable](03-scripts/09-lua-unbreakable.md): tipos obrigatórios e classes (`lua = "5.4-unbreakable"`)
+
+## Avançado
+
+1. [Onde o código roda](avancado/01-onde-o-codigo-roda.md): servidor, cliente, eventos com e sem acesso ao mundo
+2. [Lua 5.4 Unbreakable](avancado/02-lua-unbreakable.md): tipos obrigatórios e classes (`lua = "5.4-unbreakable"`)
+3. [Dados salvos](avancado/03-dados-salvos.md): números e textos que ficam no mundo
+4. [Desempenho e limites](avancado/04-desempenho-e-limites.md): o que custa caro e os limites do compilador
+5. [Erros do compilador](avancado/05-erros-do-compilador.md): como ler uma mensagem e os erros mais comuns
 
 ## 04. Referência (gerada)
 
@@ -68,6 +89,10 @@ Gerada do compilador com `python3 docs/gerar_referencia.py`: não edite à mão.
 - [Funções globais, `vec`, `cooldown`/`age`, `config()`](04-referencia/globais.md)
 - [Eventos](04-referencia/eventos.md)
 - [Gatilhos de função](04-referencia/gatilhos.md)
+
+## Exemplos
+
+- [Galeria de exemplos](exemplos/01-galeria.md): os starmods de `exemplos/` e o que cada um mostra
 
 ## 05. Desenvolvimento: o compilador por dentro
 

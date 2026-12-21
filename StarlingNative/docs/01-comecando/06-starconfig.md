@@ -16,7 +16,7 @@ lua = "5.4"             # versão da linguagem dos scripts
 | `idioma_erros` | `"pt"`, `"en"` | `"pt"` | Idioma das mensagens de erro e dos avisos. |
 | `idioma_logs` | `"pt"`, `"en"` | `"pt"` | Idioma das frases do terminal ("Compilação recusada", "Gerado") e do arquivo de log. |
 | `depuracao` | `true`, `false` | `false` | Mostra a configuração, o tempo de compilação e os arquivos do `.smod`, e salva o Rust gerado em `logs/<mod>-rust/` para conferir. Também liga a função `log()` dos scripts. |
-| `lua` | `"5.4"`, `"5.4-unbreakable"` | `"5.4"` | A linguagem dos scripts: o Lua 5.4 do StarlingNative ou o [Lua 5.4 Unbreakable](../03-scripts/09-lua-unbreakable.md), com tipos e classes. |
+| `lua` | `"5.4"`, `"5.4-unbreakable"` | `"5.4"` | A linguagem dos scripts: o Lua 5.4 do StarlingNative ou o [Lua 5.4 Unbreakable](../avancado/02-lua-unbreakable.md), com tipos e classes. |
 
 Um campo desconhecido ou um valor fora da lista é erro de compilação.
 

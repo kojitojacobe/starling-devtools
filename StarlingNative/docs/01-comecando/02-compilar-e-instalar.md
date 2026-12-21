@@ -1,4 +1,4 @@
-# Compilar um addon
+# Compilar e instalar
 
 Execute na pasta `DevTools/StarlingNative`:
 

@@ -5,7 +5,7 @@ Cada aula: conceito, exemplo, exercício, teste no jogo. Marque no PROGRESSO.md.
 | Aula | Tema | Doc | Exercício |
 |---|---|---|---|
 | 0 | Preparar: criar o mod com `novo_starmod.py`, empacotar, instalar no launcher e Compilar | `01-comecando/02-compilar-e-instalar.md` | Instalar o mod inicial e ver a mensagem de boas-vindas |
-| 1 | TOML e o `manifest.toml`: chaves, textos entre aspas, números, `true/false` | `01-comecando/04-manifesto.md` | Mudar nome, versão e descrição do mod |
+| 1 | TOML e o `manifest.toml`: chaves, textos entre aspas, números, `true/false` | `01-comecando/05-manifesto.md` | Mudar nome, versão e descrição do mod |
 | 2 | Itens: `template`, `rarity`, `max_stack_size`, textura | `02-conteudo/itens.md` | Criar um segundo item (ex.: Safira) com textura própria |
 | 3 | Receitas: `shaped`, `shapeless`, `smelting` | `02-conteudo/receitas.md` | Receita da Safira e uma de fornalha |
 | 4 | Lua 1: `function`, `local`, `if ... then ... end`, `..`, `~=`, comentários `--` | `03-scripts/02-linguagem.md` | Mudar o `on_use` do Rubi: mensagem diferente se estiver agachado (`:is_crouching()`) |

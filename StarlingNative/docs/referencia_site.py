@@ -1,0 +1,404 @@
+"""Gera as páginas de referência do site (site/src/content/docs/referencia/*.mdx) a partir do core/.
+
+Uso, na pasta do StarlingNative:
+    python3 docs/referencia_site.py <pasta-saida>
+
+Normalmente quem chama é o site/sincronizar.py. Os cartões usam os componentes CartaoMetodo,
+CartaoEvento e Selo de site/src/components/. Nada aqui é escrito à mão: para mudar um método,
+mude core/script/api.py; para pôr um método novo numa categoria, mude CATEGORIAS abaixo (o teste
+test_todo_metodo_tem_uma_categoria falha se esquecer).
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
+sys.path.insert(0, str(RAIZ / "docs"))
+
+import gerar_referencia  # noqa: E402
+from core.func import TRIGGER_DOCS  # noqa: E402
+from core.script import api  # noqa: E402
+
+BASE = "/starling-devtools"
+
+# slug -> (título, frase de abertura, métodos)
+CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
+    "entidade": ("Entidade", "Quem é a entidade: tipo, nome, tags, atributos, aparência e comandos.", (
+        "type", "is_player", "uuid", "name", "set_name", "show_name", "has_tag", "add_tag", "remove_tag",
+        "is_baby", "set_baby", "is_invisible", "set_invisible", "is_glowing", "set_glowing", "is_silent",
+        "set_silent", "ticks_lived", "attribute", "set_attribute", "set_persistent", "air", "set_air",
+        "run_command",
+    )),
+    "vida-e-combate": ("Vida e combate", "Vida, dano, alvo, fogo, frio e quem atacou.", (
+        "health", "max_health", "is_alive", "set_health", "heal", "hurt", "attack", "kill", "remove", "absorption",
+        "set_absorption", "set_invulnerable", "last_attacker", "knockback", "arrow_count", "set_arrow_count",
+        "is_blocking", "target", "set_target", "on_fire", "fire_ticks", "set_fire", "extinguish", "frozen_ticks",
+        "set_frozen_ticks", "owner", "is_tamed",
+    )),
+    "movimento-e-posicao": ("Movimento e posição", "Onde está, para onde olha, como anda, monta e procura "
+                            "outras entidades.", (
+        "pos", "eye_pos", "velocity", "distance", "on_ground", "in_water", "in_lava", "under_water",
+        "fall_distance", "hit_wall", "look_dir", "yaw", "pitch", "set_rotation", "move_to", "stop", "look_at",
+        "jump", "set_velocity", "push", "teleport", "set_no_gravity", "is_sprinting", "set_sprinting",
+        "is_swimming", "is_crouching", "is_gliding", "is_climbing", "is_sleeping", "vehicle", "ride", "dismount",
+        "has_passengers", "is_riding", "eject_passengers", "set_no_ai", "can_see", "looking_at",
+        "looking_at_entity", "nearest", "nearby",
+    )),
+    "jogador": ("Jogador", "Chat, fome, experiência, modo de jogo, voo e barra de itens. Quase todos "
+                "valem só para jogadores.", (
+        "tell", "broadcast", "action_bar", "show_title", "food", "set_food", "saturation", "set_saturation",
+        "add_exhaustion", "xp_level", "set_xp_level", "give_xp", "xp_total", "gamemode", "set_gamemode",
+        "is_creative", "is_spectator", "is_flying", "set_can_fly", "set_spawnpoint", "selected_slot",
+        "set_selected_slot",
+    )),
+    "inventario-e-itens": ("Inventário e itens", "Mãos, inventário, equipamento, itens no chão e dados "
+                           "guardados no item.", (
+        "held_item", "set_held_item", "held_count", "offhand_item", "set_offhand_item", "consume_held",
+        "damage_held", "damage_offhand", "move_held_item", "give", "take_item", "count_item", "clear_inventory",
+        "inventory_item", "equipment", "set_equipment", "drop_item", "drop_at", "item_cooldown",
+        "set_item_cooldown", "item_data", "set_item_data", "item_number", "set_item_number", "convert_item",
+    )),
+    "mundo-e-blocos": ("Mundo e blocos", "Blocos, luz, hora, clima, regras do jogo, explosões e entidades "
+                       "novas.", (
+        "block_at", "set_block", "break_block", "fill_blocks", "block_property", "block_light", "sky_light",
+        "can_see_sky", "time_of_day", "set_time", "is_day", "is_night", "day", "game_time", "is_raining",
+        "is_raining_here", "is_thundering", "set_weather", "biome", "dimension", "difficulty", "sea_level",
+        "is_hardcore", "game_rule_on", "game_rule_number", "set_game_rule", "explode", "strike_lightning", "spawn",
+        "drop_xp",
+    )),
+    "efeitos-e-particulas": ("Efeitos e partículas", "Efeitos de poção e partículas.", (
+        "add_effect", "remove_effect", "clear_effects", "has_effect", "effect_level", "effect_time",
+        "effect_color", "particles", "particles_at",
+    )),
+    "animacoes-e-sons": ("Animações e sons", "Animações do modelo (GeckoLib), braço e sons.", (
+        "play_animation", "stop_animation", "swing", "play_sound",
+    )),
+    "tela-e-camera": ("Tela e câmera", "O que aparece na tela do jogador: telas, flash, texto, filtros e "
+                      "a câmera em outro ponto.", (
+        "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "in_remote_view",
+        "add_post_effect", "remove_post_effect", "clear_post_effects",
+    )),
+    "fotos": ("Fotos", "Câmera fotográfica: tirar, guardar, imprimir, empilhar e pendurar fotos.", (
+        "take_photo", "take_photo_into", "print_photo", "photo_count", "photo_list_count", "photo_generation",
+        "photo_list_add", "photo_list_take", "show_photo_list", "stack_photo", "unstack_photo",
+        "place_photo_frames", "glow_photo_frames", "remove_photo_frames", "add_chromatic_layer", "copy_photo",
+        "edit_photo",
+    )),
+    "dados-salvos": ("Dados salvos", "Números e textos que ficam salvos no mundo, na entidade, no jogador "
+                     "ou no bloco.", (
+        "world_number", "set_world_number", "add_world_number", "entity_number", "set_entity_number",
+        "add_entity_number", "player_text", "set_player_text", "block_number", "set_block_number",
+        "add_block_number", "clear_block_data",
+    )),
+}
+
+# Tipo interno -> (nome no Unbreakable, nota curta)
+TIPOS = {
+    api.NUM: ("number", ""), api.STR: ("string", ""), api.BOOL: ("boolean", ""), api.ENT: ("entity", ""),
+    api.VEC: ("vec", ""), api.LIST: ("list", ""), api.UNIT: ("nada", ""), api.ID: ("entity", "só o id"),
+    api.SELF: ("entity", "o próprio"), api.FONTE: ("damage_source", ""),
+    api.PT: ("entity ou vec", ""),
+    api.PARTICLE: ("string", "id de partícula, escrito direto entre aspas"),
+    api.EFFECT: ("string", "id de efeito, escrito direto entre aspas"),
+    api.LITERAL: ("string", "escrito direto entre aspas"),
+    api.SCREEN: ("string", "nome de uma tela de behavior/screens/, entre aspas"),
+    api.COLOR: ("string", "cor \"#RRGGBB\", entre aspas"),
+    api.ANIM: ("string", "nome de um gatilho de [triggers] dos controls, entre aspas"),
+    api.HAND: ("string", "\"main\" ou \"off\", entre aspas"),
+    api.SHADER: ("string", "nome de um filtro de assets/shaders/, entre aspas"),
+}
+
+VALORES = {
+    "number": "1", "string": '"texto"', "boolean": "true", "entity": "alvo", "vec": "vec(0, 64, 0)",
+    "entity ou vec": "mob:pos()",
+}
+# Textos com sentido para cada nome de argumento, para o exemplo do cartão funcionar no jogo.
+VALORES_POR_NOME = {
+    "item": '"minecraft:diamond"', "bloco": '"minecraft:stone"', "tipo": '"minecraft:zombie"',
+    "atributo": '"minecraft:movement_speed"', "tag": '"guarda"', "chave": '"visitas"',
+    "mensagem": '"Olá!"', "texto": '"Olá!"', "titulo": '"Olá!"', "nome": '"Bob"',
+    "som": '"minecraft:entity.experience_orb.pickup"', "comando": '"time set day"',
+    "regra": '"keep_inventory"', "propriedade": '"facing"', "encaixe": '"head"',
+}
+VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho não basta
+    ("set_game_rule", "valor"): '"true"', ("set_player_text", "valor"): '"guerreiro"',
+    ("set_item_data", "valor"): '"dono"', ("set_equipment", "item"): '"minecraft:iron_helmet"',
+    ("game_rule_number", "regra"): '"random_tick_speed"',
+}
+VALORES_LITERAIS = {
+    api.PARTICLE: '"minecraft:flame"', api.EFFECT: '"minecraft:speed"', api.COLOR: '"#5333C9"',
+    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"',
+}
+
+SCRIPTS = (  # (script, título, pasta, eventos)
+    ("mob", "Mob", "behavior/scripts/<mob-id>.lua e scripts/vanilla/<nome>.lua", api.EVENTS),
+    ("item", "Item", "behavior/scripts/items/<item-id>.lua", api.ITEM_EVENTS),
+    ("bloco", "Bloco", "behavior/scripts/blocks/<bloco-id>.lua", api.BLOCK_EVENTS),
+    ("efeito", "Efeito", "behavior/scripts/effects/<efeito>.lua", api.EFFECT_EVENTS),
+    ("funcao", "Função", "o script de um behavior/func/<nome>.toml", api.func_events(())),
+)
+
+
+# ------------------------------------------------------------------ escrita em MDX
+def esc(texto: str) -> str:
+    """Escapa `{`, `}` e `<` para o MDX, menos dentro de `código`."""
+    partes = texto.split("`")
+    for i in range(0, len(partes), 2):
+        partes[i] = partes[i].replace("{", "&#123;").replace("}", "&#125;").replace("<", "&lt;")
+    return "`".join(partes)
+
+
+def celula(texto: str) -> str:
+    return esc(texto).replace("|", "\\|")
+
+
+def tipo_lua(kind: str) -> str:
+    return TIPOS[kind][0]
+
+
+def _tipo_celula(kind: str) -> str:
+    nome, nota = TIPOS[kind]
+    return f"`{nome}`" + (f" ({nota})" if nota else "")
+
+
+def exemplo_auto(nome: str, m: api.Method) -> str:
+    if m.exemplo:
+        return m.exemplo
+    quem = "jogador" if m.so_jogador else "mob"
+    valores = []
+    for a in m.args:
+        if a.default is not None:
+            continue
+        escolhas = api.LITERAL_CHOICES.get((nome, a.name))
+        if (nome, a.name) in VALORES_POR_METODO:
+            valores.append(VALORES_POR_METODO[(nome, a.name)])
+        elif escolhas:
+            valores.append(f'"{escolhas[0]}"')
+        elif a.kind in VALORES_LITERAIS:
+            valores.append(VALORES_LITERAIS[a.kind])
+        elif a.kind == api.LITERAL:
+            valores.append('"texto"')
+        elif tipo_lua(a.kind) == "string" and a.name in VALORES_POR_NOME:
+            valores.append(VALORES_POR_NOME[a.name])
+        else:
+            valores.append(VALORES[tipo_lua(a.kind)])
+    chamada = f"{quem}:{nome}({', '.join(valores)})"
+    return chamada if m.returns == api.UNIT else f"local r = {chamada}"
+
+
+def _assinatura(nome: str, m: api.Method) -> str:
+    return f":{nome}({', '.join(a.name + ('?' if a.default else '') for a in m.args)})"
+
+
+def _selos_metodo(m: api.Method) -> list[str]:
+    selos = ["acao" if m.write else "leitura", "servidor"]
+    if m.cliente:
+        selos.append("cliente")
+    if m.so_jogador:
+        selos.append("jogador")
+    return selos
+
+
+def cartao_metodo(nome: str, m: api.Method) -> str:
+    linhas = [f'<CartaoMetodo nome="{nome}" assinatura={{{json.dumps(_assinatura(nome, m))}}} '
+              f'selos={{{json.dumps(_selos_metodo(m))}}}>', "",
+              f"### {nome}", "",  # escondido na tela; põe o método no "Nesta página"
+              esc(m.doc[:1].upper() + m.doc[1:]), ""]
+    if m.args:
+        linhas += ["| Parâmetro | Tipo | Obrigatório | Padrão |", "| --- | --- | --- | --- |"]
+        for a in m.args:
+            padrao = f"`{gerar_referencia._padrao(a.default)}`" if a.default else "—"
+            linhas.append(f"| `{a.name}` | {celula(_tipo_celula(a.kind))} | {'não' if a.default else 'sim'} "
+                          f"| {celula(padrao)} |")
+        escolhas = [(a.name, api.LITERAL_CHOICES[(nome, a.name)]) for a in m.args
+                    if (nome, a.name) in api.LITERAL_CHOICES]
+        for arg, vals in escolhas:
+            linhas += ["", f"Valores de `{arg}`: " + ", ".join(f'`"{v}"`' for v in vals) + "."]
+        linhas.append("")
+    devolve = "nada" if m.returns == api.UNIT else f"`{tipo_lua(m.returns)}`"
+    linhas += [f"**Devolve:** {devolve}", "", "```lua", exemplo_auto(nome, m), "```", "</CartaoMetodo>", ""]
+    return "\n".join(linhas)
+
+
+def cartao_evento(nome: str, ev: api.Event, script: str) -> str:
+    nomes = ev.names or tuple(f"p{i}" for i in range(len(ev.params)))
+    selos = ["com-mundo" if ev.full else "sem-mundo"]
+    assinatura = nome + "(" + ", ".join(nomes) + ")"
+    linhas = [f'<CartaoEvento nome="{nome}" assinatura={{{json.dumps(assinatura)}}} '
+              f'script="{script}" selos={{{json.dumps(selos)}}}>', "", esc(ev.doc[:1].upper() + ev.doc[1:]), "",
+              "| Parâmetro | Tipo |", "| --- | --- |"]
+    for pnome, ptipo in zip(nomes, ev.params):
+        linhas.append(f"| `{pnome}` | {celula(_tipo_celula(ptipo))} |")
+    devolve = f"`{tipo_lua(ev.returns)}` (ou nada, para deixar como está)" if ev.returns else "nada"
+    corpo = f"  return {VALORES[tipo_lua(ev.returns)]}" if ev.returns else "  -- seu código aqui"
+    linhas += ["", f"**Devolve:** {devolve}", "", "```lua", f"function {nome}({', '.join(nomes)})", corpo, "end",
+               "```", "</CartaoEvento>", ""]
+    return "\n".join(linhas)
+
+
+# ------------------------------------------------------------------ páginas
+IMPORTS = ("import CartaoMetodo from '~/components/CartaoMetodo.astro';\n"
+           "import CartaoEvento from '~/components/CartaoEvento.astro';\n"
+           "import Selo from '~/components/Selo.astro';\n")
+
+
+def _frente(titulo: str, descricao: str, ordem: int) -> str:
+    return (f"---\ntitle: {json.dumps(titulo, ensure_ascii=False)}\n"
+            f"description: {json.dumps(descricao, ensure_ascii=False)}\nsidebar:\n  order: {ordem}\n---\n\n")
+
+
+AVISO_GERADO = "{/* Gerado por docs/referencia_site.py a partir de core/. Não edite à mão. */}\n\n"
+
+
+def pagina_categoria(slug: str, ordem: int) -> str:
+    titulo, frase, nomes = CATEGORIAS[slug]
+    texto = _frente(titulo, frase, ordem) + IMPORTS + "\n" + AVISO_GERADO + esc(frase) + "\n\n"
+    texto += ("Todos os métodos valem em eventos **com acesso ao mundo**. Numa entidade `nil`, os de leitura "
+              "devolvem o valor neutro e os de ação não fazem nada.\n\n")
+    for nome in nomes:
+        texto += cartao_metodo(nome, api.METHODS[nome]) + "\n"
+    return texto
+
+
+def pagina_eventos(ordem: int) -> str:
+    texto = _frente("Eventos", "Quando cada script roda e o que ele recebe.", ordem) + IMPORTS + "\n" + AVISO_GERADO
+    texto += ("O 1º parâmetro é sempre a entidade dona do script; os outros podem ser omitidos. Eventos "
+              "**sem acesso ao mundo** rodam no meio de um cálculo do jogo: neles valem só contas, `vars`, "
+              "`:cooldown()`, `:age()` e `config()` (veja [Onde o código roda](" + BASE
+              + "/avancado/onde-o-codigo-roda/)).\n\n")
+    for script, titulo, pasta, eventos in SCRIPTS:
+        texto += f"## {titulo}\n\nArquivo: `{pasta}`\n\n"
+        for nome, ev in eventos.items():
+            texto += cartao_evento(nome, ev, script) + "\n"
+    return texto
+
+
+def _sem_cabecalho(md: str) -> str:
+    """Tira o comentário AVISO e o título `# ` de uma página do gerar_referencia."""
+    md = md.removeprefix(gerar_referencia.AVISO)
+    return md.split("\n", 1)[1].lstrip("\n")
+
+
+def _links_da_referencia(md: str) -> str:
+    for arquivo, destino in (("eventos.md", "eventos/"), ("gatilhos.md", "gatilhos/"), ("globais.md", "globais/"),
+                             ("README.md", ""), ("metodos-leitura.md", ""), ("metodos-acao.md", "")):
+        md = md.replace(f"]({arquivo})", f"]({BASE}/referencia/{destino})")
+    return md
+
+
+def _md_seguro(md: str) -> str:
+    """Escapa um texto em Markdown linha a linha, sem mexer em blocos de código."""
+    saida, em_codigo = [], False
+    for linha in md.split("\n"):
+        if linha.startswith("```"):
+            em_codigo = not em_codigo
+            saida.append(linha)
+            continue
+        saida.append(linha if em_codigo else esc(linha))
+    return "\n".join(saida)
+
+
+def pagina_globais(ordem: int) -> str:
+    return (_frente("Funções globais e texto", "print, vec, math, config(), funções de texto e os métodos do "
+                    "próprio mob.", ordem) + AVISO_GERADO
+            + _md_seguro(_links_da_referencia(_sem_cabecalho(gerar_referencia.globais()))))
+
+
+def pagina_gatilhos(ordem: int) -> str:
+    return (_frente("Gatilhos de função", "Quando o run(jogador, ...) de uma função roda.", ordem) + AVISO_GERADO
+            + _md_seguro(_links_da_referencia(_sem_cabecalho(gerar_referencia.gatilhos()))))
+
+
+TIPOS_DOC = (  # (nome no Unbreakable, nome no Lua 5.4 normal, o que é, exemplo)
+    ("number", "número", "Número com vírgula (é um `f64`): vida, distância, ticks, contagens.", "local vida: number = 20"),
+    ("string", "texto", "Texto entre aspas. Ids do jogo também são texto: `\"minecraft:stone\"`.",
+     'local nome: string = "Rubi"'),
+    ("boolean", "booleano", "`true` ou `false`.", "local bravo: boolean = false"),
+    ("entity", "entidade", "Um mob, um jogador ou outra entidade; pode ser `nil` (nenhuma). Em eventos sem acesso "
+     "ao mundo, só o id está disponível: guarde em `mob.vars` e use no `on_tick`.", "local alvo: entity = nil"),
+    ("vec", "vec", "Três números (x, y, z): posições, direções e velocidades. Crie com `vec(x, y, z)`; campos "
+     "`.x .y .z`.", "local casa: vec = vec(0, 64, 0)"),
+    ("list", "lista", "Lista de entidades, como a que `:nearby()` devolve. Percorra com `for i, e in ipairs(lista)`; "
+     "`#lista` é o tamanho.", 'local perto: list = mob:nearby("player", 8)'),
+    ("damage_source", "fonte", "A causa de um dano, nos eventos `on_hurt` e `on_death`: campos `.damage_type` e "
+     "`.attacker`. Não pode ir para variáveis.", "local quem: entity = fonte.attacker"),
+)
+
+
+def pagina_tipos(ordem: int) -> str:
+    texto = _frente("Tipos", "Os tipos de valor que um script usa, com o nome em cada modo do Lua.", ordem)
+    texto += ("No modo `lua = \"5.4-unbreakable\"` (veja [Lua 5.4 Unbreakable](" + BASE
+              + "/avancado/lua-unbreakable/)) cada variável declara o tipo com estes nomes. No modo `5.4` normal "
+              "o tipo é descoberto pelo primeiro valor e as mensagens de erro usam o nome em português.\n\n")
+    for nome, normal, doc, exemplo in TIPOS_DOC:
+        texto += f"## `{nome}`\n\nNo modo normal: **{normal}**. {esc(doc)}\n\n```lua\n{exemplo}\n```\n\n"
+    return texto
+
+
+def pagina_indice(ordem: int, contagens: dict) -> str:
+    texto = _frente("Visão geral", "Tudo o que um script enxerga, gerado direto do compilador.", ordem)
+    texto += IMPORTS + "\n" + AVISO_GERADO
+    texto += ("Tudo aqui sai direto do compilador: se está na referência, o compilador aceita. São "
+              f"**{contagens['metodos']} métodos** ({contagens['leitura']} de leitura e {contagens['acao']} de "
+              f"ação), **{contagens['eventos']} eventos** e **{contagens['gatilhos']} gatilhos de função**.\n\n"
+              "## Os selos\n\n"
+              "| Selo | Quer dizer |\n| --- | --- |\n"
+              "| <Selo tipo=\"leitura\" /> | Só lê o mundo, não muda nada. |\n"
+              "| <Selo tipo=\"acao\" /> | Muda o mundo (blocos, entidades, inventário...). |\n"
+              "| <Selo tipo=\"servidor\" /> | Roda no servidor. Todo script do starmod roda no servidor, até no "
+              "single player (que tem um servidor interno). |\n"
+              "| <Selo tipo=\"cliente\" /> | Além do servidor, manda algo para o cliente do jogador: tela, câmera, "
+              "filtro, animação ou o quadro de uma foto. |\n"
+              "| <Selo tipo=\"jogador\" /> | Só funciona em jogadores; num mob não faz nada ou devolve o valor "
+              "neutro. |\n"
+              "| <Selo tipo=\"com-mundo\" /> | Evento que pode ler e mudar o mundo (usa os métodos). |\n"
+              "| <Selo tipo=\"sem-mundo\" /> | Evento que roda no meio de um cálculo do jogo: só contas, `vars`, "
+              "`:cooldown()`, `:age()` e `config()`. |\n\n"
+              "## Métodos por categoria\n\n| Categoria | Métodos | Sobre |\n| --- | --- | --- |\n")
+    for slug, (titulo, frase, nomes) in CATEGORIAS.items():
+        texto += f"| [{titulo}]({BASE}/referencia/{slug}/) | {len(nomes)} | {celula(frase)} |\n"
+    texto += (f"\n## Outras páginas\n\n- [Eventos]({BASE}/referencia/eventos/)\n"
+              f"- [Funções globais e texto]({BASE}/referencia/globais/)\n"
+              f"- [Gatilhos de função]({BASE}/referencia/gatilhos/)\n- [Tipos]({BASE}/referencia/tipos/)\n")
+    return texto
+
+
+def contar() -> dict:
+    eventos = sum(len(ev) for _s, _t, _p, ev in SCRIPTS)
+    return {"metodos": len(api.METHODS), "leitura": sum(1 for m in api.METHODS.values() if not m.write),
+            "acao": sum(1 for m in api.METHODS.values() if m.write), "eventos": eventos,
+            "gatilhos": len(TRIGGER_DOCS)}
+
+
+def gerar_site(saida: Path) -> list[Path]:
+    """Escreve as páginas em `saida` (…/src/content/docs/referencia) e o contagens.json em …/src/data/."""
+    saida = Path(saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    contagens = contar()
+    paginas = {"index.mdx": pagina_indice(0, contagens), "eventos.mdx": pagina_eventos(1)}
+    for i, slug in enumerate(CATEGORIAS):
+        paginas[f"{slug}.mdx"] = pagina_categoria(slug, 10 + i)
+    paginas["globais.mdx"] = pagina_globais(30)
+    paginas["gatilhos.mdx"] = pagina_gatilhos(31)
+    paginas["tipos.mdx"] = pagina_tipos(32)
+    escritos = []
+    for nome, texto in paginas.items():
+        alvo = saida / nome
+        alvo.write_text(texto, encoding="utf-8")
+        escritos.append(alvo)
+    dados = saida.parents[2] / "data" / "contagens.json"
+    dados.parent.mkdir(parents=True, exist_ok=True)
+    dados.write_text(json.dumps(contagens, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    escritos.append(dados)
+    return escritos
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print(__doc__)
+        sys.exit(2)
+    for arquivo in gerar_site(Path(sys.argv[1])):
+        print(arquivo)

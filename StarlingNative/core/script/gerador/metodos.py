@@ -1,0 +1,166 @@
+"""Métodos de entidade (mob:metodo(...)), conferência dos argumentos e :cooldown()/:age()."""
+from __future__ import annotations
+
+import json
+import re
+
+from .. import api
+from ..api import BOOL, ENT, ID, NIL, NUM, SELF, STR, VEC, METHODS, PT, PARTICLE, EFFECT, LITERAL, STATE_METHODS, VEC_METHODS
+from ..parser import Method, Str
+from .comum import KEY_RE, rust_str, Ctx
+
+
+class Metodos:
+    """Métodos de entidade (mob:metodo(...)), conferência dos argumentos e :cooldown()/:age()."""
+
+    def method(self, node: Method, ctx: Ctx) -> tuple[str, str]:
+        recv_code, recv_type = self.expr(node.obj, ctx)
+        if recv_type == SELF and node.name in STATE_METHODS:
+            return self.state_method(node, ctx)
+        if node.name in STATE_METHODS:
+            raise self.err(node, f":{node.name}() só vale no próprio mob (o 1º parâmetro do evento)")
+        if recv_type == STR:
+            return self.str_method(node.name, node.obj, node.args, node, ctx)
+        if recv_type == VEC:
+            if node.name not in VEC_METHODS:
+                raise self.err(node, f"vec não tem :{node.name}() (tem {', '.join(VEC_METHODS)}; e .x .y .z)")
+            _, ret, rust = VEC_METHODS[node.name]
+            if node.args:
+                raise self.err(node, f":{node.name}() não recebe argumentos")
+            return rust.replace("{s}", recv_code), ret
+        if recv_type in self.classes:
+            return self.class_method(node, recv_type, recv_code, ctx)
+        if recv_type not in (SELF, ENT, ID):
+            raise self.err(node, f"{recv_type} não tem métodos")
+        if node.name not in METHODS:
+            raise self.err(node, f"método desconhecido :{node.name}()" + self.suggest(node.name))
+        if not ctx.full:
+            raise self.err(node, f":{node.name}() precisa do mundo, e este evento roda sem acesso a ele; "
+                                 "guarde o que precisar em mob.vars e faça no on_tick")
+        if recv_type == ID:
+            raise self.err(node, "esta entidade só tem o id aqui; guarde em mob.vars e use no on_tick")
+        m = METHODS[node.name]
+        if len(node.args) > len(m.args):
+            raise self.err(node, f":{node.name}() recebe até {len(m.args)} argumento(s): {self.signature(node.name)}")
+        lets = [f"let s_ = {recv_code};"]
+        names = []
+        for i, spec in enumerate(m.args):
+            temp = ctx.fresh("a")
+            if i >= len(node.args):
+                if spec.default is None:
+                    raise self.err(node, f"faltou o argumento '{spec.name}': {self.signature(node.name)}")
+                lets.append(f"let {temp} = {spec.default};")
+                names.append(temp)
+                continue
+            arg = node.args[i]
+            lets.append(f"let {temp} = {self.arg(arg, spec, node.name, ctx)};")
+            names.append(temp)
+        if "sm_tela" in m.rust:
+            self.uses_screen = True
+        if "sm_anim" in m.rust:
+            self.uses_anim = True
+        if "sm_foto" in m.rust:
+            self.uses_photo = True
+        if "show_photo_list" in m.rust:
+            self.uses_photo_view = True
+        if "rt::effect_color" in m.rust:
+            self.uses_effect_color = True
+            self.keys.particles.add("minecraft:dust")
+        rust = m.rust.replace("{s}", "s_")
+        for i, temp in enumerate(names):
+            rust = rust.replace("{" + str(i) + "}", temp)
+        return f"{{ {' '.join(lets)} {rust} }}", m.returns
+
+    def arg(self, arg, spec: api.Arg, method: str, ctx: Ctx) -> str:
+        if spec.kind == api.ANIM:
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do gatilho entre aspas")
+            if arg.value not in self.anims:
+                have = ", ".join(self.anims) or "nenhum"
+                raise self.err(arg, f"gatilho de animação '{arg.value}' não existe em [triggers] de behavior/controls/ "
+                                    f"(gatilhos: {have})")
+            return json.dumps(arg.value)
+        if spec.kind == api.HAND:
+            if not isinstance(arg, Str) or arg.value not in ("main", "off"):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser \"main\" (mão principal) ou "
+                                    f"\"off\" (mão secundária), escrito direto entre aspas")
+            return json.dumps(arg.value)
+        if spec.kind == api.SHADER:
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do filtro entre aspas")
+            nome = arg.value
+            if nome.startswith("minecraft:"):
+                if not KEY_RE.match(nome):
+                    raise self.err(arg, f"id inválido {nome!r}; use namespace:nome, ex.: minecraft:smoke")
+                return f"String::from({rust_str(nome)})"
+            nome = nome.removeprefix(f"{self.mod_id}:")
+            if nome not in self.shaders:
+                have = ", ".join(self.shaders) or "nenhum"
+                raise self.err(arg, f"filtro '{nome}' não existe em assets/shaders/ (filtros: {have})")
+            return f"String::from({rust_str(f'{self.mod_id}:{nome}')})"
+        if spec.kind == api.SCREEN:
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome da tela entre aspas")
+            if arg.value not in self.screens:
+                have = ", ".join(self.screens) or "nenhuma"
+                raise self.err(arg, f"tela '{arg.value}' não existe em behavior/screens/ (telas: {have})")
+            return f"{self.screens.index(arg.value)}_usize"
+        if spec.kind == api.COLOR:
+            if self.is_config_call(arg):
+                i, setting = self.config_setting(arg)
+                if setting.kind != "color":
+                    raise self.err(arg, f"'{spec.name}' de :{method}() precisa de uma cor; {setting.key} é {setting.kind}")
+                return f"crate::sm_conf::cor({i})"
+            if not isinstance(arg, Str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", arg.value):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser uma cor entre aspas, ex.: \"#FF0000\"")
+            return f"0x{arg.value[1:].upper()}_u32"
+        if spec.kind in (PARTICLE, EFFECT, LITERAL):
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser um texto escrito direto, entre aspas")
+            escolhas = api.LITERAL_CHOICES.get((method, spec.name))
+            if escolhas and arg.value not in escolhas:
+                raise self.err(arg, f"'{spec.name}' de :{method}() não aceita {arg.value!r}; valores: "
+                                    f"{', '.join(repr(c) for c in escolhas)}")
+            if spec.kind in (PARTICLE, EFFECT):
+                if not KEY_RE.match(arg.value):
+                    raise self.err(arg, f"id inválido {arg.value!r}; use namespace:nome, ex.: minecraft:smoke")
+                (self.keys.particles if spec.kind == PARTICLE else self.keys.effects).add(arg.value)
+            return f"String::from({rust_str(arg.value)})"
+        code, typ = self.value(arg, ctx)
+        if spec.kind == PT:
+            if typ == ENT:
+                return f"rt::Pt::E({code})"
+            if typ == VEC:
+                return f"rt::Pt::V({code})"
+            raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser entidade ou vec, não {typ}")
+        if spec.kind == ENT and typ == NIL:
+            return "None"
+        if typ != spec.kind:
+            raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser {spec.kind}, não {typ}")
+        return code
+
+    def state_method(self, node: Method, ctx: Ctx) -> tuple[str, str]:
+        if node.name == "age":
+            if node.args:
+                raise self.err(node, ":age() não recebe argumentos")
+            return "st.age", NUM
+        if len(node.args) != 2 or not isinstance(node.args[0], Str):
+            raise self.err(node, 'use mob:cooldown("nome", ticks), com o nome entre aspas')
+        name = node.args[0].value
+        slot = self.cooldowns.setdefault(name, len(self.cooldowns))
+        ticks, typ = self.value(node.args[1], ctx)
+        if typ != NUM:
+            raise self.err(node, "ticks de :cooldown() precisa ser número")
+        t, age = ctx.fresh("a"), ctx.fresh("a")
+        return f"{{ let {t} = {ticks}; let {age} = st.age; rt::cooldown(&mut st.cd[{slot}], {age}, {t}) }}", BOOL
+
+    def signature(self, name: str) -> str:
+        m = METHODS[name]
+        parts = [f"{a.name}{'?' if a.default else ''}" for a in m.args]
+        return f":{name}({', '.join(parts)})"
+
+    @staticmethod
+    def suggest(name: str) -> str:
+        import difflib
+        close = difflib.get_close_matches(name, list(METHODS) + list(STATE_METHODS), n=3)
+        return f"; você quis dizer {', '.join(':' + c + '()' for c in close)}?" if close else ""

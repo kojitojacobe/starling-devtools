@@ -1,0 +1,45 @@
+# Galeria de exemplos
+
+Mods completos, prontos para abrir e estudar. Em cada um, **código** abre a fonte no GitHub e
+**.star** baixa o mod para compilar no launcher (aba Mods) ou com `python3 -m core <nome>.star`.
+
+## Para começar
+
+Só TOML ou scripts curtos: bons para o primeiro contato.
+
+| Exemplo | O que faz no jogo | Baixar |
+| --- | --- | --- |
+| **Ferramentas de esmeralda** | Espada, picareta e machado mais fortes que os de netherite, com receitas. Sem nenhuma linha de código. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/ferramentas_esmeralda/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/ferramentas_esmeralda/ferramentas_esmeralda.star) |
+| **Bloco da sorte** | Um bloco que, quebrado, solta um prêmio sorteado e às vezes uma surpresa. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/bloco_sorteio/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/bloco_sorteio/bloco_sorteio.star) |
+| **Zumbi forte** | Muda o zumbi e o esqueleto do jogo: mais vida, drops novos e brilho à noite. Mais um guarda com ovo próprio. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/vanilla_zumbi_forte/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/vanilla_zumbi_forte/vanilla_zumbi_forte.star) |
+
+## Mobs com comportamento
+
+Scripts de IA: o mob decide o que fazer a cada tick.
+
+| Exemplo | O que faz no jogo | Baixar |
+| --- | --- | --- |
+| **Caçador de abelhas** | Um zumbi que ignora os jogadores e persegue abelhas. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/zumbi_cacador_abelhas/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/zumbi_cacador_abelhas/zumbi_cacador_abelhas.star) |
+| **Sombra** | Um mob que foge da luz e assusta quem chega perto, com opções no menu do jogo (vida extra, luz máxima, dificuldade). | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/opcoes/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/opcoes/opcoes.star) |
+| **Bicho animado** | Mob com modelo do Blockbench: anda, ataca e fica furioso com pouca vida, cada coisa com sua animação. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/mob_animado/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/mob_animado/mob_animado.star) |
+
+## Itens, comandos e efeitos
+
+Scripts de item, funções e efeitos próprios.
+
+| Exemplo | O que faz no jogo | Baixar |
+| --- | --- | --- |
+| **Varinha e presente** | Uma varinha que lança o jogador para onde ele olha, e o comando /presente, que dá um diamante e mostra uma tela assustadora. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/itens_e_funcoes/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/itens_e_funcoes/itens_e_funcoes.star) |
+| **Poção de paralisia** | Um efeito novo com ícone próprio, a poção que o aplica, partículas de sangue e o comando /paralisar. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/pocoes/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/pocoes/pocoes.star) |
+| **Classes e contadores** | Escolha uma classe com /classe (o jogo lembra depois de fechar), conte as visitas ao mundo e tenha um bloco que conta os cliques. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/dados_salvos/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/dados_salvos/dados_salvos.star) |
+
+## Avançado
+
+Para quem já domina o básico.
+
+| Exemplo | O que faz no jogo | Baixar |
+| --- | --- | --- |
+| **Golem rancoroso** | Um golem que guarda raiva de quem o ataca, escrito em [Lua 5.4 Unbreakable](../avancado/02-lua-unbreakable.md) (tipos e classes). | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/lua_unbreakable/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/lua_unbreakable/lua_unbreakable.star) |
+
+O jeito mais rápido de aprender um recurso é abrir a fonte do exemplo que o usa. Os
+[tutoriais](../tutoriais/01-item-com-receita.md) explicam passo a passo os mais comuns.

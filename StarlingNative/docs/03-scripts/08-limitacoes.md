@@ -10,7 +10,7 @@
 - Menus com slots (uma bancada com inventário próprio).
 - Listas e tabelas nos dados salvos: cada chave guarda um número (mundo, entidade,
   bloco) ou um texto (jogador, item). Veja
-  [Dados salvos](02-linguagem.md#dados-salvos).
+  [Dados salvos](../avancado/03-dados-salvos.md).
 - Textos guardados no mundo, em entidades que não são jogadores e em blocos: só
   números inteiros.
 

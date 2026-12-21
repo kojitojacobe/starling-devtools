@@ -2,6 +2,8 @@
 
 [English](README.md) | Português
 
+**Site da documentação: https://kojitojacobe.github.io/starling-devtools/**
+
 Compilador, escrito em Python, de **starmods** (`.star`: TOML + scripts Lua + assets)
 para `.smod`, o formato de mod do Starling. Quem cria o addon não escreve Rust: os
 scripts Lua são traduzidos para Rust na compilação, e os erros aparecem antes de o

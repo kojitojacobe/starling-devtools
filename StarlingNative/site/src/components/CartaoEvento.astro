@@ -1,0 +1,19 @@
+---
+// Cartão de um evento de script (escrito por docs/referencia_site.py).
+import Cartao from './Cartao.astro';
+interface Props {
+	nome: string;
+	assinatura: string;
+	script: string;
+	selos: string[];
+}
+const ROTULOS: Record<string, string> = {
+	mob: 'script de mob', item: 'script de item', bloco: 'script de bloco',
+	efeito: 'script de efeito', funcao: 'função',
+};
+const { nome, assinatura, script, selos } = Astro.props;
+---
+
+<Cartao ancora={`${script}-${nome}`} assinatura={assinatura} selos={selos} rotulo={ROTULOS[script] ?? script}>
+	<slot />
+</Cartao>

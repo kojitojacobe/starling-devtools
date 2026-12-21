@@ -1,0 +1,98 @@
+---
+// Caixa comum aos cartões de método e de evento.
+import Selo from './Selo.astro';
+interface Props {
+	ancora: string;
+	assinatura: string;
+	selos: string[];
+	rotulo?: string;
+	/** O id fica num título "### nome" dentro do corpo (método), não na caixa. */
+	idNoTitulo?: boolean;
+}
+const { ancora, assinatura, selos, rotulo, idNoTitulo = false } = Astro.props;
+---
+
+<section class="cartao not-content-heading" id={idNoTitulo ? undefined : ancora}>
+	<header>
+		<a class="assinatura" href={`#${ancora}`}><code>{assinatura}</code></a>
+		<div class="selos">
+			{rotulo && <span class="rotulo">{rotulo}</span>}
+			{selos.map((s) => <Selo tipo={s} />)}
+		</div>
+	</header>
+	<div class="corpo"><slot /></div>
+</section>
+
+<style>
+	.cartao {
+		position: relative;
+		margin-top: 1.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.75rem;
+		background: var(--sn-cartao-fundo);
+		overflow: hidden;
+		scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+	}
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+		background: var(--sl-color-accent-low);
+	}
+	.assinatura {
+		text-decoration: none;
+	}
+	.assinatura code {
+		background: none;
+		padding: 0;
+		font-size: var(--sl-text-lg);
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+	.selos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		align-items: center;
+	}
+	.rotulo {
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+		margin-inline-end: 0.25rem;
+	}
+	.corpo {
+		padding: 0.25rem 1rem 1rem;
+	}
+	/* O título "### nome" do método: invisível (o cabeçalho já mostra o nome), mas entra no
+	   "Nesta página" e nos leitores de tela. Fica perto do topo da caixa para o link #nome rolar até ela. */
+	.corpo > :global(:first-child:is(h3, .sl-heading-wrapper)) {
+		position: absolute;
+		top: 1.5rem;
+		left: 0;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.corpo > :global(:is(h3, .sl-heading-wrapper) + *) {
+		margin-top: 0.75rem;
+	}
+	/* O Starlight já rola até a barra + 1.5rem; com mais 1rem, a caixa para logo abaixo da barra e
+	   o título (1.5rem abaixo do topo dela) cai na faixa em que o "Nesta página" o marca como atual. */
+	.corpo :global(h3) {
+		scroll-margin-top: 1rem;
+	}
+	/* Em tela larga a tabela ocupa o cartão; no celular fica como o Starlight faz (rola para o lado). */
+	@media (min-width: 50rem) {
+		.corpo :global(table) {
+			display: table;
+			width: 100%;
+		}
+	}
+</style>
