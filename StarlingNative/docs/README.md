@@ -57,6 +57,7 @@ Uma página por pasta de `behavior/` (e os sons de `assets/`).
 | [Filtros de tela](02-conteudo/filtros-de-tela.md) | `assets/shaders/*.fsh` |
 | [Tipos de dano](02-conteudo/tipos-de-dano.md) | `behavior/damage_types/*.toml` |
 | [Telas](02-conteudo/telas.md) | `behavior/screens/*.toml` |
+| [Interface (HUD)](02-conteudo/interface.md) | `behavior/interface/*.toml` |
 | [Opções do mod](02-conteudo/opcoes-do-mod.md) | `behavior/conf/config.toml` |
 | [Sons](02-conteudo/sons.md) | `assets/sounds/` e `assets/sounds.json` |
 

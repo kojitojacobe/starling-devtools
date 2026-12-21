@@ -37,11 +37,11 @@ def _write_log(path: Path, source: Path, output: Path, status: str, details: lis
 
 
 def _depuracao(cfg: StarConfig, pacote: dict[str, bytes], log: Path, segundos: float) -> list[str]:
-    """Com `depuracao = true`: a configuração, os arquivos do .smod e o Rust gerado salvo para conferir."""
+    """Com `debug = true`: a configuração, os arquivos do .smod e o Rust gerado salvo para conferir."""
     il = cfg.idioma_logs
     linhas = [
         f"{texto('depuracao', il)}:",
-        f"  {texto('config', il)}: idioma_erros={cfg.idioma_erros} idioma_logs={cfg.idioma_logs} lua={cfg.lua}",
+        f"  {texto('config', il)}: error_language={cfg.idioma_erros} log_language={cfg.idioma_logs} lua={cfg.lua}",
         f"  {texto('tempo', il)}: {segundos:.2f} s",
         f"  {texto('arquivos_pacote', il)}:",
     ]

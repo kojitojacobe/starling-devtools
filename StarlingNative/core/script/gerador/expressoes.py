@@ -1,6 +1,7 @@
 """Expressões: nomes, campos, índices e operadores (not, -, #, + .., ==, and/or...)."""
 from __future__ import annotations
 
+from .. import api
 from ..api import BOOL, ENT, FONTE, ID, LIST, NAMESPACE, NIL, NUM, SELF, STR, VEC, METHODS, MATH_CONST
 from ..parser import BinOp, Bool, Call, Field, Index, Method, Name, Nil, Num, Str, UnOp
 from .comum import POISON, Silent, rust_str, rust_num, Ctx
@@ -85,6 +86,10 @@ class Expressoes:
                                      f"para métodos ou {node.obj.name}.vars.{node.name} para variáveis")
         if isinstance(node.obj, Name) and node.obj.name in self.classes and ctx.lookup(node.obj.name) is None:
             raise self.err(node, f"{node.obj.name}.{node.name}: da classe só se usa {node.obj.name}.new(...)")
+        if isinstance(node.obj, Name):
+            var = ctx.lookup(node.obj.name)
+            if var is not None and var.type in (api.UI_DATA, api.UI_PLAYER):
+                return self.ui_field(node, var)
         code, typ = self.value(node.obj, ctx)
         if typ in self.classes:
             ftype = self.class_field(typ, node.name, node)
@@ -105,6 +110,22 @@ class Expressoes:
                 return f"{code}.attacker", ID
             raise self.err(node, "a fonte de dano tem só .damage_type e .attacker")
         raise self.err(node, f"{typ} não tem o campo '{node.name}'")
+
+    def ui_field(self, node, var) -> tuple[str, str]:
+        """data.chave (o [data] da interface) e player.campo (o próprio jogador) no on_draw."""
+        if var.type == api.UI_PLAYER:
+            if node.name not in api.UI_PLAYER_FIELDS:
+                raise self.err(node, f"player.{node.name} não existe; campos: {', '.join(api.UI_PLAYER_FIELDS)}")
+            return f"{var.rust}.{node.name}", NUM
+        data = self.ui.data if self.ui else {}
+        if node.name not in data:
+            have = ", ".join(data) or "nenhuma"
+            raise self.err(node, f"'{node.name}' não foi declarado em [data] (chaves: {have})")
+        typ = data[node.name][0]
+        i = self.ui.keys(typ).index(node.name)
+        if typ == "number":
+            return f"{var.rust}.nums[{i}]", NUM
+        return f"{var.rust}.txts[{i}].clone()", STR
 
     def unop(self, node: UnOp, ctx: Ctx) -> tuple[str, str]:
         code, typ = self.value(node.operand, ctx)

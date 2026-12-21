@@ -36,6 +36,7 @@ EXEMPLOS = [
     "exemplos/dados_salvos/dados_salvos.star",
     "exemplos/lua_unbreakable/lua_unbreakable.star",
     "exemplos/eventos_novos/eventos_novos.star",
+    "exemplos/interface_mana/interface_mana.star",
 ]
 
 # (script, trecho esperado na mensagem de erro)

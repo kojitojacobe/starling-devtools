@@ -63,9 +63,9 @@ author = "{autor}"
 uses_geckolib = false
 ''',
         "starconfig.toml": '''# Como o compilador trata este starmod (todos os campos são opcionais).
-idioma_erros = "pt"     # "pt" ou "en"
-idioma_logs = "pt"      # "pt" ou "en"
-depuracao = false       # true: mais detalhes e log() nos scripts
+error_language = "pt"   # "pt" ou "en"
+log_language = "pt"     # "pt" ou "en"
+debug = false           # true: mais detalhes e log() nos scripts
 lua = "5.4"             # "5.4" ou "5.4-unbreakable" (tipos e classes)
 ''',
     }

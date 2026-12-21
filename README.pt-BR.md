@@ -71,6 +71,8 @@ de pesquisa e desenvolvimento.
 | Lua 5.4 Unbreakable | Experimental: modo de linguagem tipada novo, introduzido na 1.0.0 |
 | Native View | Experimental, introduzido na 1.1.0: mostra texturas, itens e partículas de um `.star` no navegador; uma prévia que pode ser diferente do jogo |
 | Eventos e gatilhos da 1.1.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
+| Interface (HUD) da 1.2.0 | Testada no jogo com o exemplo `interface_mana` (controles do TOML e `:set_ui_value`) |
+| Scripts `on_draw`, barras de chefe, avisos e placar da 1.2.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 
 Na prática: construa com confiança, teste cada mod no jogo antes de publicar e relate o
 que se comportar diferente da documentação.
@@ -129,7 +131,7 @@ meu_mod/
 │   └── sounds/...
 └── behavior/
     ├── items/rubi.toml        um arquivo por item
-    ├── blocks/  mobs/  recipes/  effects/  particles/  screens/  func/ ...
+    ├── blocks/  mobs/  recipes/  effects/  particles/  screens/  interface/  func/ ...
     └── scripts/
         ├── items/rubi.lua     comportamento do item "rubi"
         ├── guardiao.lua       comportamento do mob "guardiao"
@@ -502,8 +504,8 @@ opções. Os nomes em português continuam funcionando.
 As mensagens do StarlingNative seguem o `starconfig.toml`:
 
 ```toml
-idioma_erros = "en"    # erros do compilador em inglês
-idioma_logs = "en"     # saída das ferramentas e log em inglês
+error_language = "en"  # erros do compilador em inglês
+log_language = "en"    # saída das ferramentas e log em inglês
 ```
 
 ---

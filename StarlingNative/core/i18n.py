@@ -1,7 +1,7 @@
 """Idioma das mensagens do compilador.
 
 As mensagens ficam em português no código; aqui elas são traduzidas na hora de mostrar,
-conforme o `starconfig.toml` (`idioma_erros` e `idioma_logs`). Uma mensagem sem tradução
+conforme o `starconfig.toml` (`error_language` e `log_language`). Uma mensagem sem tradução
 no catálogo sai como está.
 """
 from __future__ import annotations

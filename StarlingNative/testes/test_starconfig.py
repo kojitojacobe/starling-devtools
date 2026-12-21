@@ -61,6 +61,31 @@ class StarConfig(unittest.TestCase):
         self.assertIn("Compilation refused", err)
         self.assertIn("unknown variable 'contador'", err)
 
+    def test_chaves_em_ingles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = star({"starconfig.toml": 'error_language = "en"\nlog_language = "en"\ndebug = false\n',
+                      "behavior/items/x.toml": ITEM, "behavior/scripts/items/x.lua": LUA_ERRADO}, tmp)
+            cod, _, err = rodar_cli(p)
+        self.assertEqual(cod, 1)
+        self.assertIn("Compilation refused", err)
+        self.assertIn("unknown variable 'contador'", err)
+
+    def test_nomes_antigos_funcionam_com_aviso(self):
+        from core.starconfig import ler
+        erros, avisos = [], []
+        cfg = ler({"starconfig.toml": b'idioma_erros = "en"\ndepuracao = true\n'}, erros, avisos)
+        self.assertEqual(erros, [])
+        self.assertEqual((cfg.idioma_erros, cfg.depuracao), ("en", True))
+        textos = " | ".join(a.message for a in avisos)
+        self.assertIn("use error_language", textos)
+        self.assertIn("use debug", textos)
+
+    def test_nome_antigo_e_novo_juntos(self):
+        from core.starconfig import ler
+        erros = []
+        ler({"starconfig.toml": b'idioma_erros = "en"\nerror_language = "pt"\n'}, erros, [])
+        self.assertIn("error_language", " | ".join(e.message for e in erros))
+
     def test_campos_invalidos(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = star({"starconfig.toml": 'depuracao = "sim"\nlua = "5.1"\nidioma = "pt"\n'}, tmp)

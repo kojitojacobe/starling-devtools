@@ -166,6 +166,10 @@ PARTICLE = "id de partícula (texto literal)"
 EFFECT = "id de efeito (texto literal)"
 LITERAL = "texto literal"
 SCREEN = "nome de tela (texto literal)"  # uma tela de behavior/screens/
+UI = "nome de interface (texto literal)"  # uma interface de behavior/interface/
+UI_NUM = "chave de número do [data] (texto literal)"
+UI_TXT = "chave de texto do [data] (texto literal)"
+GUI_TEXTURE = "PNG de assets/textures/gui/ (texto literal)"
 COLOR = "cor \"#RRGGBB\" (texto literal)"
 ANIM = "nome de gatilho de animação (texto literal)"  # um [triggers] de behavior/controls/
 HAND = "mão: \"main\" ou \"off\" (texto literal)"
@@ -195,10 +199,40 @@ def _m(args, returns, rust, write=False, doc="", *, cliente=False, so_jogador=Fa
     return Method(tuple(args), returns, rust, write, doc, cliente, so_jogador, exemplo)
 
 
+# Script de interface (behavior/interface/, [interface] script): roda no jogo do jogador, só desenha.
+UI_SCREEN, UI_DATA, UI_PLAYER = "screen", "ui_data", "ui_player"
+INTERFACE_EVENTS = {
+    "on_draw": Event((UI_SCREEN, UI_DATA, UI_PLAYER), False, None,
+                     "a cada quadro, no jogo do jogador: desenha na tela (o [data] da interface e o próprio jogador)",
+                     names=("screen", "data", "player")),
+}
+# screen:metodo(...) do on_draw: (argumentos, tipo devolvido, Rust com {s} = a tela, doc).
+SCREEN_METHODS = {
+    "text": ((Arg("texto", STR), Arg("x", NUM), Arg("y", NUM), Arg("cor", COLOR, "0xFFFFFF_u32")), UNIT,
+             "{s}.text(&{0}, {1}, {2}, {3})", "escreve um texto (com sombra)"),
+    "rect": ((Arg("x", NUM), Arg("y", NUM), Arg("largura", NUM), Arg("altura", NUM), Arg("cor", COLOR)), UNIT,
+             "{s}.rect({0}, {1}, {2}, {3}, {4})", "um retângulo cheio"),
+    "bar": ((Arg("x", NUM), Arg("y", NUM), Arg("largura", NUM), Arg("altura", NUM), Arg("valor", NUM),
+             Arg("cor", COLOR), Arg("fundo", COLOR, "0x80000000_u32")), UNIT,
+            "{s}.bar({0}, {1}, {2}, {3}, {4}, {5}, {6})", "uma barra cheia de 0 a 1 (valor)"),
+    "item": ((Arg("item", STR), Arg("x", NUM), Arg("y", NUM), Arg("tamanho", NUM, "16.0_f64")), UNIT,
+             "{s}.item(&{0}, {1}, {2}, {3})", "o ícone de um item (\"minecraft:diamond\")"),
+    "image": ((Arg("textura", GUI_TEXTURE), Arg("x", NUM), Arg("y", NUM), Arg("largura", NUM), Arg("altura", NUM)),
+              UNIT, "{s}.image({0}, {1}, {2}, {3}, {4})", "uma imagem de assets/textures/gui/"),
+    "width": ((), NUM, "{s}.width()", "a largura da tela"),
+    "height": ((), NUM, "{s}.height()", "a altura da tela"),
+    "text_width": ((Arg("texto", STR),), NUM, "{s}.text_width(&{0})", "a largura de um texto na tela"),
+}
+# player.campo do on_draw (o próprio jogador, lido no jogo dele).
+UI_PLAYER_FIELDS = ("health", "max_health", "absorption", "food", "saturation", "xp_level", "xp_progress", "air",
+                    "max_air")
+
 # Argumentos LITERAL que só aceitam alguns valores: (método, argumento) -> valores.
 LITERAL_CHOICES = {
     ("edit_photo", "efeito"): ("aged", "black_and_white"),
     ("set_weather", "tempo"): ("clear", "rain", "thunder"),
+    ("show_boss_bar", "cor"): ("pink", "blue", "red", "green", "yellow", "purple", "white"),
+    ("show_boss_bar", "estilo"): ("progress", "notched_6", "notched_10", "notched_12", "notched_20"),
     ("set_gamemode", "modo"): ("survival", "creative", "adventure", "spectator"),
     ("equipment", "encaixe"): ("head", "chest", "legs", "feet", "main", "off"),
     ("set_equipment", "encaixe"): ("head", "chest", "legs", "feet", "main", "off"),
@@ -441,6 +475,33 @@ METHODS: dict[str, Method] = {
                          "toca um gatilho de [triggers] dos controls (todos os jogadores veem)"),
     "stop_animation": _m([], UNIT, "crate::sm_anim::stop(h, {s})", True, "para a animação disparada"),
     "hide_screen": _m([Arg("tela", SCREEN)], UNIT, "crate::sm_tela::hide(h, {s}, {0})", True, "esconde a tela"),
+    "show_boss_bar": _m([Arg("nome", STR), Arg("cor", LITERAL, 'String::from("purple")'),
+                         Arg("estilo", LITERAL, 'String::from("progress")')], UNIT,
+                        "crate::sm_boss::show(h, {s}, MOD_ID, &{0}, &{1}, &{2})", True,
+                        "barra de chefe no alto da tela, acompanhando a vida; quem está a até 48 blocos vê",
+                        exemplo='mob:show_boss_bar("Rei Zumbi", "red", "notched_10")'),
+    "hide_boss_bar": _m([], UNIT, "crate::sm_boss::hide(h, {s})", True, "tira a barra de chefe deste mob"),
+    "toast": _m([Arg("titulo", STR), Arg("texto", STR, "String::new()"), Arg("item", STR, "String::new()")], UNIT,
+                "crate::sm_aviso::toast(h, {s}, &{0}, &{1}, &{2})", True,
+                "aviso no canto da tela (como uma conquista), com texto e ícone de item opcionais",
+                exemplo='jogador:toast("Conquista!", "Você achou o rubi", "minecraft:emerald")'),
+    "set_sidebar": _m([Arg("titulo", STR), Arg("linhas", STR)], UNIT, "rt::set_sidebar(h, {s}, &{0}, &{1})", True,
+                      "placar lateral só deste jogador; as linhas vão separadas por \"\\n\" (até 15)",
+                      exemplo='jogador:set_sidebar("Missão", "Zumbis: 3/10\\nOuro: 5")'),
+    "clear_sidebar": _m([], UNIT, "rt::clear_sidebar(h, {s})", True, "tira o placar lateral deste jogador"),
+    "show_ui": _m([Arg("interface", UI)], UNIT, "crate::sm_ui::show(h, {s}, {0})", True,
+                  "mostra uma interface (HUD) de behavior/interface/ para o jogador",
+                  exemplo='jogador:show_ui("mana")'),
+    "hide_ui": _m([Arg("interface", UI)], UNIT, "crate::sm_ui::hide(h, {s}, {0})", True,
+                  "esconde uma interface (HUD) do jogador", exemplo='jogador:hide_ui("mana")'),
+    "set_ui_value": _m([Arg("interface", UI), Arg("chave", UI_NUM), Arg("valor", NUM)], UNIT,
+                       "crate::sm_ui::set_num(h, {s}, {0}, {1}, {2})", True,
+                       "muda um número do [data] da interface só para este jogador",
+                       exemplo='jogador:set_ui_value("mana", "mana", 0.5)'),
+    "set_ui_text": _m([Arg("interface", UI), Arg("chave", UI_TXT), Arg("texto", STR)], UNIT,
+                      "crate::sm_ui::set_txt(h, {s}, {0}, {1}, &{2})", True,
+                      "muda um texto do [data] da interface só para este jogador",
+                      exemplo='jogador:set_ui_text("mana", "title", "Energia")'),
     "flash": _m([Arg("cor", COLOR), Arg("ticks", NUM, "10.0_f64")], UNIT, "crate::sm_tela::flash(h, {s}, {0}, {1})",
                 True, "pisca a tela inteira numa cor"),
     "show_text": _m([Arg("texto", STR), Arg("ticks", NUM, "60.0_f64")], UNIT,
@@ -612,7 +673,8 @@ METHODS: dict[str, Method] = {
 CLIENTE = {
     "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "play_animation",
     "stop_animation", "add_post_effect", "remove_post_effect", "clear_post_effects", "show_photo_list",
-    "take_photo", "take_photo_into",
+    "take_photo", "take_photo_into", "show_ui", "hide_ui", "set_ui_value", "set_ui_text", "show_boss_bar",
+    "hide_boss_bar", "toast", "set_sidebar", "clear_sidebar",
 }
 # Conferidos no código: sem jogador, não fazem nada ou devolvem o valor neutro.
 SO_JOGADOR = {
@@ -623,7 +685,8 @@ SO_JOGADOR = {
     "is_flying", "set_can_fly", "set_selected_slot", "inventory_item", "show_screen", "hide_screen", "flash",
     "show_text", "view_from", "view_reset", "in_remote_view", "take_photo", "take_photo_into", "print_photo",
     "photo_list_take", "show_photo_list", "unstack_photo", "remove_photo_frames", "copy_photo", "edit_photo",
-    "add_chromatic_layer",
+    "add_chromatic_layer", "show_ui", "hide_ui", "set_ui_value", "set_ui_text", "toast", "set_sidebar",
+    "clear_sidebar",
 }
 # Exemplos escritos à mão para o site (substituem o automático).
 EXEMPLOS: dict[str, str] = {}

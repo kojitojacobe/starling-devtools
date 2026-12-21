@@ -1,5 +1,57 @@
 # Changelog
 
+## DevTools 1.2.0 (2026-12-21)
+
+Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
+`.smod`. Mods built with 1.1.0 keep compiling without changes.
+
+### What is new
+
+StarlingNative
+
+- Interface (HUD): the new folder `behavior/interface/` draws on the player's HUD, in the
+  style of Bedrock's interface.
+  - Controls `label`, `bar`, `item`, `image` and `panel`, placed with the nine Bedrock
+    anchors (`top_left` ... `bottom_right`), `offset` and `size`.
+  - Values from `[data]`, sent by server scripts, and from the player's own stats
+    (`player.health`, `player.food`, `player.xp_level`, `player.air`...), with no script.
+  - `hide = [...]` hides parts of the game's HUD while the interface is shown (hearts,
+    hunger bar, crosshair, hotbar and more).
+  - New methods `:show_ui`, `:hide_ui`, `:set_ui_value` and `:set_ui_text`. The compiler
+    checks the interface name, the `[data]` key and its type.
+  - For drawings TOML cannot describe, `script = "scripts/interface/x.lua"` runs
+    `on_draw(screen, data, player)` on the player's game every frame, with `screen:text`,
+    `:rect`, `:bar`, `:item`, `:image`, `:width`, `:height` and `:text_width`.
+- Boss bars: `mob:show_boss_bar(name, color, style)` and `mob:hide_boss_bar()`. The bar
+  follows the mob's health, shows to players within 48 blocks and goes away when the mob
+  dies or unloads.
+- Toasts: `player:toast(title, text, item)` shows a notification in the corner of the
+  screen, like an advancement.
+- Personal sidebar: `player:set_sidebar(title, lines)` and `player:clear_sidebar()`.
+- `starconfig.toml` keys in English: `error_language`, `log_language` and `debug`. The old
+  names (`idioma_erros`, `idioma_logs`, `depuracao`) still work, with a warning.
+- New example `exemplos/interface_mana`: a mana bar above the hotbar, a staff that spends
+  mana and a function that refills it.
+- Documentation: new page `docs/02-conteudo/interface.md`, a new "Interface (HUD)"
+  category in the reference, and the site updated.
+
+Tools
+
+- `pack_smod.py` accepts JSON files that start with a BOM (an invisible mark some editors
+  add), as Starling itself does, instead of refusing them as invalid.
+
+### How to use
+
+1. Create `behavior/interface/<name>.toml` with `[[controls]]`; the page
+   `docs/02-conteudo/interface.md` shows every control and anchor.
+2. Change the values from any server script with `player:set_ui_value(...)`.
+3. In `starconfig.toml`, rename `idioma_erros`, `idioma_logs` and `depuracao` when
+   convenient; nothing breaks before that.
+
+### Credits
+
+Kojito Jacobe, with Claude (Anthropic).
+
 ## DevTools 1.1.0 (2026-12-18)
 
 Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for

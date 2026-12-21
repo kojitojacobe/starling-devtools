@@ -1,0 +1,30 @@
+# Barra de mana acima da hotbar. O servidor manda o valor; o jogo do jogador desenha.
+[interface]
+visible = true
+
+[data]
+mana = 100             # de 0 a 100; os scripts mudam com :set_ui_value("mana", "mana", n)
+
+[[controls]]
+type = "panel"
+anchor = "bottom_middle"
+offset = [0, -52]
+size = [92, 12]
+color = "#90000000"    # fundo escuro meio transparente
+
+[[controls.controls]]
+type = "bar"
+anchor = "center"
+size = [88, 4]
+offset = [0, 2]
+value = "data.mana"
+max = 100
+color = "#4F60E6"
+background = "#FF1A1A40"
+
+[[controls.controls]]
+type = "label"
+anchor = "top_middle"
+offset = [0, -9]
+text = "Mana {data.mana}/100"
+color = "#AFC0FF"

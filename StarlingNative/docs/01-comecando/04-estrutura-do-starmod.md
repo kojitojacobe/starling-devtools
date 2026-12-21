@@ -22,6 +22,7 @@ meu_mod.star
     ├── vanilla/<nome>.toml        # mobs vanilla modificados
     ├── func/<nome>.toml           # funções (comando, item, timer, eventos do jogador, call)
     ├── screens/<nome>.toml        # telas (imagens por cima do jogo)
+    ├── interface/<nome>.toml      # interface no HUD (barras, textos, ícones)
     ├── particles/<nome>.toml      # partículas próprias
     ├── effects/<nome>.toml        # efeitos próprios (ícone, cor, modificadores)
     ├── damage_types/<nome>.toml   # tipos de dano próprios (mensagem de morte)
@@ -32,6 +33,7 @@ meu_mod.star
         ├── items/<item-id>.lua    # script de um item
         ├── blocks/<bloco-id>.lua  # script de um bloco
         ├── effects/<efeito>.lua   # script de um efeito (on_added, on_tick, on_removed)
+        ├── interface/<nome>.lua   # desenho de uma interface (on_draw; o caminho vem do TOML)
         └── func/<nome>.lua        # script de uma função (o caminho vem do TOML)
 ```
 
@@ -54,6 +56,7 @@ precisam apontar para arquivos que realmente estejam no pacote.
 | `behavior/particles/` | [particulas.md](../02-conteudo/particulas.md) |
 | `behavior/damage_types/` | [tipos-de-dano.md](../02-conteudo/tipos-de-dano.md) |
 | `behavior/screens/` | [telas.md](../02-conteudo/telas.md) |
+| `behavior/interface/` | [interface.md](../02-conteudo/interface.md) |
 | `behavior/conf/` | [opcoes-do-mod.md](../02-conteudo/opcoes-do-mod.md) |
 | `behavior/func/` | [funcoes.md](../03-scripts/07-funcoes.md) |
 | `behavior/scripts/` | [como os scripts funcionam](../03-scripts/01-como-funcionam.md) |

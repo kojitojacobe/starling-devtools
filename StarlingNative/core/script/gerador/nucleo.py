@@ -5,7 +5,7 @@ from .. import api
 from ..api import BOOL, ENT, ID, LIST, NAMESPACE, NIL, NUM, SELF, STR, UNIT, VEC, EVENTS
 from ..lexer import ScriptError
 from ..parser import Chunk, Function
-from .comum import POISON, BUILTINS, RUST_TYPE, TYPE_NAMES, TYPE_WORDS, ClassInfo, rust_str, Ctx, ScriptResult
+from .comum import POISON, BUILTINS, RUST_TYPE, TYPE_NAMES, TYPE_WORDS, UI_TYPES, ClassInfo, rust_str, Ctx, ScriptResult
 from .declaracoes import Declaracoes
 from .funcoes import Funcoes
 from .comandos import Comandos
@@ -22,7 +22,8 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
     def __init__(self, path: str, mod_id: str, mob_id: str, chunk: Chunk, kind: str | None = None,
                  events: dict | None = None, script_type: str = "mob", funcs: dict | None = None,
                  screens: list | None = None, anims: list | None = None, config=None,
-                 shaders: list | None = None, starcfg=None):
+                 shaders: list | None = None, starcfg=None, uis: list | None = None, ui=None,
+                 gui_textures: dict | None = None):
         self.config = config  # core.conf.Config (behavior/conf/config.toml) ou None
         self.shaders = shaders or []  # filtros de tela de assets/shaders/
         self.starcfg = starcfg  # core.starconfig.StarConfig ou None
@@ -33,6 +34,12 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.funcs = funcs or {}  # nome -> tipos dos argumentos do run (para call)
         self.screens = screens or []  # nomes das telas, na ordem do índice
         self.uses_screen = False
+        self.uis = uis or []  # core.interface.Interface, na ordem do índice
+        self.uses_ui = False
+        self.uses_boss = False
+        self.uses_toast = False
+        self.ui = ui  # script de interface: a interface dele ([data])
+        self.gui_textures = gui_textures or {}  # caminho -> (sprite, largura, altura)
         self.uses_effect_color = False
         self.uses_photo = False
         self.uses_photo_view = False
@@ -117,6 +124,9 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
             raise self.err(node, "'math' e 'string' sozinhos não são valores; use math.floor(x), string.upper(t), ...")
         if typ == UNIT:
             raise self.err(node, "esta chamada não devolve valor")
+        if typ in UI_TYPES:
+            raise self.err(node, "screen, data e player só servem como screen:metodo(...), data.chave e "
+                                 "player.campo; não vão para variáveis nem para funções")
         return code, typ
 
     def to_text(self, code: str, typ: str, node) -> str:
@@ -179,6 +189,9 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
             if (f.name.startswith("on_") or f.name == "run") and f.name not in self.events:
                 self.errors.append(self.err(f, f"evento desconhecido '{f.name}'; eventos deste script: "
                                                f"{', '.join(self.events)}"))
+        if self.script_type == "interface" and "on_draw" not in self.functions:
+            self.errors.append(ScriptError(1, 1, "o script de interface precisa de "
+                                                 "'function on_draw(screen, data, player)'"))
         if self.script_type == "func" and "run" not in self.functions:
             self.errors.append(ScriptError(1, 1, "o script de uma função precisa de 'function run(jogador)'"))
         events = set()
@@ -206,7 +219,10 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         if self.errors:
             return None
         module = {"mob": f"script_{self.mob_id}", "item": f"item_{self.mob_id}", "block": f"block_{self.mob_id}",
-                  "func": f"func_{self.mob_id}", "effect": f"effect_{self.mob_id}"}[self.script_type]
+                  "func": f"func_{self.mob_id}", "effect": f"effect_{self.mob_id}",
+                  "interface": f"ui_{self.mob_id}"}[self.script_type]
         return ScriptResult(module, self.module_source(events), events, self.keys, uses_screen=self.uses_screen,
                             uses_effect_color=self.uses_effect_color, uses_anim=self.uses_anim, kind=self.kind,
-                            uses_photo=self.uses_photo, uses_photo_view=self.uses_photo_view)
+                            uses_photo=self.uses_photo, uses_photo_view=self.uses_photo_view,
+                            uses_ui=self.uses_ui, uses_boss=self.uses_boss,
+                            uses_toast=self.uses_toast)

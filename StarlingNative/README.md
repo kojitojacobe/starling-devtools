@@ -32,7 +32,7 @@ Two script languages, chosen in `starconfig.toml`:
 - `lua = "5.4-unbreakable"`: the same Lua with **required types** and **classes**, in a
   TypeScript-like style (`local hp: number = 20`, `class Wizard ... end`).
 
-Compiler messages are in Portuguese by default; `idioma_erros = "en"` in
+Compiler messages are in Portuguese by default; `error_language = "en"` in
 `starconfig.toml` switches them to English.
 
 **Documentation (Portuguese for now): [docs/README.md](docs/README.md)**

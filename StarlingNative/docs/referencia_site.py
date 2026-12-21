@@ -81,6 +81,11 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "in_remote_view",
         "add_post_effect", "remove_post_effect", "clear_post_effects",
     )),
+    "interface": ("Interface (HUD)", "O HUD do mod (behavior/interface/), barra de chefe, avisos no canto da "
+                  "tela e placar lateral.", (
+        "show_ui", "hide_ui", "set_ui_value", "set_ui_text", "show_boss_bar", "hide_boss_bar", "toast",
+        "set_sidebar", "clear_sidebar",
+    )),
     "fotos": ("Fotos", "Câmera fotográfica: tirar, guardar, imprimir, empilhar e pendurar fotos.", (
         "take_photo", "take_photo_into", "print_photo", "photo_count", "photo_list_count", "photo_generation",
         "photo_list_add", "photo_list_take", "show_photo_list", "stack_photo", "unstack_photo",
@@ -105,6 +110,12 @@ TIPOS = {
     api.EFFECT: ("string", "id de efeito, escrito direto entre aspas"),
     api.LITERAL: ("string", "escrito direto entre aspas"),
     api.SCREEN: ("string", "nome de uma tela de behavior/screens/, entre aspas"),
+    api.UI: ("string", "nome de uma interface de behavior/interface/, entre aspas"),
+    api.UI_SCREEN: ("screen", "a tela; veja a página Interface (HUD)"),
+    api.UI_DATA: ("data", "o [data] da interface (data.chave)"),
+    api.UI_PLAYER: ("player", "o próprio jogador (player.health...)"),
+    api.UI_NUM: ("string", "chave de número do [data] da interface, entre aspas"),
+    api.UI_TXT: ("string", "chave de texto do [data] da interface, entre aspas"),
     api.COLOR: ("string", "cor \"#RRGGBB\", entre aspas"),
     api.ANIM: ("string", "nome de um gatilho de [triggers] dos controls, entre aspas"),
     api.HAND: ("string", "\"main\" ou \"off\", entre aspas"),
@@ -122,6 +133,7 @@ VALORES_POR_NOME = {
     "mensagem": '"Olá!"', "texto": '"Olá!"', "titulo": '"Olá!"', "nome": '"Bob"',
     "som": '"minecraft:entity.experience_orb.pickup"', "comando": '"time set day"',
     "regra": '"keep_inventory"', "propriedade": '"facing"', "encaixe": '"head"',
+    "linhas": '"Zumbis: 3/10"',
 }
 VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho não basta
     ("set_game_rule", "valor"): '"true"', ("set_player_text", "valor"): '"guerreiro"',
@@ -130,7 +142,7 @@ VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho nã
 }
 VALORES_LITERAIS = {
     api.PARTICLE: '"minecraft:flame"', api.EFFECT: '"minecraft:speed"', api.COLOR: '"#5333C9"',
-    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"',
+    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.UI: '"mana"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"',
 }
 
 SCRIPTS = (  # (script, título, pasta, eventos)
@@ -139,6 +151,8 @@ SCRIPTS = (  # (script, título, pasta, eventos)
     ("bloco", "Bloco", "behavior/scripts/blocks/<bloco-id>.lua", api.BLOCK_EVENTS),
     ("efeito", "Efeito", "behavior/scripts/effects/<efeito>.lua", api.EFFECT_EVENTS),
     ("funcao", "Função", "o script de um behavior/func/<nome>.toml", api.func_events(())),
+    ("interface", "Interface", "o script de um behavior/interface/<nome>.toml (roda no jogo do jogador)",
+     api.INTERFACE_EVENTS),
 )
 
 

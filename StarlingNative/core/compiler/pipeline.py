@@ -24,7 +24,8 @@ from ..script import compile_script
 from ..vanilla import compile_vanilla
 from ..func import compile_func
 from ..screens import compile_screen, module_source as screen_module
-from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, ITEM_EVENTS, func_events
+from ..interface import compile_interface, module_source as ui_module, toast_module
+from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, INTERFACE_EVENTS, ITEM_EVENTS, func_events
 from ..particles import compile_particle
 from ..effects import compile_effect
 from ..damage_types import compile_damage_type
@@ -41,7 +42,7 @@ SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z
 ALLOWED_ROOT = {"manifest.toml", "starconfig.toml", "assets", "behavior"}
 ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders"}
 ALLOWED_BEHAVIOR_DIRS = {"mobs", "blocks", "items", "controls", "recipes", "spawn_rules", "scripts", "vanilla",
-                         "func", "screens", "particles", "effects", "damage_types", "conf"}
+                         "func", "screens", "interface", "particles", "effects", "damage_types", "conf"}
 AUDIO_EXT = {"ogg", "wav", "mp3", "flac"}
 MAX_TEXTURE = 512
 SUNRISE_PIN = "7a34d592d5da792abe8a003eaab564f2711a83fb"
@@ -122,7 +123,7 @@ def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
                 errors.append(_diag(path, f"formato de áudio não suportado; use {', '.join(sorted(AUDIO_EXT))}"))
         elif parts[0] == "behavior":
             if len(parts) < 3 or parts[1] not in ALLOWED_BEHAVIOR_DIRS:
-                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, conf/, controls/, recipes/, spawn_rules/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
+                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
             elif parts[1] == "scripts":
                 if not path.endswith(".lua"):
                     errors.append(_diag(path, "behavior/scripts/ só aceita arquivos .lua"))
@@ -223,7 +224,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         raise CompileError([_diag(str(source), "o compilador só aceita starmods: o arquivo precisa ter a extensão "
                                                ".star (um zip com manifest.toml, behavior/ e assets/)")])
     files, errors = _read_archive(source)
-    config_compilador = _starconfig.ler(files, errors)
+    config_compilador = _starconfig.ler(files, errors, warnings)
     if info is not None:
         info["config"] = config_compilador
     if "manifest.toml" not in files:
@@ -245,6 +246,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     vanilla_targets: dict[str, str] = {}  # target -> arquivo
     funcs: dict[str, object] = {}  # nome -> Func
     screens: dict[str, object] = {}  # nome -> Screen
+    uis: dict[str, object] = {}  # nome -> core.interface.Interface
     particle_ids: set[str] = set()
     effects: dict[str, object] = {}  # nome -> Effect
     effect_lang: dict[str, str] = {}
@@ -393,6 +395,10 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 effects[eff.name] = eff
         elif path.startswith("behavior/conf/") and path.endswith(".toml"):
             config = compile_config(path, data, manifest.get("id", "invalid"), config_lang, errors)
+        elif path.startswith("behavior/interface/") and path.endswith(".toml"):
+            ui = compile_interface(path, data, manifest.get("id", "invalid"), files, errors)
+            if ui:
+                uis[ui.name] = ui
         elif path.startswith("behavior/screens/") and path.endswith(".toml"):
             sc = compile_screen(path, data, manifest.get("id", "invalid"), files, errors)
             if sc:
@@ -474,6 +480,13 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     namespace = manifest.get("id", "invalid")
     func_sigs = {name: fn.arg_types for name, fn in funcs.items()}
     screen_names = sorted(screens)
+    ui_list = [uis[n] for n in sorted(uis)]
+    ui_scripts: dict[int, str] = {}  # índice da interface -> módulo Rust do on_draw
+    gui_textures = {}  # PNGs de assets/textures/gui/ para screen:image()
+    for p, d in files.items():
+        if p.startswith("assets/textures/gui/") and p.endswith(".png") and len(d) >= 24:
+            sprite = f"{namespace}:{PurePosixPath(p).relative_to('assets/textures').with_suffix('')}"
+            gui_textures[p] = (sprite, int.from_bytes(d[16:20], "big"), int.from_bytes(d[20:24], "big"))
     anim_names = sorted({n for m in gecko_mobs for n in m.triggers})
     by_script: dict[str, list] = {}
     for fn in funcs.values():
@@ -486,11 +499,12 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             return None  # já relatado em _validate_files
         result, script_errors = compile_script(path, source_text, namespace, mob_id, kind,
                                                funcs=func_sigs, screens=screen_names, anims=anim_names,
-                                               config=config, shaders=shader_names, starcfg=config_compilador, **kw)
+                                               config=config, shaders=shader_names, starcfg=config_compilador, uis=ui_list, **kw)
         for e in script_errors:
             errors.append(_diag(f"{path}:{e.line}:{e.col}", e.message))
         return result
 
+    package_ui_scripts: list = []  # scripts de interface (rodam no cliente; fora de all_results)
     for path, data in pending_scripts:
         parts = PurePosixPath(path).parts
         stem = PurePosixPath(path).stem
@@ -510,6 +524,19 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             result = run_compile(path, data, f"vanilla_{stem}", vm.target)
             if result:
                 scripts.append(result)
+            continue
+        if len(parts) == 4 and parts[2] == "interface":
+            donos = [i for i, u in enumerate(ui_list) if u.script == path]
+            if not donos:
+                errors.append(_diag(path, "nenhuma interface de behavior/interface/ aponta para este script "
+                                          "(ponha script = \"" + path.removeprefix("behavior/") + "\" em [interface])"))
+                continue
+            for i in donos:
+                result = run_compile(path, data, ui_list[i].name, events=INTERFACE_EVENTS, script_type="interface",
+                                     ui=ui_list[i], gui_textures=gui_textures)
+                if result:
+                    ui_scripts[i] = result.module
+                    package_ui_scripts.append(result)
             continue
         if len(parts) == 4 and parts[2] == "effects":
             eff = effects.get(stem)
@@ -629,6 +656,11 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         funcs=func_scripts,
         screens=[screens[n] for n in screen_names],
         uses_screen=uses_screen,
+        uis=ui_list,
+        ui_scripts=ui_scripts,
+        uses_ui=any(r.uses_ui for r in all_results),
+        uses_boss=any(r.uses_boss for r in all_results),
+        uses_toast=any(r.uses_toast for r in all_results),
         uses_anim=any(r.uses_anim for r in all_results),
         mob_rules=mob_rules,
         effects=list(effects.values()),
@@ -645,14 +677,22 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     if native.needed:
         package["Cargo.toml"] = cargo_toml(manifest["id"], manifest["version"]).encode()
         package["src/lib.rs"] = lib_rs(native).encode()
-        if all_results:
+        if all_results or package_ui_scripts:
             package["src/sm_rt.rs"] = (Path(__file__).resolve().parents[1] / "script" / "runtime.rs").read_bytes()
             for script in all_results:
                 package[f"src/{script.module}.rs"] = script.source.encode()
         if config:
             package["src/sm_conf.rs"] = config_module(config, manifest["id"]).encode()
+        if native.uses_toast:
+            package["src/sm_aviso.rs"] = toast_module(manifest["id"]).encode()
+        if native.uses_boss:
+            package["src/sm_boss.rs"] = (Path(__file__).resolve().parents[1] / "script" / "boss.rs").read_bytes()
         if native.uses_photo:
             package["src/sm_foto.rs"] = (Path(__file__).resolve().parents[1] / "script" / "foto.rs").read_bytes()
+        if ui_list:
+            package["src/sm_ui.rs"] = ui_module(ui_list, manifest["id"], ui_scripts).encode()
+            for script in package_ui_scripts:
+                package[f"src/{script.module}.rs"] = script.source.encode()
         if uses_screen:
             package["src/sm_tela.rs"] = screen_module([screens[n] for n in screen_names], manifest["id"]).encode()
         if gecko_mobs:

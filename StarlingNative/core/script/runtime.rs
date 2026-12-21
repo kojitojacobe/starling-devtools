@@ -1841,3 +1841,20 @@ pub fn obj_set<T>(o: &Obj<T>, f: impl FnOnce(&mut T)) {
     let mut g = o.lock().unwrap_or_else(|e| e.into_inner());
     f(&mut g)
 }
+
+/// Placar lateral só deste jogador (linhas separadas por "\n", até 15).
+pub fn set_sidebar(h: &mut dyn ServerHost, e: Ent, titulo: &str, linhas: &str) {
+    let Some(p) = jogador(&*h, e) else { return };
+    let linhas = linhas
+        .split('\n')
+        .take(15)
+        .map(|l| mod_api::SidebarLine { text: mod_api::Text::literal(l.chars().take(64).collect::<String>()), value: None })
+        .collect();
+    let placar = mod_api::Sidebar { title: mod_api::Text::literal(titulo.chars().take(64).collect::<String>()), lines: linhas };
+    let _ = p.set_sidebar(h, Some(placar));
+}
+
+pub fn clear_sidebar(h: &mut dyn ServerHost, e: Ent) {
+    let Some(p) = jogador(&*h, e) else { return };
+    let _ = p.set_sidebar(h, None);
+}

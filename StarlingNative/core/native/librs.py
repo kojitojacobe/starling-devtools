@@ -81,6 +81,11 @@ class NativeParts:
     funcs: list = field(default_factory=list)  # [(core.func.Func, ScriptResult)]
     screens: list = field(default_factory=list)  # [core.screens.Screen]
     uses_screen: bool = False
+    uis: list = field(default_factory=list)  # [core.interface.Interface] (behavior/interface/)
+    uses_toast: bool = False  # scripts chamam :toast() (src/sm_aviso.rs)
+    uses_boss: bool = False  # scripts chamam :show_boss_bar() (src/sm_boss.rs)
+    uses_ui: bool = False  # scripts chamam :show_ui()/:set_ui_value()...
+    ui_scripts: dict = field(default_factory=dict)  # índice da interface -> módulo do on_draw
     effects: list = field(default_factory=list)  # [core.effects.Effect]
     effect_scripts: list = field(default_factory=list)  # [(Effect, ScriptResult)]
     uses_effect_color: bool = False
@@ -94,7 +99,7 @@ class NativeParts:
     def needed(self) -> bool:
         return bool(self.gecko or self.invulnerable or self.scripts or self.strip_ai or self.items or self.blocks
                     or self.funcs
-                    or self.uses_screen or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
+                    or self.uses_screen or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
                     or self.uses_photo
                     or any(e.particle or e.particle_color is not None for e in self.effects)
                     or any(v.attributes or v.add_drops for v in self.vanilla))
@@ -1021,10 +1026,19 @@ def lib_rs(parts: NativeParts) -> str:
             "    /// O processo sobrevive à troca de mundo: o estado dos scripts é zerado aqui.\n"
             "    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {\n"
             f"{resets}\n        sm_rt::reset();\n" + ("        sm_foto::reset();\n" if parts.uses_photo else "")
-            + ("        sm_tela::reset();\n" if parts.uses_screen else "") + "    }"
+            + ("        sm_tela::reset();\n" if parts.uses_screen else "")
+            + ("        sm_ui::reset();\n" if parts.uis else "")
+            + ("        sm_boss::reset();\n" if parts.uses_boss else "") + "    }"
         )
     if parts.uses_photo:
         mods.append("mod sm_foto;")
+    if parts.uses_boss:
+        mods.append("mod sm_boss;")
+    if parts.uses_toast:
+        mods.append("mod sm_aviso;")
+        register_extra.append("        sm_aviso::register(registrar);")
+        client_tick.append("        sm_aviso::tick(host);")
+        logout.append("        sm_aviso::limpar();")
     shots = [s for s in parts.items if "on_screenshot" in s.events]
     if shots:
         # F2 com o item na mão principal: o cliente manda o quadro e o servidor roda o on_screenshot.
@@ -1045,6 +1059,18 @@ def lib_rs(parts: NativeParts) -> str:
     if parts.uses_anim:
         register_extra.append(f"        geckolib::sync::register(registrar, {json.dumps(parts.mod_id)});")
         mods.append(ANIM_MODULE)
+    server_started: list[str] = []  # linhas do server_started
+    layer_pre: list[str] = []  # condições do gui_layer_pre (qualquer uma esconde a camada)
+    if parts.uis:
+        mods.append("mod sm_ui;")
+        mods += [f"mod {m};" for m in parts.ui_scripts.values()]
+        if parts.ui_scripts and not all_scripts:
+            mods.append("mod sm_rt;")
+        register_extra.append("        sm_ui::register(registrar);")
+        gui_post.insert(0, "        sm_ui::desenhar(host, event.draw);")
+        logout.append("        sm_ui::limpar();")
+        if any(u.hide for u in parts.uis):
+            layer_pre.append("sm_ui::esconde(event.layer)")
     if parts.uses_screen:
         mods.append("mod sm_tela;")
         register_extra.append("        sm_tela::register(registrar);")
@@ -1053,11 +1079,8 @@ def lib_rs(parts: NativeParts) -> str:
         gui_post.append("        sm_tela::desenhar(event.draw);")
         logout.append("        sm_tela::limpar();")
         if any(sc.hide_hud for sc in parts.screens):
-            imports |= {"Flow", "GuiLayerPreEvent", "RenderHandEvent"}
-            methods.append(
-                "    /// Telas com `hide_hud = true`: enquanto abertas, o HUD some.\n"
-                "    fn gui_layer_pre(&self, _: &dyn ClientHost, _: &mut GuiLayerPreEvent<'_>) -> Flow {\n"
-                "        if sm_tela::esconde_hud() { Flow::Cancel } else { Flow::Continue }\n    }")
+            imports |= {"Flow", "RenderHandEvent"}
+            layer_pre.insert(0, "sm_tela::esconde_hud()")
             methods.append(
                 "    /// Telas com `hide_hud = true`: enquanto abertas, a mão em primeira pessoa some.\n"
                 "    fn render_hand(&self, _: &dyn ClientHost, _: &mut RenderHandEvent<'_, '_>) -> Flow {\n"
@@ -1067,11 +1090,19 @@ def lib_rs(parts: NativeParts) -> str:
         client_tick.append("        sm_foto::tick_vista();")
         gui_post.append("        sm_foto::desenhar_vista(event.draw);")
         logout.append("        sm_foto::limpar_vista();")
+    if layer_pre:
+        imports |= {"ClientHost", "Flow", "GuiLayerPreEvent"}
+        usa = any("event" in c for c in layer_pre)
+        methods.append(
+            "    /// Camadas do HUD do jogo escondidas (telas com hide_hud, interfaces com hide).\n"
+            f"    fn gui_layer_pre(&self, _: &dyn ClientHost, {'event' if usa else '_'}: &mut GuiLayerPreEvent<'_>) -> Flow {{\n"
+            f"        if {' || '.join(layer_pre)} {{ Flow::Cancel }} else {{ Flow::Continue }}\n    }}")
     if gui_post:
         imports |= {"ClientHost", "RenderGuiPostEvent"}
+        host = "host" if any("host" in line for line in gui_post) else "_"
         methods.append(
-            "    /// Telas abertas pelos scripts (behavior/screens/, flash, texto) e fotos na tela.\n"
-            "    fn render_gui_post(&self, _: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {\n"
+            "    /// Interfaces (HUD), telas abertas pelos scripts (behavior/screens/, flash, texto) e fotos na tela.\n"
+            f"    fn render_gui_post(&self, {host}: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {{\n"
             + "\n".join(gui_post) + "\n    }")
     if logout:
         imports |= {"ClientHost", "ClientPlayerLoggingOutEvent"}
@@ -1086,22 +1117,33 @@ def lib_rs(parts: NativeParts) -> str:
             "    /// behavior/conf/: o cache das opções acompanha o menu.\n"
             "    fn setting_changed(&self, _: &dyn Host, event: &mut SettingChangedEvent<'_>) {\n"
             "        sm_conf::mudou(event.key, event.value);\n    }")
+        server_started.append("        sm_conf::atualizar(&*host);")
+    if parts.uses_boss:
+        server_started.append(f"        sm_boss::limpar_salvas(host, {json.dumps(parts.mod_id)});")
+    if server_started:
+        imports |= {"ServerHost", "ServerStartedEvent"}
         methods.append(
+            "    /// Servidor iniciando: opções do menu e limpeza das barras de chefe salvas.\n"
             "    fn server_started(&self, host: &mut dyn ServerHost, _: &mut ServerStartedEvent) {\n"
-            "        sm_conf::atualizar(&*host);\n    }")
+            + "\n".join(server_started) + "\n    }")
     server_tick: list[str] = []  # linhas do server_tick (timers, efeitos)
     player_extra: dict[str, list[str]] = {}
     if parts.uses_screen and all_scripts:
         server_tick.append("        sm_tela::tick_server(host);")
+    if parts.uses_ui:
+        player_extra.setdefault("join", []).append(
+            "        if let Some(p) = host.player(event.player) {\n            sm_ui::join(host, p);\n        }")
     if parts.uses_photo:
         server_tick.append("        sm_foto::tick(host);")
         for trig in ("leave", "respawn", "dimension"):
             player_extra.setdefault(trig, []).append("        sm_foto::esquecer(event.player);")
+    if parts.uses_boss:
+        server_tick.append("        sm_boss::tick(host);")
     _item_extra_110(parts.items, player_extra)
     _item_events_110(parts.items, methods, imports)
     _items_and_funcs(parts, methods, imports, register_commands, server_tick, player_extra)
     _effects(parts, methods, imports, register_extra, server_tick, helpers)
-    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.uses_photo or (parts.uses_screen and all_scripts):
+    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts):
         imports |= {"ServerTickEvent"}
         uses = any("host" in line for line in server_tick)
         head = "        let t = sm_rt::now() as u64;\n" if any("t %" in line for line in server_tick) else ""

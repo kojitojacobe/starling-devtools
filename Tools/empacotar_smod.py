@@ -151,7 +151,9 @@ def check_entry(mod: Path, rel: str) -> None:
             fail(f"{rel}: textura {w}x{h}; o máximo é {MAX_TEXTURA}x{MAX_TEXTURA}")
     if rel.endswith(".json") and parts[0] in ("assets", "data"):
         try:
-            json.loads(p.read_text(encoding="utf-8"))
+            # utf-8-sig: o Starling ignora o BOM no início (sunrise-assets/src/blockstate.rs, model.rs,
+            # item_model.rs; sunrise-game-data/src/lang.rs).
+            json.loads(p.read_text(encoding="utf-8-sig"))
         except (ValueError, UnicodeDecodeError) as e:
             fail(f"{rel}: JSON inválido ({e})")
 

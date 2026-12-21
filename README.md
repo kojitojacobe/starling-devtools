@@ -74,6 +74,8 @@ tools first.
 | Lua 5.4 Unbreakable | Experimental: a new typed language mode, introduced in 1.0.0 |
 | Native View | Experimental, introduced in 1.1.0: shows textures, items and particles of a `.star` in the browser; a preview that can differ from the game |
 | Events and triggers of 1.1.0 | Verified by compilation (`cargo check`); not yet tested in the game |
+| Interface (HUD) of 1.2.0 | Tested in the game with the `interface_mana` example (TOML controls and `:set_ui_value`) |
+| `on_draw` scripts, boss bars, toasts and sidebar of 1.2.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 
 In practice: build with confidence, test every mod in the game before publishing it, and
 report anything that behaves differently from the documentation.
@@ -134,7 +136,7 @@ my_mod/
 │   └── sounds/...
 └── behavior/
     ├── items/ruby.toml        one file per item
-    ├── blocks/  mobs/  recipes/  effects/  particles/  screens/  func/ ...
+    ├── blocks/  mobs/  recipes/  effects/  particles/  screens/  interface/  func/ ...
     └── scripts/
         ├── items/ruby.lua     behaviour of the item "ruby"
         ├── guardian.lua       behaviour of the mob "guardian"
@@ -267,8 +269,8 @@ function is checked, including the ones no event calls yet.
 ```toml
 # starconfig.toml
 lua = "5.4-unbreakable"
-idioma_erros = "en"     # compiler messages in English
-idioma_logs = "en"      # tool output and build log in English
+error_language = "en"   # compiler messages in English
+log_language = "en"     # tool output and build log in English
 ```
 
 ```lua
@@ -512,8 +514,8 @@ folder), `--pasta` (folder), `--nome` (display name), `--autor` (author), `--cor
 StarlingNative messages follow `starconfig.toml`:
 
 ```toml
-idioma_erros = "en"    # compiler errors in English
-idioma_logs = "en"     # build log in English
+error_language = "en"  # compiler errors in English
+log_language = "en"    # build log in English
 ```
 
 ---

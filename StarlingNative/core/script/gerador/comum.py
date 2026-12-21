@@ -21,10 +21,16 @@ KEY_RE = re.compile(r"^[a-z0-9_.-]+:[a-z0-9_./-]+$")
 LOOP_LIMIT = 100_000
 RUST_TYPE = dict(api.RUST_TYPE)
 RUST_TYPE[FONTE] = "&rt::Fonte"
+# Parâmetros do on_draw do script de interface (só servem como screen:x(), data.x e player.x).
+RUST_TYPE[api.UI_SCREEN] = "&mut crate::sm_ui::Tela<'_>"
+RUST_TYPE[api.UI_DATA] = "&crate::sm_ui::Estado"
+RUST_TYPE[api.UI_PLAYER] = "&crate::sm_ui::Jogador"
+UI_TYPES = (api.UI_SCREEN, api.UI_DATA, api.UI_PLAYER)
 
 # Lua 5.4 Unbreakable: nome do tipo escrito no script -> tipo interno.
 TYPE_NAMES = {"number": NUM, "string": STR, "boolean": BOOL, "entity": ENT, "vec": VEC, "list": LIST,
-              "damage_source": FONTE}
+              "damage_source": FONTE,
+              "screen": api.UI_SCREEN, "ui_data": api.UI_DATA, "ui_player": api.UI_PLAYER}
 TYPE_WORDS = {v: k for k, v in TYPE_NAMES.items()}
 # Tipos que um campo de classe guarda (entidade fica guardada pelo id, como em vars).
 FIELD_TYPES = (NUM, STR, BOOL, ENT, VEC)
@@ -106,5 +112,8 @@ class ScriptResult:
     uses_effect_color: bool = False  # chama :effect_color() (precisa do hook de partícula de efeito)
     uses_photo: bool = False  # chama :take_photo() (precisa de src/sm_foto.rs)
     uses_photo_view: bool = False  # chama :show_photo_list() (foto na tela, no cliente)
+    uses_toast: bool = False  # chama :toast() (precisa de src/sm_aviso.rs)
+    uses_boss: bool = False  # chama :show_boss_bar() (precisa de src/sm_boss.rs)
+    uses_ui: bool = False  # chama :show_ui()/:set_ui_value()... (precisa de src/sm_ui.rs)
     uses_anim: bool = False  # chama :play_animation()/:stop_animation() (precisa de src/sm_anim.rs)
     kind: str = ""  # o que o script controla: id do mob, do item ou nome da função

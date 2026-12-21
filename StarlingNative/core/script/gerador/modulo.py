@@ -66,6 +66,8 @@ class Modulo:
         fields.append(f"    pub cd: [f64; {n}],")
         inits.append(f"            cd: [0.0; {n}],")
         kind = self.kind
+        if self.script_type == "interface":
+            return self.interface_source(consts, fields, inits)
         wrappers = [
             "/// Um tick do servidor: conta a idade e roda o on_tick.",
             "pub fn tick(h: &mut dyn ServerHost, e: EntityRef) {",
@@ -169,6 +171,50 @@ class Modulo:
             "pub static STATE: rt::Table<St> = rt::Table::new();",
             "",
             *[w for w in wrappers if w != ""],
+            "",
+            *self.event_sources,
+            *self.helper_sources,
+        ]) + "\n"
+
+    def interface_source(self, consts: list[str], fields: list[str], inits: list[str]) -> str:
+        """Script de interface: roda no jogo do jogador, a cada quadro, sem mundo; um estado só."""
+        return "\n".join([
+            f"//! Gerado pelo StarlingNative a partir de {self.path}. Edite o script, não este arquivo.",
+            "//! Roda no jogo do jogador (cliente), a cada quadro: só desenha.",
+            "#![allow(unused_mut, unused_variables, unused_assignments, unused_parens, unused_braces, unused_imports,",
+            "         unreachable_code, non_snake_case, non_camel_case_types, dead_code, clippy::all)]",
+            "",
+            "use std::sync::Mutex;",
+            "",
+            "use crate::sm_rt as rt;",
+            "",
+            f"const MOD_ID: &str = {rust_str(self.mod_id)};",
+            *consts,
+            "",
+            *self.class_structs(),
+            "pub struct St {",
+            *fields,
+            "}",
+            "",
+            "impl Default for St {",
+            "    fn default() -> Self {",
+            "        Self {",
+            *inits,
+            "        }",
+            "    }",
+            "}",
+            "",
+            "static STATE: Mutex<Option<St>> = Mutex::new(None); // devtools: processo (limpo no logout)",
+            "",
+            "pub fn desenhar(tela: &mut crate::sm_ui::Tela<'_>, d: &crate::sm_ui::Estado, j: &crate::sm_ui::Jogador) {",
+            "    let mut g = STATE.lock().unwrap_or_else(|p| p.into_inner());",
+            "    let st = g.get_or_insert_with(St::default);",
+            "    ev_on_draw(st, tela, d, j);",
+            "}",
+            "",
+            "pub fn reset() {",
+            "    *STATE.lock().unwrap_or_else(|p| p.into_inner()) = None;",
+            "}",
             "",
             *self.event_sources,
             *self.helper_sources,

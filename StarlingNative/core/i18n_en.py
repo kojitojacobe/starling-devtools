@@ -840,14 +840,18 @@ EN = {
         'index only works on a list with a number: list[1]',
     '{} deve ser "pt" (português) ou "en" (inglês)':
         '{} must be "pt" (Portuguese) or "en" (English)',
-    'depuracao deve ser true ou false':
-        'depuracao must be true or false',
+    '{} deve ser true ou false':
+        '{} must be true or false',
+    '{} e {} são a mesma opção: deixe só {}':
+        '{} and {} are the same option: keep only {}',
+    '{} mudou de nome: use {} (o nome antigo ainda funciona)':
+        '{} was renamed: use {} (the old name still works)',
     'lua deve ser "5.4" ou "5.4-unbreakable"':
         'lua must be "5.4" or "5.4-unbreakable"',
     '[entity].base deve ser um template vivo aceito pelo Starling: {}':
         '[entity].base must be a living template accepted by Starling: {}',
-    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, conf/, controls/, recipes/, spawn_rules/ ou scripts/{}':
-        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, conf/, controls/, recipes/, spawn_rules/ or scripts/{}',
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/ ou scripts/{}':
+        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/ or scripts/{}',
     'goto não é suportado':
         'goto is not supported',
     'método desconhecido :{}(){}':
@@ -1077,4 +1081,100 @@ EN = {
         '{}.{}() does not exist; create objects with {}.new(...)',
     '{}.{}: da classe só se usa {}.new(...)':
         '{}.{}: from the class itself only {}.new(...) is used',
+    "'{}' de :{}() precisa ser o nome da interface entre aspas":
+        "'{}' of :{}() must be the interface name in quotes",
+    "'{}' de :{}() precisa ser uma chave do [data] entre aspas":
+        "'{}' of :{}() must be a [data] key in quotes",
+    "'{}' guarda número; item precisa de um texto com o id do item":
+        "'{}' holds a number; item needs a text with the item id",
+    "'{}' guarda texto; aqui precisa de número":
+        "'{}' holds text; a number is needed here",
+    "'{}' guarda texto; use :set_ui_text()":
+        "'{}' holds text; use :set_ui_text()",
+    "'{}' guarda número; use :set_ui_value()":
+        "'{}' holds a number; use :set_ui_value()",
+    "'{}' não foi declarado em [data] (chaves: {})":
+        "'{}' was not declared in [data] (keys: {})",
+    "'{}' não foi declarado no [data] da interface '{}' (chaves: {})":
+        "'{}' was not declared in the [data] of interface '{}' (keys: {})",
+    '[[controls.controls]] são os controles dentro do panel':
+        '[[controls.controls]] are the controls inside the panel',
+    '[[controls]] é uma lista de tabelas':
+        '[[controls]] is a list of tables',
+    '[data] deve ser uma tabela de chave = valor inicial':
+        '[data] must be a table of key = initial value',
+    '[interface] deve ser uma tabela':
+        '[interface] must be a table',
+    'a interface não tem [[controls]] nem script: não desenha nada':
+        'the interface has no [[controls]] and no script: it draws nothing',
+    'anchor {} não existe; âncoras: {}':
+        'anchor {} does not exist; anchors: {}',
+    'bar precisa de size = [largura, altura]':
+        'bar needs size = [width, height]',
+    'bar precisa de value = "data.<chave>" ou "player.<campo>" (de 0 até max)':
+        'bar needs value = "data.<key>" or "player.<field>" (from 0 to max)',
+    'cada [[controls]] é uma tabela':
+        'each [[controls]] is a table',
+    'camada {} não existe; camadas: {}':
+        'layer {} does not exist; layers: {}',
+    'chave {}: use letras minúsculas, números e underscore':
+        'key {}: use lowercase letters, numbers and underscore',
+    'hide deve ser uma lista, ex.: ["food_level"]':
+        'hide must be a list, e.g. ["food_level"]',
+    "interface '{}' não existe em behavior/interface/ (interfaces: {})":
+        "interface '{}' does not exist in behavior/interface/ (interfaces: {})",
+    'item precisa de item = "minecraft:diamond" ou "data.<chave>" (texto com o id)':
+        'item needs item = "minecraft:diamond" or "data.<key>" (text with the id)',
+    'label precisa de text = "..." (valores entre chaves: {data.x}, {player.health})':
+        'label needs text = "..." (values in braces: {data.x}, {player.health})',
+    'layer deve ser um número inteiro':
+        'layer must be a whole number',
+    'max deve ser um número maior que 0 ou data.<chave>/player.<campo>':
+        'max must be a number above 0 or data.<key>/player.<field>',
+    'o nome do arquivo da interface deve usar letras minúsculas, números e underscore':
+        'the interface file name must use lowercase letters, numbers and underscore',
+    'panel precisa de size = [largura, altura]':
+        'panel needs size = [width, height]',
+    'player.{} não existe; campos: {}':
+        'player.{} does not exist; fields: {}',
+    'scale deve ser um número de 0 a 8':
+        'scale must be a number from 0 to 8',
+    'script aponta para arquivo inexistente: behavior/{}':
+        'script points to a missing file: behavior/{}',
+    'script deve ser "scripts/interface/<nome>.lua" (dentro de behavior/)':
+        'script must be "scripts/interface/<name>.lua" (inside behavior/)',
+    'shadow deve ser true ou false':
+        'shadow must be true or false',
+    'texture deve ser um PNG em assets/textures/gui/':
+        'texture must be a PNG in assets/textures/gui/',
+    'visible deve ser data.<chave> ou player.<campo> (aparece quando não é 0 nem vazio)':
+        'visible must be data.<key> or player.<field> (shown when it is not 0 or empty)',
+    'visible deve ser true ou false':
+        'visible must be true or false',
+    '{} deve começar com um número ou um texto (para sim/não, use 1 e 0)':
+        '{} must start as a number or a text (for yes/no, use 1 and 0)',
+    '{} deve ser [x, y], em pixels da tela':
+        '{} must be [x, y], in screen pixels',
+    '{} deve ser uma cor "#RRGGBB" ou "#AARRGGBB" (com transparência)':
+        '{} must be a color "#RRGGBB" or "#AARRGGBB" (with transparency)',
+    '{} não é um valor: use data.<chave> ou player.<campo>':
+        '{} is not a value: use data.<key> or player.<field>',
+    '\'{}\' de :{}() precisa ser o caminho do PNG entre aspas, ex.: "assets/textures/gui/orbe.png"':
+        '\'{}\' of :{}() must be the PNG path in quotes, e.g. "assets/textures/gui/orb.png"',
+    "faltou o argumento '{}' de screen:{}()":
+        "missing argument '{}' of screen:{}()",
+    'nenhuma interface de behavior/interface/ aponta para este script (ponha script = "{}" em [interface])':
+        'no interface in behavior/interface/ points to this script (put script = "{}" in [interface])',
+    "o script de interface precisa de 'function on_draw(screen, data, player)'":
+        "the interface script needs 'function on_draw(screen, data, player)'",
+    'screen não tem :{}() (tem {})':
+        'screen has no :{}() (it has {})',
+    'screen, data e player só servem como screen:metodo(...), data.chave e player.campo; não vão para variáveis nem para funções':
+        'screen, data and player only work as screen:method(...), data.key and player.field; they do not go into variables or functions',
+    'screen:{}() recebe até {} argumento(s)':
+        'screen:{}() takes up to {} argument(s)',
+    "textura '{}' não existe em assets/textures/gui/ (texturas: {})":
+        "texture '{}' does not exist in assets/textures/gui/ (textures: {})",
+    'data e player não têm métodos; leia os campos (data.chave, player.health)':
+        'data and player have no methods; read their fields (data.key, player.health)',
 }

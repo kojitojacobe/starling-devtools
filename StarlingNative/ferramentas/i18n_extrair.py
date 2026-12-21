@@ -16,7 +16,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
 # função -> posição do argumento com a mensagem
-CHAMADAS = {"_diag": 1, "diag": 1, "diagnostic": 1, "Diagnostic": 1, "ScriptError": 2, "Silent": 2, "err": 1, "error": 0}
+CHAMADAS = {"_diag": 1, "diag": 1, "diagnostic": 1, "Diagnostic": 1, "ScriptError": 2, "Silent": 2, "err": 1, "error": 0,
+            "erro": 1}  # erro: ctx.erro(onde, mensagem) da interface
 
 
 def modelo(n: ast.AST) -> str | None:

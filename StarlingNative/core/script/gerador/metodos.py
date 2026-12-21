@@ -19,6 +19,10 @@ class Metodos:
             return self.state_method(node, ctx)
         if node.name in STATE_METHODS:
             raise self.err(node, f":{node.name}() só vale no próprio mob (o 1º parâmetro do evento)")
+        if recv_type == api.UI_SCREEN:
+            return self.screen_method(node, recv_code, ctx)
+        if recv_type in (api.UI_DATA, api.UI_PLAYER):
+            raise self.err(node, "data e player não têm métodos; leia os campos (data.chave, player.health)")
         if recv_type == STR:
             return self.str_method(node.name, node.obj, node.args, node, ctx)
         if recv_type == VEC:
@@ -57,6 +61,12 @@ class Metodos:
             names.append(temp)
         if "sm_tela" in m.rust:
             self.uses_screen = True
+        if "sm_aviso" in m.rust:
+            self.uses_toast = True
+        if "sm_boss" in m.rust:
+            self.uses_boss = True
+        if "sm_ui" in m.rust:
+            self.uses_ui = True
         if "sm_anim" in m.rust:
             self.uses_anim = True
         if "sm_foto" in m.rust:
@@ -70,6 +80,28 @@ class Metodos:
         for i, temp in enumerate(names):
             rust = rust.replace("{" + str(i) + "}", temp)
         return f"{{ {' '.join(lets)} {rust} }}", m.returns
+
+    def screen_method(self, node: Method, recv_code: str, ctx: Ctx) -> tuple[str, str]:
+        """screen:text(...), screen:bar(...)... no on_draw do script de interface."""
+        if node.name not in api.SCREEN_METHODS:
+            raise self.err(node, f"screen não tem :{node.name}() (tem {', '.join(api.SCREEN_METHODS)})")
+        args, ret, rust, _ = api.SCREEN_METHODS[node.name]
+        if len(node.args) > len(args):
+            raise self.err(node, f"screen:{node.name}() recebe até {len(args)} argumento(s)")
+        lets, names = [], []
+        for i, spec in enumerate(args):
+            temp = ctx.fresh("a")
+            if i >= len(node.args):
+                if spec.default is None:
+                    raise self.err(node, f"faltou o argumento '{spec.name}' de screen:{node.name}()")
+                lets.append(f"let {temp} = {spec.default};")
+            else:
+                lets.append(f"let {temp} = {self.arg(node.args[i], spec, node.name, ctx)};")
+            names.append(temp)
+        code = rust.replace("{s}", recv_code)
+        for i, temp in enumerate(names):
+            code = code.replace("{" + str(i) + "}", temp)
+        return f"{{ {' '.join(lets)} {code} }}", ret
 
     def arg(self, arg, spec: api.Arg, method: str, ctx: Ctx) -> str:
         if spec.kind == api.ANIM:
@@ -98,6 +130,38 @@ class Metodos:
                 have = ", ".join(self.shaders) or "nenhum"
                 raise self.err(arg, f"filtro '{nome}' não existe em assets/shaders/ (filtros: {have})")
             return f"String::from({rust_str(f'{self.mod_id}:{nome}')})"
+        if spec.kind == api.GUI_TEXTURE:
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o caminho do PNG entre aspas, "
+                                    "ex.: \"assets/textures/gui/orbe.png\"")
+            if arg.value not in self.gui_textures:
+                have = ", ".join(sorted(self.gui_textures)) or "nenhuma"
+                raise self.err(arg, f"textura '{arg.value}' não existe em assets/textures/gui/ (texturas: {have})")
+            sprite, w, h = self.gui_textures[arg.value]
+            return f"({rust_str(sprite)}, {float(w)!r}_f32, {float(h)!r}_f32)"
+        if spec.kind == api.UI:
+            nomes = [u.name for u in self.uis]
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome da interface entre aspas")
+            if arg.value not in nomes:
+                have = ", ".join(nomes) or "nenhuma"
+                raise self.err(arg, f"interface '{arg.value}' não existe em behavior/interface/ (interfaces: {have})")
+            self.ui_atual = self.uis[nomes.index(arg.value)]
+            return f"{nomes.index(arg.value)}_usize"
+        if spec.kind in (api.UI_NUM, api.UI_TXT):
+            ui = self.ui_atual
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser uma chave do [data] entre aspas")
+            if arg.value not in ui.data:
+                have = ", ".join(ui.data) or "nenhuma"
+                raise self.err(arg, f"'{arg.value}' não foi declarado no [data] da interface '{ui.name}' "
+                                    f"(chaves: {have})")
+            typ = "number" if spec.kind == api.UI_NUM else "string"
+            if ui.data[arg.value][0] != typ:
+                if typ == "number":
+                    raise self.err(arg, f"'{arg.value}' guarda texto; use :set_ui_text()")
+                raise self.err(arg, f"'{arg.value}' guarda número; use :set_ui_value()")
+            return f"{ui.keys(typ).index(arg.value)}_usize"
         if spec.kind == api.SCREEN:
             if not isinstance(arg, Str):
                 raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome da tela entre aspas")

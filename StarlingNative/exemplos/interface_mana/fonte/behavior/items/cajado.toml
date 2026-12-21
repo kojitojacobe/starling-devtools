@@ -1,0 +1,4 @@
+id = "cajado"
+name = "Cajado de mana"
+template = "minecraft:stick"
+texture = "assets/textures/item/cajado.png"

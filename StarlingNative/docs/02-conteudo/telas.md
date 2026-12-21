@@ -3,6 +3,9 @@
 `behavior/screens/<nome>.toml` declara uma imagem que os scripts mostram por cima
 do jogo (como o jumpscare do Boiled One).
 
+Para algo que fica no HUD o tempo todo (uma barra, um contador), use a
+[interface](interface.md).
+
 ```toml
 [screen]
 image = "assets/textures/gui/susto.png"   # PNG em assets/textures/gui/

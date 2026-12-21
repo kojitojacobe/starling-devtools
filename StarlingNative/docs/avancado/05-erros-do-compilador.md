@@ -15,7 +15,7 @@ outros mais abaixo.
 **Avisos** (`Aviso: ...`) não impedem a compilação: apontam algo que pode dar conflito, como trocar
 a textura de um mob vanilla.
 
-Para ver os erros em inglês, ponha `idioma_erros = "en"` no `starconfig.toml` do mod (veja
+Para ver os erros em inglês, ponha `error_language = "en"` no `starconfig.toml` do mod (veja
 [Configuração do compilador](../01-comecando/06-starconfig.md)). O compilador também grava um
 `.log` em `logs/`.
 
@@ -233,4 +233,4 @@ compila mas não se comporta como esperado:
 
 - confira se o `.smod` novo foi importado e se você clicou em **Compilar** no launcher;
 - use `print(...)` no script: a mensagem vai para o log do jogo;
-- ligue `depuracao = true` no `starconfig.toml` para mais detalhes.
+- ligue `debug = true` no `starconfig.toml` para mais detalhes.
