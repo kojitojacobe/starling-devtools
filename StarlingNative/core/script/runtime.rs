@@ -1858,3 +1858,150 @@ pub fn clear_sidebar(h: &mut dyn ServerHost, e: Ent) {
     let Some(p) = jogador(&*h, e) else { return };
     let _ = p.set_sidebar(h, None);
 }
+
+// ---- 1.3.0: blocos, redstone, item da mão e posição ----
+
+/// Muda uma propriedade do bloco no ponto (ex.: "open" de uma porta para "true"); true se mudou.
+pub fn set_block_property(h: &mut dyn ServerHost, e: Ent, p: Pt, prop: &str, valor: &str) -> bool {
+    let (Some(level), Some(v)) = (e.and_then(|e| e.level(&*h)), pt(&*h, p)) else { return false };
+    let q = bloco(v);
+    // Troca o valor no texto do estado ("minecraft:oak_door[facing=north,open=false]") e lê de volta.
+    let Some(texto) = level.block_state(&*h, q).and_then(|s| h.block_state_string(s)) else { return false };
+    let Some((id, resto)) = texto.split_once('[') else { return false };
+    let mut achou = false;
+    let props: Vec<String> = resto.trim_end_matches(']').split(',').map(|kv| match kv.split_once('=') {
+        Some((k, _)) if k == prop => { achou = true; format!("{k}={valor}") }
+        _ => kv.to_string(),
+    }).collect();
+    let Some(novo) = achou.then(|| h.block_state_id(&format!("{id}[{}]", props.join(",")))).flatten() else { return false };
+    let flags = mod_api::BlockUpdateFlags::NEIGHBORS | mod_api::BlockUpdateFlags::CLIENTS;
+    level.set_block(h, q, novo, flags).unwrap_or(false)
+}
+
+const LADOS: [&str; 4] = ["south", "west", "north", "east"];
+
+/// Gira o bloco 90° no sentido horário (só blocos com "facing" na horizontal); true se girou.
+pub fn rotate_block(h: &mut dyn ServerHost, e: Ent, p: Pt) -> bool {
+    let atual = block_property(&*h, e, p, "facing");
+    let Some(i) = LADOS.iter().position(|l| *l == atual) else { return false };
+    set_block_property(h, e, p, "facing", LADOS[(i + 1) % 4])
+}
+
+/// Para que lado a entidade olha: "north", "south", "east" ou "west".
+pub fn facing(h: &dyn Host, e: Ent) -> String {
+    let Some(yaw) = e.and_then(|e| e.rotation(h)).map(|r| r[0]) else { return String::new() };
+    LADOS[((yaw / 90.0 + 0.5).floor() as i32).rem_euclid(4) as usize].to_string()
+}
+
+/// O bloco no ponto recebe sinal de redstone de algum vizinho.
+pub fn is_powered(h: &dyn Host, e: Ent, p: Pt) -> bool {
+    let (Some(level), Some(v)) = (e.and_then(|e| e.level(h)), pt(h, p)) else { return false };
+    level.has_neighbor_signal(h, bloco(v))
+}
+
+/// Força do sinal de redstone mais forte que chega ao ponto (0 a 15).
+pub fn redstone_power(h: &dyn Host, e: Ent, p: Pt) -> f64 {
+    let (Some(level), Some(v)) = (e.and_then(|e| e.level(h)), pt(h, p)) else { return 0.0 };
+    level.best_neighbor_signal(h, bloco(v)).unwrap_or(0) as f64
+}
+
+/// O ponto está vazio (ar, ar de caverna ou do vazio).
+pub fn is_air(h: &dyn Host, e: Ent, p: Pt) -> bool {
+    matches!(block_at(h, e, p).as_str(), "minecraft:air" | "minecraft:cave_air" | "minecraft:void_air")
+}
+
+/// Toca um som num ponto do mundo (quem está perto ouve).
+pub fn play_sound_at(h: &mut dyn ServerHost, e: Ent, p: Pt, som: &str, volume: f64, pitch: f64) {
+    let (Some(level), Some(v)) = (e.and_then(|e| e.level(&*h)), pt(&*h, p)) else { return };
+    let _ = level.play_sound(h, som, v, mod_api::SoundSource::Blocks, volume as f32, pitch as f32, None);
+}
+
+/// Faz o bloco do ponto cair como areia (vira um bloco caindo); true se caiu.
+pub fn fall_block(h: &mut dyn ServerHost, e: Ent, p: Pt) -> bool {
+    let (Some(level), Some(v)) = (e.and_then(|e| e.level(&*h)), pt(&*h, p)) else { return false };
+    let q = bloco(v);
+    let (Some(estado), Some(ar)) = (level.block_state(&*h, q), h.block_state_id("minecraft:air")) else { return false };
+    if block_at(&*h, e, p) == "minecraft:air" {
+        return false;
+    }
+    let flags = mod_api::BlockUpdateFlags::NEIGHBORS | mod_api::BlockUpdateFlags::CLIENTS;
+    if !level.set_block(h, q, ar, flags).unwrap_or(false) {
+        return false;
+    }
+    let base = [q[0] as f64 + 0.5, q[1] as f64, q[2] as f64 + 0.5];
+    level.spawn_falling_block(h, estado, base, [0.0, 0.0, 0.0], mod_api::Falling::default()).ok().flatten().is_some()
+}
+
+/// Luz no ponto (0 a 15): a maior entre a luz de blocos e a do céu, sem contar a hora do dia.
+pub fn light_level(h: &dyn Host, e: Ent, p: Pt) -> f64 {
+    luz(h, e, p, mod_api::LightLayer::Block).max(luz(h, e, p, mod_api::LightLayer::Sky))
+}
+
+/// Quanto o item da mão principal já se gastou (0 = novo).
+pub fn held_damage(h: &dyn Host, e: Ent) -> f64 {
+    pilha_na_mao(h, e, "main").map(|s| s.damage() as f64).unwrap_or(0.0)
+}
+
+/// Durabilidade total do item da mão principal (0 se ele não gasta).
+pub fn held_max_damage(h: &dyn Host, e: Ent) -> f64 {
+    pilha_na_mao(h, e, "main").and_then(|s| h.max_damage(s.item())).map(|d| d as f64).unwrap_or(0.0)
+}
+
+fn texto_simples(t: &mod_api::Text) -> String {
+    let mut s = match &t.content {
+        mod_api::text::TextContent::Literal(l) => l.clone(),
+        _ => String::new(),
+    };
+    for filho in &t.children {
+        s.push_str(&texto_simples(filho));
+    }
+    s
+}
+
+/// Nome dado ao item da mão principal (numa bigorna ou por :set_held_name); "" se não tem.
+pub fn held_name(h: &dyn Host, e: Ent) -> String {
+    pilha_na_mao(h, e, "main").and_then(|s| s.custom_name(h).ok().flatten()).map(|t| texto_simples(&t)).unwrap_or_default()
+}
+
+/// Dá um nome ao item da mão principal ("" tira o nome).
+pub fn set_held_name(h: &mut dyn ServerHost, e: Ent, nome: &str) {
+    let (Some(l), Some(mut stack)) = (e.and_then(|e| h.living(e)), pilha_na_mao(&*h, e, "main")) else { return };
+    let texto = (!nome.is_empty()).then(|| mod_api::Text::literal(nome));
+    if stack.set_custom_name(&*h, texto.as_ref()).is_ok() {
+        let _ = l.set_hand_item(h, mao("main"), Some(stack));
+    }
+}
+
+/// Conserta o item da mão principal em `quanto` pontos de durabilidade.
+pub fn repair_held(h: &mut dyn ServerHost, e: Ent, quanto: f64) {
+    let (Some(l), Some(mut stack)) = (e.and_then(|e| h.living(e)), pilha_na_mao(&*h, e, "main")) else { return };
+    let gasto = stack.damage();
+    if gasto == 0 {
+        return;
+    }
+    stack.set_damage(gasto.saturating_sub(quanto.max(0.0) as u32));
+    let _ = l.set_hand_item(h, mao("main"), Some(stack));
+}
+
+/// Distância da entidade até um ponto.
+pub fn distance_to(h: &dyn Host, e: Ent, p: Pt) -> f64 {
+    let (Some(a), Some(b)) = (e.and_then(|e| e.position(h)), pt(h, p)) else { return 0.0 };
+    ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
+}
+
+/// Bioma de um ponto do mundo, ex.: "minecraft:desert".
+pub fn biome_at(h: &dyn Host, e: Ent, p: Pt) -> String {
+    let (Some(level), Some(v)) = (e.and_then(|e| e.level(h)), pt(h, p)) else { return String::new() };
+    level.biome_at(h, bloco(v)).unwrap_or_default()
+}
+
+/// Quanto da barra de experiência está cheia (0 a 1).
+pub fn xp_progress(h: &dyn Host, e: Ent) -> f64 {
+    jogador(h, e).and_then(|p| p.experience(h)).map(|x| x.progress as f64).unwrap_or(0.0)
+}
+
+/// Está andando (velocidade na horizontal maior que um passo lento).
+pub fn is_moving(h: &dyn Host, e: Ent) -> bool {
+    let Some(v) = e.and_then(|e| e.delta_movement(h)) else { return false };
+    v[0] * v[0] + v[2] * v[2] > 0.0001
+}

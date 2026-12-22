@@ -81,9 +81,19 @@ da função roda. Uma função pode ter vários gatilhos.
 | `age_lock` | trava ou destrava o crescimento de um filhote com um dente-de-leão dourado |
 | `level_down` | perde níveis de experiência (encantar, bigorna, comando) |
 | `siege` | um cerco de zumbis começa perto de uma vila onde ele está |
+| `kill` | mata um mob ou outro jogador (quem leva o crédito pela morte) |
+| `armor_hurt` | a armadura que ele veste vai perder durabilidade com um golpe |
+| `feed` | alimenta um animal e ele entra no modo de procriar |
+| `breed` | faz dois animais terem um filhote (antes de o filhote aparecer) |
+| `food_change` | a barra de fome vai mudar (comer, ficar com fome, `:set_food`) |
+| `close_container` | fecha um menu com itens (baú, fornalha, bancada...) |
+| `tnt` | acende uma TNT (isqueiro, bola de fogo ou flecha com fogo) |
+| `lightning` | faz cair um raio com um tridente com Canalização |
+| `break_hanging` | quebra uma moldura ou um quadro |
+| `world_loaded` | termina de carregar o mundo depois de entrar, renascer ou mudar de dimensão |
 | `call` | só por `call("nome", jogador)` de outros scripts (documenta a intenção) |
 
-Eventos do jogador (`sleep`, `wake`, `join`, `leave`, `respawn`, `dimension`, `craft`, `level_up`, `advancement`, `toss`, `chat`, `enchant`, `brew`, `smith`, `anvil`, `shear`, `gamemode`, `teleport`, `sprint`, `fly`, `elytra_boost`, `riptide`, `egg`, `bucket_mob`, `open_container`, `pickup_xp`, `set_spawn`, `swap_hands`, `name_entity`, `recipe_unlock`, `mend`, `bed_enter`, `deep_sleep`, `fish`, `sign_book`, `pickup_item`, `pickup_arrow`, `bucket_empty`, `ignite_creeper`, `place_hanging`, `sign_edit`, `trade`, `shield_disabled`, `hotbar`, `xp_gain`, `armor_stand`, `unleash`, `lectern_book`, `item_frame`, `flower_pot`, `bow_draw`, `stop_digging`, `creative_item`, `grindstone`, `advancement_step`, `swing`, `beacon`, `item_cooldown`, `lectern_page`, `loom`, `map`, `open_sign`, `pick_block`, `recipe_book`, `spectate`, `stonecutter`, `lectern_take`, `end_gateway`, `age_lock`, `level_down`, `siege`): o `jogador` é quem
+Eventos do jogador (`sleep`, `wake`, `join`, `leave`, `respawn`, `dimension`, `craft`, `level_up`, `advancement`, `toss`, `chat`, `enchant`, `brew`, `smith`, `anvil`, `shear`, `gamemode`, `teleport`, `sprint`, `fly`, `elytra_boost`, `riptide`, `egg`, `bucket_mob`, `open_container`, `pickup_xp`, `set_spawn`, `swap_hands`, `name_entity`, `recipe_unlock`, `mend`, `bed_enter`, `deep_sleep`, `fish`, `sign_book`, `pickup_item`, `pickup_arrow`, `bucket_empty`, `ignite_creeper`, `place_hanging`, `sign_edit`, `trade`, `shield_disabled`, `hotbar`, `xp_gain`, `armor_stand`, `unleash`, `lectern_book`, `item_frame`, `flower_pot`, `bow_draw`, `stop_digging`, `creative_item`, `grindstone`, `advancement_step`, `swing`, `beacon`, `item_cooldown`, `lectern_page`, `loom`, `map`, `open_sign`, `pick_block`, `recipe_book`, `spectate`, `stonecutter`, `lectern_take`, `end_gateway`, `age_lock`, `level_down`, `siege`, `kill`, `armor_hurt`, `feed`, `breed`, `food_change`, `close_container`, `tnt`, `lightning`, `break_hanging`, `world_loaded`): o `jogador` é quem
 passou pelo evento.
 
 ## Argumentos de comando

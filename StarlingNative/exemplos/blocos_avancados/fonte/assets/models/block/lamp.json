@@ -1,0 +1,105 @@
+{
+  "textures": {
+    "particle": "#base",
+    "base": "minecraft:block/polished_andesite",
+    "luz": "minecraft:block/glowstone"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        11,
+        2,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        2,
+        7
+      ],
+      "to": [
+        9,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        10,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#luz"
+        },
+        "south": {
+          "texture": "#luz"
+        },
+        "east": {
+          "texture": "#luz"
+        },
+        "west": {
+          "texture": "#luz"
+        },
+        "up": {
+          "texture": "#luz"
+        },
+        "down": {
+          "texture": "#luz"
+        }
+      }
+    }
+  ]
+}

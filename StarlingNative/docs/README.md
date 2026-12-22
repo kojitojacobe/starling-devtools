@@ -13,6 +13,8 @@ para o Starling, sem que quem cria o addon escreva Rust.
 | saber as pastas de um `.star` | [01-comecando/04-estrutura-do-starmod.md](01-comecando/04-estrutura-do-starmod.md) |
 | aprender passo a passo | os [tutoriais](tutoriais/01-item-com-receita.md) |
 | saber se algo roda no servidor ou no cliente | [avancado/01-onde-o-codigo-roda.md](avancado/01-onde-o-codigo-roda.md) |
+| tirar uma dúvida rápida | [01-comecando/07-perguntas-frequentes.md](01-comecando/07-perguntas-frequentes.md) |
+| fazer um móvel que gira e dá para sentar | [tutoriais/06-movel-que-gira-e-senta.md](tutoriais/06-movel-que-gira-e-senta.md) |
 | entender um erro do compilador | [avancado/05-erros-do-compilador.md](avancado/05-erros-do-compilador.md) |
 | ver os erros em inglês ou ligar a depuração | [01-comecando/06-starconfig.md](01-comecando/06-starconfig.md) |
 | criar um mob, item, bloco, efeito... | a seção 02, logo abaixo |
@@ -28,6 +30,7 @@ para o Starling, sem que quem cria o addon escreva Rust.
 4. [Estrutura do starmod](01-comecando/04-estrutura-do-starmod.md): a árvore de um `.star`
 5. [Manifesto](01-comecando/05-manifesto.md): `manifest.toml`
 6. [Configuração do compilador](01-comecando/06-starconfig.md): `starconfig.toml` (idioma, depuração, versão do Lua)
+7. [Perguntas frequentes](01-comecando/07-perguntas-frequentes.md): servidor ou cliente, parâmetros, textura roxa e preta, celular
 
 ## Tutoriais
 
@@ -38,6 +41,7 @@ Um tema por vez, cada um terminando num mod que compila.
 3. [Mob com IA](tutoriais/03-mob-com-ia.md): `[ai]`, `on_tick`, `vars`, `:cooldown()`, `on_hurt`
 4. [Comando e função](tutoriais/04-comando-e-funcao.md): `/casa`, argumentos, `timer`, números salvos no jogador
 5. [Poção com efeito próprio](tutoriais/05-pocao-com-efeito-proprio.md): efeito, script de efeito, `[potion]`
+6. [Móvel que gira e dá para sentar](tutoriais/06-movel-que-gira-e-senta.md): modelo JSON, `rotation`, `shape`, `collision`, `seat`
 
 ## 02. Conteúdo: os arquivos TOML
 

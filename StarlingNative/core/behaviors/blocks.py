@@ -19,11 +19,12 @@ PROP_TYPES = {
 }
 
 
-def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes], out: dict[str, bytes], errors: list[Any], diag: Callable[[str, str], Any]) -> str | None:
+def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes], out: dict[str, bytes], errors: list[Any], diag: Callable[[str, str], Any], info: dict | None = None) -> str | None:
+    """`info`, se dado, recebe {id: (gira, altura do assento ou None)} para o código nativo."""
     try: block = tomllib.loads(data.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         errors.append(diag(path, f"TOML inválido: {exc}")); return None
-    allowed = {"id", "name", "template", "texture", "item", "hardness", "explosion_resistance", "light", "friction", "map_color", "requires_tool", "random_ticks", "occludes", "destroy_overlay", "replaceable", "ignited_by_lava", "dynamic_light", "vegetation", "spawn_rule", "offset", "max_horizontal_offset", "max_vertical_offset", "instrument", "sounds", "push_reaction", "render_shape", "drops", "drop_rolls", "model"}
+    allowed = {"id", "name", "template", "texture", "item", "hardness", "explosion_resistance", "light", "friction", "map_color", "requires_tool", "random_ticks", "occludes", "destroy_overlay", "replaceable", "ignited_by_lava", "dynamic_light", "vegetation", "spawn_rule", "offset", "max_horizontal_offset", "max_vertical_offset", "instrument", "sounds", "push_reaction", "render_shape", "drops", "drop_rolls", "model", "rotation", "shape", "collision", "seat"}
     for key in sorted(set(block) - allowed): errors.append(diag(path, f"campo desconhecido '{key}'"))
     name = block.get("id", Path(path).stem.lower())
     if not isinstance(name, str) or not ID.fullmatch(name):
@@ -74,6 +75,25 @@ def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes
     if not isinstance(item, bool): errors.append(diag(path, "item deve ser booleano")); item = True
     declaration: dict[str, Any] = {"template": template, "properties": props}
     if not item: declaration["item"] = False
+    rotation = block.get("rotation", "none")
+    if rotation not in ("none", "horizontal"):
+        errors.append(diag(path, 'rotation inválido; opções: "none" ou "horizontal"')); rotation = "none"
+    girar = rotation == "horizontal"
+    if girar:
+        declaration["state_properties"] = {"facing": {"type": "enum", "values": list(FACINGS)}}
+    for key, campo in (("shape", "shapes"), ("collision", "collision_shapes")):
+        if key in block:
+            caixas = _boxes(block[key], key, path, errors, diag)
+            if caixas is not None:
+                declaration[campo] = _shape_table(caixas, girar)
+    if "seat" in block:
+        seat = block["seat"]
+        if isinstance(seat, bool) or not isinstance(seat, (int, float)) or not 0 <= seat <= 2:
+            errors.append(diag(path, "seat deve ser um número entre 0 e 2 (a altura do assento, em blocos)"))
+        elif info is not None:
+            info[name] = (girar, float(seat))
+    if girar and info is not None and name not in info:
+        info[name] = (True, None)
     out[f"data/{namespace}/sunrise/block/{name}.json"] = (json.dumps(declaration, indent=2, ensure_ascii=False) + "\n").encode()
     loot = _loot_table(path, block, namespace, name, item, errors, diag)
     if loot is not None:
@@ -84,7 +104,7 @@ def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes
             errors.append(diag(path, "use texture (cubo) ou model (modelo 3D), não os dois"))
         modelo = _model_3d_block(block["model"], path, namespace, name, files, out, errors, diag)
         if modelo:
-            out[f"assets/{namespace}/blockstates/{name}.json"] = (json.dumps({"variants": {"": {"model": modelo}}}, indent=2) + "\n").encode()
+            out[f"assets/{namespace}/blockstates/{name}.json"] = _blockstate(modelo, girar)
             if item:
                 out[f"assets/{namespace}/items/{name}.json"] = (json.dumps({"model": {"type": "minecraft:model", "model": modelo}}, indent=2) + "\n").encode()
     elif texture is not None:
@@ -93,7 +113,7 @@ def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes
         else:
             texture_name = texture.removeprefix("assets/textures/block/").removesuffix(".png")
             out[f"assets/{namespace}/textures/block/{texture_name}.png"] = files[texture]
-            out[f"assets/{namespace}/blockstates/{name}.json"] = (json.dumps({"variants": {"": {"model": f"{namespace}:block/{name}"}}}, indent=2) + "\n").encode()
+            out[f"assets/{namespace}/blockstates/{name}.json"] = _blockstate(f"{namespace}:block/{name}", girar)
             out[f"assets/{namespace}/models/block/{name}.json"] = (json.dumps({"parent": "minecraft:block/cube_all", "textures": {"all": f"{namespace}:block/{texture_name}"}}, indent=2) + "\n").encode()
             if item:
                 out[f"assets/{namespace}/items/{name}.json"] = (json.dumps({"model": {"type": "minecraft:model", "model": f"{namespace}:block/{name}"}}, indent=2) + "\n").encode()
@@ -108,6 +128,57 @@ def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes
             values[f"block.{namespace}.{name}"] = display
             out[lang] = (json.dumps(values, indent=2, ensure_ascii=False) + "\n").encode()
     return name
+
+
+# Ordem dos lados: o primeiro é o padrão do bloco (vanilla põe o valor padrão primeiro).
+FACINGS = ("north", "south", "east", "west")
+GIRO_Y = {"north": 0, "east": 90, "south": 180, "west": 270}
+
+
+def rotate_box(box: list, facing: str) -> list:
+    """Gira uma caixa [x1, y1, z1, x2, y2, z2] (em 1/16) em volta do centro do bloco, como o
+    blockstate gira o modelo (y = 90 por lado, no sentido horário visto de cima)."""
+    x1, y1, z1, x2, y2, z2 = box
+    for _ in range(GIRO_Y[facing] // 90):
+        x1, z1, x2, z2 = 16 - z2, x1, 16 - z1, x2
+    return [x1, y1, z1, x2, y2, z2]
+
+
+def _boxes(valor: Any, key: str, path: str, errors: list, diag) -> list | None:
+    """Lista de caixas em 1/16 de bloco (como no Blockbench), de -16 a 32 em cada eixo."""
+    if not isinstance(valor, list):
+        errors.append(diag(path, f"{key} deve ser uma lista de caixas [x1, y1, z1, x2, y2, z2]")); return None
+    caixas = []
+    for caixa in valor:
+        ok = (isinstance(caixa, list) and len(caixa) == 6
+              and all(not isinstance(n, bool) and isinstance(n, (int, float)) and math.isfinite(n) and -16 <= n <= 32 for n in caixa))
+        if not ok:
+            errors.append(diag(path, f"{key}: cada caixa tem 6 números de -16 a 32 (em 1/16 de bloco): [x1, y1, z1, x2, y2, z2]"))
+            return None
+        if any(caixa[i] > caixa[i + 3] for i in range(3)):
+            errors.append(diag(path, f"{key}: em cada caixa, x1, y1 e z1 não podem passar de x2, y2 e z2"))
+            return None
+        caixas.append(caixa)
+    return caixas
+
+
+def _blocos(caixas: list) -> list:
+    return [[n / 16 if n % 16 else n // 16 for n in c] for c in caixas]
+
+
+def _shape_table(caixas: list, girar: bool) -> dict:
+    if not girar:
+        return {"default": _blocos(caixas)}
+    return {"properties": ["facing"], "values": {f: _blocos([rotate_box(c, f) for c in caixas]) for f in FACINGS}}
+
+
+def _blockstate(modelo: str, girar: bool) -> bytes:
+    if girar:
+        variantes = {f"facing={f}": ({"model": modelo, "y": GIRO_Y[f]} if GIRO_Y[f] else {"model": modelo}) for f in
+                     ("north", "east", "south", "west")}
+    else:
+        variantes = {"": {"model": modelo}}
+    return (json.dumps({"variants": variantes}, indent=2) + "\n").encode()
 
 
 SOBREVIVE = [{"condition": "minecraft:survives_explosion"}]

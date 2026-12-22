@@ -1,0 +1,18 @@
+# Cadeira de pinheiro: vira para quem coloca, tem colisão do tamanho do modelo e dá para sentar.
+id = "spruce_chair"
+name = "Spruce Chair"
+template = "minecraft:spruce_planks"   # som, dureza e ferramenta (a forma vem de shape)
+model = "assets/models/block/spruce_chair.json"
+
+rotation = "horizontal"   # o modelo foi desenhado olhando para o norte; o jogo gira para os outros lados
+
+# Contorno (a caixa que aparece ao mirar) em 1/16 de bloco, como no Blockbench.
+# As caixas giram junto com o bloco.
+shape = [
+    [2, 0, 2, 14, 10, 14],    # pés e assento
+    [2, 10, 2, 14, 20, 4],    # encosto
+]
+# Colisão só até o assento: dá para passar por cima do encosto pulando.
+collision = [[2, 0, 2, 14, 10, 14]]
+
+seat = 0.4   # altura do assento, em blocos: tocar na cadeira senta

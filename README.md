@@ -76,6 +76,7 @@ tools first.
 | Events and triggers of 1.1.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 | Interface (HUD) of 1.2.0 | Tested in the game with the `interface_mana` example (TOML controls and `:set_ui_value`) |
 | `on_draw` scripts, boss bars, toasts and sidebar of 1.2.0 | Verified by compilation (`cargo check`); not yet tested in the game |
+| Block rotation, shapes, seats, the 20 methods and the 10 triggers of 1.3.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 
 In practice: build with confidence, test every mod in the game before publishing it, and
 report anything that behaves differently from the documentation.

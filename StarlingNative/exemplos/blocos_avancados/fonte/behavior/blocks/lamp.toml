@@ -1,0 +1,7 @@
+# Luminária: sem rotation (é igual de todos os lados), com contorno do tamanho do modelo.
+id = "lamp"
+name = "Lamp"
+template = "minecraft:glowstone"
+model = "assets/models/block/lamp.json"
+light = 15
+shape = [[4, 0, 4, 12, 16, 12]]

@@ -109,5 +109,18 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:is_tamed()` | booleano | é um animal domado |
 | `:owner()` | entidade | dono (animal domado, flecha, projétil) ou nil |
 | `:uuid()` | texto | identificador fixo da entidade, ex.: "1f3a...-..." (não muda ao recarregar) |
+| `:facing()` | texto | para que lado olha: "north", "south", "east" ou "west" |
+| `:is_powered(ponto)` | booleano | o bloco recebe sinal de redstone de algum vizinho |
+| `:redstone_power(ponto)` | número | força do sinal de redstone mais forte que chega ao ponto (0 a 15) |
+| `:is_air(ponto)` | booleano | o ponto está vazio (ar) |
+| `:light_level(ponto)` | número | luz no ponto (0 a 15): a maior entre a de blocos e a do céu, sem contar a hora do dia |
+| `:held_damage()` | número | quanto o item da mão principal já se gastou (0 = novo) |
+| `:held_max_damage()` | número | durabilidade total do item da mão principal (0 se ele não gasta) |
+| `:held_name()` | texto | nome dado ao item da mão principal (bigorna ou :set_held_name); "" se não tem |
+| `:distance_to(ponto)` | número | distância até um ponto |
+| `:biome_at(ponto)` | texto | bioma de um ponto, ex.: "minecraft:desert" |
+| `:xp_progress()` | número | quanto da barra de experiência está cheia (0 a 1) |
+| `:is_moving()` | booleano | está andando na horizontal |
+| `:is_seated()` | booleano | está sentado num bloco com seat deste mod |
 
 `?` = opcional. Padrões: `:nearest` raio = 16; `:nearby` raio = 16; `:looking_at` distancia = 5; `:looking_at_entity` alcance = 5.

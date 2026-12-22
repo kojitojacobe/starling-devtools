@@ -20,3 +20,23 @@ velocity_jitter = [0.02, 0.0, 0.02]
 ```
 
 Todos os campos menos `textures` são opcionais.
+
+| Chave | O que faz |
+| --- | --- |
+| `textures` | os quadros da animação, PNGs de `assets/textures/particle/` |
+| `animation` | como os quadros mudam: ao longo da vida, em loop, sorteado ou só o primeiro |
+| `lifetime` | quanto tempo a partícula dura (20 ticks = 1 segundo) |
+| `gravity` | quanto ela cai; negativo faz subir, como fumaça |
+| `friction` | quanto ela perde de velocidade a cada tick (1 = não perde) |
+| `size` e `alpha` | tamanho e opacidade no começo e no fim: a partícula muda aos poucos entre os dois |
+| `velocity` e `velocity_jitter` | a velocidade inicial e quanto ela varia de uma partícula para outra |
+
+## Usar a partícula
+
+```lua
+-- 12 faíscas espalhadas meio bloco em volta do mob
+mob:particles("meumod:faisca", 12, 0.5)
+```
+
+Num efeito, `particle = "meumod:faisca"` troca as bolinhas coloridas pela sua partícula (veja
+[Efeitos e poções](efeitos-e-pocoes.md)).

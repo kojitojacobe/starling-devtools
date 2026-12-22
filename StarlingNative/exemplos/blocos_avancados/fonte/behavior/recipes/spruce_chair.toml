@@ -1,0 +1,8 @@
+type = "shaped"
+pattern = ["P  ", "PPP", "S S"]
+result = "blocos_avancados:spruce_chair"
+count = 2
+
+[ingredients]
+P = "minecraft:spruce_planks"
+S = "minecraft:stick"

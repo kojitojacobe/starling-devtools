@@ -46,6 +46,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "is_swimming", "is_crouching", "is_gliding", "is_climbing", "is_sleeping", "vehicle", "ride", "dismount",
         "has_passengers", "is_riding", "eject_passengers", "set_no_ai", "can_see", "looking_at",
         "looking_at_entity", "nearest", "nearby",
+        "facing", "distance_to", "is_moving", "sit", "is_seated",
     )),
     "jogador": ("Jogador", "Chat, fome, experiência, modo de jogo, voo e barra de itens. Quase todos "
                 "valem só para jogadores.", (
@@ -53,6 +54,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "add_exhaustion", "xp_level", "set_xp_level", "give_xp", "xp_total", "gamemode", "set_gamemode",
         "is_creative", "is_spectator", "is_flying", "set_can_fly", "set_spawnpoint", "selected_slot",
         "set_selected_slot",
+        "xp_progress",
     )),
     "inventario-e-itens": ("Inventário e itens", "Mãos, inventário, equipamento, itens no chão e dados "
                            "guardados no item.", (
@@ -60,6 +62,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "damage_held", "damage_offhand", "move_held_item", "give", "take_item", "count_item", "clear_inventory",
         "inventory_item", "equipment", "set_equipment", "drop_item", "drop_at", "item_cooldown",
         "set_item_cooldown", "item_data", "set_item_data", "item_number", "set_item_number", "convert_item",
+        "held_damage", "held_max_damage", "held_name", "set_held_name", "repair_held",
     )),
     "mundo-e-blocos": ("Mundo e blocos", "Blocos, luz, hora, clima, regras do jogo, explosões e entidades "
                        "novas.", (
@@ -68,6 +71,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "is_raining_here", "is_thundering", "set_weather", "biome", "dimension", "difficulty", "sea_level",
         "is_hardcore", "game_rule_on", "game_rule_number", "set_game_rule", "explode", "strike_lightning", "spawn",
         "drop_xp",
+        "set_block_property", "rotate_block", "is_powered", "redstone_power", "is_air", "fall_block", "light_level", "biome_at",
     )),
     "efeitos-e-particulas": ("Efeitos e partículas", "Efeitos de poção e partículas.", (
         "add_effect", "remove_effect", "clear_effects", "has_effect", "effect_level", "effect_time",
@@ -75,6 +79,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     )),
     "animacoes-e-sons": ("Animações e sons", "Animações do modelo (GeckoLib), braço e sons.", (
         "play_animation", "stop_animation", "swing", "play_sound",
+        "play_sound_at",
     )),
     "tela-e-camera": ("Tela e câmera", "O que aparece na tela do jogador: telas, flash, texto, filtros e "
                       "a câmera em outro ponto.", (

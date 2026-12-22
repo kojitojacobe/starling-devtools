@@ -1,5 +1,54 @@
 # Changelog
 
+## DevTools 1.3.0 (2026-12-21)
+
+Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
+`.smod`. Mods built with 1.2.0 keep compiling without changes.
+
+### What is new
+
+StarlingNative
+
+- Block rotation: `rotation = "horizontal"` makes a block face the player who places it,
+  like a furnace. The block gets the `facing` property and follows rotated and mirrored
+  structures.
+- Block shapes: `shape = [[x1, y1, z1, x2, y2, z2], ...]` sets the outline (and the
+  collision), and `collision = [...]` sets only the collision. Boxes are in 1/16 of a
+  block, as in Blockbench, and turn with the block when it has `rotation`.
+- Seats: `seat = 0.4` lets players sit on the block by using it. Crouching stands up. The
+  seat is an invisible entity that goes away when the player stands up or the block breaks.
+- 20 new methods:
+  - Blocks and world: `:set_block_property`, `:rotate_block`, `:is_powered`,
+    `:redstone_power`, `:is_air`, `:fall_block`, `:light_level`, `:biome_at` and
+    `:play_sound_at`.
+  - Position and movement: `:facing`, `:distance_to`, `:is_moving`, `:sit` and
+    `:is_seated`.
+  - Held item: `:held_damage`, `:held_max_damage`, `:held_name`, `:set_held_name` and
+    `:repair_held`.
+  - Player: `:xp_progress`.
+- 10 new function triggers: `kill`, `armor_hurt`, `feed`, `breed`, `food_change`,
+  `close_container`, `tnt`, `lightning`, `break_hanging` and `world_loaded`.
+- New example `exemplos/blocos_avancados`: a chair that turns, has its own collision and
+  lets you sit, a lamp with its own shape, and a `/blocos` command that uses the 20 new
+  methods.
+- Documentation:
+  - The blocks page has new sections for rotation, shapes and seats, and the reference lists
+    the new methods and triggers.
+  - New tutorial "Furniture that turns and lets you sit" and a new FAQ page (server or client,
+    parameters, purple and black textures, phones).
+  - Rewritten pages: limitations (brought up to date), sounds, manifest, damage types,
+    particles and block scripts, with more examples and tables.
+
+### How to use
+
+1. Draw the block model facing north and add `rotation = "horizontal"` to the block.
+2. Copy the boxes of the model into `shape` (the same numbers Blockbench shows).
+3. For chairs and benches, add `seat` with the height of the seat in blocks.
+
+### Credits
+
+Kojito Jacobe, with Claude (Anthropic).
+
 ## DevTools 1.2.0 (2026-12-21)
 
 Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for

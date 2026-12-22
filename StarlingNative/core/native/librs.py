@@ -84,6 +84,8 @@ class NativeParts:
     uis: list = field(default_factory=list)  # [core.interface.Interface] (behavior/interface/)
     uses_toast: bool = False  # scripts chamam :toast() (src/sm_aviso.rs)
     uses_boss: bool = False  # scripts chamam :show_boss_bar() (src/sm_boss.rs)
+    block_features: dict = field(default_factory=dict)  # id do bloco -> (gira, altura do assento ou None)
+    uses_seat: bool = False  # scripts chamam :sit()/:is_seated() (src/sm_bloco.rs)
     uses_ui: bool = False  # scripts chamam :show_ui()/:set_ui_value()...
     ui_scripts: dict = field(default_factory=dict)  # índice da interface -> módulo do on_draw
     effects: list = field(default_factory=list)  # [core.effects.Effect]
@@ -96,11 +98,19 @@ class NativeParts:
     config: object = None  # core.conf.Config (behavior/conf/config.toml)
 
     @property
+    def seats(self) -> dict:
+        return {i: s for i, (_, s) in self.block_features.items() if s is not None}
+
+    @property
+    def uses_bloco(self) -> bool:
+        return self.uses_seat or any(g or s is not None for g, s in self.block_features.values())
+
+    @property
     def needed(self) -> bool:
         return bool(self.gecko or self.invulnerable or self.scripts or self.strip_ai or self.items or self.blocks
                     or self.funcs
                     or self.uses_screen or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
-                    or self.uses_photo
+                    or self.uses_photo or self.uses_bloco
                     or any(e.particle or e.particle_color is not None for e in self.effects)
                     or any(v.attributes or v.add_drops for v in self.vanilla))
 
@@ -575,10 +585,33 @@ PLAYER_HOOKS = {
     "level_down": ("player_xp_level_change", "PlayerXpLevelChangeEvent",
                    '        if event.levels >= 0 {{\n            return{ret};\n        }}\n'),
     "siege": ("village_siege", "VillageSiegeEvent", ''),
+    # 1.3.0
+    "kill": ("living_death_post", "LivingDeathPostEvent", ''),
+    "armor_hurt": ("armor_hurt", "ArmorHurtEvent", ''),
+    "feed": ("entity_enter_love_mode", "EntityEnterLoveModeEvent", ''),
+    "breed": ("baby_entity_spawn", "BabyEntitySpawnEvent", ''),
+    "food_change": ("food_level_changed", "FoodLevelChangedEvent",
+                    '        if event.to == event.from {{\n            return{ret};\n        }}\n'),
+    "close_container": ("player_container_close", "PlayerContainerCloseEvent", ''),
+    "tnt": ("tnt_primed", "TntPrimedEvent", ''),
+    "lightning": ("lightning_strike", "LightningStrikeEvent", ''),
+    "break_hanging": ("hanging_break", "HangingBreakEvent", ''),
+    "world_loaded": ("player_client_loaded_world", "PlayerClientLoadedWorldEvent", ''),
+}
+# Como achar o jogador quando `event.player` não é um u128 (padrão: `host.player(event.player)`).
+PLAYER_LOOKUP = {
+    "kill": "event.credited_player.and_then(|id| host.player(id))",
+    "feed": "event.player.and_then(|id| host.player(id))",
+    "armor_hurt": "event.player.and_then(|id| host.player(id))",
+    "breed": "event.player.and_then(|id| host.player(id))",
+    "tnt": "event.player.and_then(|id| host.player(id))",
+    "lightning": "event.player.and_then(|id| host.player(id))",
+    "break_hanging": "event.player.and_then(|id| host.player(id))",
+    "close_container": "Some(event.player)",
 }
 # Hooks que devolvem Flow (o gatilho só observa: Flow::Continue) e os eventos sem `<'_>`.
-PLAYER_HOOKS_FLOW = {"creative_slot", "grindstone_take", "player_item_cooldown", "player_pick_item", "player_teleport_end_gateway", "player_xp_level_change", "village_siege", "item_toss", "server_chat", "player_bed_enter", "player_fish", "player_edit_book", "bucket_empty", "hanging_place", "sign_changed", "player_xp_change", "armor_stand_manipulate", "arrow_nock", "player_shear_entity", "player_game_mode_changed", "player_toggle_flight", "pickup_xp", "player_set_spawn", "player_swap_hands", "player_recipe_discovered"}
-PLAYER_EVENTS_NO_LIFETIME = {"ItemTossEvent", "PlayerSwitchHotbarSlotPostEvent"}
+PLAYER_HOOKS_FLOW = {"armor_hurt", "baby_entity_spawn", "food_level_changed", "tnt_primed", "lightning_strike", "hanging_break", "creative_slot", "grindstone_take", "player_item_cooldown", "player_pick_item", "player_teleport_end_gateway", "player_xp_level_change", "village_siege", "item_toss", "server_chat", "player_bed_enter", "player_fish", "player_edit_book", "bucket_empty", "hanging_place", "sign_changed", "player_xp_change", "armor_stand_manipulate", "arrow_nock", "player_shear_entity", "player_game_mode_changed", "player_toggle_flight", "pickup_xp", "player_set_spawn", "player_swap_hands", "player_recipe_discovered"}
+PLAYER_EVENTS_NO_LIFETIME = {"ItemTossEvent", "PlayerSwitchHotbarSlotPostEvent", "TntPrimedEvent"}
 
 
 def _items_and_funcs(parts: "NativeParts", methods: list, imports: set, register_commands: list,
@@ -609,7 +642,7 @@ def _items_and_funcs(parts: "NativeParts", methods: list, imports: set, register
             "            return Flow::Cancel;\n        }\n        Flow::Continue\n    }")
     blocks = parts.blocks
     has_block = lambda ev: [s for s in blocks if ev in s.events]  # noqa: E731
-    if has("on_use_block") or has_block("on_use"):
+    if has("on_use_block") or has_block("on_use") or parts.seats:
         imports |= {"HostSide", "Flow", "RightClickBlockEvent", "InteractionResult"}
         consome = ("            *event.cancellation_result = InteractionResult::Success;\n"
                    "            return Flow::Cancel;\n        }")
@@ -618,6 +651,9 @@ def _items_and_funcs(parts: "NativeParts", methods: list, imports: set, register
                 for s in has_block("on_use")]
         body += [f"        if id == {s.module}::KIND && {s.module}::on_use_block(host, e, centro, &bloco) == Some(true) {{\n"
                  + consome for s in has("on_use_block")]
+        if parts.seats:
+            # Depois dos scripts: um on_use que devolve true fica com o clique; senão a pessoa senta.
+            body.append("        if sm_bloco::sit_on_block(host, e, p, &bloco) {\n" + consome)
         methods.append(
             "    /// Clique direito num bloco (no servidor): scripts de bloco e on_use_block dos itens.\n"
             "    fn right_click_block(&self, host: HostSide<'_>, event: &mut RightClickBlockEvent<'_>) -> Flow {\n"
@@ -626,8 +662,10 @@ def _items_and_funcs(parts: "NativeParts", methods: list, imports: set, register
                if has("on_use_block") else "") +
             "        let Some(e) = host.entity(event.click.player_entity_id as u32) else { return Flow::Continue };\n"
             "        let p = event.click.pos;\n"
-            "        let centro = [p[0] as f64 + 0.5, p[1] as f64 + 0.5, p[2] as f64 + 0.5];\n"
-            "        let bloco = sm_rt::block_at(&*host, Some(e), sm_rt::Pt::V(centro));\n"
+            + ("        let centro = [p[0] as f64 + 0.5, p[1] as f64 + 0.5, p[2] as f64 + 0.5];\n"
+               "        let bloco = sm_rt::block_at(&*host, Some(e), sm_rt::Pt::V(centro));\n"
+               if has("on_use_block") or has_block("on_use") else
+               "        let bloco = sm_bloco::block_id(&*host, e, p);\n")
             + "\n".join(body) + "\n        Flow::Continue\n    }")
     if has("on_hit"):
         imports |= {"Flow", "AttackEntityEvent"}
@@ -722,7 +760,7 @@ def _items_and_funcs(parts: "NativeParts", methods: list, imports: set, register
         body = "".join(line + "\n" for line in extra)
         if chosen:
             calls = "\n".join(f"        {s.module}::run(host, Some(e){_defaults(f)});" for f, s in chosen)
-            body += (cond.format(ret=ret) + f"        let Some(p) = host.player(event.player) else {{ return{ret} }};\n"
+            body += (cond.format(ret=ret) + f"        let Some(p) = {PLAYER_LOOKUP.get(trig, 'host.player(event.player)')} else {{ return{ret} }};\n"
                      "        let e = p.entity();\n" + calls + "\n")
         if flow:
             body += "        Flow::Continue\n"
@@ -1028,12 +1066,24 @@ def lib_rs(parts: NativeParts) -> str:
             f"{resets}\n        sm_rt::reset();\n" + ("        sm_foto::reset();\n" if parts.uses_photo else "")
             + ("        sm_tela::reset();\n" if parts.uses_screen else "")
             + ("        sm_ui::reset();\n" if parts.uis else "")
-            + ("        sm_boss::reset();\n" if parts.uses_boss else "") + "    }"
+            + ("        sm_boss::reset();\n" if parts.uses_boss else "")
+            + ("        sm_bloco::reset();\n" if parts.uses_bloco else "") + "    }"
         )
     if parts.uses_photo:
         mods.append("mod sm_foto;")
     if parts.uses_boss:
         mods.append("mod sm_boss;")
+    if parts.uses_bloco:
+        mods.append("mod sm_bloco;")
+        girando = [f"{parts.mod_id}:{i}" for i, (g, _) in sorted(parts.block_features.items()) if g]
+        register_extra.append(f"        sm_bloco::register(registrar, {json.dumps(parts.mod_id)}, &[{', '.join(json.dumps(g) for g in girando)}]);")
+        if parts.seats or parts.uses_seat:
+            join_hooks.append("        sm_bloco::joined(event.kind, event.subject);")
+        if not all_scripts:
+            imports |= {"ServerHost", "ServerStoppedEvent"}
+            methods.append("    /// Servidor parando: esquece os assentos.\n"
+                           "    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {\n"
+                           "        sm_bloco::reset();\n    }")
     if parts.uses_toast:
         mods.append("mod sm_aviso;")
         register_extra.append("        sm_aviso::register(registrar);")
@@ -1139,18 +1189,20 @@ def lib_rs(parts: NativeParts) -> str:
             player_extra.setdefault(trig, []).append("        sm_foto::esquecer(event.player);")
     if parts.uses_boss:
         server_tick.append("        sm_boss::tick(host);")
+    if parts.seats or parts.uses_seat:
+        server_tick.append("        sm_bloco::tick(host);")
     _item_extra_110(parts.items, player_extra)
     _item_events_110(parts.items, methods, imports)
     _items_and_funcs(parts, methods, imports, register_commands, server_tick, player_extra)
     _effects(parts, methods, imports, register_extra, server_tick, helpers)
-    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts):
-        imports |= {"ServerTickEvent"}
+    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
+        imports |= {"ServerTickEvent", "ServerHost"}
         uses = any("host" in line for line in server_tick)
         head = "        let t = sm_rt::now() as u64;\n" if any("t %" in line for line in server_tick) else ""
         methods.append(
             "    /// Relógio dos scripts (cooldowns), timers das funções e efeitos ativos.\n"
             f"    fn server_tick(&self, {'host' if uses else '_'}: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {{\n"
-            "        sm_rt::tick_server();\n" + head + "\n".join(server_tick) + "\n    }")
+            + ("        sm_rt::tick_server();\n" if all_scripts else "") + head + "\n".join(server_tick) + "\n    }")
 
     if scripts:
         imports |= {"HostSide", "EntityTickPostEvent", "EntityJoinLevelEvent",

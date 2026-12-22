@@ -65,6 +65,8 @@ class Metodos:
             self.uses_toast = True
         if "sm_boss" in m.rust:
             self.uses_boss = True
+        if "sm_bloco" in m.rust:
+            self.uses_seat = True
         if "sm_ui" in m.rust:
             self.uses_ui = True
         if "sm_anim" in m.rust:

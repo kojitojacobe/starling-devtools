@@ -1,0 +1,8 @@
+type = "shaped"
+pattern = [" G ", " S ", " A "]
+result = "blocos_avancados:lamp"
+
+[ingredients]
+G = "minecraft:glowstone"
+S = "minecraft:stick"
+A = "minecraft:polished_andesite"

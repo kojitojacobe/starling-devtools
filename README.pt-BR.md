@@ -73,6 +73,7 @@ de pesquisa e desenvolvimento.
 | Eventos e gatilhos da 1.1.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Interface (HUD) da 1.2.0 | Testada no jogo com o exemplo `interface_mana` (controles do TOML e `:set_ui_value`) |
 | Scripts `on_draw`, barras de chefe, avisos e placar da 1.2.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
+| Rotação, forma e assento de blocos, os 20 métodos e os 10 gatilhos da 1.3.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 
 Na prática: construa com confiança, teste cada mod no jogo antes de publicar e relate o
 que se comportar diferente da documentação.

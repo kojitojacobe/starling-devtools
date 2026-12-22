@@ -37,6 +37,7 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.uis = uis or []  # core.interface.Interface, na ordem do índice
         self.uses_ui = False
         self.uses_boss = False
+        self.uses_seat = False
         self.uses_toast = False
         self.ui = ui  # script de interface: a interface dele ([data])
         self.gui_textures = gui_textures or {}  # caminho -> (sprite, largura, altura)
@@ -224,5 +225,5 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         return ScriptResult(module, self.module_source(events), events, self.keys, uses_screen=self.uses_screen,
                             uses_effect_color=self.uses_effect_color, uses_anim=self.uses_anim, kind=self.kind,
                             uses_photo=self.uses_photo, uses_photo_view=self.uses_photo_view,
-                            uses_ui=self.uses_ui, uses_boss=self.uses_boss,
+                            uses_ui=self.uses_ui, uses_boss=self.uses_boss, uses_seat=self.uses_seat,
                             uses_toast=self.uses_toast)

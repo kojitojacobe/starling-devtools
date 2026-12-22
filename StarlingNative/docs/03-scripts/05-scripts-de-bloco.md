@@ -53,4 +53,44 @@ end
 
 `:take_item` só tira se o jogador tiver tudo; `:count_item` diz quanto ele tem.
 
-Exemplo completo: `exemplos/bloco_sorteio/`.
+## Mexer no bloco e nos vizinhos
+
+Os métodos de mundo recebem um ponto, então valem para o próprio bloco e para os vizinhos
+(`ponto + vec(0, 1, 0)` é o bloco de cima):
+
+| Método | O que faz |
+| --- | --- |
+| `:block_at(ponto)` | o id do bloco no ponto, ex.: `"minecraft:stone"` |
+| `:block_property(ponto, "facing")` | o valor de uma propriedade do bloco |
+| `:set_block_property(ponto, "open", "true")` | muda uma propriedade (abre porta, acende vela...) |
+| `:rotate_block(ponto)` | gira 90° um bloco com `facing` na horizontal |
+| `:is_air(ponto)` | o ponto está vazio |
+| `:is_powered(ponto)` e `:redstone_power(ponto)` | se chega redstone, e com que força (0 a 15) |
+| `:light_level(ponto)` | a luz no ponto (0 a 15) |
+| `:fall_block(ponto)` | faz o bloco cair como areia |
+| `:play_sound_at(ponto, som)` | toca um som no ponto |
+
+```lua
+-- interruptor: tocar no bloco abre ou fecha a porta logo acima dele
+function on_use(jogador, ponto)
+  local porta = ponto + vec(0, 1, 0)
+  local novo = "true"
+  if jogador:block_property(porta, "open") == "true" then
+    novo = "false"
+  end
+  if jogador:set_block_property(porta, "open", novo) then
+    jogador:play_sound_at(porta, "minecraft:block.wooden_door.open")
+  end
+  return true
+end
+```
+
+## Blocos com assento
+
+Num bloco com `seat` (veja [Assento](../02-conteudo/blocos.md#assento)), o toque senta a
+pessoa. Se o bloco também tem `on_use`, o script vem antes: devolva `false` para deixar o
+toque seguir para o assento, ou `true` para ficar com ele. O
+[tutorial do móvel](../tutoriais/06-movel-que-gira-e-senta.md) usa isso para girar o banco com
+um toque agachado.
+
+Exemplos completos: `exemplos/bloco_sorteio/` e `exemplos/blocos_avancados/`.

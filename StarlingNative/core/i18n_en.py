@@ -1177,4 +1177,14 @@ EN = {
         "texture '{}' does not exist in assets/textures/gui/ (textures: {})",
     'data e player não têm métodos; leia os campos (data.chave, player.health)':
         'data and player have no methods; read their fields (data.key, player.health)',
+    'rotation inválido; opções: "none" ou "horizontal"':
+        'invalid rotation; options: "none" or "horizontal"',
+    'seat deve ser um número entre 0 e 2 (a altura do assento, em blocos)':
+        'seat must be a number from 0 to 2 (the seat height, in blocks)',
+    '{} deve ser uma lista de caixas [x1, y1, z1, x2, y2, z2]':
+        '{} must be a list of boxes [x1, y1, z1, x2, y2, z2]',
+    '{}: cada caixa tem 6 números de -16 a 32 (em 1/16 de bloco): [x1, y1, z1, x2, y2, z2]':
+        '{}: each box has 6 numbers from -16 to 32 (in 1/16 of a block): [x1, y1, z1, x2, y2, z2]',
+    '{}: em cada caixa, x1, y1 e z1 não podem passar de x2, y2 e z2':
+        '{}: in each box, x1, y1 and z1 cannot be greater than x2, y2 and z2',
 }

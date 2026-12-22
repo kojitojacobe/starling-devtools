@@ -1,7 +1,7 @@
 # Tipos de dano
 
-`behavior/damage_types/<nome>.toml` declara o tipo `<mod>:<nome>`, para
-`alvo:hurt(dano, "<mod>:<nome>")` e `[entity].immune`.
+`behavior/damage_types/<nome>.toml` declara o tipo `<mod>:<nome>`, para dar dano com uma
+mensagem de morte própria e para mobs imunes a ele.
 
 ```toml
 [damage_type]
@@ -12,5 +12,26 @@ scaling = "never"         # never | always | when_caused_by_living_non_player
 effects = "burning"       # hurt | thorns | drowning | burning | poking | freezing (som ao levar)
 ```
 
-As mensagens entram no `lang/en_us.json` gerado; para outro idioma, use a chave
+| Chave | O que faz |
+| --- | --- |
+| `death_message` | a mensagem no chat quando alguém morre com esse dano |
+| `death_message_player` | a mensagem quando havia um atacante (opcional) |
+| `exhaustion` | quanto de fome o golpe gasta de quem leva |
+| `scaling` | se o dano cresce com a dificuldade: `never` (nunca), `always` (sempre) ou só quando vem de um mob |
+| `effects` | o som de quem leva o golpe |
+
+## Usar o tipo
+
+```lua
+-- num script: dá 4 de dano do tipo "fervura"
+alvo:hurt(4, "meumod:fervura")
+```
+
+```toml
+# num mob: imune a fervura e a fogo
+[entity]
+immune = ["meumod:fervura", "minecraft:in_fire"]
+```
+
+As mensagens entram no `lang/en_us.json` gerado. Para outro idioma, use a chave
 `death.attack.<mod>.<nome>` no seu `assets/lang/`.

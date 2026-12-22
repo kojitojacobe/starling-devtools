@@ -116,6 +116,17 @@ PLAYER_TRIGGERS = {
     "age_lock": "trava ou destrava o crescimento de um filhote com um dente-de-leão dourado",
     "level_down": "perde níveis de experiência (encantar, bigorna, comando)",
     "siege": "um cerco de zumbis começa perto de uma vila onde ele está",
+    # 1.3.0
+    "kill": "mata um mob ou outro jogador (quem leva o crédito pela morte)",
+    "armor_hurt": "a armadura que ele veste vai perder durabilidade com um golpe",
+    "feed": "alimenta um animal e ele entra no modo de procriar",
+    "breed": "faz dois animais terem um filhote (antes de o filhote aparecer)",
+    "food_change": "a barra de fome vai mudar (comer, ficar com fome, `:set_food`)",
+    "close_container": "fecha um menu com itens (baú, fornalha, bancada...)",
+    "tnt": "acende uma TNT (isqueiro, bola de fogo ou flecha com fogo)",
+    "lightning": "faz cair um raio com um tridente com Canalização",
+    "break_hanging": "quebra uma moldura ou um quadro",
+    "world_loaded": "termina de carregar o mundo depois de entrar, renascer ou mudar de dimensão",
 }
 # Todos os gatilhos, com o que a documentação diz de cada um (docs/ é gerada daqui).
 TRIGGER_DOCS = {

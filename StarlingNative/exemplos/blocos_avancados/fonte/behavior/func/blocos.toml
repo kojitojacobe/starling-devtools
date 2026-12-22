@@ -1,0 +1,7 @@
+# /blocos: mostra os métodos novos da 1.3.0 em ação.
+[func]
+script = "scripts/func/blocos.lua"
+
+[[trigger]]
+type = "command"
+command = "blocos"

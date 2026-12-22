@@ -237,6 +237,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     mob_ids: set[str] = set()
     item_ids: set[str] = set()
     block_ids: set[str] = set()
+    block_features: dict[str, tuple] = {}  # id do bloco -> (gira, altura do assento ou None)
     spawn_egg_ids: set[str] = set()
     craftable_ids: set[str] = set()
     pending_recipes: list[tuple[str, bytes]] = []
@@ -357,7 +358,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 item_ids.add(item_id)
                 craftable_ids.add(item_id)
         elif path.startswith("behavior/blocks/") and path.endswith(".toml"):
-            block_id = compile_block(path, data, manifest.get("id", "invalid"), files, generated, errors, _diag)
+            block_id = compile_block(path, data, manifest.get("id", "invalid"), files, generated, errors, _diag, block_features)
             if block_id in block_ids: errors.append(_diag(path, f"id de bloco duplicado: {block_id}"))
             elif block_id:
                 block_ids.add(block_id)
@@ -660,6 +661,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         ui_scripts=ui_scripts,
         uses_ui=any(r.uses_ui for r in all_results),
         uses_boss=any(r.uses_boss for r in all_results),
+        block_features=block_features,
+        uses_seat=any(r.uses_seat for r in all_results),
         uses_toast=any(r.uses_toast for r in all_results),
         uses_anim=any(r.uses_anim for r in all_results),
         mob_rules=mob_rules,
@@ -687,6 +690,12 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             package["src/sm_aviso.rs"] = toast_module(manifest["id"]).encode()
         if native.uses_boss:
             package["src/sm_boss.rs"] = (Path(__file__).resolve().parents[1] / "script" / "boss.rs").read_bytes()
+        if native.uses_bloco:
+            seats = ", ".join(f'("{manifest.get("id")}:{i}", {a!r}_f64)' for i, a in sorted(native.seats.items()))
+            fonte = (Path(__file__).resolve().parents[1] / "script" / "bloco.rs").read_text(encoding="utf-8")
+            if not native.uses_seat:  # sem :sit/:is_seated nos scripts não há sm_rt para a ponte
+                fonte = fonte.split("// ---- Pontes para os scripts")[0]
+            package["src/sm_bloco.rs"] = fonte.replace("/*SEATS*/", seats).encode()
         if native.uses_photo:
             package["src/sm_foto.rs"] = (Path(__file__).resolve().parents[1] / "script" / "foto.rs").read_bytes()
         if ui_list:
