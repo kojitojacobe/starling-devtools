@@ -1,0 +1,26 @@
+id = "starlingnative"
+name = "StarlingNative"
+version = "0.2.0"
+schema_version = 1
+description = "Ícones, cores, sugestões e erros do compilador para starmods do StarlingNative."
+repository = "https://github.com/kojitojacobe/starling-devtools"
+authors = ["Kojito Jacobe"]
+languages = ["languages/contrato"]
+icon_themes = ["icon_themes/starlingnative.json"]
+
+[lib]
+kind = "Rust"
+version = "0.7.0"
+
+[grammars.starmod_target]
+repository = "https://github.com/kojitojacobe/starling-devtools"
+rev = "main"
+path = "StarlingNative/editor/zed/gramatica"
+
+[language_servers.starlingnative]
+name = "StarlingNative"
+languages = ["Lua", "Contrato StarlingNative"]
+
+[language_servers.starlingnative.language_ids]
+"Lua" = "lua"
+"Contrato StarlingNative" = "starmod-target"

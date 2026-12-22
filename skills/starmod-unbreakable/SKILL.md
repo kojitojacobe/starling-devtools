@@ -47,3 +47,11 @@ end
 Ponha o tipo em cada `local`, parâmetro e `vars`, `: tipo` nas funções que devolvem valor, e
 compile: o compilador aponta cada falta com `arquivo:linha:coluna` e o tipo esperado. Toda função
 é conferida, mesmo as que nenhum evento chama.
+
+## Contratos (`.target`)
+
+Um `nome.target` ao lado do `nome.lua` faz o compilador testar funções, métodos e eventos: exemplos
+`(10, 3) == 7`, regras `always result >= 0`, `when` (entradas testadas), `with` (como o mundo está, escrito
+igual ao script lê: `with mob:health() = 5`), `then` (como ficou) e `calls` / `never calls` (o que o script mandou
+fazer). Escreva o contrato a partir do que o mod deve fazer, nunca copiando o que o código devolve, e não
+enfraqueça o contrato só para compilar. Guia: `StarlingNative/docs/avancado/06-contratos.md`.

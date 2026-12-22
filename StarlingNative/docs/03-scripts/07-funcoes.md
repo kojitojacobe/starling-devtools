@@ -29,11 +29,8 @@ type = "join"                       # um evento do jogador (lista em 04-referenc
 type = "call"                       # documenta que outros scripts chamam
 ```
 
-A lista completa de gatilhos (inclusive os eventos do jogador: `join`, `leave`,
-`respawn`, `dimension`, `sleep`, `wake`, `craft`, `level_up`, `advancement`, `toss`, `chat`,
-`enchant`, `brew`, `smith`, `anvil`, `shear`, `gamemode`, `teleport`, `sprint`, `fly`, `elytra_boost`, `riptide`, `egg`, `bucket_mob`, `open_container`, `pickup_xp`, `set_spawn`, `swap_hands`, `name_entity`, `recipe_unlock`, `mend`,
-`bed_enter`, `deep_sleep`, `fish`, `sign_book`, `pickup_item`, `pickup_arrow`, `bucket_empty`, `ignite_creeper`, `place_hanging`, `sign_edit`, `trade`, `shield_disabled`, `hotbar`, `xp_gain`, `armor_stand`, `unleash`, `lectern_book`, `item_frame`, `flower_pot`, `bow_draw` e, desde a 1.1.0, `stop_digging`, `creative_item`, `grindstone`, `advancement_step`, `swing`, `beacon`, `item_cooldown`, `lectern_page`, `loom`, `map`, `open_sign`, `pick_block`, `recipe_book`, `spectate`, `stonecutter`, `lectern_take`, `end_gateway`, `age_lock`, `level_down` e `siege`) está em
-[../04-referencia/gatilhos.md](../04-referencia/gatilhos.md).
+São 210 gatilhos: o que o jogador faz, o que muda nele e o que acontece no mundo. A lista
+completa está em [../04-referencia/gatilhos.md](../04-referencia/gatilhos.md).
 
 O script tem `function run(jogador, ...)`. Os parâmetros depois do jogador são os
 `args` do comando: `word`, `string` e `text` (o resto da linha) viram texto;
@@ -49,3 +46,36 @@ só. Só as mesmas palavras em duas funções são recusadas.
 Qualquer script chama uma função com `call("chuva", jogador)` (pode passar os
 argumentos depois). `vars` e `:cooldown()` de uma função são **um só para o mundo
 todo**.
+
+## Onde foi, o quê e quanto
+
+Estes gatilhos contam o que aconteceu. Dentro do `run`:
+
+| Método | Devolve | Se o gatilho não conta isso |
+| --- | --- | --- |
+| `jogador:event_pos()` | o lugar (`vec`) | a posição do jogador |
+| `jogador:event_id()` | o id: bloco, item, mob, efeito ou dano | `""` |
+| `jogador:event_value()` | o número: dano, quantidade, distância, nível | `0` |
+
+```lua
+-- [[trigger]] type = "deal_damage"
+function run(jogador)
+  jogador:action_bar("Dano: " .. jogador:event_value() .. " em " .. jogador:event_id())
+end
+```
+
+## Quem é o `jogador`
+
+- **Coisas do jogador** (`attack`, `jump`, `hurt`, `ring_bell`...): quem passou pelo evento.
+- **Coisas do mundo** (`explosion`, `crop_grow`, `raid_start`...): quem está mais perto do lugar.
+  Fornalha, fogueira, suporte de poções, explosão, invasão e veículos não contam em que
+  dimensão estão; com jogadores em dimensões diferentes, pode vir o jogador errado.
+- **Coisas do mundo inteiro** (`weather_change`, `night_skip`...): roda para cada jogador.
+
+## Bom saber
+
+- Esses gatilhos rodam **um tick depois** do acontecimento e só observam: não dá para cancelar
+  por aqui. Para impedir algo, use um evento de script de mob, item ou bloco que devolva `false`.
+- Em cada tick rodam no máximo 1024 acontecimentos; o que passar disso é descartado.
+- `inventory_change`, `stat`, `see_entity`, `equip` e `chunk_generate` disparam muito. Deixe o
+  `run` deles curto.

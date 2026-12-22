@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
+from . import ganchos
 from ..script.gerador import ScriptResult, rust_str
 
 
@@ -83,6 +84,7 @@ class NativeParts:
     uses_screen: bool = False
     uis: list = field(default_factory=list)  # [core.interface.Interface] (behavior/interface/)
     uses_toast: bool = False  # scripts chamam :toast() (src/sm_aviso.rs)
+    modules: set = field(default_factory=set)  # de api.METHOD_MODULES que os scripts usam (src/sm_<nome>.rs)
     uses_boss: bool = False  # scripts chamam :show_boss_bar() (src/sm_boss.rs)
     block_features: dict = field(default_factory=dict)  # id do bloco -> (gira, altura do assento ou None)
     uses_seat: bool = False  # scripts chamam :sit()/:is_seated() (src/sm_bloco.rs)
@@ -96,6 +98,9 @@ class NativeParts:
     uses_anim: bool = False  # scripts chamam :play_animation()/:stop_animation()
     mob_rules: list = field(default_factory=list)  # [MobRule]
     config: object = None  # core.conf.Config (behavior/conf/config.toml)
+    spectator_shaders: list = field(default_factory=list)  # [(entidade, efeito)] de [entity] spectator_shader
+    shader_levels: dict = field(default_factory=dict)  # filtro -> níveis de força
+    uses_pack: bool = False  # assets/shaderpack/ (src/sm_pack.rs)
 
     @property
     def seats(self) -> dict:
@@ -111,6 +116,7 @@ class NativeParts:
                     or self.funcs
                     or self.uses_screen or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
                     or self.uses_photo or self.uses_bloco
+                    or self.spectator_shaders or self.shader_levels or self.uses_pack
                     or any(e.particle or e.particle_color is not None for e in self.effects)
                     or any(v.attributes or v.add_drops for v in self.vanilla))
 
@@ -836,7 +842,7 @@ def _effects(parts: "NativeParts", methods: list, imports: set, register_extra: 
         call = (f"\n            if primeiro {{\n                {s.module}::on_added(host, alvo, nivel);\n            }}"
                 if "on_added" in s.events else "")
         added.append(f"        if sm_rt::effect_key({json.dumps(e.id)}) == Some(novo) {{\n"
-                     f"            sm_rt::track_effect({i}, alvo.id());{call}\n        }}")
+                     f"            sm_rt::track_effect({i}, alvo.id(), f64::from(event.new_effect.amplifier) + 1.0);{call}\n        }}")
         tick = (f"                    (Some(e), Some(a)) => {s.module}::on_tick(host, e, f64::from(a.amplifier) + 1.0),\n"
                 if "on_tick" in s.events else "                    (Some(_), Some(_)) => {}\n")
         removed = (f"                        if let Some(e) = e {{\n                            {s.module}::on_removed(host, e);\n"
@@ -1038,6 +1044,32 @@ def lib_rs(parts: NativeParts) -> str:
         )
         client_tick.insert(0, "        geckolib::client_tick(host);")
 
+    efeitos = list(parts.spectator_shaders)
+    # O Starling compila antes, fora do quadro, os efeitos desta lista. As forças entram com
+    # entidades que não existem, só para a tela não travar na primeira vez que cada uma liga.
+    for nome, niveis in sorted(parts.shader_levels.items()):
+        base = f"{parts.mod_id}:{nome}"
+        efeitos += [(f"{base}_level_{i}", base if i == niveis else f"{base}/{i}") for i in range(1, niveis + 1)]
+    if efeitos:
+        imports |= {"RegistrationContext", "RegisterEntitySpectatorShadersEvent", "EntitySpectatorShader"}
+        linhas = "\n".join(f"            ({json.dumps(e)}, {json.dumps(s)})," for e, s in efeitos)
+        methods.append(
+            "    /// O filtro de quem assiste pelos olhos do mob, e as forças compiladas antes.\n"
+            "    fn register_entity_spectator_shaders(&self, _: &RegistrationContext, "
+            "event: &mut RegisterEntitySpectatorShadersEvent<'_>) {\n"
+            f"        for (entity, shader) in [\n{linhas}\n        ] {{\n"
+            "            event.register(EntitySpectatorShader { entity: entity.into(), shader: shader.into() });\n"
+            "        }\n    }")
+    if parts.uses_pack:
+        mods.append("mod sm_pack;")
+        imports |= {"RegistrationContext", "RegisterRenderPipelinesEvent"}
+        methods.append(
+            "    /// Início do jogo (só no cliente): copia o shaderpack para `shaderpacks/`.\n"
+            "    fn register_render_pipelines(&self, context: &RegistrationContext, "
+            "_: &mut RegisterRenderPipelinesEvent<'_>) {\n"
+            "        if let Some(jogo) = context.instance_dir().and_then(|d| d.to_path_buf()) {\n"
+            "            sm_pack::instalar(&jogo);\n        }\n    }")
+
     if parts.invulnerable:
         imports |= {"HitHost", "LivingDamagePreEvent"}
         cond = " || ".join(f"event.kind == {json.dumps(k)}" for k in parts.invulnerable)
@@ -1067,10 +1099,14 @@ def lib_rs(parts: NativeParts) -> str:
             + ("        sm_tela::reset();\n" if parts.uses_screen else "")
             + ("        sm_ui::reset();\n" if parts.uis else "")
             + ("        sm_boss::reset();\n" if parts.uses_boss else "")
+            + ("        sm_evento::reset();\n" if ganchos.usa_evento(parts, scripts) else "")
             + ("        sm_bloco::reset();\n" if parts.uses_bloco else "") + "    }"
         )
+    if ganchos.usa_evento(parts, scripts):
+        parts.modules.add("evento")
     if parts.uses_photo:
         mods.append("mod sm_foto;")
+    mods.extend(f"mod sm_{nome};" for nome in sorted(parts.modules))
     if parts.uses_boss:
         mods.append("mod sm_boss;")
     if parts.uses_bloco:
@@ -1195,6 +1231,10 @@ def lib_rs(parts: NativeParts) -> str:
     _item_events_110(parts.items, methods, imports)
     _items_and_funcs(parts, methods, imports, register_commands, server_tick, player_extra)
     _effects(parts, methods, imports, register_extra, server_tick, helpers)
+    server_tick.extend(ganchos.linhas_do_tick(parts, scripts))
+    if ganchos.usados(parts):
+        imports |= {"EntityRef", "ServerHost"}
+        helpers.append(ganchos.despachante(parts, _defaults))
     if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
         imports |= {"ServerTickEvent", "ServerHost"}
         uses = any("host" in line for line in server_tick)
@@ -1331,6 +1371,9 @@ def lib_rs(parts: NativeParts) -> str:
             "&mut dyn ServerHost, event: &mut EntityJoinLevelEvent<'_>) -> Flow {\n"
             + "\n".join(join_hooks) + "\n        Flow::Continue\n    }"
         )
+    # Por último: estes juntam as linhas deles aos métodos que os outros recursos já escreveram.
+    for hook, linhas in ganchos.linhas_dos_hooks(parts, scripts).items():
+        ganchos.inserir(methods, imports, hook, linhas)
     gecko_names = {"AnimationController", "AnimationState", "GeoEntityRenderer"}
     if any(m.easing for m in parts.gecko):
         gecko_names.add("Easing")

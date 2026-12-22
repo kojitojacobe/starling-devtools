@@ -63,6 +63,7 @@ class Metodos:
             self.uses_screen = True
         if "sm_aviso" in m.rust:
             self.uses_toast = True
+        self.modules |= api.used_modules(m.rust)
         if "sm_boss" in m.rust:
             self.uses_boss = True
         if "sm_bloco" in m.rust:
@@ -119,11 +120,11 @@ class Metodos:
                 raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser \"main\" (mão principal) ou "
                                     f"\"off\" (mão secundária), escrito direto entre aspas")
             return json.dumps(arg.value)
-        if spec.kind == api.SHADER:
+        if spec.kind in (api.SHADER, api.SHADER_LEVELS):
             if not isinstance(arg, Str):
                 raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do filtro entre aspas")
             nome = arg.value
-            if nome.startswith("minecraft:"):
+            if nome.startswith("minecraft:") and spec.kind == api.SHADER:
                 if not KEY_RE.match(nome):
                     raise self.err(arg, f"id inválido {nome!r}; use namespace:nome, ex.: minecraft:smoke")
                 return f"String::from({rust_str(nome)})"
@@ -131,6 +132,11 @@ class Metodos:
             if nome not in self.shaders:
                 have = ", ".join(self.shaders) or "nenhum"
                 raise self.err(arg, f"filtro '{nome}' não existe em assets/shaders/ (filtros: {have})")
+            if spec.kind == api.SHADER_LEVELS:
+                if not self.shaders[nome]:
+                    raise self.err(arg, f"o filtro '{nome}' não tem força; ponha levels = 8 em assets/shaders/{nome}.toml "
+                                        "e use Strength no shader")
+                return f"(String::from({rust_str(f'{self.mod_id}:{nome}')}), {self.shaders[nome]}_i32)"
             return f"String::from({rust_str(f'{self.mod_id}:{nome}')})"
         if spec.kind == api.GUI_TEXTURE:
             if not isinstance(arg, Str):

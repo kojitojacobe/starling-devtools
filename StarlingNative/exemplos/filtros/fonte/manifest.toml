@@ -1,0 +1,7 @@
+format_version = 1
+id = "filtros"
+name = "Filtros"
+version = "0.1.0"
+description = "Exemplo dos shaders da 2.0.0: filtros de tela com força, profundidade, rastro e brilho, e a visão própria de um mob."
+authors = ["StarlingNative"]
+uses_geckolib = false

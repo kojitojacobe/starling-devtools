@@ -121,7 +121,7 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
     animations = mob.get("animations", {})
     if not isinstance(animations, dict): animations = {}; errors.append(_diag(path, "[animations] precisa ser uma tabela"))
     _expect_keys(entity, {"id", "name", "base", "allowed_in_peaceful", "invulnerable", "shadow_radius", "shadow_strength", "tags", "spawn_egg",
-                          "size", "persistent", "convert", "immune"}, path + " [entity]", errors)
+                          "size", "persistent", "convert", "immune", "spectator_shader"}, path + " [entity]", errors)
     _expect_keys(attrs, ATTRIBUTES, path + " [attributes]", errors)
     _expect_keys(visual, {"texture", "model", "animation", "glow"}, path + " [visual]", errors)
     # idle e walk são obrigatórios; outros nomes livres (run, roar...) servem aos controls e gatilhos.
@@ -146,6 +146,10 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
         errors.append(_diag(path, "[entity].allowed_in_peaceful deve ser booleano"))
     if "invulnerable" in entity and not isinstance(entity["invulnerable"], bool):
         errors.append(_diag(path, "[entity].invulnerable deve ser booleano"))
+    if "spectator_shader" in entity and (not isinstance(entity["spectator_shader"], str) or not re.fullmatch(
+            r"(minecraft:)?[a-z0-9_]+", entity["spectator_shader"])):
+        errors.append(_diag(path, "[entity].spectator_shader deve ser o nome de um filtro de assets/shaders/ ou um "
+                                  "efeito do Minecraft, ex.: \"minecraft:creeper\""))
     _validate_rules(entity, visual, path, files, errors)
     egg_spec = _spawn_egg.validate(entity.get("spawn_egg"), path, files, errors)
     entity_tags = entity.get("tags", [])

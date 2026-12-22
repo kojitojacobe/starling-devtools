@@ -114,7 +114,9 @@ class ScriptResult:
     uses_photo_view: bool = False  # chama :show_photo_list() (foto na tela, no cliente)
     uses_toast: bool = False  # chama :toast() (precisa de src/sm_aviso.rs)
     uses_boss: bool = False  # chama :show_boss_bar() (precisa de src/sm_boss.rs)
+    modules: set = field(default_factory=set)  # de api.METHOD_MODULES (viram src/sm_<nome>.rs)
     uses_seat: bool = False  # chama :sit()/:is_seated() (precisa de src/sm_bloco.rs)
     uses_ui: bool = False  # chama :show_ui()/:set_ui_value()... (precisa de src/sm_ui.rs)
     uses_anim: bool = False  # chama :play_animation()/:stop_animation() (precisa de src/sm_anim.rs)
+    compiler: object = None  # o Compiler, para conferir o contrato (.target) do script
     kind: str = ""  # o que o script controla: id do mob, do item ou nome da função

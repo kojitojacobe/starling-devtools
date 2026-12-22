@@ -42,6 +42,18 @@ def entra(rel: Path) -> bool:
     return n not in IGNORAR and not n.endswith((".bak", "~"))
 
 
+def empacotar(pasta: Path, star: Path) -> int:
+    """Escreve a pasta do starmod no arquivo .star e devolve quantos arquivos entraram."""
+    n = 0
+    with zipfile.ZipFile(star, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(pasta.rglob("*")):
+            rel = f.relative_to(pasta)
+            if f.is_file() and not f.is_symlink() and entra(rel):
+                z.write(f, rel.as_posix())
+                n += 1
+    return n
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Empacota um starmod (.star) e compila o .smod.")
     ap.add_argument("pasta", type=Path, help="pasta do starmod (a que tem manifest.toml)")
@@ -62,13 +74,7 @@ def main(argv: list[str] | None = None) -> int:
     saida = (a.saida.expanduser() if a.saida else pasta.parent).resolve()
     saida.mkdir(parents=True, exist_ok=True)
     star = saida / f"{mod_id}-{versao}.star"
-    n = 0
-    with zipfile.ZipFile(star, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(pasta.rglob("*")):
-            rel = f.relative_to(pasta)
-            if f.is_file() and not f.is_symlink() and entra(rel):
-                z.write(f, rel.as_posix())
-                n += 1
+    n = empacotar(pasta, star)
     print(f".star: {star} ({n} arquivos)", flush=True)
     if a.so_star:
         return 0

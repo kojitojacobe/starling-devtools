@@ -26,10 +26,12 @@ SECOES = {
     "01-comecando": ("introducao", 1),
     "tutoriais": ("tutoriais", 2),
     "02-conteudo": ("conteudo", 3),
-    "03-scripts": ("scripts", 4),
-    "avancado": ("avancado", 5),
-    "exemplos": ("exemplos", 7),
-    "05-desenvolvimento": ("por-dentro", 8),
+    "propriedades": ("propriedades", 4),
+    "03-scripts": ("scripts", 5),
+    "avancado": ("avancado", 6),
+    "editores": ("editores", 7),
+    "exemplos": ("exemplos", 9),
+    "05-desenvolvimento": ("por-dentro", 10),
 }
 # página de docs/04-referencia/ -> caminho no site
 REFERENCIA = {

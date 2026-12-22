@@ -18,7 +18,7 @@ mods do Starling conseguem fazer, não um produto acabado para jogadores.
 
 | | |
 | --- | --- |
-| **Versão** | 1.1.0 ([changelog](CHANGELOG.md), em inglês) |
+| **Versão** | 2.0.0 ([changelog](CHANGELOG.md), em inglês) |
 | **Jogo** | Starling 0.9.2 (API da preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requisitos** | Python 3.11 ou mais novo (só a biblioteca padrão). Rust e cargo só para mods nativos |
 | **Licença** | GPL-3.0-only, com manutenção dos créditos e exceção para mods ([NOTICE.md](NOTICE.md)) |
@@ -74,6 +74,7 @@ de pesquisa e desenvolvimento.
 | Interface (HUD) da 1.2.0 | Testada no jogo com o exemplo `interface_mana` (controles do TOML e `:set_ui_value`) |
 | Scripts `on_draw`, barras de chefe, avisos e placar da 1.2.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Rotação, forma e assento de blocos, os 20 métodos e os 10 gatilhos da 1.3.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
+| Os 200 métodos e os 250 gatilhos e eventos da 2.0.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 
 Na prática: construa com confiança, teste cada mod no jogo antes de publicar e relate o
 que se comportar diferente da documentação.
@@ -104,12 +105,15 @@ chegar ao jogo.
 | Área | O que um starmod pode declarar |
 | --- | --- |
 | Conteúdo | Itens, ferramentas, armaduras, blocos (inclusive com modelo 3D), mobs, mudanças em mobs vanilla, receitas, efeitos e poções, partículas, sons, tipos de dano, regras de spawn |
-| Visual | Modelos e animações do Blockbench (via RustGeckoLib), controles de animação, telas, filtros de tela (`.fsh`) |
-| Comportamento | Scripts Lua em mobs, itens, blocos e efeitos; funções disparadas por comando, timer ou mais de 60 gatilhos do jogador (entrar, craftar, dormir, chat, subir de nível...) |
-| API de script | 221 métodos: movimento, combate, efeitos, inventário, mundo, blocos, sons, partículas, títulos, regras do jogo, dados salvos e mais |
+| Visual | Modelos e animações do Blockbench (via RustGeckoLib), controles de animação, telas, shaders (filtros de tela, céu e shaderpacks) |
+| Comportamento | Scripts Lua em mobs, itens, blocos e efeitos; funções disparadas por comando, timer ou mais de 200 gatilhos do jogador e do mundo (entrar, pular, levar dano, explosão, plantação crescer...) |
+| API de script | 456 métodos: movimento, combate, efeitos, inventário, encantamentos, mundo, blocos, biomas, estruturas, mobs, projéteis, aldeões, texto flutuante, times, sons, partículas, regras do jogo, dados salvos e mais |
 | Dados salvos | Números guardados no mundo, em entidades e em blocos, e textos guardados no jogador, mantidos no save |
 | Opções | Menu de opções do mod no jogo, lido nos scripts com `config("grupo.nome")` |
-| Linguagens | Subconjunto do Lua 5.4, ou **Lua 5.4 Unbreakable**, com tipos obrigatórios e classes |
+| Linguagens | Subconjunto do Lua 5.4, ou **Lua 5.4 Unbreakable**, com tipos obrigatórios, classes e contratos (`.target`) conferidos na compilação |
+
+Há [extensões para o Zed e o VS Code](https://kojitojacobe.github.io/starling-devtools/editores/instalar-no-zed/) que
+mostram os erros ao salvar e completam os métodos.
 
 ### Começo rápido
 

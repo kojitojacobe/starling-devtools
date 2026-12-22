@@ -21,6 +21,7 @@ from ..archive.reader import read_archive as _read_archive
 from ..native import geckolib as _gecko_embed
 from ..native.librs import MobRule, GeckoMob, NativeParts, cargo_toml, lib_rs
 from ..script import compile_script
+from ..script.contrato import check_contracts
 from ..vanilla import compile_vanilla
 from ..func import compile_func
 from ..screens import compile_screen, module_source as screen_module
@@ -31,7 +32,7 @@ from ..effects import compile_effect
 from ..damage_types import compile_damage_type
 from ..conf import PATH as CONFIG_PATH, compile_config, module_source as config_module
 from ..archive.writer import write_smod
-from ..shaders import PASTA as SHADERS_PATH, compile_shaders
+from ..shaders import PACK_PATH, PASTA as SHADERS_PATH, compile_pack, compile_shaders, module_source as pack_module
 from ..diagnostics import CompileError, Diagnostic
 from .. import starconfig as _starconfig
 from ..validation.common import diagnostic as _diag, expect_keys as _expect_keys, parse_toml as _parse_toml
@@ -40,7 +41,7 @@ from ..validation.common import diagnostic as _diag, expect_keys as _expect_keys
 ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 ALLOWED_ROOT = {"manifest.toml", "starconfig.toml", "assets", "behavior"}
-ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders"}
+ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders", "shaderpack"}
 ALLOWED_BEHAVIOR_DIRS = {"mobs", "blocks", "items", "controls", "recipes", "spawn_rules", "scripts", "vanilla",
                          "func", "screens", "interface", "particles", "effects", "damage_types", "conf"}
 AUDIO_EXT = {"ogg", "wav", "mp3", "flac"}
@@ -125,8 +126,10 @@ def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
             if len(parts) < 3 or parts[1] not in ALLOWED_BEHAVIOR_DIRS:
                 errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
             elif parts[1] == "scripts":
+                if path.endswith(".target"):
+                    continue  # check_contracts
                 if not path.endswith(".lua"):
-                    errors.append(_diag(path, "behavior/scripts/ só aceita arquivos .lua"))
+                    errors.append(_diag(path, "behavior/scripts/ só aceita arquivos .lua e .target (contrato)"))
                 elif not data.strip():
                     errors.append(_diag(path, "script Lua vazio"))
                 elif len(data) > 1024 * 1024:
@@ -215,7 +218,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     """Compila um starmod (.star) para .smod. Levanta CompileError em qualquer erro de validação.
 
     `warnings`: se passada, recebe avisos que não impedem a compilação (ex.: conflito com outros mods).
-    `info`: se passado, recebe "config" (o starconfig.toml lido) e, no sucesso, "pacote" (os arquivos do .smod).
+    `info`: se passado, recebe "config" (o starconfig.toml lido), "contratos" ([Resumo]) e, no sucesso, "pacote" (os arquivos do .smod).
     """
     if warnings is None:
         warnings = []
@@ -259,6 +262,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     strip_ai: list[tuple[str, bool, bool]] = []
     controls_by_mob: dict[str, ControlSpec] = {}
     mob_rules: list[MobRule] = []
+    spectator_refs: list[tuple[str, str, str]] = []  # (arquivo, mob, filtro) de [entity] spectator_shader
     for path, data in sorted(files.items()):
         if path.startswith("behavior/controls/") and path.endswith(".toml"):
             if not manifest.get("uses_geckolib"):
@@ -289,6 +293,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                         craftable_ids.add(egg_id)
                     if entity.get("invulnerable") is True:
                         invulnerable_ids.append(mob_id)
+                    if isinstance(entity.get("spectator_shader"), str):
+                        spectator_refs.append((path, mob_id, entity["spectator_shader"]))
                     rule = MobRule(f"{manifest.get('id', 'invalid')}:{mob_id}")
                     size = entity.get("size")
                     if isinstance(size, list) and len(size) in (2, 3) and all(
@@ -406,12 +412,22 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 screens[sc.name] = sc
         elif path.startswith("behavior/scripts/") and path.endswith(".lua"):
             pending_scripts.append((path, data))
-        elif path.startswith(SHADERS_PATH):
-            pass  # filtros de tela: compile_shaders, logo abaixo
+        elif path.startswith((SHADERS_PATH, PACK_PATH)):
+            pass  # compile_shaders e compile_pack, logo abaixo
         elif path.startswith("assets/"):
             generated[f"assets/{manifest.get('id', 'invalid')}/{path.removeprefix('assets/')}"] = data
     _sounds_json(files, manifest.get("id", "invalid"), generated, errors)
-    shader_names = compile_shaders(files, manifest.get("id", "invalid"), generated, errors)
+    shader_names = compile_shaders(files, manifest.get("id", "invalid"), generated, errors, warnings)
+    pack_files = compile_pack(files, manifest.get("id", "invalid"), generated, errors, warnings)
+    spectator_shaders = []  # [(entidade, efeito)]
+    for path, mob_id, filtro in spectator_refs:
+        efeito = filtro
+        if not filtro.startswith("minecraft:"):
+            if filtro not in shader_names:
+                errors.append(_diag(path, f"[entity].spectator_shader: filtro '{filtro}' não existe em assets/shaders/ "
+                                          f"(filtros: {', '.join(shader_names) or 'nenhum'})"))
+            efeito = f"{manifest.get('id', 'invalid')}:{filtro}"
+        spectator_shaders.append((f"{manifest.get('id', 'invalid')}:{mob_id}", efeito))
     for egg_id in sorted(spawn_egg_ids & (item_ids | block_ids)):
         errors.append(_diag("behavior/mobs", f"ovo de spawn '{egg_id}' colide com item ou bloco declarado"))
     for path, data in pending_recipes:
@@ -493,6 +509,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     for fn in funcs.values():
         by_script.setdefault(fn.script, []).append(fn)
 
+    compilados: dict[str, object] = {}  # script -> ScriptResult (None se deu erro)
+
     def run_compile(path, data, mob_id, kind=None, **kw):
         try:
             source_text = data.decode("utf-8")
@@ -503,6 +521,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                                                config=config, shaders=shader_names, starcfg=config_compilador, uis=ui_list, **kw)
         for e in script_errors:
             errors.append(_diag(f"{path}:{e.line}:{e.col}", e.message))
+        compilados.setdefault(path, result)
         return result
 
     package_ui_scripts: list = []  # scripts de interface (rodam no cliente; fora de all_results)
@@ -591,6 +610,9 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         result = run_compile(path, data, stem)
         if result:
             scripts.append(result)
+    contratos = check_contracts(files, compilados, config_compilador, errors, warnings)
+    if info is not None:
+        info["contratos"] = contratos
     for fn in funcs.values():
         if fn.script not in dict(pending_scripts):
             errors.append(_diag(fn.path, f"o script {fn.script} não está no .star"))
@@ -660,12 +682,16 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         uis=ui_list,
         ui_scripts=ui_scripts,
         uses_ui=any(r.uses_ui for r in all_results),
+        modules=set().union(*(r.modules for r in all_results)),
         uses_boss=any(r.uses_boss for r in all_results),
         block_features=block_features,
         uses_seat=any(r.uses_seat for r in all_results),
         uses_toast=any(r.uses_toast for r in all_results),
         uses_anim=any(r.uses_anim for r in all_results),
         mob_rules=mob_rules,
+        spectator_shaders=spectator_shaders,
+        shader_levels={n: v for n, v in shader_names.items() if v},
+        uses_pack=bool(pack_files),
         effects=list(effects.values()),
         effect_scripts=effect_scripts,
         uses_effect_color=any(r.uses_effect_color for r in all_results),
@@ -688,6 +714,11 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             package["src/sm_conf.rs"] = config_module(config, manifest["id"]).encode()
         if native.uses_toast:
             package["src/sm_aviso.rs"] = toast_module(manifest["id"]).encode()
+        for nome in sorted(native.modules):
+            package[f"src/sm_{nome}.rs"] = (
+                Path(__file__).resolve().parents[1] / "script" / "metodos" / f"{nome}.rs").read_bytes()
+        if pack_files:
+            package["src/sm_pack.rs"] = pack_module(manifest["id"], pack_files, generated).encode()
         if native.uses_boss:
             package["src/sm_boss.rs"] = (Path(__file__).resolve().parents[1] / "script" / "boss.rs").read_bytes()
         if native.uses_bloco:

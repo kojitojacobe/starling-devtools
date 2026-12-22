@@ -1,0 +1,847 @@
+[
+  {
+    "type": "arquivo",
+    "named": true,
+    "root": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "contrato",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "cabecalho",
+    "named": true,
+    "fields": {
+      "classe": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "nome",
+            "named": true
+          }
+        ]
+      },
+      "nome": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "nome",
+            "named": true
+          }
+        ]
+      },
+      "parametro": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "nome",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "campo",
+    "named": true,
+    "fields": {
+      "campo": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "nome",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "chamada",
+    "named": true,
+    "fields": {
+      "funcao": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "campo",
+            "named": true
+          },
+          {
+            "type": "nome",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "com",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "valor",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "conta",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "contrato",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "cabecalho",
+          "named": true
+        },
+        {
+          "type": "com",
+          "named": true
+        },
+        {
+          "type": "exemplo",
+          "named": true
+        },
+        {
+          "type": "quando",
+          "named": true
+        },
+        {
+          "type": "regra",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "entradas",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "exemplo",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "entradas",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "mandou",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "mandou",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "metodo",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "metodo",
+    "named": true,
+    "fields": {
+      "nome": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "nome",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "parenteses",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "quando",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "regra",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "mandou",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "valor",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "campo",
+          "named": true
+        },
+        {
+          "type": "chamada",
+          "named": true
+        },
+        {
+          "type": "conta",
+          "named": true
+        },
+        {
+          "type": "falso",
+          "named": true
+        },
+        {
+          "type": "metodo",
+          "named": true
+        },
+        {
+          "type": "nome",
+          "named": true
+        },
+        {
+          "type": "nulo",
+          "named": true
+        },
+        {
+          "type": "numero",
+          "named": true
+        },
+        {
+          "type": "parenteses",
+          "named": true
+        },
+        {
+          "type": "texto",
+          "named": true
+        },
+        {
+          "type": "verdadeiro",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "\n",
+    "named": false
+  },
+  {
+    "type": "#",
+    "named": false
+  },
+  {
+    "type": "%",
+    "named": false
+  },
+  {
+    "type": "(",
+    "named": false
+  },
+  {
+    "type": ")",
+    "named": false
+  },
+  {
+    "type": "*",
+    "named": false
+  },
+  {
+    "type": "+",
+    "named": false
+  },
+  {
+    "type": ",",
+    "named": false
+  },
+  {
+    "type": "-",
+    "named": false
+  },
+  {
+    "type": ".",
+    "named": false
+  },
+  {
+    "type": "..",
+    "named": false
+  },
+  {
+    "type": "/",
+    "named": false
+  },
+  {
+    "type": "//",
+    "named": false
+  },
+  {
+    "type": ":",
+    "named": false
+  },
+  {
+    "type": "<",
+    "named": false
+  },
+  {
+    "type": "<=",
+    "named": false
+  },
+  {
+    "type": "=",
+    "named": false
+  },
+  {
+    "type": "==",
+    "named": false
+  },
+  {
+    "type": ">",
+    "named": false
+  },
+  {
+    "type": ">=",
+    "named": false
+  },
+  {
+    "type": "^",
+    "named": false
+  },
+  {
+    "type": "always",
+    "named": false
+  },
+  {
+    "type": "and",
+    "named": false
+  },
+  {
+    "type": "calls",
+    "named": false
+  },
+  {
+    "type": "comentario",
+    "named": true,
+    "extra": true
+  },
+  {
+    "type": "end",
+    "named": false
+  },
+  {
+    "type": "falso",
+    "named": true
+  },
+  {
+    "type": "never",
+    "named": false
+  },
+  {
+    "type": "nome",
+    "named": true
+  },
+  {
+    "type": "not",
+    "named": false
+  },
+  {
+    "type": "nulo",
+    "named": true
+  },
+  {
+    "type": "numero",
+    "named": true
+  },
+  {
+    "type": "or",
+    "named": false
+  },
+  {
+    "type": "texto",
+    "named": true
+  },
+  {
+    "type": "then",
+    "named": false
+  },
+  {
+    "type": "verdadeiro",
+    "named": true
+  },
+  {
+    "type": "when",
+    "named": false
+  },
+  {
+    "type": "with",
+    "named": false
+  },
+  {
+    "type": "~=",
+    "named": false
+  }
+]

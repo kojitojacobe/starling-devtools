@@ -18,7 +18,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
 from core.conf import LUA_TYPE  # noqa: E402
-from core.func import ARG_TYPES, PLAYER_TRIGGERS, TRIGGER_DOCS  # noqa: E402
+from core.func import (ARG_TYPES, GLOBAL_TRIGGERS, PLAYER_TRIGGERS, QUEUED_TRIGGERS, STATE_TRIGGERS,  # noqa: E402
+                       TRIGGER_DOCS, WORLD_TRIGGERS)  # noqa: E402
 from core.script import api  # noqa: E402
 
 SAIDA = RAIZ / "docs" / "04-referencia"
@@ -101,18 +102,35 @@ def eventos() -> str:
 
 
 def gatilhos() -> str:
-    linhas = ["| `type` | Quando a função roda |", "| --- | --- |"]
-    for nome, doc in TRIGGER_DOCS.items():
-        linhas.append(f"| `{nome}` | {doc} |")
+    def tabela(nomes, quando: str) -> str:
+        linhas = [f"| `type` | {quando} |", "| --- | --- |"]
+        return "\n".join(linhas + [f"| `{n}` | {TRIGGER_DOCS[n]} |" for n in nomes]) + "\n\n"
+
+    eventos_do_jogador = {**PLAYER_TRIGGERS, **QUEUED_TRIGGERS}
+    do_mundo = {**STATE_TRIGGERS, **WORLD_TRIGGERS, **GLOBAL_TRIGGERS}
+    basicos = [n for n in TRIGGER_DOCS if n not in eventos_do_jogador and n not in do_mundo]
     tipos = ["| `type` do argumento | No Lua |", "| --- | --- |"]
     for nome, lua in ARG_TYPES.items():
         tipos.append(f"| `{nome}` | {lua} |")
     return (AVISO + "# Gatilhos de função\n\n"
             "Cada `[[trigger]]` de `behavior/func/<nome>.toml` diz quando o `run(jogador, ...)`\n"
             "da função roda. Uma função pode ter vários gatilhos.\n\n"
-            + "\n".join(linhas) + "\n\n"
-            f"Eventos do jogador ({', '.join(f'`{t}`' for t in PLAYER_TRIGGERS)}): o `jogador` é quem\n"
-            "passou pelo evento.\n\n"
+            + tabela(basicos, "Quando a função roda")
+            + "## O que acontece com o jogador\n\nO `jogador` é quem passou pelo evento.\n\n"
+            + tabela(PLAYER_TRIGGERS, "Quando o jogador")
+            + "## O que acontece com o jogador, com dados\n\n"
+            "Rodam um tick (0,05 s) depois do acontecimento. Onde a tabela diz `id` e `valor`, leia com\n"
+            "`jogador:event_id()` e `jogador:event_value()`; `jogador:event_pos()` é o lugar.\n\n"
+            + tabela(QUEUED_TRIGGERS, "Quando o jogador")
+            + "## Mudanças de estado do jogador\n\n"
+            "Comparados a cada tick; rodam uma vez, quando o estado muda.\n\n"
+            + tabela(STATE_TRIGGERS, "Quando o jogador")
+            + "## Coisas do mundo\n\n"
+            "O `jogador` é o que está **mais perto** do lugar (`jogador:event_pos()`), a qualquer distância.\n"
+            "Sem ninguém conectado naquela dimensão, a função não roda.\n\n"
+            + tabela(WORLD_TRIGGERS, "Quando")
+            + "## Coisas do mundo inteiro\n\nA função roda uma vez para **cada jogador**.\n\n"
+            + tabela(GLOBAL_TRIGGERS, "Quando") +
             "## Argumentos de comando\n\n" + "\n".join(tipos) + "\n\n"
             "`text` pega o resto da linha e precisa ser o último argumento.\n")
 

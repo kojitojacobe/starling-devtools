@@ -28,14 +28,18 @@ export default defineConfig({
 				'@fontsource/pixelify-sans/600.css',
 				'./src/styles/starling.css',
 			],
+			// Quebra a linha em vez de cortar: nos TOMLs, a explicação fica no comentário do fim da linha.
+			expressiveCode: { defaultProps: { overridesByLang: { 'toml,sh,powershell': { wrap: true } } } },
 			components: { Footer: './src/components/Rodape.astro' },
 			plugins: [starlightLinksValidator()],
 			sidebar: [
 				secao('Introdução', 'introducao'),
 				secao('Tutoriais', 'tutoriais'),
 				secao('Conteúdo (TOML)', 'conteudo'),
+				secao('Propriedades do TOML', 'propriedades'),
 				secao('Scripts Lua', 'scripts'),
 				secao('Avançado', 'avancado'),
+				secao('Extensões de editor', 'editores'),
 				secao('Referência', 'referencia'),
 				secao('Exemplos', 'exemplos'),
 				secao('Por dentro do compilador', 'por-dentro'),

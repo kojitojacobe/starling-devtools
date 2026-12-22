@@ -23,7 +23,8 @@ To see the textures, items and particles of a `.star` without building it, open
 What a starmod can do: new mobs (with GeckoLib models and animations), vanilla mob
 changes, items, blocks, recipes, spawn rules, effects and potions, particles, screen
 filters, damage types, screens, mod options, and Lua scripts for mobs, items, blocks,
-effects and functions (commands, timers, player events) with 200+ methods, including
+effects and functions (commands, timers, player and world
+events) with 456 methods, 210 function triggers and more than 150 script events, including
 data saved with the world.
 
 Two script languages, chosen in `starconfig.toml`:
@@ -41,6 +42,8 @@ Compiler messages are in Portuguese by default; `error_language = "en"` in
 | --- | --- |
 | [docs/01-comecando/](docs/01-comecando/01-o-que-e.md) | what it is, compiling, `.star` layout, manifest, examples |
 | docs/02-conteudo/ | one page per kind of TOML file (mobs, items, effects, options...) |
+| [docs/propriedades/](docs/propriedades/01-como-ler.md) | every property of every TOML file, with values and defaults |
+| [docs/editores/](docs/editores/01-instalar-no-zed.md) | installing and using the Zed and VS Code extensions |
 | [docs/03-scripts/](docs/03-scripts/01-como-funcionam.md) | Lua scripts: language, mobs, items, blocks, effects, functions, [Lua 5.4 Unbreakable](docs/avancado/02-lua-unbreakable.md) |
 | [docs/04-referencia/](docs/04-referencia/README.md) | every method, event and trigger (generated from the code) |
 | docs/05-desenvolvimento/ | architecture, tests, adding features, keeping the docs up to date |

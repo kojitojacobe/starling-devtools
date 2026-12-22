@@ -1,0 +1,5 @@
+# /give @s reacoes:trampolim
+id = "trampolim"
+name = "Trampolim"
+template = "minecraft:slime_block"
+texture = "assets/textures/block/trampolim.png"

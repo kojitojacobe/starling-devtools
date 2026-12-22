@@ -14,19 +14,11 @@ light = 3
 requires_tool = true
 ```
 
-`template` é obrigatório e atualmente deve ser bloco vanilla. `id` pode vir do
-nome do arquivo. A textura e `name` são opcionais; `item` controla se há um item
-correspondente. Propriedades atualmente reconhecidas: `hardness`,
-`explosion_resistance`, `light`, `friction`, `map_color`, `requires_tool`,
-`random_ticks`, `occludes`, `destroy_overlay`, `replaceable`, `ignited_by_lava`,
-`dynamic_light`, `vegetation`, `spawn_rule`, `offset`, limites de offset,
-`instrument`, `sounds`, `push_reaction`, `render_shape`, `drops` e `drop_rolls` (veja [Drops](#drops)),
-`rotation`, `shape`, `collision` e `seat` (veja [Rotação](#rotação), [Forma e colisão](#forma-e-colisão) e [Assento](#assento)). Os limites e enums ficam em
-`core/behaviors/blocks.py`. `sounds` é um id de bloco vanilla;
-`push_reaction` aceita `PUSH_PULL`, `PUSH`, `POPPED`, `IMMOVEABLE` ou
-`IGNORE_ENTITY`; `render_shape` aceita `MODEL`, `ENTITYBLOCK_ANIMATED` ou
-`INVISIBLE`. O compilador gera a declaração Sunrise e, com textura, blockstate,
-modelo e item correspondente.
+`template` é obrigatório e precisa ser um bloco do Minecraft: o que você não escrever vem dele. O `id` pode vir do nome
+do arquivo, e `item = false` cria o bloco sem o item. Com `texture`, o compilador gera o cubo e o ícone sozinho.
+
+Há muitas outras propriedades: luz, atrito, sons, pistão, onde os mobs nascem, `occludes`... Cada uma está explicada em
+[Propriedades dos blocos](../propriedades/03-blocos.md).
 
 ## Modelo 3D
 

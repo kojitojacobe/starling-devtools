@@ -1,5 +1,20 @@
 # Compilar e instalar
 
+## Baixar a DevTools
+
+O compilador vem na DevTools. Baixe o `DevTools-<versão>.zip` da
+[última versão no GitHub](https://github.com/kojitojacobe/starling-devtools/releases/latest) e extraia onde quiser. Ou,
+com o Git:
+
+```sh
+git clone https://github.com/kojitojacobe/starling-devtools.git DevTools
+```
+
+Confira o Python: `python3 --version` precisa mostrar 3.11 ou mais novo. No Windows, o comando costuma ser `python`:
+troque-o nos exemplos desta documentação.
+
+## Compilar
+
 Execute na pasta `DevTools/StarlingNative`:
 
 ```sh

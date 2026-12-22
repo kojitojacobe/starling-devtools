@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from .. import api
-from ..api import BOOL, ENT, NUM, STR, VEC
+from ..api import BOOL, ENT, ID, NUM, STR, VEC
 from .comum import rust_str
 
 
@@ -32,9 +32,25 @@ class Modulo:
             call = f"ev_{ev}(h, &mut st, {', '.join(args)})"
             out += [f"pub fn {fn}(h: &mut dyn ServerHost, {', '.join(params)}){ret} {{",
                     f"    let mut st = STATE.take({key});",
-                    "    st.age = rt::now();",
+                    "    st.age = rt::now();" if self.script_type != "mob" else "",  # a do mob conta os ticks dele
                     f"    let r = {call};" if ret else f"    {call};",
                     f"    STATE.put({key}, st);"] + (["    r"] if ret else []) + ["}"]
+        return out
+
+    def light_wrappers(self, events: set) -> list[str]:
+        """Funções públicas dos eventos de mob sem mundo: só o id da entidade e o estado do script."""
+        rust_in = {ID: ("Option<u32>", "{}"), VEC: ("[f64; 3]", "{}"), STR: ("&str", "{}.to_string()"),
+                   NUM: ("f64", "{}"), BOOL: ("bool", "{}")}
+        out = []
+        for ev in sorted(events):
+            spec = self.events[ev]
+            extra = [(f"p{i}", *rust_in[t]) for i, t in enumerate(spec.params[1:])]
+            ret = f" -> Option<{api.RUST_TYPE[spec.returns]}>" if spec.returns else ""
+            call = f"ev_{ev}({', '.join(['&mut st'] + [conv.format(n) for n, _, conv in extra])})"
+            out += [f"pub fn {ev}({', '.join(['id: u32'] + [f'{n}: {t}' for n, t, _ in extra])}){ret} {{",
+                    "    let mut st = STATE.take(id);",
+                    f"    let r = {call};" if ret else f"    {call};",
+                    "    STATE.put(id, st);"] + (["    r"] if ret else []) + ["}"]
         return out
 
     def class_structs(self) -> list[str]:
@@ -139,8 +155,12 @@ class Modulo:
                          "    let mut st = STATE.take(id);",
                          f"    let r = ev_{ev}(&mut st{sep}{args});",
                          "    STATE.put(id, st);", "    r", "}"]
+        novos = events & set(api.MOB_HOOK_EVENTS)
+        wrappers += self.other_wrappers({ev for ev in novos if self.events[ev].full})
+        wrappers += self.light_wrappers({ev for ev in novos if not self.events[ev].full})
         if self.script_type != "mob":
-            wrappers = self.other_wrappers(events)
+            wrappers = self.other_wrappers({ev for ev in events if self.events[ev].full})
+            wrappers += self.light_wrappers({ev for ev in events if not self.events[ev].full})
         wrappers += ["pub fn leave(id: u32) {", "    STATE.remove(id);", "}",
                      "pub fn reset() {", "    STATE.reset();", "}"]
         return "\n".join([

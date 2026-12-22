@@ -10,40 +10,37 @@ escreve Rust. Os scripts Lua **não rodam dentro do jogo**: o compilador os trad
 para Rust na compilação, e erros aparecem antes de o mod chegar ao jogo, com
 arquivo, linha e coluna.
 
-O projeto ainda está em desenvolvimento. Esta documentação descreve o formato, a
-arquitetura e as limitações atuais para que outra pessoa possa continuar o
-trabalho sem depender do histórico das conversas.
+## O que dá para criar
 
-## Onde fica cada coisa
+| Quero... | Onde |
+| --- | --- |
+| itens, comidas, espadas, armaduras e poções | [Itens](../02-conteudo/itens.md), [Efeitos e poções](../02-conteudo/efeitos-e-pocoes.md) |
+| blocos e móveis | [Blocos](../02-conteudo/blocos.md) |
+| mobs novos, ou mudar os do Minecraft | [Mobs](../02-conteudo/mobs.md), [Mobs vanilla](../02-conteudo/mobs-vanilla.md) |
+| receitas e onde os mobs nascem | [Receitas](../02-conteudo/receitas.md), [Regras de spawn](../02-conteudo/regras-de-spawn.md) |
+| barras no HUD, imagens na tela, filtros e shaders | [Interface](../02-conteudo/interface.md), [Telas](../02-conteudo/telas.md), [Filtros de tela](../02-conteudo/filtros-de-tela.md) |
+| comandos e reações ao que acontece no jogo | [Funções](../03-scripts/07-funcoes.md) |
+| um menu de opções do mod | [Opções do mod](../02-conteudo/opcoes-do-mod.md) |
 
-```text
-DevTools/StarlingNative/
-├── core/                  # compilador Python
-│   ├── compiler/          # pipeline (orquestra tudo)
-│   ├── behaviors/         # mobs, itens, blocos, receitas, spawn, controles
-│   ├── script/            # scripts Lua -> Rust (lexer, parser, api, gerador, runtime.rs)
-│   ├── native/            # lib.rs, Cargo.toml e a RustGeckoLib embutida
-│   ├── spawn_egg/         # ovos de spawn (cores ou textura)
-│   ├── vanilla/           # mobs vanilla modificados
-│   ├── func/              # funções (behavior/func/: comando, item, timer, eventos do jogador, call)
-│   ├── conf/              # opções do mod (behavior/conf/config.toml) e o src/sm_conf.rs gerado
-│   ├── screens/           # telas (behavior/screens/) e o src/sm_tela.rs gerado
-│   ├── particles/         # partículas próprias (behavior/particles/)
-│   ├── effects/           # efeitos próprios / de poção (behavior/effects/)
-│   ├── damage_types/      # tipos de dano próprios (behavior/damage_types/)
-│   ├── archive/           # leitura do .star e escrita do .smod
-│   └── validation/        # TOML e diagnósticos
-├── docs/                  # esta documentação
-├── exemplos/<nome>/       # starmods de exemplo: fonte/, <nome>.star e <nome>.smod
-├── exemplos/empacotar.py  # refaz os .star e .smod a partir de fonte/
-├── ferramentas/           # novo_starmod.py (pacote inicial) e empacotar_starmod.py
-├── testes/                # testes do compilador (unittest e cargo check)
-└── README.md              # resumo e atalhos para docs/
+O que ainda não dá está em [O que ainda não existe](../03-scripts/08-limitacoes.md).
 
-DevTools/lib/RustGeckoLib/ # biblioteca copiada para dentro dos mods com GeckoLib
-starling/                  # checkout do código-fonte do jogo
-```
+## Do que você precisa
 
-O caminho exato do checkout Starling pode ter uma pasta de versão dentro de
-`starling/`. Consulte o código atual do jogo antes de assumir que uma API de
-renderer, registro ou Sunrise existe.
+- Um computador com o **Python 3.11 ou mais novo**. Não precisa instalar mais nada para compilar.
+- A **DevTools**, que traz o compilador: veja [como baixar](02-compilar-e-instalar.md#baixar-a-devtools).
+- O **Starling**, no computador ou no celular, para jogar o mod.
+- Se quiser, um editor com a [extensão do StarlingNative](../editores/01-instalar-no-zed.md), que mostra os erros ao
+  salvar.
+
+## O caminho de um mod
+
+1. Você escreve a pasta do mod: TOML para o que existe, Lua para o que acontece.
+2. O compilador confere tudo e gera o `.smod`.
+3. Você instala o `.smod` no Starling e joga.
+
+> [!NOTE]
+> O projeto é experimental. Os métodos e gatilhos mais novos foram conferidos por compilação, mas nem todos foram
+> testados no jogo: teste o seu mod antes de publicar.
+
+Pronto para começar? Siga [Seu primeiro starmod](03-primeiro-starmod.md). Quem quer mexer no compilador encontra o mapa
+das pastas em [Como o compilador funciona](../05-desenvolvimento/01-como-o-compilador-funciona.md).

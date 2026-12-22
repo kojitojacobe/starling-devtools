@@ -1,0 +1,7 @@
+format_version = 1
+id = "reacoes"
+name = "Reações"
+version = "0.1.0"
+description = "Exemplo dos gatilhos e eventos da 2.0.0: o mod reage ao que acontece com o jogador, com o mundo, com um mob, com um bloco e com um efeito."
+authors = ["StarlingNative"]
+uses_geckolib = false

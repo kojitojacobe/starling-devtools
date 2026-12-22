@@ -94,6 +94,12 @@ pub fn forget(id: u32) {
     }
 }
 
+/// Cópia de quem cuida de cada entidade (id, índice do mob).
+pub fn known() -> Vec<(u32, usize)> {
+    let g = KNOWN.lock().unwrap_or_else(|p| p.into_inner());
+    g.as_ref().map(|m| m.iter().map(|(id, k)| (*id, *k)).collect()).unwrap_or_default()
+}
+
 pub fn kind_of(id: u32) -> Option<usize> {
     let g = KNOWN.lock().unwrap_or_else(|p| p.into_inner());
     g.as_ref().and_then(|m| m.get(&id).copied())
@@ -369,7 +375,7 @@ pub fn is_day(h: &dyn Host, e: Ent) -> bool {
     time_of_day(h, e) < 12000.0
 }
 
-fn matches_kind(h: &dyn Host, x: EntityRef, kind: &str) -> bool {
+pub fn matches_kind(h: &dyn Host, x: EntityRef, kind: &str) -> bool {
     match kind {
         "*" => h.living(x).is_some(),
         "player" | "minecraft:player" => h.living(x).and_then(|l| l.player(h)).is_some(),
@@ -579,8 +585,20 @@ pub fn set_no_gravity(h: &mut dyn ServerHost, e: Ent, on: bool) {
 
 // ------------------------------------------------------------------ mundo, atributos e itens
 
-fn bloco(p: V3) -> [i32; 3] {
+pub fn bloco(p: V3) -> [i32; 3] {
     [p[0].floor() as i32, p[1].floor() as i32, p[2].floor() as i32]
+}
+
+/// O centro de um bloco.
+#[allow(dead_code)] // só os hooks que trazem um bloco usam
+pub fn centro(b: [i32; 3]) -> V3 {
+    [f64::from(b[0]) + 0.5, f64::from(b[1]) + 0.5, f64::from(b[2]) + 0.5]
+}
+
+/// O id do bloco de um estado, sem as propriedades.
+#[allow(dead_code)] // só os hooks que trazem um bloco usam
+pub fn state_id(h: &dyn Host, estado: mod_api::BlockState) -> String {
+    estado.block().id(h).unwrap_or("").to_string()
 }
 
 /// Id do bloco no ponto, sem as propriedades: "minecraft:stone". "" se não carregado.
@@ -635,7 +653,7 @@ pub fn spawn(h: &mut dyn ServerHost, e: Ent, tipo: &str, p: Pt) -> Ent {
     level.spawn_entity(h, tipo, v, &mod_api::EntitySpawn::new(corpo))
 }
 
-fn pilha(h: &dyn Host, item: &str, quantidade: f64) -> Option<mod_api::ItemStack> {
+pub fn pilha(h: &dyn Host, item: &str, quantidade: f64) -> Option<mod_api::ItemStack> {
     let id = mod_api::Identifier::parse(item).ok()?;
     let key = h.item_key(&id)?;
     let mut stack = mod_api::ItemStack::of(key);
@@ -736,7 +754,7 @@ pub fn now() -> f64 {
     TICK.load(Ordering::Relaxed) as f64
 }
 
-fn jogador(h: &dyn Host, e: Ent) -> Option<mod_api::PlayerRef> {
+pub fn jogador(h: &dyn Host, e: Ent) -> Option<mod_api::PlayerRef> {
     e.and_then(|e| h.living(e)).and_then(|l| l.player(h))
 }
 
@@ -1023,24 +1041,31 @@ pub fn effect_color_of(entity: u32, key: EffectKey) -> Option<u32> {
     v.iter().find(|(i, k, _)| *i == entity && *k == key).map(|(_, _, c)| *c)
 }
 
-/// Entidades com cada efeito que tem script (índice do script -> ids), para o on_tick/on_removed.
-pub static WITH_EFFECT: Mutex<Vec<(usize, u32)>> = Mutex::new(Vec::new());
+/// Entidades com cada efeito que tem script (índice do script, id, nível).
+pub static WITH_EFFECT: Mutex<Vec<(usize, u32, f64)>> = Mutex::new(Vec::new());
 
-pub fn track_effect(script: usize, entity: u32) {
+pub fn track_effect(script: usize, entity: u32, nivel: f64) {
     let mut v = WITH_EFFECT.lock().unwrap_or_else(|p| p.into_inner());
-    if !v.contains(&(script, entity)) {
-        v.push((script, entity));
+    match v.iter_mut().find(|(s, e, _)| *s == script && *e == entity) {
+        Some(x) => x.2 = nivel,
+        None => v.push((script, entity, nivel)),
     }
 }
 
 pub fn untrack_effect(script: usize, entity: u32) {
-    WITH_EFFECT.lock().unwrap_or_else(|p| p.into_inner()).retain(|x| *x != (script, entity));
+    WITH_EFFECT.lock().unwrap_or_else(|p| p.into_inner()).retain(|(s, e, _)| (*s, *e) != (script, entity));
 }
 
 /// Cópia das entidades com o efeito do script (o laço chama scripts que podem mexer na lista).
 pub fn tracked_effect(script: usize) -> Vec<u32> {
     let v = WITH_EFFECT.lock().unwrap_or_else(|p| p.into_inner());
-    v.iter().filter(|(s, _)| *s == script).map(|(_, e)| *e).collect()
+    v.iter().filter(|(s, _, _)| *s == script).map(|(_, e, _)| *e).collect()
+}
+
+/// O nível do efeito do script na entidade, para os hooks sem mundo.
+pub fn tracked_level(script: usize, entity: u32) -> Option<f64> {
+    let v = WITH_EFFECT.lock().unwrap_or_else(|p| p.into_inner());
+    v.iter().find(|(s, e, _)| *s == script && *e == entity).map(|(_, _, n)| *n)
 }
 
 // ------------------------------------------------------------------ cama, modo de jogo, céu e blocos
@@ -1345,16 +1370,62 @@ pub fn set_weather(h: &mut dyn ServerHost, e: Ent, tempo: &str, segundos: f64) {
 
 // ---- 2026-12-17: filtros de tela (assets/shaders/ viram post effects do jogador)
 
-pub fn add_post_effect(h: &mut dyn ServerHost, e: Ent, filtro: &str) {
-    if let (Some(p), Ok(id)) = (jogador(&*h, e), mod_api::Identifier::parse(filtro)) {
+/// Os efeitos ligados que são este filtro: ele mesmo ou uma das forças (`mod:nome/3`).
+fn forcas_ligadas(h: &dyn mod_api::Host, p: mod_api::PlayerRef, filtro: &str) -> Vec<mod_api::Identifier> {
+    let mut ligados = p.post_effects(h).unwrap_or_default();
+    ligados.retain(|id| {
+        let id = id.to_string();
+        id.strip_prefix(filtro).is_some_and(|resto| resto.is_empty() || resto.starts_with('/'))
+    });
+    ligados
+}
+
+/// Deixa ligado só `novo` entre as forças do filtro (`None` = desliga). Sem mudança, não faz nada.
+fn trocar_filtro(h: &mut dyn ServerHost, e: Ent, filtro: &str, novo: Option<String>) {
+    let Some(p) = jogador(&*h, e) else { return };
+    let novo = novo.and_then(|id| mod_api::Identifier::parse(&id).ok());
+    let ligados = forcas_ligadas(&*h, p, filtro);
+    let ja = novo.as_ref().is_some_and(|id| ligados.contains(id));
+    for id in ligados {
+        if Some(&id) != novo.as_ref() {
+            let _ = p.remove_post_effect(h, &id);
+        }
+    }
+    if let (Some(id), false) = (novo, ja) {
         let _ = p.add_post_effect(h, &id);
     }
 }
 
+pub fn add_post_effect(h: &mut dyn ServerHost, e: Ent, filtro: &str) {
+    trocar_filtro(h, e, filtro, Some(filtro.to_string()));
+}
+
 pub fn remove_post_effect(h: &mut dyn ServerHost, e: Ent, filtro: &str) {
-    if let (Some(p), Ok(id)) = (jogador(&*h, e), mod_api::Identifier::parse(filtro)) {
-        let _ = p.remove_post_effect(h, &id);
+    trocar_filtro(h, e, filtro, None);
+}
+
+pub fn set_post_effect_strength(h: &mut dyn ServerHost, e: Ent, filtro: &str, niveis: i32, forca: f64) {
+    // NaN vira 0 na conversão.
+    let nivel = (forca.clamp(0.0, 1.0) * f64::from(niveis)).round() as i32;
+    let novo = match nivel {
+        0 => None,
+        n if n == niveis => Some(filtro.to_string()),
+        n => Some(format!("{filtro}/{n}")),
+    };
+    trocar_filtro(h, e, filtro, novo);
+}
+
+pub fn post_effect_strength(h: &dyn mod_api::Host, e: Ent, filtro: &str, niveis: i32) -> f64 {
+    let Some(p) = jogador(h, e) else { return 0.0 };
+    let Some(id) = forcas_ligadas(h, p, filtro).pop() else { return 0.0 };
+    match id.to_string().rsplit_once('/') {
+        Some((_, n)) => n.parse::<f64>().unwrap_or(0.0) / f64::from(niveis),
+        None => 1.0,
     }
+}
+
+pub fn has_post_effect(h: &dyn mod_api::Host, e: Ent, filtro: &str) -> bool {
+    jogador(h, e).is_some_and(|p| !forcas_ligadas(h, p, filtro).is_empty())
 }
 
 pub fn clear_post_effects(h: &mut dyn ServerHost, e: Ent) {
@@ -1679,7 +1750,20 @@ pub fn inventory_item(h: &dyn Host, e: Ent, n: f64) -> String {
         .unwrap_or_else(|| "minecraft:air".to_string())
 }
 
-fn encaixe(nome: &str) -> mod_api::EquipmentSlot {
+pub fn nome_encaixe(slot: mod_api::EquipmentSlot) -> &'static str {
+    match slot {
+        mod_api::EquipmentSlot::MainHand => "main",
+        mod_api::EquipmentSlot::OffHand => "off",
+        mod_api::EquipmentSlot::Head => "head",
+        mod_api::EquipmentSlot::Chest => "chest",
+        mod_api::EquipmentSlot::Legs => "legs",
+        mod_api::EquipmentSlot::Feet => "feet",
+        mod_api::EquipmentSlot::Body => "body",
+        mod_api::EquipmentSlot::Saddle => "saddle",
+    }
+}
+
+pub fn encaixe(nome: &str) -> mod_api::EquipmentSlot {
     match nome {
         "head" => mod_api::EquipmentSlot::Head,
         "chest" => mod_api::EquipmentSlot::Chest,

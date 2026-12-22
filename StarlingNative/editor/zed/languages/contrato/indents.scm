@@ -1,0 +1,1 @@
+(contrato "end" @end) @indent

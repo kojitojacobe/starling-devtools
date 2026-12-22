@@ -1,0 +1,5 @@
+levels = 8                          # forças de :set_post_effect_strength
+
+[values]
+Density = 0.03                      # float Density
+FogColorRgb = [0.55, 0.62, 0.70]    # vec3 FogColorRgb

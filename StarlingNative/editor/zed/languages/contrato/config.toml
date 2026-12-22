@@ -1,0 +1,12 @@
+name = "Contrato StarlingNative"
+grammar = "starmod_target"
+path_suffixes = ["target"]
+line_comments = ["-- "]
+tab_size = 2
+autoclose_before = ";:.,=}])>"
+brackets = [
+    { start = "(", end = ")", close = true, newline = true },
+    { start = "\"", end = "\"", close = true, newline = false, not_in = ["string", "comment"] },
+]
+increase_indent_pattern = "^[A-Za-z_][\\w.]*\\([^)]*\\)\\s*(--.*)?$"
+decrease_indent_pattern = "^\\s*end\\b"

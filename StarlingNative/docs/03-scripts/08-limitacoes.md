@@ -12,8 +12,9 @@ mod, confira esta lista.
 
 ## No jogo
 
-- **Projéteis próprios** (flechas, bolas de fogo, feitiços). Hoje dá para criar os do jogo
-  com `:spawn` e reagir aos que acertam um mob com `on_projectile`.
+- **Tipos novos de projétil** (feitiços com modelo próprio). Dá para atirar os do jogo com
+  `:shoot_at` e `:throw_projectile`, mudar dano, crítico e perfuração da flecha, e reagir aos
+  que acertam um mob com `on_projectile`.
 - **Teclas do mod:** um gatilho que roda quando o jogador aperta uma tecla.
 - **Blocos que se conectam** (sofá, cerca, balcão que muda de forma com outro igual ao lado).
   Os móveis ficam sempre na forma "sozinho".

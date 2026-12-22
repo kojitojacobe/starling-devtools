@@ -66,3 +66,14 @@ entidade vem de `host.entity(id)` + `position`, que funciona para todas.
 - **Causa:** o tradutor do Starling (`sunrise-shaders/src/options.rs`, `switches_on`) só conta como ligada uma opção booleana que algum arquivo testa com `#ifdef NOME` ou `#ifndef NOME`. Opção só declarada e usada no `shaders.properties` vale desligada.
 - **Correção:** testar a opção dentro do próprio passe (`#ifndef OPCAO` -> cópia exata e `return`).
 - **Como evitar:** validar com o `pack_report` do código do Starling 12.05 (`cargo build --release -p sunrise-shaders --example pack_report`), numa cópia com a opção ligada por padrão. O `sunrise_report` do Iris Visual Lab é da base 11.23 e não liga passe por opção nenhuma.
+
+## 3.6 — Shaderpack só com `final`: o mundo some (exemplo do StarlingNative, 2026-12-22)
+- **Sintoma:** o `sunrise_report` diz `no program for terrain; nothing draws it`; no jogo, não haveria terreno.
+- **Causa:** sem nenhum programa da cadeia `gbuffers_terrain` → `textured_lit` → `textured` → `basic`, o Starling não desenha o terreno (`sunrise-shaders/src/post.rs`, `terrain_undrawn`). O mesmo vale para `gbuffers_water`.
+- **Correção:** incluir pelo menos `gbuffers_textured_lit` e `gbuffers_basic`.
+- **Como evitar:** ler `notes` e `draws_with` do relatório, não só `ok: true`.
+
+## 3.7 — Profundidade invertida nos filtros de tela (2026-12-22)
+- **Sintoma:** neblina ou contorno ao contrário: forte perto, nada longe.
+- **Causa:** o Minecraft 26.3 e o Starling usam Z invertido: em `DepthSampler`, 1 é encostado na câmera e 0 é o céu (`post_chain.rs`).
+- **Correção:** usar `sceneDistance(texCoord)` do StarlingNative, ou inverter a conta.

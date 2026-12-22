@@ -1,0 +1,94 @@
+{
+  "name": "starlingnative",
+  "displayName": "StarlingNative",
+  "description": "Ícones, cores, sugestões e erros do compilador para starmods do StarlingNative.",
+  "version": "0.2.0",
+  "publisher": "kojitojacobe",
+  "license": "GPL-3.0-only",
+  "icon": "icones/logo.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kojitojacobe/starling-devtools.git",
+    "directory": "StarlingNative/editor/vscode"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "activationEvents": [
+    "onLanguage:lua",
+    "workspaceContains:behavior/**/*.toml",
+    "workspaceContains:*/behavior/**/*.toml"
+  ],
+  "main": "./saida/extensao.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "starmod-target",
+        "aliases": [
+          "Contrato StarlingNative (.target)"
+        ],
+        "extensions": [
+          ".target"
+        ],
+        "configuration": "./target.language-configuration.json",
+        "icon": {
+          "light": "./icones/target.svg",
+          "dark": "./icones/target.svg"
+        }
+      },
+      {
+        "id": "starmod",
+        "aliases": [
+          "Starmod (.star)"
+        ],
+        "extensions": [
+          ".star"
+        ],
+        "icon": {
+          "light": "./icones/star.svg",
+          "dark": "./icones/star.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "starmod-target",
+        "scopeName": "source.starmod-target",
+        "path": "./syntaxes/target.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "StarlingNative",
+      "properties": {
+        "starlingnative.compilador": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Pasta do StarlingNative (a que tem core/ e ferramentas/). Vazio: procura nas pastas em volta do starmod."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p . && npm --prefix ../servidor run build && esbuild src/extensao.ts --bundle --platform=node --target=node20 --external:vscode --outfile=saida/extensao.js && node -e \"require('fs').copyFileSync('../servidor/saida/servidor.js','saida/servidor.js')\"",
+    "pacote": "npm run build && vsce package --no-dependencies -o starlingnative-vscode.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "1.91.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vscode-languageclient": "^12.0.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Sem confiar na pasta, os erros do compilador não aparecem."
+    }
+  }
+}

@@ -49,6 +49,27 @@ end
 
 Exemplo completo: [exemplos/eventos_novos](../../exemplos/eventos_novos/fonte/behavior/scripts/items/cajado.lua).
 
+## Mais eventos
+
+- Devolvem `false` para impedir: `on_click_block`, `on_interact`, `on_sweep` (golpe em área),
+  `on_cooldown`, `on_deselect`, `on_swap` (tecla F) e `on_shear`.
+- `on_shoot` recebe a carga do arco ou da besta e devolve a nova (`-1` = não atira).
+- Só avisam: `on_broke_block`, `on_kill`, `on_enchant`, `on_smith`, `on_mend`, `on_swing` e `on_frame`.
+- **Vestir:** `on_equip` e `on_unequip` recebem o encaixe (`main`, `off`, `head`, `chest`, `legs`,
+  `feet`); trocar de item na barra também conta como `main`. `on_wear` roda a cada tick com o item
+  vestido, e `on_offhand`, com ele na outra mão.
+- **Pescar** (vara na mão principal; `false` impede): `on_cast`, `on_bite` e `on_fish`.
+- **Arco e projéteis** (`false` impede): `on_nock` (começou a puxar o arco) e `on_shot_hit` (o projétil
+  do jogador acertou algo).
+- `on_fill` (encher o balde; `false` impede), `on_brew` (pegou a poção pronta) e `on_riptide`.
+
+```lua
+-- a espada cura quem mata com ela
+function on_kill(jogador, vitima, tipo)
+  jogador:heal(2)
+end
+```
+
 ## Fotos (`:take_photo`)
 
 `jogador:take_photo(modelo?, preto_e_branco?, nome?, alcance?)` fotografa o que o

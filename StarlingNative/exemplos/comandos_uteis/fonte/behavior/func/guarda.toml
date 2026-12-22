@@ -1,0 +1,7 @@
+# /guarda: chama um golem do seu time que protege esta área
+[func]
+script = "scripts/func/guarda.lua"
+
+[[trigger]]
+type = "command"
+command = "guarda"

@@ -148,6 +148,10 @@ class Expressoes:
         a, ta = self.value(node.left, ctx)
         b, tb = self.value(node.right, ctx)
         if op in ("and", "or"):
+            # O que o and/or devolve depende dos tipos; o avaliador dos contratos segue esta anotação.
+            self.tipo_logico[id(node)] = ("valor" if ta == tb and ta != NIL else
+                                          "entidade" if op == "or" and {ta, tb} in ({ENT, NIL}, {ID, NIL}) else
+                                          "booleano")
             if ta == BOOL and tb == BOOL:
                 return f"({a} {'&&' if op == 'and' else '||'} {b})", BOOL
             if ta == tb and ta not in (NIL,):

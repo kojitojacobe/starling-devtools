@@ -12,8 +12,41 @@ Eventos, parâmetros e retorno: [../04-referencia/eventos.md](../04-referencia/e
 | `on_use(jogador, ponto)` | clique direito no bloco | `true` para consumir o clique (o item da mão não é usado) |
 | `on_break(jogador, ponto)` | o jogador quebra o bloco | `false` para impedir a quebra |
 | `on_place(jogador, ponto)` | o jogador coloca o bloco | `false` para impedir |
+| `on_click(jogador, ponto)` | clique esquerdo no bloco | `false` para ele não ser quebrado |
+| `on_destroyed(jogador, ponto)` | o bloco acabou de ser quebrado | — |
+| `on_stop_dig(jogador, ponto)` | parou de quebrar antes do fim | — |
+| `on_bonemeal(jogador, ponto)` | usa farinha de osso no bloco | `false` para impedir |
+| `on_pick(jogador, ponto)` | botão do meio no bloco | `false` para impedir |
+| `on_open(jogador, ponto)` | vai abrir o menu do bloco | `false` para impedir |
+| `on_step(jogador, ponto)` | começou a pisar no bloco | — |
+| `on_land(jogador, ponto)` | caiu ou pulou em cima dele | — |
+| `on_stand(jogador, ponto)` | a cada tick em cima dele | — |
+| `on_leave(jogador, ponto)` | saiu de cima (também ao pular) | — |
+| `on_sneak(jogador, ponto)` | agachou em cima dele | — |
+| `on_jump(jogador, ponto)` | pulou de cima dele | — |
+| `on_enter(jogador, ponto)` | os pés entraram no bloco | — |
+| `on_inside(jogador, ponto)` | a cada tick com os pés dentro | — |
+| `on_exit(jogador, ponto)` | os pés saíram de dentro | — |
+| `on_close(jogador, ponto)` | fechou o menu do bloco | — |
+| `on_shot(jogador, ponto, tipo)` | um projétil de um jogador acertou | `false` para não acertar |
+| `on_explode(jogador, ponto)` | uma explosão vai destruir o bloco | `false` para ele resistir |
+
+Pisar e atravessar só valem para jogadores, não para mobs. `on_enter`, `on_inside` e `on_exit`
+precisam de um bloco que dê para atravessar (`collision = []` no TOML). Em `on_explode`, `jogador`
+é o que está mais perto; sem ninguém naquela dimensão, o evento não roda.
 
 `vars` e `:cooldown()` são **por jogador**, como nos scripts de item.
+
+## Pisar no bloco
+
+```lua
+-- trampolim: cair em cima joga para o alto; agachado, não
+function on_land(jogador, ponto)
+  if not jogador:is_crouching() then
+    jogador:push(vec(0, 1.1, 0))
+  end
+end
+```
 
 ## Drops
 

@@ -292,8 +292,8 @@ EN = {
         'authors must be a non-empty list of texts',
     'barra invertida no fim do arquivo':
         'backslash at the end of the file',
-    'behavior/scripts/ só aceita arquivos .lua':
-        'behavior/scripts/ only accepts .lua files',
+    'behavior/scripts/ só aceita arquivos .lua e .target (contrato)':
+        'behavior/scripts/ only accepts .lua and .target (contract) files',
     'biomes obrigatório; use ids/tags, lista não vazia ou seletor neoforge:any/or/and/not':
         'biomes is required; use ids/tags, a non-empty list or a neoforge:any/or/and/not selector',
     'cabeçalho de executável não é permitido':
@@ -1187,4 +1187,178 @@ EN = {
         '{}: each box has 6 numbers from -16 to 32 (in 1/16 of a block): [x1, y1, z1, x2, y2, z2]',
     '{}: em cada caixa, x1, y1 e z1 não podem passar de x2, y2 e z2':
         '{}: in each box, x1, y1 and z1 cannot be greater than x2, y2 and z2',
+    "'{}' está em values, mas o shader não usa":
+        "'{}' is in values, but the shader does not use it",
+    "'{}' está no arquivo, mas nenhum shader do filtro usa":
+        "'{}' is in the file, but no shader of the filter uses it",
+    '[entity].spectator_shader deve ser o nome de um filtro de assets/shaders/ ou um efeito do Minecraft, ex.: "minecraft:creeper"':
+        '[entity].spectator_shader must be the name of a filter in assets/shaders/ or a Minecraft effect, e.g. "minecraft:creeper"',
+    "[entity].spectator_shader: filtro '{}' não existe em assets/shaders/ (filtros: {})":
+        "[entity].spectator_shader: filter '{}' does not exist in assets/shaders/ (filters: {})",
+    '[targets.{}] precisa ser uma tabela':
+        '[targets.{}] must be a table',
+    '[targets.{}].{} deve ser um inteiro de 1 a 4096':
+        '[targets.{}].{} must be an integer from 1 to 4096',
+    '[targets] precisa ser uma tabela':
+        '[targets] must be a table',
+    "[targets]: nome '{}' inválido ou reservado; use letras minúsculas, números e underscore":
+        "[targets]: invalid or reserved name '{}'; use lowercase letters, numbers and underscore",
+    '[textures] precisa ser uma tabela':
+        '[textures] must be a table',
+    '[textures].{} aponta para arquivo inexistente: {}':
+        '[textures].{} points to a missing file: {}',
+    '[textures].{} deve ser um PNG de assets/textures/effect/':
+        '[textures].{} must be a PNG in assets/textures/effect/',
+    "[textures]: nome '{}' inválido; comece com maiúscula e termine em Sampler, ex.: NoiseSampler":
+        "[textures]: invalid name '{}'; start with a capital letter and end with Sampler, e.g. NoiseSampler",
+    'a opção {} liga um programa, mas nenhum shader a testa com #ifdef {}; no Starling ela ficaria sempre desligada':
+        'option {} turns a program on, but no shader tests it with #ifdef {}; on Starling it would always be off',
+    'assets/shaders/ aceita <nome>.fsh, .vsh e .toml, e as pastas passes/ (.fsh, .vsh), include/ (.glsl) e core/':
+        'assets/shaders/ accepts <name>.fsh, .vsh and .toml, and the folders passes/ (.fsh, .vsh), include/ (.glsl) and core/',
+    'assets/shaders/include/ só aceita arquivos .glsl com letras minúsculas, números e underscore':
+        'assets/shaders/include/ only accepts .glsl files with lowercase letters, numbers and underscore',
+    'com [[passes]], escreva bilinear dentro de cada passe':
+        'with [[passes]], write bilinear inside each pass',
+    'com [[passes]], os shaders ficam em assets/shaders/passes/; tire {}.fsh/.vsh':
+        'with [[passes]], the shaders go in assets/shaders/passes/; remove {}.fsh/.vsh',
+    'com levels, o shader precisa usar Strength (a força, de 0 a 1)':
+        'with levels, the shader must use Strength (from 0 to 1)',
+    'erro no GLSL: {}':
+        'GLSL error: {}',
+    'falta o shader: crie {} ou descreva os [[passes]]':
+        'missing shader: create {} or describe the [[passes]]',
+    'levels deve ser um inteiro de 2 a {}':
+        'levels must be an integer from 2 to {}',
+    'nenhum filtro usa este shader; aponte para ele num [[passes]] de assets/shaders/<nome>.toml':
+        'no filter uses this shader; point to it in a [[passes]] of assets/shaders/<name>.toml',
+    'nenhum passe escreve na tela; o último precisa de output = "screen"':
+        'no pass writes to the screen; the last one needs output = "screen"',
+    'no máximo {} passes por filtro':
+        'at most {} passes per filter',
+    'nomes do shaderpack só podem ter letras, números, _, . e -':
+        'shader pack names may only have letters, numbers, _, . and -',
+    'o Starling não lê este core shader; aceitos: {}':
+        'Starling does not read this core shader; accepted: {}',
+    "o filtro '{}' não tem força; ponha levels = 8 em assets/shaders/{}.toml e use Strength no shader":
+        "filter '{}' has no strength; put levels = 8 in assets/shaders/{}.toml and use Strength in the shader",
+    'o shaderpack não tem gbuffers_terrain, _textured_lit, _textured nem _basic; no Starling o terreno ficaria invisível':
+        'the shader pack has no gbuffers_terrain, _textured_lit, _textured or _basic; on Starling the terrain would be invisible',
+    'o shaderpack precisa da pasta shaders/ com os programas (ex.: assets/shaderpack/shaders/final.fsh)':
+        'the shader pack needs the shaders/ folder with the programs (e.g. assets/shaderpack/shaders/final.fsh)',
+    'os valores do shader passam de {} bytes (cabem uns 30 números)':
+        'the shader values exceed {} bytes (about 30 numbers fit)',
+    'passes deve ser uma lista de tabelas [[passes]]':
+        'passes must be a list of [[passes]] tables',
+    'troca um shader do Minecraft; se tiver erro, o jogo pode não abrir com o mod ligado (teste antes de publicar)':
+        'replaces a Minecraft shader; if it has an error, the game may not open with the mod enabled (test before publishing)',
+    'um .vsh precisa do {}.fsh ao lado':
+        'a .vsh needs {}.fsh next to it',
+    'um core shader precisa ser o arquivo inteiro, com #version e void main(); comece copiando o do Minecraft':
+        'a core shader must be the whole file, with #version and void main(); start by copying the Minecraft one',
+    '{} está em inputs, mas o shader não usa':
+        '{} is in inputs, but the shader does not use it',
+    "{} lê '{}' antes de algum passe escrever nele":
+        "{} reads '{}' before any pass writes to it",
+    '{}.inputs precisa ser uma tabela':
+        '{}.inputs must be a table',
+    "{}.inputs: nome '{}' inválido ou repetido; comece com maiúscula e termine em Sampler":
+        "{}.inputs: invalid or repeated name '{}'; start with a capital letter and end with Sampler",
+    '{}.{} deve ser um número ou uma lista de 2 a 4 números':
+        '{}.{} must be a number or a list of 2 to 4 numbers',
+    "{}: '{}' não existe; valores: {}":
+        "{}: '{}' does not exist; values: {}",
+    "{}: nome '{}' inválido ou reservado; use letras e números, ex.: Glow":
+        "{}: invalid or reserved name '{}'; use letters and numbers, e.g. Glow",
+    "{}: shader '{}' não existe em assets/shaders/passes/ (shaders: {})":
+        "{}: shader '{}' does not exist in assets/shaders/passes/ (shaders: {})",
+    "include '{}' não existe em assets/shaders/include/ (arquivos: {})":
+        "include '{}' does not exist in assets/shaders/include/ (files: {})",
+    "include '{}' inclui a si mesmo":
+        "include '{}' includes itself",
+    'escreva o include entre < >, ex.: #include <cores.glsl>':
+        'write the include between < >, e.g. #include <colors.glsl>',
+    "'{}' já tem um contrato neste arquivo":
+        "'{}' already has a contract in this file",
+    "'{}' não cumpre o contrato: {}; com {}, {}":
+        "'{}' breaks the contract: {}; with {}, {}",
+    "'{}' não devolve valor, então não há resultado para comparar; use always com self.campo":
+        "'{}' returns no value, so there is no result to compare; use always with self.field",
+    "'{}' não termina com {} (laço sem fim?)":
+        "'{}' does not finish with {} (endless loop?)",
+    'a condição precisa dar true ou false, não {}':
+        'the condition must give true or false, not {}',
+    "a função '{}' é pesada: {} entrada(s) não foram testadas até o fim":
+        "function '{}' is heavy: {} input(s) were not fully tested",
+    "contrato fraco: '{}' continuaria passando se, na linha {} do script, '{}' virasse '{}'; teste também a entrada {}":
+        "weak contract: '{}' would still pass if, on script line {}, '{}' became '{}'; also test the input {}",
+    "contrato fraco: '{}' deixa passar mais {} troca(s) como essas":
+        "weak contract: '{}' misses {} more change(s) like these",
+    'contrato vazio; escreva nome_da_funcao(parametros), as condições e end':
+        'empty contract; write function_name(parameters), the conditions and end',
+    'contratos (.target) só existem no Lua 5.4 Unbreakable: ponha lua = "5.4-unbreakable" no starconfig.toml':
+        'contracts (.target) only exist in Lua 5.4 Unbreakable: put lua = "5.4-unbreakable" in starconfig.toml',
+    "falta o 'end' do contrato de '{}'":
+        "missing 'end' in the contract of '{}'",
+    'nenhum valor testado cumpre o when; confira a condição':
+        'no tested value satisfies the when; check the condition',
+    'num contrato, result é o que a função devolve e self é o objeto; dê outro nome ao parâmetro no script':
+        'in a contract, result is what the function returns and self is the object; rename the parameter in the script',
+    "o contrato de '{}' não tem nenhuma condição; escreva um exemplo ou uma regra always":
+        "the contract of '{}' has no condition; write an example or an always rule",
+    'o contrato precisa do script ao lado, com o mesmo nome: {} não existe':
+        'the contract needs the script next to it, with the same name: {} does not exist',
+    'o contrato precisa estar em UTF-8: {}':
+        'the contract must be UTF-8: {}',
+    "o script não tem a classe '{}' (classes: {})":
+        "the script has no class '{}' (classes: {})",
+    "o script não tem a função '{}' (funções: {})":
+        "the script has no function '{}' (functions: {})",
+    "os parâmetros de '{}' no script são ({}), não ({})":
+        "the parameters of '{}' in the script are ({}), not ({})",
+    'sobrou {} no fim da linha':
+        'unexpected {} at the end of the line',
+    "{} não tem o método '{}' (métodos: {})":
+        "{} has no method '{}' (methods: {})",
+    '{}.{} é {}, não {}':
+        '{}.{} is {}, not {}',
+    "'{}' já tem outro sentido neste contrato; escolha outro nome":
+        "'{}' already means something else in this contract; choose another name",
+    "'{}' não devolve valor, então não há resultado para comparar; use then com self.campo, mob.vars.nome ou mob:health(), ou calls":
+        "'{}' returns no value, so there is no result to compare; use then with self.field, mob.vars.name or mob:health(), or calls",
+    "'{}' não é uma entidade deste contrato (entidades: {})":
+        "'{}' is not an entity of this contract (entities: {})",
+    ':{}() muda o jogo; numa condição só valem leituras. Para conferir que o script chamou, use calls':
+        ':{}() changes the game; a condition can only read. To check that the script called it, use calls',
+    ':{}() não tem um valor que o contrato possa escolher':
+        ':{}() has no value that the contract can choose',
+    ':{}() recebe até {} argumento(s) aqui':
+        ':{}() takes up to {} argument(s) here',
+    ':{}() só lê o jogo; calls confere ações, como mob:heal(2)':
+        ':{}() only reads the game; calls checks actions, such as mob:heal(2)',
+    "contrato fraco: '{}' continuaria passando se, na linha {} do script, '{}' virasse '{}'; confira mais do que acontece neste caso":
+        "weak contract: '{}' would still pass if, on script line {}, '{}' became '{}'; check more of what happens in this case",
+    'depois das entradas vem ==, then ou calls: (10, 3) == 7':
+        'after the inputs comes ==, then or calls: (10, 3) == 7',
+    'dê a posição inteira: = vec(x, y, z)':
+        'give the whole position: = vec(x, y, z)',
+    'em with, só entidades têm métodos, ex.: mob:health() = 5':
+        'in with, only entities have methods, e.g. mob:health() = 5',
+    'esta entidade é nil; dê uma com nome = entity("...")':
+        'this entity is nil; give one with name = entity("...")',
+    'num contrato só valem: (entradas) == resultado, always, never calls, when, with e end':
+        'a contract only accepts: (inputs) == result, always, never calls, when, with and end',
+    'o contrato ainda não sabe responder {} (linha {} do script)':
+        'the contract cannot answer {} yet (script line {})',
+    "o contrato não consegue criar o parâmetro '{}: {}'; use {}, entity ou damage_source":
+        "the contract cannot create the parameter '{}: {}'; use {}, entity or damage_source",
+    'o contrato precisa saber quanto vale {} (linha {} do script); escreva acima: with {} = valor':
+        'the contract needs to know the value of {} (script line {}); write above: with {} = value',
+    'os valores entre parênteses são {}; entidades e a fonte de dano ficam de fora, e se descrevem com with':
+        'the values in parentheses are {}; entities and the damage source stay out and are described with with',
+    'scripts de interface ainda não têm contrato de eventos; separe a conta numa local function e ponha o contrato nela':
+        'interface scripts have no event contracts yet; move the math to a local function and put the contract on it',
+    'with aceita nome = entity("minecraft:bee"), mob:health() = 5, mob.vars.nome = 1 e fonte.attacker = nome':
+        'with accepts name = entity("minecraft:bee"), mob:health() = 5, mob.vars.name = 1 and source.attacker = name',
+    '{} é {}, não {}':
+        '{} is {}, not {}',
 }

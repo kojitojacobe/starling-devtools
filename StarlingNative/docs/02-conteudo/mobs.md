@@ -76,6 +76,7 @@ size = [0.6, 4.5, 3.825]   # largura, altura e (opcional) altura dos olhos; padr
 persistent = true          # não some sozinho por distância (despawn negado)
 convert = false            # não vira outro mob (zumbi afogado, aldeão no raio...)
 immune = ["minecraft:fall", "minecraft:lava", "meumod:fervura"]   # tipos de dano que não chegam
+spectator_shader = "noturna"   # filtro de tela de quem olha pelos olhos dele, no modo espectador
 ```
 
 Em `[visual]`, `glow = "assets/textures/entity/olhos.png"` acrescenta uma camada

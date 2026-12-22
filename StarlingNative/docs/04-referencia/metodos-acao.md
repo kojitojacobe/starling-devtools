@@ -111,6 +111,7 @@ próprio método (o compilador pede essas chaves ao jogo no carregamento).
 | `:add_post_effect(filtro)` | nada | liga um filtro de tela de assets/shaders/ no jogador (ou um minecraft:, ex.: "minecraft:creeper") |
 | `:remove_post_effect(filtro)` | nada | desliga um filtro de tela do jogador |
 | `:clear_post_effects()` | nada | desliga todos os filtros de tela do jogador |
+| `:set_post_effect_strength(filtro, forca)` | nada | liga o filtro com uma força de 0 (desligado) a 1 (total); o .toml dele precisa de levels, e a força vai para o degrau mais perto |
 | `:set_world_number(chave, valor)` | nada | guarda um número inteiro no mundo (arredonda) |
 | `:add_world_number(chave, quanto?)` | número | soma ao número do mundo e devolve o novo valor |
 | `:set_entity_number(chave, valor)` | nada | guarda um número inteiro nesta entidade (arredonda) |
@@ -144,5 +145,98 @@ próprio método (o compilador pede essas chaves ao jogo no carregamento).
 | `:set_held_name(nome)` | nada | dá um nome ao item da mão principal ("" tira o nome) |
 | `:repair_held(quanto)` | nada | conserta o item da mão principal em tantos pontos de durabilidade |
 | `:sit(ponto)` | booleano | senta num bloco com seat (como tocar nele); true se sentou |
+| `:set_body_yaw(graus)` | nada | vira o corpo, em graus |
+| `:set_head_yaw(graus)` | nada | vira a cabeça do mob, em graus |
+| `:sync_velocity()` | nada | manda a velocidade atual para o jogo do jogador (use depois de :set_velocity ou :push num jogador) |
+| `:set_damage_cooldown(ticks)` | nada | muda a proteção depois do dano (0 = pode apanhar de novo já) |
+| `:set_fire_immune(ligado)` | nada | fogo e lava deixam de machucar (não fica salvo; se perde ao renascer) |
+| `:set_portal_cooldown(ticks)` | nada | impede de usar portais por esse tempo |
+| `:teleport_dimension(dimensao, destino)` | booleano | leva para outra dimensão, ex.: "minecraft:the_nether"; true se foi |
+| `:leash_to(dono)` | booleano | prende com um laço na entidade; true se prendeu |
+| `:leash_to_fence(ponto)` | booleano | amarra o laço na cerca do ponto; true se amarrou |
+| `:unleash(soltar_item?)` | booleano | tira o laço (true = o item do laço cai no chão) |
+| `:start_gliding()` | booleano | começa a planar (sem élitro, para no tick seguinte) |
+| `:stop_gliding()` | nada | para de planar |
+| `:add_modifier(atributo, nome, valor, operacao?, salvar?)` | booleano | põe um modificador com nome no atributo (o mesmo nome troca o anterior); salvar = continua depois de fechar o mundo |
+| `:remove_modifier(atributo, nome)` | booleano | tira um modificador posto com :add_modifier |
+| `:start_using_item(mao?)` | booleano | começa a usar o item da mão ("main" ou "off") |
+| `:stop_using_item()` | nada | solta o item em uso (o arco atira) |
+| `:feed(fome, saturacao?)` | nada | alimenta como uma comida: pontos de fome e fator de saturação (só jogadores) |
+| `:give_levels(niveis)` | nada | dá níveis de experiência (negativo tira) |
+| `:set_xp_points(pontos)` | nada | muda os pontos dentro do nível atual (o nível não muda) |
+| `:clear_item_cooldown(item)` | nada | termina a espera do item |
+| `:strike(alvo)` | booleano | dá um golpe completo do jogador: arma da mão, encantamentos e crítico |
+| `:mine_block(ponto)` | booleano | quebra o bloco como o jogador quebraria: gasta a ferramenta e solta os itens certos |
+| `:show_fake_block(ponto, bloco)` | nada | só este jogador vê outro bloco no ponto; o mundo não muda |
+| `:open_ender_chest(titulo?)` | booleano | abre o baú do Ender do jogador, sem precisar do bloco |
+| `:set_ender_item(espaco, item, quantidade?)` | booleano | põe um item no espaço (1 a 27) do baú do Ender ("" esvazia) |
+| `:set_tab_text(cima, baixo?)` | nada | textos em cima e embaixo da lista de jogadores (Tab) |
+| `:play_private_sound(som, volume?, tom?)` | nada | toca um som que só este jogador ouve |
+| `:stop_sound(som?)` | nada | para um som no jogo do jogador ("" para todos) |
+| `:set_fly_speed(velocidade)` | nada | muda a velocidade de voo, de 0 a 1 (0.05 é a normal) |
+| `:add_stat(tipo, id, quanto?)` | booleano | soma numa estatística do jogador |
+| `:give_advancement(conquista)` | booleano | completa a conquista; true se ainda não tinha |
+| `:remove_advancement(conquista)` | booleano | tira a conquista |
+| `:give_recipe(receita)` | booleano | libera a receita no livro; true se era nova |
+| `:remove_recipe(receita)` | booleano | tira a receita do livro |
+| `:set_nickname(apelido)` | nada | troca o nome que aparece no chat e na lista ("" volta ao normal) |
+| `:set_vanished(ligado)` | nada | some da vista e da lista de quem não é operador; fica assim até desligar |
+| `:kick(motivo?)` | nada | tira o jogador do servidor, com um motivo |
+| `:set_inventory_item(espaco, item, quantidade?)` | booleano | põe um item no espaço (1 a 36; 1 a 9 é a barra), no lugar do que havia ("" esvazia) |
+| `:throw_item(item, quantidade?)` | booleano | joga um item novo para a frente (não sai do inventário) |
+| `:enchant_held(encantamento, nivel?)` | booleano | encanta o item da mão, sem conferir se combina (nível 0 tira) |
+| `:set_held_lore(descricao)` | booleano | muda a descrição do item da mão ("" tira; \n separa as linhas) |
+| `:set_held_unbreakable(ligado)` | booleano | o item da mão não gasta mais |
+| `:swap_hands()` | nada | troca os itens das duas mãos |
+| `:set_world_spawn(ponto)` | booleano | muda o ponto de início do mundo |
+| `:set_biome(ponto, bioma)` | booleano | troca o bioma do cubo de 4 blocos em volta do ponto |
+| `:place_feature(ponto, id)` | booleano | gera algo do mundo no ponto, ex.: "minecraft:oak" (uma árvore) |
+| `:place_structure(ponto, id)` | booleano | põe um molde de estrutura (/place template), ex.: "minecraft:igloo/top" |
+| `:set_border_size(tamanho, segundos?)` | booleano | muda a largura da borda; com segundos, ela anda aos poucos |
+| `:set_border_center(ponto)` | booleano | muda o centro da borda do mundo |
+| `:set_border_damage(dano, folga?)` | booleano | dano por bloco fora da borda, e quantos blocos de folga antes dele |
+| `:bone_meal(ponto)` | booleano | aplica farinha de osso no bloco; true se cresceu |
+| `:drop_block_loot(ponto)` | booleano | solta o que o bloco daria com o item da mão, sem quebrar o bloco |
+| `:place_block(ponto, bloco)` | booleano | põe o bloco completo: porta com as duas metades, cama inteira, cerca ligada |
+| `:copy_block(de, para)` | booleano | copia o bloco de um ponto para outro (sem o conteúdo de baús) |
+| `:random_tick_block(ponto)` | booleano | dá um tick aleatório no bloco (é o que faz a plantação crescer) |
+| `:schedule_tick(ponto, ticks)` | booleano | agenda uma atualização do bloco para daqui a tantos ticks |
+| `:block_break_effect(ponto)` | booleano | partículas e som de quebrar o bloco, sem quebrar |
+| `:crack_block(ponto, fase)` | booleano | mostra rachaduras no bloco, de 1 a 10 (0 tira) |
+| `:replace_blocks(de, ate, velho, novo)` | número | troca um tipo de bloco por outro na área (até 32768 blocos); devolve quantos trocou |
+| `:explode_at(ponto, raio, quebra?, fogo?)` | nada | explosão num ponto; a entidade leva a culpa |
+| `:drop_loot_table(ponto, tabela)` | número | sorteia uma loot table e solta os itens no ponto; devolve quantas pilhas caíram |
+| `:set_aggressive(ligado)` | nada | muda a postura de ataque (o zumbi levanta os braços) |
+| `:pause_ai(ligado)` | booleano | pausa a IA do mob (true) ou continua (false), sem mudar o :set_no_ai |
+| `:set_navigation_speed(velocidade)` | nada | muda a velocidade do caminho atual (1 = normal) |
+| `:set_home(ponto, raio?)` | booleano | define a casa do mob: ele passeia só nesse raio (fica salvo) |
+| `:clear_home()` | nada | o mob volta a andar por qualquer lugar |
+| `:set_can_pick_up_items(ligado)` | nada | o mob passa a pegar (ou não) itens do chão |
+| `:set_left_handed(ligado)` | nada | o mob segura as coisas com a mão esquerda |
+| `:set_sitting(ligado)` | booleano | senta ou levanta um animal domável (o domado pode mudar sozinho de novo) |
+| `:set_can_open_doors(ligado)` | booleano | o caminho do mob pode passar abrindo portas |
+| `:set_can_float(ligado)` | booleano | o caminho do mob pode passar pela água |
+| `:set_path_cost(terreno, custo)` | booleano | quanto o mob evita o terreno: 0 = passa à vontade, 8 = evita, -1 = nunca passa |
+| `:remove_goal(nome)` | booleano | tira um comportamento do mob, ex.: "melee_attack"; use no on_spawn e no on_load |
+| `:throw_projectile(tipo, forca?, desvio?)` | entidade | arremessa para onde olha: "minecraft:snowball", "minecraft:egg", "minecraft:ender_pearl"...; devolve o projétil (ou nil) |
+| `:shoot_at(ponto, tipo?, forca?)` | entidade | atira uma flecha (ou outro projétil) na direção do ponto; devolve o projétil (ou nil) |
+| `:set_owner(dono)` | booleano | muda quem atirou o projétil (leva o crédito do dano) |
+| `:set_arrow_damage(dano)` | booleano | muda o dano base da flecha |
+| `:set_arrow_critical(ligado)` | booleano | flecha crítica: mais dano e rastro de partículas |
+| `:set_pierce_level(nivel)` | booleano | quantos alvos a flecha atravessa (0 = nenhum) |
+| `:set_arrow_pickup(quem)` | booleano | quem pode pegar a flecha do chão |
+| `:set_profession(profissao)` | booleano | muda a profissão do aldeão (as trocas são sorteadas de novo) |
+| `:set_villager_level(nivel)` | booleano | muda o nível do aldeão, de 1 a 5 (as trocas atuais ficam) |
+| `:set_villager_type(bioma)` | booleano | muda a roupa do aldeão, ex.: "minecraft:snow" |
+| `:set_pickup_delay(ticks)` | booleano | espera até o item do chão poder ser pego (-1 = ninguém pega) |
+| `:spawn_text(ponto, texto)` | entidade | cria um texto flutuante no ponto; devolve ele (:remove apaga) |
+| `:spawn_block_display(ponto, bloco)` | entidade | cria um bloco de enfeite, sem colisão, no ponto |
+| `:spawn_item_display(ponto, item)` | entidade | cria um item de enfeite parado no ponto |
+| `:set_display_text(texto)` | booleano | muda o texto de um texto flutuante |
+| `:set_display_scale(tamanho)` | booleano | muda o tamanho do enfeite em cada eixo (vec(1, 1, 1) é o normal) |
+| `:set_display_billboard(modo)` | booleano | como o enfeite vira para quem olha: "center" sempre de frente, "fixed" parado |
+| `:join_team(time)` | booleano | entra no time (cria o time se não existe) |
+| `:leave_team()` | booleano | sai do time |
+| `:set_team_color(time, cor)` | booleano | muda a cor de um time que já existe |
 
-`?` = opcional. Padrões: `:explode` quebra_blocos = false, fogo = false; `:drop_item` quantidade = 1; `:set_held_item` quantidade = 1; `:particles_at` quantidade = 10, espalhar = vec(0.5, 0.5, 0.5); `:give` quantidade = 1; `:consume_held` quantidade = 1; `:damage_held` quanto = 1; `:set_offhand_item` quantidade = 1; `:damage_offhand` quanto = 1; `:drop_at` quantidade = 1; `:take_item` quantidade = 1; `:take_photo_into` preto_e_branco = false, alcance = 96, limite = 16, exposicao = 0, filtro = ""; `:print_photo` modelo = "", nome = ""; `:take_photo` modelo = "", preto_e_branco = false, nome = "", alcance = 96, exposicao = 0, filtro = ""; `:photo_list_add` limite = 16; `:show_photo_list` ticks = 3; `:stack_photo` limite = 16, modelo = "", nome = ""; `:place_photo_frames` tamanho = 3, invisivel = false, item_moldura = ""; `:add_chromatic_layer` modelo = "", nome = ""; `:copy_photo` modelo = "", nome = ""; `:edit_photo` modelo = "", nome = ""; `:view_from` ticks = 100; `:show_screen` ticks = 40; `:show_boss_bar` cor = "purple", estilo = "progress"; `:toast` texto = "", item = ""; `:flash` ticks = 10; `:show_text` ticks = 60; `:move_to` velocidade = 1; `:hurt` tipo_de_dano = "minecraft:generic"; `:add_effect` ticks = 200, amplificador = 0; `:play_sound` volume = 1, tom = 1; `:particles` quantidade = 10, espalhar = 0.5; `:set_rotation` pitch = 0; `:set_weather` segundos = 300; `:add_world_number` quanto = 1; `:add_entity_number` quanto = 1; `:add_block_number` quanto = 1; `:strike_lightning` so_efeito = false; `:break_block` soltar = true; `:show_title` subtitulo = "", ticks = 70; `:clear_inventory` item = ""; `:set_equipment` quantidade = 1; `:play_sound_at` volume = 1, tom = 1.
+`?` = opcional. Padrões: `:explode` quebra_blocos = false, fogo = false; `:drop_item` quantidade = 1; `:set_held_item` quantidade = 1; `:particles_at` quantidade = 10, espalhar = vec(0.5, 0.5, 0.5); `:give` quantidade = 1; `:consume_held` quantidade = 1; `:damage_held` quanto = 1; `:set_offhand_item` quantidade = 1; `:damage_offhand` quanto = 1; `:drop_at` quantidade = 1; `:take_item` quantidade = 1; `:take_photo_into` preto_e_branco = false, alcance = 96, limite = 16, exposicao = 0, filtro = ""; `:print_photo` modelo = "", nome = ""; `:take_photo` modelo = "", preto_e_branco = false, nome = "", alcance = 96, exposicao = 0, filtro = ""; `:photo_list_add` limite = 16; `:show_photo_list` ticks = 3; `:stack_photo` limite = 16, modelo = "", nome = ""; `:place_photo_frames` tamanho = 3, invisivel = false, item_moldura = ""; `:add_chromatic_layer` modelo = "", nome = ""; `:copy_photo` modelo = "", nome = ""; `:edit_photo` modelo = "", nome = ""; `:view_from` ticks = 100; `:show_screen` ticks = 40; `:show_boss_bar` cor = "purple", estilo = "progress"; `:toast` texto = "", item = ""; `:flash` ticks = 10; `:show_text` ticks = 60; `:move_to` velocidade = 1; `:hurt` tipo_de_dano = "minecraft:generic"; `:add_effect` ticks = 200, amplificador = 0; `:play_sound` volume = 1, tom = 1; `:particles` quantidade = 10, espalhar = 0.5; `:set_rotation` pitch = 0; `:set_weather` segundos = 300; `:add_world_number` quanto = 1; `:add_entity_number` quanto = 1; `:add_block_number` quanto = 1; `:strike_lightning` so_efeito = false; `:break_block` soltar = true; `:show_title` subtitulo = "", ticks = 70; `:clear_inventory` item = ""; `:set_equipment` quantidade = 1; `:play_sound_at` volume = 1, tom = 1; `:unleash` soltar_item = true; `:add_modifier` operacao = "add", salvar = false; `:start_using_item` mao = "main"; `:feed` saturacao = 0.6; `:open_ender_chest` titulo = ""; `:set_ender_item` quantidade = 1; `:set_tab_text` baixo = ""; `:play_private_sound` volume = 1, tom = 1; `:stop_sound` som = ""; `:add_stat` quanto = 1; `:kick` motivo = "Desconectado"; `:set_inventory_item` quantidade = 1; `:throw_item` quantidade = 1; `:enchant_held` nivel = 1; `:set_border_size` segundos = 0; `:set_border_damage` folga = 5; `:explode_at` quebra = false, fogo = false; `:set_home` raio = 16; `:throw_projectile` forca = 1.5, desvio = 1; `:shoot_at` tipo = "minecraft:arrow", forca = 1.6.

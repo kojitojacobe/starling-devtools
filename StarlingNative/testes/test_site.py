@@ -237,19 +237,20 @@ def _png_16() -> bytes:
             + bloco(b"IDAT", zlib.compress(linhas)) + bloco(b"IEND", b""))
 
 
-def compilar_pagina(texto: str, manifesto_padrao: str | None = None) -> list[str]:
-    """Junta os blocos ```x title="caminho"``` de uma página num .star e compila; devolve os erros."""
+def compilar_pagina(texto: str, manifesto_padrao: str | None = None, extras: dict[str, str | bytes] | None = None) -> list[str]:
+    """Junta os blocos ```x title="caminho"``` de uma página (e os `extras`) num .star e compila; devolve os erros."""
     import re
     import tempfile
     import zipfile
     from core.compiler import compile_addon
     from core.diagnostics import CompileError
-    arquivos = {m.group(2): m.group(3) + "\n" for m in re.finditer(BLOCO_COM_TITULO, texto, re.S)}
+    arquivos = dict(extras or {})
+    arquivos |= {m.group(2): m.group(3) + "\n" for m in re.finditer(BLOCO_COM_TITULO, texto, re.S)}
     if "manifest.toml" not in arquivos:
         if manifesto_padrao is None:
             return ["a página não tem um bloco title=\"manifest.toml\""]
         arquivos["manifest.toml"] = manifesto_padrao
-    pngs = {p for corpo in arquivos.values() for p in re.findall(r"assets/[\w/.-]+\.png", corpo)}
+    pngs = {p for corpo in arquivos.values() if isinstance(corpo, str) for p in re.findall(r"assets/[\w/.-]+\.png", corpo)}
     with tempfile.TemporaryDirectory() as tmp:
         star = Path(tmp) / "pagina.star"
         with zipfile.ZipFile(star, "w") as z:

@@ -20,7 +20,10 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/script/lexer.py`, `parser.py` | Lua (subconjunto) -> tokens -> árvore |
 | `core/script/api.py` | O que o script enxerga: tipos, eventos, métodos e padrões |
 | `core/script/gerador/` | Confere tipos e escreve `src/script_<mob>.rs`; um arquivo por assunto (comandos, expressões, chamadas, métodos...), mapa no `README.md` da pasta |
+| `core/script/contrato/` | Os contratos (`.target`): leitor, avaliador das funções em Python, jogo de mentira (`mundo.py`), entradas de teste e trocas de operador. Mudou uma conta em `gerador/` ou `runtime.rs`? Mude também em `avaliador.py` e rode `testes/checar_contratos.py` |
 | `core/script/runtime.rs` | Funções Rust que o código gerado chama (vai para o mod como `src/sm_rt.rs`) |
+| `core/native/ganchos.py` | Tabelas gatilho/evento → hook do Starling, e quem junta tudo num método por hook |
+| `core/script/metodos/*.rs` | Mais métodos, por assunto; cada arquivo só vai para o mod que usa um deles (`src/sm_<nome>.rs`) |
 | `core/native/librs.py` | `src/lib.rs` (hooks) e `Cargo.toml` |
 | `core/native/geckolib.py` | Cópia da RustGeckoLib para `src/geckolib/` |
 | `core/vanilla/` | Mobs vanilla modificados (`behavior/vanilla/`) |
@@ -32,5 +35,7 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/effects/` | Efeitos próprios (`behavior/effects/`) |
 | `core/damage_types/` | Tipos de dano (`behavior/damage_types/`) |
 | `core/diagnostics.py` | Tipos `Diagnostic` e `CompileError` |
+| `editor/servidor/` | O servidor de linguagem (TypeScript) das extensões do Zed e do VS Code: sugestões e erros. `dados/api.json` é gerado por `ferramentas/gerar_extensao.py` |
+| `editor/vscode/`, `editor/zed/` | A ligação de cada editor com o servidor, as cores e os ícones |
 
 Para acrescentar um recurso, veja [04-acrescentar-recursos.md](04-acrescentar-recursos.md).

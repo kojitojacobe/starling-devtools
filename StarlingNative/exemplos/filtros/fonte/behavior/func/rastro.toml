@@ -1,0 +1,7 @@
+# /rastro
+[func]
+script = "scripts/func/rastro.lua"
+
+[[trigger]]
+type = "command"
+command = "rastro"

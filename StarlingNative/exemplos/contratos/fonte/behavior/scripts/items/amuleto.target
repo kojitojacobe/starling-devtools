@@ -1,0 +1,41 @@
+-- O contrato do amuleto.lua. Se uma linha daqui falhar, o mod não compila.
+
+cura(vida, maxima)
+  (10, 20) == 5
+  (19.5, 20) == 0.5
+  (18.5, 20) == 1
+  (20, 20) == 0
+  when vida >= 0 and vida <= maxima
+  always result >= 0
+  always vida + result <= maxima
+end
+
+Reserva.gastar(custo)
+  with mana = 100
+  (30) == true
+  (100) == true
+  (101) == false
+  (0) == true
+  when custo >= 0 and custo <= 100
+  always self.mana == 100 - custo
+  with mana = 0
+  always self.mana >= 0
+end
+
+-- Um evento roda num jogo de mentira: with diz o que o script vai ler, calls confere o que ele
+-- mandou fazer e then olha como as coisas ficaram.
+on_use(jogador)
+  with jogador:health() = 10, jogador:max_health() = 20
+  () calls jogador:heal(5)
+  () calls jogador:tell("Mana: 90")
+  () then jogador.vars.reserva.mana == 90
+
+  with jogador.vars.reserva.mana = 5      -- sem mana: não cura
+  () never calls jogador:heal
+  () then jogador.vars.reserva.mana == 5
+
+  with jogador.vars.reserva.mana = 100, jogador:health() = 20      -- vida cheia: não gasta
+  () never calls jogador:heal
+  () then jogador.vars.reserva.mana == 100
+  () == true
+end

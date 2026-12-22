@@ -1,0 +1,7 @@
+format_version = 1
+id = "comandos_uteis"
+name = "Comandos úteis"
+version = "0.1.0"
+description = "Exemplo dos métodos da 2.0.0: explorar o mundo, encantar, chamar um guarda e montar uma placa flutuante."
+authors = ["StarlingNative"]
+uses_geckolib = false

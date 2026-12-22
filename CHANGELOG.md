@@ -1,5 +1,126 @@
 # Changelog
 
+## DevTools 2.0.0 (2026-12-22)
+
+Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
+`.smod`. Mods built with 1.3.0 keep compiling without changes.
+
+### What is new
+
+StarlingNative
+
+- 200 new script methods. They were verified by compilation and have not
+  been tested in the game yet.
+  - Entities (50): body and head rotation, size and pose, the block below, leashes,
+    vehicles and passengers, gliding, travel between dimensions, named attribute modifiers
+    (`:add_modifier`) and item use (`:start_using_item`).
+  - Players and items (50): enchantments (`:enchant_held`), item descriptions, inventory
+    and ender chest slots, statistics, advancements, recipes, private sounds, Tab list
+    texts, nicknames, vanish, kick, last death and respawn positions.
+  - World and blocks (50): `:find_biome`, `:find_structure`, `:find_block`,
+    `:count_blocks`, `:replace_blocks`, `:place_block` (whole doors and beds),
+    `:place_feature`, `:place_structure`, block, biome and item tags, fluids, rays, free
+    space, world border, bone meal, cracks and loot tables.
+  - Mobs and more (50): home area (`:set_home`), path costs, doors, removing goals,
+    projectiles (`:shoot_at`, `:throw_projectile`), arrow damage, villagers, items on the
+    ground, floating text, block and item displays, and teams.
+- 200 new hooks: 125 function triggers (210 in total) and 75 script events. They were also
+  verified by compilation only.
+  - Player (50 triggers): `attack`, `break_block`, `place_block`, `hurt`, `deal_damage`,
+    `jump`, `fall`, `death`, `mount`, `ring_bell`, `run_command`, `effect_add` and more.
+  - World (50 triggers): `explosion`, `crop_grow`, `tree_grow`, `furnace_smelt`,
+    `raid_start`, `creeper_charged`, `portal_light`, `weather_change`, `night_skip` and
+    more. The function runs for the nearest player, or for every player when the whole
+    world changes.
+  - Mobs (50 events): `on_loot`, `on_convert`, `on_split`, `on_explosion`,
+    `on_effect_check`, `on_jump_power`, `on_walk_speed`, `on_griefing`, `on_despawn` and
+    more.
+  - Items, blocks and player state (50): `on_kill`, `on_shoot` and `on_swap` on items;
+    `on_step`, `on_land` and `on_open` on blocks; triggers such as `sneak`, `swim`,
+    `low_health` and `biome_change`.
+- 50 more script events, also verified by compilation only:
+  - Effects (15): `on_hurt`, `on_attack`, `on_heal`, `on_death`, `on_cleanse`,
+    `on_effect_check` and more. Effect scripts had only three events before.
+  - Mobs (15): `on_enter_water`, `on_land`, `on_low_health`, `on_night_start`, `on_stared`,
+    `on_looting` and more.
+  - Items (12): `on_equip`, `on_unequip`, `on_wear`, `on_offhand`, `on_cast`, `on_bite`,
+    `on_fish` and more.
+  - Blocks (8): `on_sneak`, `on_jump`, `on_enter`, `on_inside`, `on_exit`, `on_close`,
+    `on_shot` and `on_explode`.
+- The reference now says that the `bucket_empty` and `place_hanging` triggers only run for
+  players who joined a server.
+- `:event_pos()`, `:event_id()` and `:event_value()` tell a function where the trigger
+  happened, what it was about and how much (456 methods in total).
+- Full shader support, verified by compilation and with Starling's own GLSL translator, but
+  not tested in the game yet:
+  - Screen filters accept a `<name>.toml` with values, textures, stored images
+    (`[targets]`) and several passes (`[[passes]]`), a vertex shader and shared
+    `#include <file.glsl>` files.
+  - `levels` gives a filter a strength that scripts change with
+    `:set_post_effect_strength("fog", 0.5)`. `:post_effect_strength` and
+    `:has_post_effect` read it back.
+  - New names inside filters: `TIME`, `Strength`, `sceneDistance`, `scenePosition`,
+    `InSize` and `OutSize`.
+  - `spectator_shader` on a mob sets the filter seen through its eyes in spectator mode.
+  - `assets/shaders/core/` replaces the Minecraft shaders that Starling reads: sky, stars,
+    clouds, text, block outline and lightmap.
+  - `assets/shaderpack/` ships a whole Iris shader pack inside the mod. The player picks it
+    once in the game's shader menu.
+  - GLSL errors in filters show up when compiling, with file and line, if
+    `glslangValidator` is installed.
+- Fixed the documentation of `DepthSampler`: 1 is next to the camera and 0 is the sky. It
+  said the opposite.
+- New examples `exemplos/filtros` and `exemplos/shaderpack_simples`.
+- Contracts for Lua 5.4 Unbreakable. An optional `amuleto.target` next to `amuleto.lua` says
+  what its functions must do, and the mod only compiles if they do it:
+  - `(10, 3) == 7` is an example and `always result >= 0` is a rule, tested with up to 300
+    inputs. `when` limits the inputs and `with` sets the fields of an object.
+  - The error shows the simplest input found that breaks the contract.
+  - A warning points out weak contracts: the ones that would still pass if a `+` in the
+    script became a `-`.
+  - Events such as `on_hurt` and `on_tick` run against a stand-in for the game.
+    `with mob:health() = 5` says what the script reads, `() calls mob:heal(2)` checks what
+    it did and `(10) then mob.vars.anger == 1` checks how things ended up. If the script
+    reads something the contract did not set and that has no default, the error asks for it.
+  - Contracts check the decisions of a script, not the game itself: there is no armor,
+    pathfinding or physics. The file is not included in the `.smod`.
+  - New example `exemplos/contratos`.
+- Extensions for Zed (`starlingnative-zed.zip`) and VS Code (`starlingnative-vscode.vsix`),
+  with their source in `StarlingNative/editor`:
+  - The compiler runs when you save and its errors, including broken contracts, are
+    underlined in the file.
+  - Completion of methods, events, `vars`, classes and contract words.
+  - Colors for `.target` files and icons for `.target` and `.star`. In Zed the icons come in
+    a copy of Material Icon Theme called "Material + StarlingNative".
+- Documentation: a new "Propriedades do TOML" section on the site explains every property of
+  every TOML file, with accepted values and defaults. Its examples are compiled by the tests,
+  which also fail if a property is missing. There are also install guides for both editor
+  extensions, for Linux, macOS and Windows, and how to download DevTools.
+- `ferramentas/conferir_starmod.py` checks the folder of a starmod and prints the problems as
+  JSON, without creating any file in it.
+- New example `exemplos/reacoes`: damage meter, warnings, a changed creeper, a
+  trampoline block and an effect.
+- The new methods live in separate files that are only added to the mods that use them, so
+  other mods do not take longer to compile.
+- New example `exemplos/comandos_uteis`: `/explorar`, `/reforcar`, `/guarda` and `/placa`.
+- The reference on the site has three new pages: mobs and villagers, projectiles, and
+  displays and teams.
+
+### How to use
+
+1. Call the methods from any script event with access to the world, for example
+   `player:enchant_held("minecraft:sharpness", 5)`.
+2. `:find_biome` and `:find_structure` are heavy: use them in commands, not in `on_tick`.
+3. Searches that find nothing return `vec(0, 0, 0)`; check with `result:length() == 0`.
+4. The new triggers run one tick after what happened and only observe. To prevent
+   something, use a script event that returns `false`.
+5. Shaders in `assets/shaders/core/` can stop the game from opening if they have an error.
+   Test them in the game before publishing.
+
+### Credits
+
+Kojito Jacobe, with Claude (Anthropic).
+
 ## DevTools 1.3.0 (2026-12-21)
 
 Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for

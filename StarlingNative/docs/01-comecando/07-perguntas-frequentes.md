@@ -49,6 +49,15 @@ como no Minecraft. Os nomes que você escolhe (variáveis, o `name` dos itens, t
 podem ser em qualquer idioma. As mensagens de erro do compilador saem em português, ou em
 inglês com `error_language = "en"` no [starconfig](06-starconfig.md).
 
+## O que faz cada propriedade do TOML?
+
+Estão todas, com explicação, valores e padrão, em [Propriedades do TOML](../propriedades/01-como-ler.md).
+
+## Existe uma extensão para o meu editor?
+
+Sim, para o [Zed](../editores/01-instalar-no-zed.md) e para o [VS Code](../editores/02-instalar-no-vs-code.md). Elas mostram
+os erros ao salvar, completam os métodos e colorem os contratos.
+
 ## Funciona no celular?
 
 Sim. O starmod é feito para o Starling, que roda no Android. O `.star` é compilado num PC (ou

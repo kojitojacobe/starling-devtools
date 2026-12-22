@@ -1,0 +1,14 @@
+# Rastro: mistura a imagem com a do quadro anterior, guardada em "anterior".
+[targets.anterior]
+persistent = true
+
+[[passes]]
+shader = "misturar"
+input = "screen"
+inputs = { LastSampler = "anterior" }
+output = "anterior"
+
+[[passes]]
+shader = "copiar"
+input = "anterior"
+output = "screen"

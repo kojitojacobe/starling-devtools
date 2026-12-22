@@ -26,17 +26,24 @@ BASE = "/starling-devtools"
 
 # slug -> (título, frase de abertura, métodos)
 CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
+    "acontecimento": ("Dados do gatilho", "Dentro de uma função: onde foi, o id e o número do que a disparou.", (
+        "event_pos", "event_id", "event_value",
+    )),
     "entidade": ("Entidade", "Quem é a entidade: tipo, nome, tags, atributos, aparência e comandos.", (
         "type", "is_player", "uuid", "name", "set_name", "show_name", "has_tag", "add_tag", "remove_tag",
         "is_baby", "set_baby", "is_invisible", "set_invisible", "is_glowing", "set_glowing", "is_silent",
         "set_silent", "ticks_lived", "attribute", "set_attribute", "set_persistent", "air", "set_air",
         "run_command",
+        "width", "height", "eye_height", "pose", "is_sitting", "max_air", "has_gravity", "custom_name",
+        "is_name_visible", "category", "attribute_base", "add_modifier", "remove_modifier", "has_modifier",
     )),
     "vida-e-combate": ("Vida e combate", "Vida, dano, alvo, fogo, frio e quem atacou.", (
         "health", "max_health", "is_alive", "set_health", "heal", "hurt", "attack", "kill", "remove", "absorption",
         "set_absorption", "set_invulnerable", "last_attacker", "knockback", "arrow_count", "set_arrow_count",
         "is_blocking", "target", "set_target", "on_fire", "fire_ticks", "set_fire", "extinguish", "frozen_ticks",
         "set_frozen_ticks", "owner", "is_tamed",
+        "damage_cooldown", "set_damage_cooldown", "is_invulnerable", "is_fire_immune", "set_fire_immune",
+        "last_victim", "kill_credit",
     )),
     "movimento-e-posicao": ("Movimento e posição", "Onde está, para onde olha, como anda, monta e procura "
                             "outras entidades.", (
@@ -47,6 +54,11 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "has_passengers", "is_riding", "eject_passengers", "set_no_ai", "can_see", "looking_at",
         "looking_at_entity", "nearest", "nearby",
         "facing", "distance_to", "is_moving", "sit", "is_seated",
+        "block_pos", "previous_pos", "body_yaw", "set_body_yaw", "head_yaw", "set_head_yaw", "sync_velocity",
+        "hit_vertical", "block_below", "block_below_pos", "portal_cooldown", "set_portal_cooldown",
+        "root_vehicle", "passengers", "driver", "shares_vehicle", "teleport_dimension", "leash_to",
+        "leash_to_fence", "unleash", "leash_holder", "is_leashed", "start_gliding", "stop_gliding",
+        "gliding_ticks",
     )),
     "jogador": ("Jogador", "Chat, fome, experiência, modo de jogo, voo e barra de itens. Quase todos "
                 "valem só para jogadores.", (
@@ -55,6 +67,12 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "is_creative", "is_spectator", "is_flying", "set_can_fly", "set_spawnpoint", "selected_slot",
         "set_selected_slot",
         "xp_progress",
+        "feed", "xp_to_next_level", "give_levels", "set_xp_points", "attack_charge", "can_harm", "can_reach",
+        "strike", "mine_block", "can_harvest", "show_fake_block", "set_tab_text", "play_private_sound",
+        "stop_sound", "fly_speed", "set_fly_speed", "can_fly", "stat", "add_stat", "has_advancement",
+        "give_advancement", "remove_advancement", "knows_recipe", "give_recipe", "remove_recipe", "language",
+        "ping", "permission_level", "set_nickname", "set_vanished", "kick", "last_death_pos",
+        "last_death_dimension", "respawn_pos",
     )),
     "inventario-e-itens": ("Inventário e itens", "Mãos, inventário, equipamento, itens no chão e dados "
                            "guardados no item.", (
@@ -63,6 +81,11 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "inventory_item", "equipment", "set_equipment", "drop_item", "drop_at", "item_cooldown",
         "set_item_cooldown", "item_data", "set_item_data", "item_number", "set_item_number", "convert_item",
         "held_damage", "held_max_damage", "held_name", "set_held_name", "repair_held",
+        "is_using_item", "use_ticks_left", "start_using_item", "stop_using_item", "item_cooldown_left",
+        "clear_item_cooldown", "open_ender_chest", "ender_item", "set_ender_item", "set_inventory_item",
+        "inventory_count", "empty_slots", "throw_item", "held_enchantment", "enchant_held", "held_lore",
+        "set_held_lore", "set_held_unbreakable", "swap_hands", "item_has_tag", "ground_item",
+        "ground_item_count", "set_pickup_delay",
     )),
     "mundo-e-blocos": ("Mundo e blocos", "Blocos, luz, hora, clima, regras do jogo, explosões e entidades "
                        "novas.", (
@@ -72,6 +95,31 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "is_hardcore", "game_rule_on", "game_rule_number", "set_game_rule", "explode", "strike_lightning", "spawn",
         "drop_xp",
         "set_block_property", "rotate_block", "is_powered", "redstone_power", "is_air", "fall_block", "light_level", "biome_at",
+        "surface_y", "min_y", "max_y", "seed", "is_loaded", "is_village", "local_difficulty", "rain_level",
+        "world_spawn", "set_world_spawn", "find_biome", "find_structure", "in_structure", "biome_temperature",
+        "biome_has_tag", "set_biome", "place_feature", "place_structure", "border_size", "border_center",
+        "inside_border", "set_border_size", "set_border_center", "set_border_damage", "bone_meal",
+        "block_has_tag", "drop_block_loot", "block_state", "is_sturdy", "place_block", "copy_block",
+        "random_tick_block", "schedule_tick", "block_break_effect", "crack_block", "count_blocks",
+        "replace_blocks", "find_block", "fluid_at", "fluid_amount", "is_fluid_source", "fluid_flow",
+        "clear_line", "ray_hit", "has_space", "entities_at", "players", "player_count", "explode_at",
+        "drop_loot_table",
+    )),
+    "mobs": ("Mobs e aldeões", "Comportamento do mob, a casa dele, o caminho que ele faz e os aldeões.", (
+        "is_aggressive", "set_aggressive", "has_ai", "pause_ai", "is_navigating", "set_navigation_speed",
+        "set_home", "clear_home", "has_home", "home_pos", "in_home", "can_pick_up_items",
+        "set_can_pick_up_items", "is_left_handed", "set_left_handed", "set_sitting", "set_can_open_doors",
+        "set_can_float", "set_path_cost", "is_persistent", "remove_goal", "equipment_drop_chance",
+        "in_melee_range", "profession", "set_profession", "villager_level", "set_villager_level",
+        "villager_type", "set_villager_type",
+    )),
+    "projeteis": ("Projéteis", "Atirar, arremessar e mudar flechas.", (
+        "throw_projectile", "shoot_at", "set_owner", "arrow_damage", "set_arrow_damage", "set_arrow_critical",
+        "set_pierce_level", "set_arrow_pickup",
+    )),
+    "enfeites-e-times": ("Enfeites e times", "Texto, bloco e item flutuantes, e os times do /team.", (
+        "spawn_text", "spawn_block_display", "spawn_item_display", "set_display_text", "set_display_scale",
+        "set_display_billboard", "team", "join_team", "leave_team", "set_team_color",
     )),
     "efeitos-e-particulas": ("Efeitos e partículas", "Efeitos de poção e partículas.", (
         "add_effect", "remove_effect", "clear_effects", "has_effect", "effect_level", "effect_time",
@@ -85,6 +133,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
                       "a câmera em outro ponto.", (
         "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "in_remote_view",
         "add_post_effect", "remove_post_effect", "clear_post_effects",
+        "set_post_effect_strength", "post_effect_strength", "has_post_effect",
     )),
     "interface": ("Interface (HUD)", "O HUD do mod (behavior/interface/), barra de chefe, avisos no canto da "
                   "tela e placar lateral.", (
@@ -124,6 +173,7 @@ TIPOS = {
     api.COLOR: ("string", "cor \"#RRGGBB\", entre aspas"),
     api.ANIM: ("string", "nome de um gatilho de [triggers] dos controls, entre aspas"),
     api.HAND: ("string", "\"main\" ou \"off\", entre aspas"),
+    api.SHADER_LEVELS: ("string", "nome de um filtro com `levels` no .toml, entre aspas"),
     api.SHADER: ("string", "nome de um filtro de assets/shaders/, entre aspas"),
 }
 
@@ -139,15 +189,27 @@ VALORES_POR_NOME = {
     "som": '"minecraft:entity.experience_orb.pickup"', "comando": '"time set day"',
     "regra": '"keep_inventory"', "propriedade": '"facing"', "encaixe": '"head"',
     "linhas": '"Zumbis: 3/10"',
+    "bioma": '"minecraft:desert"', "estrutura": '"minecraft:village_plains"', "dimensao": '"minecraft:the_nether"',
+    "conquista": '"minecraft:story/mine_stone"', "receita": '"minecraft:torch"', "apelido": '"Capitão"',
+    "motivo": '"Volte mais tarde"', "encantamento": '"minecraft:sharpness"', "descricao": '"Forjada no Nether"',
+    "tabela": '"minecraft:chests/simple_dungeon"', "profissao": '"minecraft:farmer"', "time": '"azuis"',
+    "velho": '"minecraft:stone"', "novo": '"minecraft:dirt"', "cima": '"Meu servidor"', "baixo": '"Bom jogo!"',
 }
 VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho não basta
     ("set_game_rule", "valor"): '"true"', ("set_player_text", "valor"): '"guerreiro"',
     ("set_item_data", "valor"): '"dono"', ("set_equipment", "item"): '"minecraft:iron_helmet"',
+    ("stat", "id"): '"minecraft:jump"', ("add_stat", "id"): '"minecraft:jump"',
+    ("block_has_tag", "tag"): '"minecraft:logs"', ("biome_has_tag", "tag"): '"minecraft:is_forest"',
+    ("item_has_tag", "tag"): '"minecraft:planks"', ("place_feature", "id"): '"minecraft:oak"',
+    ("place_structure", "id"): '"minecraft:igloo/top"', ("throw_projectile", "tipo"): '"minecraft:snowball"',
+    ("shoot_at", "tipo"): '"minecraft:arrow"', ("set_villager_type", "bioma"): '"minecraft:snow"',
+    ("add_modifier", "nome"): '"bonus"', ("remove_modifier", "nome"): '"bonus"', ("has_modifier", "nome"): '"bonus"',
+    ("remove_goal", "nome"): '"melee_attack"', ("set_display_scale", "tamanho"): "vec(2, 2, 2)",
     ("game_rule_number", "regra"): '"random_tick_speed"',
 }
 VALORES_LITERAIS = {
     api.PARTICLE: '"minecraft:flame"', api.EFFECT: '"minecraft:speed"', api.COLOR: '"#5333C9"',
-    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.UI: '"mana"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"',
+    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.UI: '"mana"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
 }
 
 SCRIPTS = (  # (script, título, pasta, eventos)
@@ -183,13 +245,14 @@ def _tipo_celula(kind: str) -> str:
     return f"`{nome}`" + (f" ({nota})" if nota else "")
 
 
-def exemplo_auto(nome: str, m: api.Method) -> str:
-    if m.exemplo:
+def exemplo_auto(nome: str, m: api.Method, completo: bool = False) -> str:
+    """O exemplo do cartão; `completo` põe também os argumentos opcionais (usado pelos testes)."""
+    if m.exemplo and not completo:
         return m.exemplo
     quem = "jogador" if m.so_jogador else "mob"
     valores = []
     for a in m.args:
-        if a.default is not None:
+        if a.default is not None and not completo:
             continue
         escolhas = api.LITERAL_CHOICES.get((nome, a.name))
         if (nome, a.name) in VALORES_POR_METODO:

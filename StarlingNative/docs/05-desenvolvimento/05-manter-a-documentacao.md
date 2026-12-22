@@ -7,9 +7,11 @@
 | `docs/01-comecando/` | o que é, compilar, primeiro starmod, estrutura, manifesto, starconfig | à mão |
 | `docs/tutoriais/` | passo a passo de um tema por vez | à mão; os blocos com `title="..."` são compilados pelo teste |
 | `docs/02-conteudo/` | uma página por tipo de arquivo TOML de `behavior/` | à mão |
+| `docs/propriedades/` | todas as propriedades de cada TOML, com valores e padrão | à mão; os blocos com `title="..."` são compilados e nenhuma chave aceita pode faltar (`testes/test_propriedades.py`) |
 | `docs/03-scripts/` | guias dos scripts (como funcionam, linguagem, cada tipo de script) | à mão |
 | `docs/04-referencia/` | métodos, eventos, gatilhos e funções globais | **gerada**: `python3 docs/gerar_referencia.py` |
 | `docs/avancado/` | onde o código roda, Unbreakable, dados salvos, desempenho, erros | à mão; os erros da página de erros são conferidos pelo teste |
+| `docs/editores/` | instalar e usar as extensões do Zed e do VS Code | à mão |
 | `docs/exemplos/` | a galeria dos exemplos | à mão |
 | `docs/05-desenvolvimento/` | arquitetura, empacotamento, testes, como acrescentar recursos | à mão |
 
@@ -18,7 +20,7 @@
 - **Uma informação, um lugar.** Tabela de métodos, eventos e gatilhos só existe na
   referência gerada; os guias apontam para ela em vez de copiar.
 - **Uma página por tópico.** Um tipo novo de arquivo em `behavior/` ganha uma página em
-  `02-conteudo/`, e a página entra no índice `docs/README.md`.
+  `02-conteudo/`, as propriedades dele entram em `propriedades/`, e a página entra no índice `docs/README.md`.
 - **Links relativos** entre páginas (`../04-referencia/eventos.md`), sem âncoras
   longas, que quebram quando um título muda.
 - **Exemplo em cada página**: um trecho TOML ou Lua que compila de verdade.

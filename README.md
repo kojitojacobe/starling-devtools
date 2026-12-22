@@ -16,7 +16,7 @@ mods can do, not a finished product for players.
 
 | | |
 | --- | --- |
-| **Version** | 1.1.0 ([changelog](CHANGELOG.md)) |
+| **Version** | 2.0.0 ([changelog](CHANGELOG.md)) |
 | **Game** | Starling 0.9.2 (API of preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requirements** | Python 3.11 or newer (standard library only). Rust and cargo only for native mods |
 | **License** | GPL-3.0-only, with author attribution and a mod exception ([NOTICE.md](NOTICE.md)) |
@@ -77,6 +77,7 @@ tools first.
 | Interface (HUD) of 1.2.0 | Tested in the game with the `interface_mana` example (TOML controls and `:set_ui_value`) |
 | `on_draw` scripts, boss bars, toasts and sidebar of 1.2.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 | Block rotation, shapes, seats, the 20 methods and the 10 triggers of 1.3.0 | Verified by compilation (`cargo check`); not yet tested in the game |
+| The 200 methods and the 250 triggers and events of 2.0.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 
 In practice: build with confidence, test every mod in the game before publishing it, and
 report anything that behaves differently from the documentation.
@@ -109,12 +110,15 @@ ever reaches the game.
 | Area | What a starmod can declare |
 | --- | --- |
 | Content | Items, tools, armour, blocks (including 3D models), mobs, changes to vanilla mobs, recipes, effects and potions, particles, sounds, damage types, spawn rules |
-| Visuals | Blockbench models and animations (via RustGeckoLib), animation controllers, screens, full-screen filters (`.fsh`) |
-| Behaviour | Lua scripts on mobs, items, blocks and effects; functions run by commands, timers or more than 60 player triggers (join, craft, sleep, chat, level up...) |
-| Scripting API | 221 methods: movement, combat, effects, inventory, world, blocks, sounds, particles, titles, game rules, saved data and more |
+| Visuals | Blockbench models and animations (via RustGeckoLib), animation controllers, screens, shaders (screen filters, sky and shader packs) |
+| Behaviour | Lua scripts on mobs, items, blocks and effects; functions run by commands, timers or more than 200 player and world triggers (join, jump, hurt, explosion, crop growth...) |
+| Scripting API | 456 methods: movement, combat, effects, inventory, enchantments, world, blocks, biomes, structures, mobs, projectiles, villagers, floating text, teams, sounds, particles, game rules, saved data and more |
 | Saved data | Numbers stored in the world, in entities and in blocks, and text stored in players, kept in the save |
 | Options | An in-game options menu for the mod, read from scripts with `config("group.name")` |
-| Languages | Lua 5.4 subset, or **Lua 5.4 Unbreakable** with required types and classes |
+| Languages | Lua 5.4 subset, or **Lua 5.4 Unbreakable** with required types, classes and contracts (`.target`) checked at compile time |
+
+There are [extensions for Zed and VS Code](https://kojitojacobe.github.io/starling-devtools/editores/instalar-no-zed/)
+(guide in Portuguese) that show errors when you save and complete the script methods.
 
 ### Quick start
 

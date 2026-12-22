@@ -17,7 +17,7 @@ __all__ = ["ClassInfo", "Compiler", "Ctx", "ScriptResult", "Silent", "Var", "com
 def compile_script(path: str, source: str, mod_id: str, mob_id: str,
                    kind: str | None = None, *, events: dict | None = None, script_type: str = "mob",
                    funcs: dict | None = None, screens: list | None = None, anims: list | None = None,
-                   config=None, shaders: list | None = None,
+                   config=None, shaders: dict | None = None,
                    starcfg=None, uis: list | None = None, ui=None,
                    gui_textures: dict | None = None) -> tuple[ScriptResult | None, list[ScriptError]]:
     """`kind`: o tipo que o script controla (padrão `mod_id:mob_id`; um mob vanilla passa o id dele).

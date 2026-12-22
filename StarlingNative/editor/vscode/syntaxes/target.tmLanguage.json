@@ -1,0 +1,27 @@
+{
+  "scopeName": "source.starmod-target",
+  "name": "Contrato StarlingNative",
+  "patterns": [
+    { "name": "comment.line.double-dash.lua", "match": "--.*$" },
+    {
+      "match": "^\\s*(?!(?:with|when|always|never|calls)\\b)(?:([A-Za-z_]\\w*)(\\.))?([A-Za-z_]\\w*)(?=\\([^=<>~]*\\)\\s*(?:--.*)?$)",
+      "captures": {
+        "1": { "name": "entity.name.type.class.lua" },
+        "2": { "name": "punctuation.separator.lua" },
+        "3": { "name": "entity.name.function.lua" }
+      }
+    },
+    { "name": "string.quoted.double.lua", "begin": "\"", "end": "\"|$", "patterns": [{ "name": "constant.character.escape.lua", "match": "\\\\." }] },
+    { "name": "string.quoted.single.lua", "begin": "'", "end": "'|$", "patterns": [{ "name": "constant.character.escape.lua", "match": "\\\\." }] },
+    { "match": "^\\s*(with|when|always)\\b", "captures": { "1": { "name": "keyword.control.target" } } },
+    { "match": "\\b(never\\s+calls|calls)(?=\\s+[A-Za-z_]\\w*\\s*:)", "captures": { "1": { "name": "keyword.control.target" } } },
+    { "name": "keyword.control.target", "match": "\\bthen\\b|^\\s*end\\b" },
+    { "name": "keyword.operator.logical.lua", "match": "\\b(and|or|not)\\b" },
+    { "name": "variable.language.target", "match": "\\b(result|self)\\b" },
+    { "name": "constant.language.lua", "match": "\\b(true|false|nil)\\b" },
+    { "name": "support.function.target", "match": "\\b(entity|vec|config|tostring|tonumber|math)\\b(?=\\s*[(.])" },
+    { "match": "(:)([A-Za-z_]\\w*)", "captures": { "1": { "name": "punctuation.separator.lua" }, "2": { "name": "support.function.lua" } } },
+    { "name": "constant.numeric.lua", "match": "\\b(0[xX][0-9a-fA-F]+|\\d+(\\.\\d+)?([eE][+-]?\\d+)?)\\b" },
+    { "name": "keyword.operator.lua", "match": "==|~=|<=|>=|\\.\\.|//|[-+*/%^#<>=]" }
+  ]
+}

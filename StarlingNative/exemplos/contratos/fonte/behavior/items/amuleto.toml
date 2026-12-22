@@ -1,0 +1,6 @@
+# Use o amuleto para curar metade da vida que falta. Cada uso gasta 10 de mana.
+id = "amuleto"
+name = "Healing Amulet"
+template = "minecraft:emerald"
+max_stack_size = 1
+rarity = "uncommon"

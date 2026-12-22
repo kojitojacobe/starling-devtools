@@ -10,6 +10,14 @@ da função roda. Uma função pode ter vários gatilhos.
 | `command` | um comando: `command`, `permission` (0 a 4) e `args` opcionais |
 | `use_item` | clique direito com o item `item` na mão |
 | `timer` | para cada jogador online, a cada `every` ticks (`chance` opcional, 0 a 1) |
+| `call` | só por `call("nome", jogador)` de outros scripts (documenta a intenção) |
+
+## O que acontece com o jogador
+
+O `jogador` é quem passou pelo evento.
+
+| `type` | Quando o jogador |
+| --- | --- |
 | `sleep` | deita na cama |
 | `wake` | sai da cama |
 | `join` | entra no mundo/servidor |
@@ -47,9 +55,9 @@ da função roda. Uma função pode ter vários gatilhos.
 | `sign_book` | assina um livro |
 | `pickup_item` | pega um item do chão |
 | `pickup_arrow` | pega uma flecha do chão |
-| `bucket_empty` | despeja um balde (água, lava, neve fofa, peixe) |
+| `bucket_empty` | despeja um balde (água, lava, neve fofa, peixe); só para quem entrou num servidor |
 | `ignite_creeper` | acende um creeper com isqueiro ou bola de fogo |
-| `place_hanging` | pendura uma moldura, quadro ou nó de laço |
+| `place_hanging` | pendura uma moldura, quadro ou nó de laço; só para quem entrou num servidor |
 | `sign_edit` | termina de escrever numa placa |
 | `trade` | escolhe uma troca no menu do aldeão |
 | `shield_disabled` | tem o escudo desativado por um golpe de machado |
@@ -91,10 +99,161 @@ da função roda. Uma função pode ter vários gatilhos.
 | `lightning` | faz cair um raio com um tridente com Canalização |
 | `break_hanging` | quebra uma moldura ou um quadro |
 | `world_loaded` | termina de carregar o mundo depois de entrar, renascer ou mudar de dimensão |
-| `call` | só por `call("nome", jogador)` de outros scripts (documenta a intenção) |
 
-Eventos do jogador (`sleep`, `wake`, `join`, `leave`, `respawn`, `dimension`, `craft`, `level_up`, `advancement`, `toss`, `chat`, `enchant`, `brew`, `smith`, `anvil`, `shear`, `gamemode`, `teleport`, `sprint`, `fly`, `elytra_boost`, `riptide`, `egg`, `bucket_mob`, `open_container`, `pickup_xp`, `set_spawn`, `swap_hands`, `name_entity`, `recipe_unlock`, `mend`, `bed_enter`, `deep_sleep`, `fish`, `sign_book`, `pickup_item`, `pickup_arrow`, `bucket_empty`, `ignite_creeper`, `place_hanging`, `sign_edit`, `trade`, `shield_disabled`, `hotbar`, `xp_gain`, `armor_stand`, `unleash`, `lectern_book`, `item_frame`, `flower_pot`, `bow_draw`, `stop_digging`, `creative_item`, `grindstone`, `advancement_step`, `swing`, `beacon`, `item_cooldown`, `lectern_page`, `loom`, `map`, `open_sign`, `pick_block`, `recipe_book`, `spectate`, `stonecutter`, `lectern_take`, `end_gateway`, `age_lock`, `level_down`, `siege`, `kill`, `armor_hurt`, `feed`, `breed`, `food_change`, `close_container`, `tnt`, `lightning`, `break_hanging`, `world_loaded`): o `jogador` é quem
-passou pelo evento.
+## O que acontece com o jogador, com dados
+
+Rodam um tick (0,05 s) depois do acontecimento. Onde a tabela diz `id` e `valor`, leia com
+`jogador:event_id()` e `jogador:event_value()`; `jogador:event_pos()` é o lugar.
+
+| `type` | Quando o jogador |
+| --- | --- |
+| `attack` | bate numa entidade (id: o tipo dela) |
+| `interact_entity` | clica com o botão direito numa entidade (id: o tipo dela) |
+| `critical` | acerta um golpe crítico (id: o tipo do alvo; valor: multiplicador do dano) |
+| `sweep` | acerta um golpe em área com a espada (id: o tipo do alvo) |
+| `hit_block` | clica com o botão esquerdo num bloco (id: o bloco) |
+| `break_block` | termina de quebrar um bloco (id: o bloco) |
+| `place_block` | coloca um bloco (id: o bloco) |
+| `shoot` | atira com o arco ou a besta (id: a arma; valor: carga em ticks) |
+| `bucket_fill` | enche um balde vazio |
+| `bonemeal` | usa farinha de osso (id: o bloco) |
+| `trample` | estraga uma terra arada ao cair nela (valor: distância da queda) |
+| `smelt` | tira o item pronto da fornalha (id: o item; valor: quantidade) |
+| `item_used_up` | gasta ou quebra o último item da mão (id: o item) |
+| `use_start` | começa a segurar o uso de um item: comer, beber, arco, escudo (id: o item) |
+| `use_release` | solta o uso de um item antes do fim (id: o item; valor: ticks que faltavam) |
+| `consume` | termina de usar um item: comer, beber (id: o item) |
+| `trade_done` | fecha uma troca com um aldeão (id: o item recebido; valor: quantidade) |
+| `stop_spectating` | para de ver pelos olhos de um mob no modo espectador |
+| `ender_pearl` | é teleportado por uma pérola do End (lugar: o destino) |
+| `chorus_teleport` | come uma fruta do coro e vai ser teleportado (lugar: de onde saiu) |
+| `use_portal` | atravessa um portal (id: nether_portal, end_portal ou end_gateway) |
+| `death_respawn` | renasce depois de morrer |
+| `end_return` | volta do End depois dos créditos |
+| `bed_missing` | renasce, mas a cama ou a âncora não estava mais lá |
+| `inventory_change` | tem alguma mudança no inventário |
+| `stat` | ganha pontos numa estatística (id: a estatística; valor: quanto) |
+| `see_entity` | tem uma entidade nova no alcance (id: o tipo dela) |
+| `lose_entity` | tem uma entidade que saiu do alcance (id: o tipo dela) |
+| `anvil_prepare` | põe itens na bigorna e ela calcula o resultado |
+| `craft_prepare` | monta uma receita e o resultado aparece |
+| `enchant_prepare` | põe um item na mesa de encantamentos e as opções aparecem (valor: custo da 3ª opção) |
+| `run_command` | digita um comando qualquer (id: o comando, sem a barra) |
+| `ring_bell` | toca um sino |
+| `play_note` | toca um bloco musical (valor: a nota, 0 a 24) |
+| `ignite_block` | acende fogo num bloco (id: a causa) |
+| `cauldron` | muda o nível de um caldeirão (id: o motivo; valor: nível novo) |
+| `mount` | monta num veículo ou animal (id: o tipo dele) |
+| `dismount` | desce de um veículo ou animal (id: o tipo dele) |
+| `projectile_hit` | acerta algo com um projétil (id: o tipo da entidade; "" se foi um bloco) |
+| `heal` | recupera vida (valor: quanto) |
+| `fall` | cai no chão (valor: distância da queda) |
+| `jump` | pula |
+| `hurt` | perde vida (id: o tipo do dano; valor: quanto) |
+| `deal_damage` | fere alguém (id: o tipo da vítima; valor: quanto de vida tirou) |
+| `shield_block` | bloqueia um golpe com o escudo (id: o tipo do dano; valor: dano bloqueado) |
+| `totem` | é salvo por um Totem da Imortalidade (id: o item) |
+| `death` | morre (id: o tipo do dano) |
+| `equip` | troca um item das mãos ou da armadura (id: o item novo) |
+| `effect_add` | recebe um efeito (id: o efeito; valor: nível, 1 = I) |
+| `effect_end` | tem um efeito que acabou sozinho (id: o efeito; valor: nível) |
+
+## Mudanças de estado do jogador
+
+Comparados a cada tick; rodam uma vez, quando o estado muda.
+
+| `type` | Quando o jogador |
+| --- | --- |
+| `sneak` | começa a agachar |
+| `unsneak` | para de agachar |
+| `sprint_stop` | para de correr |
+| `fly_stop` | para de voar (criativo ou espectador) |
+| `swim` | começa a nadar |
+| `swim_stop` | para de nadar |
+| `enter_water` | entra na água |
+| `leave_water` | sai da água |
+| `enter_lava` | entra na lava |
+| `leave_lava` | sai da lava |
+| `glide` | começa a planar com élitros |
+| `glide_stop` | para de planar |
+| `catch_fire` | começa a pegar fogo |
+| `extinguish` | para de pegar fogo |
+| `climb` | começa a subir uma escada ou trepadeira |
+| `land` | encosta no chão depois de estar no ar |
+| `raise_shield` | levanta o escudo |
+| `low_health` | fica com 3 corações ou menos |
+| `full_health` | fica com a vida cheia |
+| `hungry` | fica com 3 coxinhas de fome ou menos |
+| `rained_on` | começa a tomar chuva |
+| `day_start` | vê o dia começar |
+| `night_start` | vê a noite começar |
+| `biome_change` | entra em outro bioma (id: o bioma) |
+| `chunk_change` | passa para outro chunk (id: x,z do chunk) |
+
+## Coisas do mundo
+
+O `jogador` é o que está **mais perto** do lugar (`jogador:event_pos()`), a qualquer distância.
+Sem ninguém conectado naquela dimensão, a função não roda.
+
+| `type` | Quando |
+| --- | --- |
+| `block_burn` | o fogo consome um bloco |
+| `leaves_decay` | uma folha cai sozinha |
+| `block_fade` | um bloco derrete ou um coral morre (id: o bloco de antes) |
+| `block_form` | o frio forma gelo ou neve (id: o bloco novo) |
+| `tree_grow` | uma muda ou um cogumelo vira árvore (id: a árvore) |
+| `crop_grow` | uma plantação cresce (id: o bloco) |
+| `sponge` | uma esponja puxa água |
+| `piston` | um pistão empurra ou puxa (valor: quantos blocos) |
+| `hopper_pickup` | um funil pega um item do chão (id: o item; valor: quantidade) |
+| `portal_light` | um portal do Nether é aceso |
+| `anvil_damage` | uma bigorna se desgasta (id: o bloco novo; ar se ela quebrou) |
+| `beacon_on` | um sinalizador liga |
+| `beacon_off` | um sinalizador desliga |
+| `campfire_start` | algo é posto para assar na fogueira (id: o item) |
+| `block_cook` | a fogueira termina de assar (id: o resultado) |
+| `furnace_start` | uma fornalha começa a assar um item (id: o item) |
+| `furnace_smelt` | uma fornalha termina um item (id: o resultado) |
+| `brewing_start` | um suporte de poções começa a preparar (id: o ingrediente) |
+| `compost` | algo é posto na composteira (id: o item) |
+| `crafter_craft` | um fabricador automático fabrica (id: a receita) |
+| `dispense_armor` | um ejetor veste alguém (id: o item) |
+| `dispenser_shear` | um ejetor tosquia um mob (id: o tipo do mob) |
+| `creeper_charged` | um raio carrega um creeper |
+| `crystal_destroyed` | um cristal da luta do dragão é destruído |
+| `mob_break_door` | um mob quebra uma porta (id: o tipo do mob) |
+| `mob_change_block` | um mob muda um bloco: enderman, ovelha, devastador (id: o tipo do mob) |
+| `exp_bottle` | um frasco de experiência quebra (valor: experiência) |
+| `explosion` | uma explosão vai acontecer (valor: raio) |
+| `firework` | um foguete estoura (valor: quantas explosões) |
+| `item_despawn` | um item no chão some por tempo (id: o item) |
+| `potion_splash` | uma poção arremessada quebra (id: o item) |
+| `raid_wave` | uma onda de invasão aparece (valor: número da onda) |
+| `raid_start` | uma invasão começa |
+| `raid_victory` | os jogadores vencem uma invasão |
+| `raid_loss` | os jogadores perdem uma invasão |
+| `sculk_bloom` | um catalisador de sculk espalha sculk |
+| `target_hit` | um projétil acerta um bloco alvo (valor: força do sinal, 0 a 15) |
+| `vault_state` | um cofre das câmaras muda de estado (id: o estado) |
+| `vehicle_create` | um barco ou carrinho é colocado (id: o tipo) |
+| `vehicle_destroy` | um barco ou carrinho é destruído (id: o tipo) |
+| `wind_burst` | uma carga de vento estoura |
+| `mob_convert` | um mob vira outro (id: o tipo novo) |
+| `chunk_generate` | um pedaço novo do mundo é gerado (lugar: o meio dele) |
+
+## Coisas do mundo inteiro
+
+A função roda uma vez para **cada jogador**.
+
+| `type` | Quando |
+| --- | --- |
+| `dragon_respawn` | o ritual para reviver o dragão começa |
+| `weather_change` | o tempo é mudado por comando ou mod (id: clear, rain ou thunder); o tempo natural não conta |
+| `time_skip` | a hora é mudada por comando ou mod (id: a causa; valor: a hora nova) |
+| `night_skip` | os jogadores dormem e a noite é pulada |
+| `difficulty_change` | a dificuldade muda (id: a nova) |
+| `game_rule_change` | uma regra do jogo muda (id: a regra; valor: o novo; 1 = ligada) |
+| `spawn_change` | o ponto de nascimento do mundo muda |
 
 ## Argumentos de comando
 

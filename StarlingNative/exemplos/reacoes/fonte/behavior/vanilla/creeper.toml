@@ -1,0 +1,3 @@
+# O creeper normal, com o script de scripts/vanilla/creeper.lua.
+[vanilla]
+target = "minecraft:creeper"

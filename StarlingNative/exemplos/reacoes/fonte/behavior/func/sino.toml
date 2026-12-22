@@ -1,0 +1,9 @@
+# Tocar um sino mostra onde ele está; uma explosão também.
+[func]
+script = "scripts/func/sino.lua"
+
+[[trigger]]
+type = "ring_bell"
+
+[[trigger]]
+type = "explosion"

@@ -26,6 +26,8 @@ Para ver as texturas, os itens e as partículas de um `.star` sem compilar, abra
 | --- | --- |
 | [docs/01-comecando/](docs/01-comecando/01-o-que-e.md) | o que é, compilar, estrutura do `.star`, manifesto, exemplos |
 | docs/02-conteudo/ | uma página por tipo de arquivo TOML (mobs, itens, efeitos, opções...) |
+| [docs/propriedades/](docs/propriedades/01-como-ler.md) | todas as propriedades de cada TOML, com explicação, valores e padrão |
+| [docs/editores/](docs/editores/01-instalar-no-zed.md) | instalar e usar as extensões do Zed e do VS Code |
 | [docs/03-scripts/](docs/03-scripts/01-como-funcionam.md) | scripts Lua: linguagem, mobs, itens, efeitos, funções |
 | [docs/04-referencia/](docs/04-referencia/README.md) | todos os métodos, eventos e gatilhos (gerada do código) |
 | docs/05-desenvolvimento/ | arquitetura, testes, como acrescentar recursos e manter a doc |

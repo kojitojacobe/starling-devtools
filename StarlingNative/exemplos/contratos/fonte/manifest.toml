@@ -1,0 +1,7 @@
+format_version = 1
+id = "contratos"
+name = "Contratos"
+version = "0.1.0"
+description = "Exemplo: um amuleto de cura com contrato (.target) nas contas."
+author = "StarlingNative"
+uses_geckolib = false

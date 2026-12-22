@@ -1,0 +1,7 @@
+format_version = 1
+id = "shaderpack_simples"
+name = "Shaderpack simples"
+version = "0.1.0"
+description = "Exemplo de shaderpack (formato Iris) dentro de um starmod: desenho básico do mundo e um passe final com cor, contraste e vinheta."
+authors = ["StarlingNative"]
+uses_geckolib = false

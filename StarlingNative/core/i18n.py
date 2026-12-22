@@ -19,6 +19,8 @@ TEXTOS = {
     "aviso": ("Aviso", "Warning"),
     "gerado": ("Gerado", "Generated"),
     "log": ("Log", "Log"),
+    "contrato": ("Contrato cumprido", "Contract fulfilled"),
+    "contrato_conta": ("{} função(ões), {} condição(ões)", "{} function(s), {} condition(s)"),
     "erro_arquivo": ("Erro de arquivo", "File error"),
     "log_falhou": ("Não foi possível gravar o log", "Could not write the log"),
     "inicio": ("Início", "Start"),

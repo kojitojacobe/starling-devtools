@@ -102,3 +102,6 @@ end
 Todo o resto da [linguagem](../03-scripts/02-linguagem.md) continua valendo: métodos de entidade,
 funções de texto, `math`, `call()`, `config()`, `cooldown`, sem recursão e sem tabelas
 `{...}` fora de `vars`.
+
+Com o Unbreakable ligado, um script também pode ter um [contrato](06-contratos.md): um arquivo
+`.target` com o que as funções dele precisam cumprir para o mod compilar.

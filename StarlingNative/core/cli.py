@@ -96,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     cfg = info.get("config", StarConfig())
     ie, il = cfg.idioma_erros, cfg.idioma_logs
     avisos = [f"  {texto('aviso', il)}: {w.path}: {traduzir(w.message, ie)}" for w in warnings]
+    avisos += [f"  {texto('contrato', il)}: {r.path} ({texto('contrato_conta', il).format(r.funcoes, r.condicoes)})"
+               for r in info.get("contratos", [])]
     for linha in avisos:
         print(linha)
     print(f"{texto('gerado', il)}: {result}")

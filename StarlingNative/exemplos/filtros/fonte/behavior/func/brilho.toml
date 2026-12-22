@@ -1,0 +1,7 @@
+# /brilho
+[func]
+script = "scripts/func/brilho.lua"
+
+[[trigger]]
+type = "command"
+command = "brilho"

@@ -1,0 +1,7 @@
+# /neblina
+[func]
+script = "scripts/func/neblina.lua"
+
+[[trigger]]
+type = "command"
+command = "neblina"

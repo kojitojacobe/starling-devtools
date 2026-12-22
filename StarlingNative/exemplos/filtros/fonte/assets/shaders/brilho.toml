@@ -1,0 +1,32 @@
+# Brilho: separa o que é claro numa imagem pequena (leve no celular), borra e soma de volta.
+levels = 4
+
+[targets.claro]
+width = 320
+height = 180
+
+[[passes]]
+shader = "separar"
+output = "claro"
+bilinear = true
+
+[[passes]]
+shader = "borrar"
+input = "claro"
+output = "claro"
+bilinear = true
+values = { Direction = [1.0, 0.0] }
+
+[[passes]]
+shader = "borrar"
+input = "claro"
+output = "claro"
+bilinear = true
+values = { Direction = [0.0, 1.0] }
+
+[[passes]]
+shader = "somar"
+input = "screen"
+inputs = { GlowSampler = "claro" }
+output = "screen"
+bilinear = true

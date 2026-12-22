@@ -38,6 +38,11 @@ EXEMPLOS = [
     "exemplos/eventos_novos/eventos_novos.star",
     "exemplos/interface_mana/interface_mana.star",
     "exemplos/blocos_avancados/blocos_avancados.star",
+    "exemplos/comandos_uteis/comandos_uteis.star",
+    "exemplos/reacoes/reacoes.star",
+    "exemplos/filtros/filtros.star",
+    "exemplos/contratos/contratos.star",
+    "exemplos/shaderpack_simples/shaderpack_simples.star",
 ]
 
 # (script, trecho esperado na mensagem de erro)

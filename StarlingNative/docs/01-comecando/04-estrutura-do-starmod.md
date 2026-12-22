@@ -10,7 +10,8 @@ meu_mod.star
 │   ├── animations/         # animações GeckoLib .animation.json
 │   ├── sounds/             # ogg, wav, mp3 ou flac
 │   ├── sounds.json         # opcional: eventos de som no formato vanilla
-│   ├── shaders/            # filtros de tela .fsh (02-conteudo/filtros-de-tela.md)
+│   ├── shaders/            # filtros de tela .fsh, .vsh e .toml (02-conteudo/filtros-de-tela.md)
+│   ├── shaderpack/         # um shaderpack Iris inteiro (02-conteudo/shaders-do-jogo.md)
 │   └── lang/               # JSON de idioma
 └── behavior/
     ├── mobs/*.toml
@@ -59,5 +60,5 @@ precisam apontar para arquivos que realmente estejam no pacote.
 | `behavior/interface/` | [interface.md](../02-conteudo/interface.md) |
 | `behavior/conf/` | [opcoes-do-mod.md](../02-conteudo/opcoes-do-mod.md) |
 | `behavior/func/` | [funcoes.md](../03-scripts/07-funcoes.md) |
-| `behavior/scripts/` | [como os scripts funcionam](../03-scripts/01-como-funcionam.md) |
+| `behavior/scripts/` | [como os scripts funcionam](../03-scripts/01-como-funcionam.md); um `.target` ao lado do `.lua` é o [contrato](../avancado/06-contratos.md) dele |
 | `assets/sounds/`, `assets/sounds.json` | [sons.md](../02-conteudo/sons.md) |

@@ -22,10 +22,10 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
     def __init__(self, path: str, mod_id: str, mob_id: str, chunk: Chunk, kind: str | None = None,
                  events: dict | None = None, script_type: str = "mob", funcs: dict | None = None,
                  screens: list | None = None, anims: list | None = None, config=None,
-                 shaders: list | None = None, starcfg=None, uis: list | None = None, ui=None,
+                 shaders: dict | None = None, starcfg=None, uis: list | None = None, ui=None,
                  gui_textures: dict | None = None):
         self.config = config  # core.conf.Config (behavior/conf/config.toml) ou None
-        self.shaders = shaders or []  # filtros de tela de assets/shaders/
+        self.shaders = shaders or {}  # filtros de tela de assets/shaders/ -> níveis de força
         self.starcfg = starcfg  # core.starconfig.StarConfig ou None
         self.anims = anims or []  # nomes dos gatilhos de animação ([triggers] dos controls)
         self.uses_anim = False
@@ -37,6 +37,7 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.uis = uis or []  # core.interface.Interface, na ordem do índice
         self.uses_ui = False
         self.uses_boss = False
+        self.modules: set[str] = set()  # módulos de core/script/metodos/ que o script usa
         self.uses_seat = False
         self.uses_toast = False
         self.ui = ui  # script de interface: a interface dele ([data])
@@ -61,6 +62,7 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.cooldowns: dict[str, int] = {}
         self.unbreakable = bool(starcfg is not None and getattr(starcfg, "unbreakable", False))
         self.classes: dict[str, ClassInfo] = {}
+        self.tipo_logico: dict[int, str] = {}  # id do nó and/or -> valor, entidade ou booleano
 
     # ------------------------------------------------------------ utilidades
     def err(self, node, message: str) -> ScriptError:
@@ -225,5 +227,5 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         return ScriptResult(module, self.module_source(events), events, self.keys, uses_screen=self.uses_screen,
                             uses_effect_color=self.uses_effect_color, uses_anim=self.uses_anim, kind=self.kind,
                             uses_photo=self.uses_photo, uses_photo_view=self.uses_photo_view,
-                            uses_ui=self.uses_ui, uses_boss=self.uses_boss, uses_seat=self.uses_seat,
-                            uses_toast=self.uses_toast)
+                            uses_ui=self.uses_ui, uses_boss=self.uses_boss, modules=self.modules, uses_seat=self.uses_seat,
+                            uses_toast=self.uses_toast, compiler=self)

@@ -1,0 +1,7 @@
+# /explorar: mostra onde você está e a vila mais perto
+[func]
+script = "scripts/func/explorar.lua"
+
+[[trigger]]
+type = "command"
+command = "explorar"

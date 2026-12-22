@@ -11,7 +11,7 @@ sucesso, teste de erro e documentação.
 
 ## Método Lua (o caso mais comum)
 1. Confirme a API nos crates (`Tools/buscar_api.py`).
-2. Função em `core/script/runtime.rs`: leitura `&dyn Host`, escrita `&mut dyn ServerHost`;
+2. Função no arquivo do assunto em `core/script/metodos/` (ou em `runtime.rs`, se for comum a todos): leitura `&dyn Host`, escrita `&mut dyn ServerHost`;
    entidade `nil` devolve o valor neutro; números passam por `is_finite`/`clamp`.
 3. Linha em `METHODS` de `core/script/api.py` com `doc` (vira a referência). Argumento que só aceita
    alguns textos: `LITERAL` + `LITERAL_CHOICES`. Dado salvo por mod: passe `MOD_ID` no template.
@@ -25,6 +25,10 @@ sucesso, teste de erro e documentação.
   em `core/native/librs.py`.
 - Gatilho do jogador: `PLAYER_TRIGGERS` (`core/func/__init__.py`) e `PLAYER_HOOKS`
   (`core/native/librs.py`) com as mesmas chaves.
+- Mais curto, para os dois: uma linha em `core/native/ganchos.py` (`EVENTO`, `ESTADO`, `MOB`,
+  `MOB_LEVE`, `ITEM`, `BLOCO`, `EFEITO`, `EFEITO_LEVE`), a doc em `core/func` ou `api.py`, `ferramentas/gerar_assinaturas.py`
+  e `testes/checar_cargo.py --ganchos`. Leia o texto oficial do hook: os campos enganam (em
+  `living_drops`, `player` é quem morreu).
 - Campo/pasta TOML: validação no módulo do behavior; pasta nova em `ALLOWED_BEHAVIOR_DIRS`.
 
 ## Sempre
