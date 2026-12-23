@@ -54,6 +54,16 @@ button.on { background: var(--accent); color: #111; }
   background-size: 16px 16px; background-position: 0 0, 8px 8px; }
 .texture-wrap { position: absolute; inset: 0; overflow: auto; display: flex; touch-action: none; }
 .texture-wrap canvas { margin: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+.info { color: var(--muted); margin-left: 4px; }
+.thumbs { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 8px;
+  max-height: calc(100% - 16px); overflow-y: auto; }
+.thumbs figure { margin: 0; padding: 6px; width: 108px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; }
+.thumbs figure.link { cursor: pointer; }
+.thumbs figure.link:hover { border-color: var(--accent); }
+.thumbs canvas { width: 100%; height: auto; image-rendering: pixelated; }
+.thumbs figcaption { font-size: 11px; overflow-wrap: anywhere; }
+.thumbs small { color: var(--muted); }
 .drop { outline: 3px dashed var(--accent); outline-offset: -8px; }
 @media (max-width: 700px) {
   .drawer-btn { display: inline-block; }

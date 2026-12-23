@@ -69,7 +69,7 @@ de pesquisa e desenvolvimento.
 | RustGeckoLib | Usada em mods publicados; segue de perto o comportamento do GeckoLib |
 | Compilador StarlingNative | Experimental: compilador e testes completos, recursos principais testados no jogo; os métodos de script mais novos (dados salvos, mundo, inventário) por enquanto só foram conferidos por compilação |
 | Lua 5.4 Unbreakable | Experimental: modo de linguagem tipada novo, introduzido na 1.0.0 |
-| Native View | Experimental, introduzido na 1.1.0: mostra texturas, itens e partículas de um `.star` no navegador; uma prévia que pode ser diferente do jogo |
+| Native View | Experimental, introduzido na 1.1.0: mostra texturas, itens, blocos, mobs e partículas de um `.star` no navegador; uma prévia que pode ser diferente do jogo |
 | Eventos e gatilhos da 1.1.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Interface (HUD) da 1.2.0 | Testada no jogo com o exemplo `interface_mana` (controles do TOML e `:set_ui_value`) |
 | Scripts `on_draw`, barras de chefe, avisos e placar da 1.2.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
@@ -328,8 +328,8 @@ animados, poções, menu de opções e dados salvos.
 
 [`StarlingNative/Native View/`](StarlingNative/Native%20View/README.pt-BR.md) é um
 visualizador que roda no navegador: abra o `index.html`, escolha um `.star` e veja as
-texturas, os itens e as partículas (com a física e a animação de quadros) sem compilar e
-sem abrir o jogo. Blocos e modelos de mob estão planejados.
+texturas, os itens, os blocos e mobs em 3D (textura e geometria) e as partículas (com a física e
+a animação de quadros) sem compilar e sem abrir o jogo. As animações de mob estão planejadas.
 
 ---
 

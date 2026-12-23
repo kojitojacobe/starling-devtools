@@ -23,7 +23,18 @@ limitado); uma página publicada é o caminho certo para lá, e fica para depois
 | --- | --- |
 | Texturas | Qualquer PNG de `assets/textures/`, ampliado sem borrar, zoom de 1x a 32x (botões, roda ou pinça), o tamanho em pixels |
 | Itens | A textura do item; sem textura, qual item vanilla ele imita |
+| Blocos | Em 3D: o cubo com a `texture`, ou o `model` JSON; `shape` e `collision` como contornos |
+| Mobs | O `.geo.json` em 3D com a textura, na pose de repouso, e a camada `glow` |
 | Partículas | A partícula de `behavior/particles/*.toml` saindo de um ponto sobre um chão quadriculado, com tocar, pausar, reiniciar e o ritmo de nascimento |
+
+Blocos e mobs têm um botão para cada parte: **Textura** (desligada, mostra só a forma),
+**Geometria** (as arestas de cada face), **Ossos** (o pivô de cada osso) e **Fundo claro** (para
+modelos escuros). As texturas usadas aparecem no canto; clique em uma para abrir ampliada. As faces
+dos blocos seguem a montagem de modelos do Starling, e os mobs seguem a RustGeckoLib, a biblioteca que
+os desenha no jogo.
+
+O que não vem no `.star` não dá para mostrar: as texturas do próprio Minecraft viram um xadrez
+colorido, e um mob do jogo com a textura trocada mostra só a textura.
 
 As partículas seguem as regras do próprio Starling: 20 ticks por segundo, `gravity`
 (0,04 bloco por tick por unidade), `friction` depois do movimento e 0,7 a mais no chão,
@@ -34,7 +45,7 @@ os quadros de `textures` com `animation` (`age`, `loop`, `random`, `first`) e
 Quando o visualizador não mostra algo igual ao jogo (um arquivo que falta, a velocidade
 padrão aleatória do jogo), um aviso amarelo diz isso.
 
-Blocos, modelos de mob e animações de mob estão planejados e ainda não aparecem. Scripts
+As animações de mob estão planejadas e ainda não aparecem. Scripts
 Lua, receitas, sons e telas não fazem parte do visualizador.
 
 ## Testes

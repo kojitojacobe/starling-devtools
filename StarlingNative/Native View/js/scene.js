@@ -65,6 +65,21 @@ NV.scene = (function () {
       add: function (obj) {
         three.add(obj);
       },
+      /** Aponta a câmera para `obj`, vindo da direção `dir`, com ele inteiro na tela. */
+      frame: function (obj, dir) {
+        obj.updateMatrixWorld(true);
+        var ball = new THREE.Box3().setFromObject(obj).getBoundingSphere(new THREE.Sphere());
+        var narrow = Math.min(1, camera.aspect);
+        var half = Math.atan(Math.tan(camera.fov * Math.PI / 360) * narrow);
+        var away = Math.max(ball.radius, 0.1) / Math.sin(half) * 1.1;
+        controls.target.copy(ball.center);
+        camera.position.copy(ball.center).add(new THREE.Vector3(dir[0], dir[1], dir[2]).setLength(away));
+        controls.update();
+      },
+      /** Fundo claro, para ver modelos escuros. */
+      setLight: function (on) {
+        renderer.setClearColor(on ? 0xb9c4d6 : 0x1e1f26);
+      },
       onFrame: function (fn) {
         callbacks.push(fn);
       },
@@ -88,17 +103,27 @@ NV.scene = (function () {
     };
   }
 
-  /**
-   * Uma textura pixelada (sem filtro e sem mipmaps) a partir dos bytes de um PNG. Volta na
-   * hora; a imagem entra quando terminar de ler. `onError` recebe a falha de leitura.
-   */
-  function loadTexture(png, onError) {
-    // A imagem só entra quando estiver lida: mudar o tamanho de uma textura já enviada à
-    // placa de vídeo não funciona no WebGL.
+  /** Uma textura do three.js sem filtro e sem mipmaps; `image` pode vir depois. */
+  function pixelTexture(image) {
     var tex = new THREE.Texture();
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.generateMipmaps = false;
+    if (image) {
+      tex.image = image;
+      tex.needsUpdate = true;
+    }
+    return tex;
+  }
+
+  /**
+   * Uma textura pixelada (sem filtro e sem mipmaps) a partir dos bytes de um PNG. Volta na
+   * hora; a imagem entra quando terminar de ler. `onError` recebe a falha de leitura; `onLoad`, o canvas com a imagem.
+   */
+  function loadTexture(png, onError, onLoad) {
+    // A imagem só entra quando estiver lida: mudar o tamanho de uma textura já enviada à
+    // placa de vídeo não funciona no WebGL.
+    var tex = pixelTexture();
     createImageBitmap(new Blob([png], { type: "image/png" })).then(function (img) {
       var canvas = document.createElement("canvas");
       canvas.width = img.width;
@@ -106,13 +131,14 @@ NV.scene = (function () {
       canvas.getContext("2d").drawImage(img, 0, 0);
       tex.image = canvas;
       tex.needsUpdate = true;
+      if (onLoad) onLoad(canvas);
     }, function (e) {
       if (onError) onError(e);
     });
     return tex;
   }
 
-  return { create: create, loadTexture: loadTexture };
+  return { create: create, loadTexture: loadTexture, pixelTexture: pixelTexture };
 })();
 
 if (typeof module === "object") module.exports = NV.scene;

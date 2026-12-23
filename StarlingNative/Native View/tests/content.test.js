@@ -67,3 +67,13 @@ test("TOML com erro: o resto continua e o aviso diz o arquivo", () => {
 test("sem manifest.toml", () => {
   assert.throws(() => content.build(new Map()), { message: "o .star não tem manifest.toml" });
 });
+
+test("mob do jogo com textura trocada entra na lista, sem geometria", () => {
+  const c = content.build(new Map([
+    ["manifest.toml", enc('id = "t"\n')],
+    ["behavior/vanilla/zumbi.toml", enc('[vanilla]\ntarget = "minecraft:zombie"\n[visual]\ntexture = "assets/textures/entity/z.png"\nreplaces = "entity/zombie/zombie"\n')],
+    ["behavior/vanilla/porco.toml", enc('[vanilla]\ntarget = "minecraft:pig"\n')],
+    ["assets/textures/entity/z.png", enc("")],
+  ]));
+  assert.deepStrictEqual(c.mobs.map((m) => [m.id, m.geo, m.base]), [["zumbi", null, "minecraft:zombie"]]);
+});

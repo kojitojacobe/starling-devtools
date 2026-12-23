@@ -72,7 +72,7 @@ tools first.
 | RustGeckoLib | Used in released mods; follows GeckoLib behaviour closely |
 | StarlingNative compiler | Experimental: the compiler and its tests are complete, and the core features have been tested in the game, but the newest script methods (saved data, world, inventory) have only been verified by compilation so far |
 | Lua 5.4 Unbreakable | Experimental: a new typed language mode, introduced in 1.0.0 |
-| Native View | Experimental, introduced in 1.1.0: shows textures, items and particles of a `.star` in the browser; a preview that can differ from the game |
+| Native View | Experimental, introduced in 1.1.0: shows textures, items, blocks, mobs and particles of a `.star` in the browser; a preview that can differ from the game |
 | Events and triggers of 1.1.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 | Interface (HUD) of 1.2.0 | Tested in the game with the `interface_mana` example (TOML controls and `:set_ui_value`) |
 | `on_draw` scripts, boss bars, toasts and sidebar of 1.2.0 | Verified by compilation (`cargo check`); not yet tested in the game |
@@ -329,9 +329,9 @@ are all refused at build time, each with a suggestion.
 ### Native View (experimental)
 
 [`StarlingNative/Native View/`](StarlingNative/Native%20View/README.md) is a viewer that
-runs in the browser: open `index.html`, pick a `.star`, and see its textures, items and
-particles (with their physics and frame animations) without building it or opening the
-game. Blocks and mob models are planned.
+runs in the browser: open `index.html`, pick a `.star`, and see its textures, items,
+blocks and mobs in 3D (texture and geometry) and particles (with their physics and frame
+animations) without building it or opening the game. Mob animations are planned.
 
 Fourteen complete example starmods are in
 [`StarlingNative/exemplos/`](StarlingNative/exemplos/), from a single item to animated

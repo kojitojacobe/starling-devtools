@@ -96,6 +96,7 @@ NV.app = (function () {
   }
 
   function renderWarnings() {
+    if (!hasDom()) return;
     var list = (state.content ? state.content.warnings : []).concat(state.viewWarnings);
     ui.warnings.innerHTML = "";
     ui.warnings.hidden = list.length === 0;
@@ -140,6 +141,17 @@ NV.app = (function () {
     ui.empty.hidden = false;
   }
 
+  /** Um bloco ou mob em 3D; o que impede de desenhar vira a mensagem no lugar dele. */
+  function model3d(viewer, entry, files, warnings) {
+    try {
+      return viewer.show(ui.view, entry, files, warnings);
+    } catch (e) {
+      clearStage();
+      message(e.message);
+      return null;
+    }
+  }
+
   function select(kind, entry, button) {
     disposeView();
     clearStage();
@@ -160,8 +172,16 @@ NV.app = (function () {
       else message("Este item usa o visual de " + (entry.toml.template || "um item vanilla") + ".");
     } else if (kind === "particle") {
       if (NV.particle) view = NV.particle.show(ui.view, entry, files, warnings);
-    } else {
-      message((kind === "block" ? "Blocos" : "Mobs") + " ainda não são mostrados nesta versão do Native View.");
+    } else if (kind === "block") {
+      if (entry.model || entry.texture) view = model3d(NV.block, entry, files, warnings);
+      else message("Este bloco não tem texture nem model: ele usa o visual de " + (entry.toml.template || "um bloco do jogo") + ".");
+    } else if (kind === "mob") {
+      var base = entry.base || "um mob do jogo";
+      if (entry.geo) view = model3d(NV.geo, entry, files, warnings);
+      else if (entry.texture && files.has(entry.texture)) {
+        view = NV.texture.show(ui.view, files.get(entry.texture), warnings);
+        warnings.push("a geometria é a de " + base + ", do próprio jogo; aqui aparece só a textura");
+      } else message("Este mob usa o visual de " + base + ", do próprio jogo.");
     }
     state.view = view;
     if (view && view.panel) ui.panel.append(view.panel);
@@ -208,7 +228,7 @@ NV.app = (function () {
     });
   }
 
-  return { state: state, start: start, open: open, openFiles: openFiles, select: select };
+  return { state: state, start: start, open: open, openFiles: openFiles, select: select, refreshWarnings: renderWarnings };
 })();
 
 if (typeof module === "object") module.exports = NV.app;

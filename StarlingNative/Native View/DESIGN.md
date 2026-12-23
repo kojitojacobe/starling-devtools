@@ -37,7 +37,7 @@ Público: quem faz starmods (o autor e os colegas que usam a DevTools pelo GitHu
 - Editar ou salvar qualquer coisa. Só mostra.
 - Abrir uma pasta (só o `.star`). Pode entrar depois.
 - Scripts Lua, receitas, sons, telas, efeitos e filtros de tela.
-- Controles de animação (`behavior/controls/`), mobs vanilla sem `[visual]` e itens com
+- Controles de animação (`behavior/controls/`), a geometria dos mobs do jogo e itens com
   modelo 3D.
 
 ## Não pode acontecer
@@ -165,6 +165,7 @@ StarlingNative/Native View/
   js/content.js     monta a lista (itens, blocos, mobs, partículas, texturas)
   js/texture.js     visualização de textura
   js/scene.js       cena 3D comum (câmera, luz, chão, toque)
+  js/model.js       a visualização 3D que blocos e mobs dividem (textura, geometria, ossos)
   js/block.js       cubo e modelo JSON de bloco
   js/geo.js         modelo Bedrock
   js/anim.js        animações e Molang

@@ -209,15 +209,15 @@ indicada.
   - Sem `uv` na face, use o padrão do vanilla (a área da face no plano dela).
   - `parent` que não está no `.star` entra no aviso: `modelo pai não está no .star: <id>`.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
   - Um modelo com um elemento `from [0,0,0] to [16,8,16]` e faces `#all` com
     `textures.all = "m:block/x"`: uma caixa com as 6 faces e textura `m:block/x`.
   - `"#a"` com `a: "#b"` e `b: "m:block/y"` resolve para `m:block/y`.
   - `"#z"` sem definição: a face fica sem textura e `warnings` ganha uma linha.
   - `parent: "minecraft:block/cube_all"`: `warnings` com a frase acima.
   - Face sem `uv` na caixa `[0,0,0]-[16,8,16]`: a face `north` tem `uv [0, 8, 16, 16]`.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
-- [ ] **Passo 5:** conferir no Chrome com `bloco_sorteio.star`: o bloco aparece texturizado
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
+- [x] **Passo 5:** conferir no Chrome com `bloco_sorteio.star`: o bloco aparece texturizado
   e gira com o mouse.
 
 ### Tarefa 6: modelos de mob (Bedrock)
@@ -250,15 +250,15 @@ indicada.
 - Formato: `minecraft:geometry[0]`; um `format_version` 1.8 (`geometry.*` na raiz) entra no
   aviso, sem quebrar.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
   - `boxUv([0,0],[8,8,8],false).north` é `[8,8,16,16]`, e `.up` é `[8,0,16,8]`.
   - Com `mirror` verdadeiro, `east` e `west` trocam e cada `u0 > u1`.
   - `build` de `bicho.geo.json` (do `mob_animado`) com uma textura falsa: `bones` tem os
     ossos `cabeca`, `braco_esq` e `braco_dir`. O mundo do `cabeca` fica na altura do pivô
     dele dividida por 16. Para este teste, rode com o `three.min.js` carregado no Node
     por `require("../vendor/three.min.js")`, que expõe `THREE` no `module.exports`.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
-- [ ] **Passo 5:** conferir no Chrome com `mob_animado` e `mob_zumbi`, comparando com o
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
+- [x] **Passo 5:** conferir no Chrome com `mob_animado` e `mob_zumbi`, comparando com o
   modelo aberto no Blockbench (se disponível) ou com a forma esperada (pé no chão, cabeça
   em cima).
 

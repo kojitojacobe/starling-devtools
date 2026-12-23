@@ -77,8 +77,26 @@ NV.content = (function () {
         geo: need(str(visual.model), f.path),
         texture: need(str(visual.texture), f.path),
         animation: need(str(visual.animation), f.path),
+        glow: need(str(visual.glow), f.path),
+        base: str(entity.base),
         animations: anims,
       };
+    });
+
+    // Mobs do jogo com a textura trocada: a geometria deles não vem no .star.
+    tomls(files, "behavior/vanilla/", warnings).forEach(function (f) {
+      var visual = f.toml.visual || {};
+      if (!str(visual.texture)) return;
+      mobs.push({
+        id: stem(f.path),
+        toml: f.toml,
+        geo: null,
+        texture: need(visual.texture, f.path),
+        animation: null,
+        glow: null,
+        base: str((f.toml.vanilla || {}).target),
+        animations: {},
+      });
     });
 
     var particles = tomls(files, "behavior/particles/", warnings).map(function (f) {
