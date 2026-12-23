@@ -24,7 +24,7 @@ limitado); uma página publicada é o caminho certo para lá, e fica para depois
 | Texturas | Qualquer PNG de `assets/textures/`, ampliado sem borrar, zoom de 1x a 32x (botões, roda ou pinça), o tamanho em pixels |
 | Itens | A textura do item; sem textura, qual item vanilla ele imita |
 | Blocos | Em 3D: o cubo com a `texture`, ou o `model` JSON; `shape` e `collision` como contornos |
-| Mobs | O `.geo.json` em 3D com a textura, na pose de repouso, e a camada `glow` |
+| Mobs | O `.geo.json` em 3D com a textura e a camada `glow`, tocando as animações |
 | Partículas | A partícula de `behavior/particles/*.toml` saindo de um ponto sobre um chão quadriculado, com tocar, pausar, reiniciar e o ritmo de nascimento |
 
 Blocos e mobs têm um botão para cada parte: **Textura** (desligada, mostra só a forma),
@@ -32,6 +32,12 @@ Blocos e mobs têm um botão para cada parte: **Textura** (desligada, mostra só
 modelos escuros). As texturas usadas aparecem no canto; clique em uma para abrir ampliada. As faces
 dos blocos seguem a montagem de modelos do Starling, e os mobs seguem a RustGeckoLib, a biblioteca que
 os desenha no jogo.
+
+As animações têm tocar, pausar, velocidade e uma linha do tempo que dá para arrastar. A lista usa os
+nomes de `[animations]` do mob e depois as outras do arquivo. Keyframes, curvas, `catmullrom` e Molang
+seguem a RustGeckoLib. Os valores de Molang que vêm do jogo (como `query.is_on_fire`) valem 0 aqui, e um
+aviso diz quais são. O visualizador toca uma animação por vez; não mistura duas nem roda
+`behavior/controls/`.
 
 O que não vem no `.star` não dá para mostrar: as texturas do próprio Minecraft viram um xadrez
 colorido, e um mob do jogo com a textura trocada mostra só a textura.
@@ -45,8 +51,7 @@ os quadros de `textures` com `animation` (`age`, `loop`, `random`, `first`) e
 Quando o visualizador não mostra algo igual ao jogo (um arquivo que falta, a velocidade
 padrão aleatória do jogo), um aviso amarelo diz isso.
 
-As animações de mob estão planejadas e ainda não aparecem. Scripts
-Lua, receitas, sons e telas não fazem parte do visualizador.
+Controles de animação, scripts Lua, receitas, sons e telas não fazem parte do visualizador.
 
 ## Testes
 

@@ -330,8 +330,8 @@ are all refused at build time, each with a suggestion.
 
 [`StarlingNative/Native View/`](StarlingNative/Native%20View/README.md) is a viewer that
 runs in the browser: open `index.html`, pick a `.star`, and see its textures, items,
-blocks and mobs in 3D (texture and geometry) and particles (with their physics and frame
-animations) without building it or opening the game. Mob animations are planned.
+blocks and mobs in 3D (texture, geometry and mob animations) and particles (with their physics and frame
+animations) without building it or opening the game.
 
 Fourteen complete example starmods are in
 [`StarlingNative/exemplos/`](StarlingNative/exemplos/), from a single item to animated

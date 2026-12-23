@@ -221,7 +221,7 @@ NV.geo = (function () {
     var textures = { texture: mob.texture };
     if (mob.glow) textures.glow = mob.glow;
     var scale = mob.toml.attributes && mob.toml.attributes["minecraft:scale"];
-    return NV.model.show(container, {
+    var view = NV.model.show(container, {
       parts: geo.bones,
       textures: textures,
       glow: mob.glow ? "glow" : null,
@@ -232,6 +232,16 @@ NV.geo = (function () {
       doubleSided: true,
       info: geo.bones.length + " ossos, " + cubes + " cubos",
     }, files, warnings);
+    if (mob.animation && files.has(mob.animation)) {
+      try {
+        var animations = NV.anim.parse(JSON.parse(star.text(files.get(mob.animation))), warnings);
+        view.panel.prepend(NV.anim.controls(view, geo.bones, animations, mob.animations, warnings));
+        view.center(); // a animação pode tirar o modelo do lugar de repouso
+      } catch (e) {
+        warnings.push(mob.animation + ": " + e.message); // sem animação, o modelo ainda aparece
+      }
+    }
+    return view;
   }
 
   return { boxUv: boxUv, parse: parse, show: show };

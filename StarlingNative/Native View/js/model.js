@@ -116,6 +116,7 @@ NV.model = (function () {
       }
       (parent === null ? root : groups[parent]).add(g);
       groups.push(g);
+      root.userData.groups = groups; // na ordem de `parts`, para as animações
       addTo(g, part, pivot);
     });
     return root;
@@ -229,8 +230,11 @@ NV.model = (function () {
     }
     root.scale.setScalar(spec.scale || 1);
     scene.add(root);
-    // Os modelos olham para o norte (-Z): a câmera começa desse lado.
-    scene.frame(root, [-0.7, 0.45, -1]);
+    /** Centra a câmera na pose atual. Os modelos olham para o norte (-Z): ela vem desse lado. */
+    function center() {
+      scene.frame(root, [-0.7, 0.45, -1]);
+    }
+    center();
 
     var panel = el("div");
     function toggle(label, on, apply) {
@@ -266,11 +270,14 @@ NV.model = (function () {
     });
     toggle("Fundo claro", false, scene.setLight);
     var reset = el("button", "", "Centralizar");
-    reset.onclick = function () { scene.frame(root, [-0.7, 0.45, -1]); };
+    reset.onclick = center;
     panel.append(reset, el("span", "info", spec.info || ""));
     container.appendChild(thumbs);
 
     return {
+      scene: scene,
+      center: center,
+      groups: root.userData.groups,
       panel: panel,
       dispose: function () {
         materials.forEach(function (m) {

@@ -168,7 +168,8 @@ StarlingNative/Native View/
   js/model.js       a visualização 3D que blocos e mobs dividem (textura, geometria, ossos)
   js/block.js       cubo e modelo JSON de bloco
   js/geo.js         modelo Bedrock
-  js/anim.js        animações e Molang
+  js/molang.js      Molang
+  js/anim.js        animações e os controles delas
   js/particle.js    simulação de partículas
   js/app.js         interface
   vendor/three.min.js          Three.js r147, sem mudança

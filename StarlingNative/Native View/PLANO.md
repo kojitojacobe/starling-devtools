@@ -295,7 +295,7 @@ indicada.
     - Botões tocar e pausar, velocidade 0.25x, 0.5x, 1x e 2x.
     - Linha do tempo arrastável que mostra `tempo/total`.
 
-- [ ] **Passo 1: testes que falham**
+- [x] **Passo 1: testes que falham**
   - `molang("1 + 2 * 3")({})` dá 7; `molang("math.sin(90)")({})` dá 1;
     `molang("q.anim_time * 2")({anim_time: 1.5})` dá 3.
   - `molang("query.is_on_fire")` dá 0 e um aviso com `query.is_on_fire`; chamar de novo
@@ -306,8 +306,8 @@ indicada.
     anterior e `t = 1.0` dá `[10,0,0]`.
   - `poseAt` de `animation.bicho.idle` (`mob_animado`, `loop: true`, tamanho 2.0) em
     `t = 3.0` é igual a `t = 1.0`: a `cabeca` tem `rot` `[5,0,0]`.
-- [ ] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
-- [ ] **Passo 5:** conferir no Chrome: em `mob_animado`, `idle` e `walk` tocam, pausam e a
+- [x] **Passo 2:** ver falhar. **Passo 3:** implementar. **Passo 4:** ver passar.
+- [x] **Passo 5:** conferir no Chrome: em `mob_animado`, `idle` e `walk` tocam, pausam e a
   linha do tempo arrasta.
 
 ### Tarefa 8: partículas

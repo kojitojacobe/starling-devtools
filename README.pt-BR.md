@@ -328,8 +328,8 @@ animados, poções, menu de opções e dados salvos.
 
 [`StarlingNative/Native View/`](StarlingNative/Native%20View/README.pt-BR.md) é um
 visualizador que roda no navegador: abra o `index.html`, escolha um `.star` e veja as
-texturas, os itens, os blocos e mobs em 3D (textura e geometria) e as partículas (com a física e
-a animação de quadros) sem compilar e sem abrir o jogo. As animações de mob estão planejadas.
+texturas, os itens, os blocos e mobs em 3D (textura, geometria e animações) e as partículas (com a física e
+a animação de quadros) sem compilar e sem abrir o jogo.
 
 ---
 
