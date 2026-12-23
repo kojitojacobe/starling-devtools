@@ -22,7 +22,7 @@ To see the textures, items and particles of a `.star` without building it, open
 
 What a starmod can do: new mobs (with GeckoLib models and animations), vanilla mob
 changes, items, blocks, recipes, spawn rules, effects and potions, particles, screen
-filters, damage types, screens, mod options, and Lua scripts for mobs, items, blocks,
+filters, damage types, HUD, overlays, mod options, and Lua scripts for mobs, items, blocks,
 effects and functions (commands, timers, player and world
 events) with 456 methods, 210 function triggers and more than 150 script events, including
 data saved with the world.

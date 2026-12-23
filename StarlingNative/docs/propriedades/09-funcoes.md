@@ -5,7 +5,6 @@ Arquivo: `behavior/func/<nome>.toml`.
 Uma função é um script que não pertence a um mob, item ou bloco. O TOML diz **qual script** roda e **quando**.
 
 ```toml title="behavior/func/presente.toml"
-[func]
 script = "scripts/func/presente.lua"  # o script, a partir de behavior/
 
 [[trigger]]                      # cada [[trigger]] é um jeito de rodar a função
@@ -38,7 +37,7 @@ function run(jogador, quantos)
 end
 ```
 
-## `[func]`
+## No topo do arquivo
 
 | Propriedade | Valores | Sem ela |
 | --- | --- | --- |

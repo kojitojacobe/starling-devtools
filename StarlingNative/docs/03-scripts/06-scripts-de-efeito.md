@@ -47,7 +47,7 @@ end
 - `on_hurt`, `on_attack`, `on_heal`, `on_jump_power` e `on_walk_speed` rodam sem acesso ao mundo:
   só contas, `vars` e `:cooldown()`.
 - `on_jump_power` e `on_walk_speed` só mudam mobs. O pulo e a velocidade de um jogador são
-  calculados no jogo dele: use `[[effect.modifiers]]` no TOML do efeito.
+  calculados no jogo dele: use `[[modifiers]]` no TOML do efeito.
 - Se `on_death` devolver sempre `false`, o alvo não morre enquanto o efeito durar.
 
 ## Limites

@@ -72,7 +72,7 @@ class Contrato:
                 raise self.err(b, "o contrato não consegue criar os values de um menu; separe a conta numa local "
                                   "function e ponha o contrato nela")
             if tipo in UI_TYPES:
-                raise self.err(b, "scripts de interface ainda não têm contrato de eventos; separe a conta numa "
+                raise self.err(b, "scripts de HUD ainda não têm contrato de eventos; separe a conta numa "
                                   "local function e ponha o contrato nela")
             base = tipo
             while e_lista(base):

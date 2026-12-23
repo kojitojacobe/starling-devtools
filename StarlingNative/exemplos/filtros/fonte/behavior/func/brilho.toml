@@ -1,5 +1,4 @@
 # /brilho
-[func]
 script = "scripts/func/brilho.lua"
 
 [[trigger]]

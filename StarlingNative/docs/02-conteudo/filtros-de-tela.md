@@ -173,7 +173,6 @@ void main() {
 espectador, como acontece com o creeper:
 
 ```toml
-[entity]
 id = "vigia"
 base = "minecraft:zombie"
 spectator_shader = "noturna"      # assets/shaders/noturna.fsh, ou "minecraft:creeper"

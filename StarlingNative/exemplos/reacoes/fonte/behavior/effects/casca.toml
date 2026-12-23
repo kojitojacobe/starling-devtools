@@ -1,5 +1,4 @@
 # /effect give @s reacoes:casca 60
-[effect]
 name = "Casca"
 category = "beneficial"
 color = "#8c6a3f"

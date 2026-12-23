@@ -24,7 +24,6 @@ Uma **função** é código que não pertence a um mob ou item. O TOML diz **qua
 script** roda:
 
 ```toml title="behavior/func/casa.toml"
-[func]
 script = "scripts/func/casa.lua"
 
 [[trigger]]
@@ -80,7 +79,6 @@ Uma segunda função, com o gatilho `timer`, roda para cada jogador online a cad
 (20 ticks = 1 segundo, então 12000 = 10 minutos):
 
 ```toml title="behavior/func/lembrete.toml"
-[func]
 script = "scripts/func/lembrete.lua"
 
 [[trigger]]

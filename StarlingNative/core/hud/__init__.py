@@ -1,9 +1,8 @@
-"""Interface: o HUD do starmod, no estilo do Bedrock (`behavior/interface/<id>.toml`).
+"""HUD do starmod, no estilo do Bedrock (`behavior/hud/<id>.toml`).
 
-    [interface]
     visible = true                 # aparece ao entrar no mundo (padrão)
     hide = ["food_level"]          # camadas do HUD do jogo escondidas enquanto ela aparece
-    script = "scripts/interface/mana.lua"   # opcional: on_draw(screen, data, player), no cliente
+    script = "scripts/hud/mana.lua"   # opcional: on_draw(screen, data, player), no cliente
     layer = 0                      # maior fica por cima
 
     [data]                         # valores que os scripts do servidor mandam (número ou texto)
@@ -16,7 +15,7 @@
     size = [80, 6]
     value = "data.mana"
 
-O servidor guarda o estado de cada jogador (`:show_ui`, `:set_ui_value`...) e manda num pacote;
+O servidor guarda o estado de cada jogador (`:show_hud`, `:set_hud_value`...) e manda num pacote;
 o jogo do jogador desenha no `render_gui_post` e esconde as camadas no `gui_layer_pre`.
 """
 from __future__ import annotations
@@ -67,7 +66,7 @@ class Control:
 
 
 @dataclass
-class Interface:
+class Hud:
     name: str
     visible: bool = True
     hide: list = field(default_factory=list)
@@ -243,48 +242,43 @@ def _control(c, ctx: _Ctx, where: str) -> Control | None:
     return ctl
 
 
-def compile_interface(path: str, data: bytes, namespace: str, files: dict[str, bytes],
-                      errors: list[Diagnostic]) -> Interface | None:
+def compile_hud(path: str, data: bytes, namespace: str, files: dict[str, bytes],
+                      errors: list[Diagnostic]) -> Hud | None:
     name = PurePosixPath(path).stem
     if not NAME_RE.fullmatch(name):
-        errors.append(_diag(path, "o nome do arquivo da interface deve usar letras minúsculas, números e underscore"))
+        errors.append(_diag(path, "o nome do arquivo do HUD deve usar letras minúsculas, números e underscore"))
         return None
     doc = _parse_toml(data, path, errors)
     if not isinstance(doc, dict):
         return None
-    _expect_keys(doc, {"interface", "data", "controls"}, path, errors)
-    ui = Interface(name)
+    _expect_keys(doc, {"visible", "hide", "script", "layer", "data", "controls"}, path, errors)
+    ui = Hud(name)
     ctx = _Ctx(path, ui, namespace, files, errors)
-    head = doc.get("interface", {})
-    if not isinstance(head, dict):
-        ctx.erro("", "[interface] deve ser uma tabela")
-        head = {}
-    _expect_keys(head, {"visible", "hide", "script", "layer"}, path + " [interface]", errors)
-    if not isinstance(head.get("visible", True), bool):
-        ctx.erro("[interface]", "visible deve ser true ou false")
+    if not isinstance(doc.get("visible", True), bool):
+        ctx.erro("", "visible deve ser true ou false")
     else:
-        ui.visible = head.get("visible", True)
-    hide = head.get("hide", [])
+        ui.visible = doc.get("visible", True)
+    hide = doc.get("hide", [])
     if not isinstance(hide, list):
-        ctx.erro("[interface]", "hide deve ser uma lista, ex.: [\"food_level\"]")
+        ctx.erro("", "hide deve ser uma lista, ex.: [\"food_level\"]")
         hide = []
     for layer in hide:
         nome = layer.removeprefix("minecraft:") if isinstance(layer, str) else None
         if nome not in LAYERS:
-            ctx.erro("[interface]", f"camada {layer!r} não existe; camadas: {', '.join(LAYERS)}")
+            ctx.erro("", f"camada {layer!r} não existe; camadas: {', '.join(LAYERS)}")
         else:
             ui.hide.append(f"minecraft:{nome}")
-    layer = head.get("layer", 0)
+    layer = doc.get("layer", 0)
     if isinstance(layer, bool) or not isinstance(layer, int):
-        ctx.erro("[interface]", "layer deve ser um número inteiro")
+        ctx.erro("", "layer deve ser um número inteiro")
     else:
         ui.layer = layer
-    script = head.get("script")
+    script = doc.get("script")
     if script is not None:
-        if not isinstance(script, str) or not script.startswith("scripts/interface/") or not script.endswith(".lua"):
-            ctx.erro("[interface]", "script deve ser \"scripts/interface/<nome>.lua\" (dentro de behavior/)")
+        if not isinstance(script, str) or not script.startswith("scripts/hud/") or not script.endswith(".lua"):
+            ctx.erro("", "script deve ser \"scripts/hud/<nome>.lua\" (dentro de behavior/)")
         elif f"behavior/{script}" not in files:
-            ctx.erro("[interface]", f"script aponta para arquivo inexistente: behavior/{script}")
+            ctx.erro("", f"script aponta para arquivo inexistente: behavior/{script}")
         else:
             ui.script = f"behavior/{script}"
     dados = doc.get("data", {})
@@ -309,7 +303,7 @@ def compile_interface(path: str, data: bytes, namespace: str, files: dict[str, b
         if ctl:
             ui.controls.append(ctl)
     if not ui.controls and not ui.script:
-        ctx.erro("", "a interface não tem [[controls]] nem script: não desenha nada")
+        ctx.erro("", "o HUD não tem [[controls]] nem script: não desenha nada")
     return ui
 
 
@@ -321,7 +315,7 @@ def _f(x: float) -> str:
 
 
 class _Gen:
-    def __init__(self, ui: Interface):
+    def __init__(self, ui: Hud):
         self.ui = ui
         self.nums = ui.keys("number")
         self.txts = ui.keys("string")
@@ -392,15 +386,15 @@ class _Gen:
         return out
 
 
-def _estado(ui: Interface) -> str:
+def _estado(ui: Hud) -> str:
     nums = ", ".join(f"{float(ui.data[k][1])!r}_f64" for k in ui.keys("number"))
     txts = ", ".join(f"String::from({rust_str(ui.data[k][1])})" for k in ui.keys("string"))
     return (f"Estado {{ visivel: {'true' if ui.visible else 'false'}, nums: vec![{nums}], "
             f"txts: vec![{txts}] }}")
 
 
-def module_source(uis: list[Interface], namespace: str, scripts: dict[int, str] | None = None) -> str:
-    """`src/sm_ui.rs`. `scripts`: índice da interface -> módulo Rust do on_draw (script de interface)."""
+def module_source(uis: list[Hud], namespace: str, scripts: dict[int, str] | None = None) -> str:
+    """`src/sm_ui.rs`. `scripts`: índice do HUD -> módulo Rust do on_draw (script de HUD)."""
     scripts = scripts or {}
     padroes = "\n".join(f"        {i} => {_estado(ui)}," for i, ui in enumerate(uis))
     hides = [(i, layer) for i, ui in enumerate(uis) for layer in ui.hide]
@@ -425,7 +419,7 @@ def module_source(uis: list[Interface], namespace: str, scripts: dict[int, str] 
             .replace("@RESETS@", "\n".join(f"    crate::{m}::reset();" for m in scripts.values())))
 
 
-TEMPLATE = r'''//! Gerado pelo StarlingNative: as interfaces (HUD) de behavior/interface/.
+TEMPLATE = r'''//! Gerado pelo StarlingNative: os HUDs de behavior/hud/.
 //! O servidor guarda o estado de cada jogador e manda num pacote; o jogo do jogador desenha no
 //! `render_gui_post` e esconde as camadas do HUD do jogo no `gui_layer_pre`.
 #![allow(dead_code, unused_variables, unused_mut, unused_parens)]
@@ -474,9 +468,9 @@ fn padrao(i: usize) -> Estado {
     }
 }
 
-/// (interface, camada do HUD do jogo que ela esconde enquanto aparece)
+/// (HUD, camada do HUD do jogo que ela esconde enquanto aparece)
 const HIDES: [(usize, &str); @NH@] = [@HIDES@];
-/// As interfaces na ordem de desenho (pelo `layer`).
+/// Os HUDs na ordem de desenho (pelo `layer`).
 const ORDEM: [usize; N] = [@ORDEM@];
 
 static TOKEN: RwLock<Option<ToClient<Ui>>> = RwLock::new(None);
@@ -493,7 +487,7 @@ pub fn register(registrar: &mut dyn Registrar) {
 
 // ------------------------------------------------------------------ servidor
 
-/// Estado de cada jogador no servidor: (uuid, uma entrada por interface).
+/// Estado de cada jogador no servidor: (uuid, uma entrada por HUD).
 static SERVIDOR: Mutex<Vec<(u128, Vec<Estado>)>> = Mutex::new(Vec::new()); // devtools: reset() no server_stopped
 
 pub fn reset() {
@@ -617,7 +611,7 @@ pub fn limpar() {
 @RESETS@
 }
 
-/// Uma interface visível pede para esconder esta camada do HUD do jogo?
+/// Um HUD visível pede para esconder esta camada do HUD do jogo?
 pub fn esconde(layer: &str) -> bool {
     if HIDES.is_empty() {
         return false;
@@ -660,7 +654,7 @@ fn desenhar_item(host: &dyn ClientHost, draw: &mut dyn DrawContext, id: &str, r:
     let _ = draw.item(key, [r[0], r[1]], r[2].min(r[3]));
 }
 
-/// A tela que o on_draw dos scripts de interface recebe (`screen`).
+/// A tela que o on_draw dos scripts de HUD recebe (`screen`).
 pub struct Tela<'a> {
     pub host: &'a dyn ClientHost,
     pub draw: &'a mut dyn DrawContext,

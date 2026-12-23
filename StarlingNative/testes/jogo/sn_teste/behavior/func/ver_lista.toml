@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/ver_lista.lua"
 
 [[trigger]]

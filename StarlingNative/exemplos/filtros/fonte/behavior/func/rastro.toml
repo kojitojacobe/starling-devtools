@@ -1,5 +1,4 @@
 # /rastro
-[func]
 script = "scripts/func/rastro.lua"
 
 [[trigger]]

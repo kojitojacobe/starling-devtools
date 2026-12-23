@@ -26,11 +26,11 @@ NV.particle = (function () {
   }
 
   /**
-   * A simulação, sem tela: `toml` é o arquivo inteiro (com a tabela [particle]); `rand` devolve
+   * A simulação, sem tela: `toml` é o arquivo inteiro de behavior/particles/; `rand` devolve
    * um número de 0 a 1; `warnings` recebe o que não é igual ao jogo.
    */
   function Sim(toml, rand, warnings) {
-    var p = (toml && toml.particle) || {};
+    var p = toml || {};
     this.rand = rand || Math.random;
     this.warnings = warnings || [];
     this.frames = Array.isArray(p.textures) ? p.textures.length : 0;

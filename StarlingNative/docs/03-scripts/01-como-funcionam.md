@@ -1,6 +1,6 @@
 # Como os scripts funcionam
 
-Cada `behavior/scripts/<mob-id>.lua` dá comportamento ao mob de mesmo id. O Lua
+Cada `behavior/scripts/mobs/<mob-id>.lua` dá comportamento ao mob de mesmo id. O Lua
 **não roda dentro do jogo**: o compilador lê o script, confere os tipos e o
 traduz para Rust (`src/script_<mob>.rs`, que chama `src/sm_rt.rs`). O `.smod` sai
 só com Rust e o SDK do Starling: sem interpretador, sem `Cargo.lock`, sem
@@ -54,7 +54,7 @@ Exemplos completos: `exemplos/zumbi_cacador_abelhas/` e `exemplos/opcoes/`. Mais
 
 | Arquivo | O que controla | Guia |
 | --- | --- | --- |
-| `behavior/scripts/<mob-id>.lua` | um mob novo | [03-scripts-de-mob.md](03-scripts-de-mob.md) |
+| `behavior/scripts/mobs/<mob-id>.lua` | um mob novo | [03-scripts-de-mob.md](03-scripts-de-mob.md) |
 | `behavior/scripts/vanilla/<nome>.lua` | um mob vanilla | [03-scripts-de-mob.md](03-scripts-de-mob.md) |
 | `behavior/scripts/items/<item-id>.lua` | um item | [04-scripts-de-item.md](04-scripts-de-item.md) |
 | `behavior/scripts/blocks/<bloco-id>.lua` | um bloco | [05-scripts-de-bloco.md](05-scripts-de-bloco.md) |

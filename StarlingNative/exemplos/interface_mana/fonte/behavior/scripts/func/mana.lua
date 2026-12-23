@@ -6,5 +6,5 @@ function run(jogador)
   end
   local mana = math.min(100, jogador:entity_number("mana") + 5)
   jogador:set_entity_number("mana", mana)
-  jogador:set_ui_value("mana", "mana", mana)
+  jogador:set_hud_value("mana", "mana", mana)
 end

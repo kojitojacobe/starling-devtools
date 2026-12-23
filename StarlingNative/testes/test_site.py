@@ -33,7 +33,7 @@ class MetadadosDaApi(unittest.TestCase):
         self.assertEqual(faltam, [])
 
     def test_cliente_marcado(self):
-        for nome in ("show_screen", "hide_screen", "flash", "show_text", "add_post_effect", "remove_post_effect",
+        for nome in ("show_overlay", "hide_overlay", "flash", "show_text", "add_post_effect", "remove_post_effect",
                      "clear_post_effects", "play_animation", "stop_animation", "view_from", "view_reset"):
             with self.subTest(nome):
                 self.assertTrue(api.METHODS[nome].cliente)

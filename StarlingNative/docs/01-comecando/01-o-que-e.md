@@ -18,7 +18,7 @@ arquivo, linha e coluna.
 | blocos e móveis | [Blocos](../02-conteudo/blocos.md) |
 | mobs novos, ou mudar os do Minecraft | [Mobs](../02-conteudo/mobs.md), [Mobs vanilla](../02-conteudo/mobs-vanilla.md) |
 | receitas e onde os mobs nascem | [Receitas](../02-conteudo/receitas.md), [Regras de spawn](../02-conteudo/regras-de-spawn.md) |
-| barras no HUD, imagens na tela, filtros e shaders | [Interface](../02-conteudo/interface.md), [Telas](../02-conteudo/telas.md), [Filtros de tela](../02-conteudo/filtros-de-tela.md) |
+| barras no HUD, imagens na tela, filtros e shaders | [Interface](../02-conteudo/hud.md), [Telas](../02-conteudo/overlays.md), [Filtros de tela](../02-conteudo/filtros-de-tela.md) |
 | comandos e reações ao que acontece no jogo | [Funções](../03-scripts/07-funcoes.md) |
 | um menu de opções do mod | [Opções do mod](../02-conteudo/opcoes-do-mod.md) |
 

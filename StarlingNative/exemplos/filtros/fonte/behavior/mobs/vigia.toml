@@ -1,9 +1,8 @@
-[entity]
 id = "vigia"
 name = "Vigia"
 base = "minecraft:zombie"
 spectator_shader = "noturna"   # o que se vê pelos olhos dele, no modo espectador
 
-[entity.spawn_egg]
+[spawn_egg]
 base_color = "#1E5B2A"
 spot_color = "#7CFF8A"

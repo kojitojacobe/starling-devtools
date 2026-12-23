@@ -1,7 +1,7 @@
-# Interface (HUD)
+# HUD: barras, textos e ícones
 
-`behavior/interface/<nome>.toml` desenha coisas no HUD do jogador: barras, textos, ícones
-de item e imagens, no estilo da interface do Bedrock. O simples se escreve só no TOML; para
+`behavior/hud/<nome>.toml` desenha coisas no HUD do jogador: barras, textos, ícones
+de item e imagens, no estilo da JSON UI do Bedrock. O simples se escreve só no TOML; para
 um desenho que muda de forma, o TOML aponta para um script Lua.
 
 Exemplo completo: [`exemplos/interface_mana`](../../exemplos/interface_mana/fonte), uma barra
@@ -10,12 +10,11 @@ de mana que um cajado gasta e que volta com o tempo.
 ## O arquivo
 
 ```toml
-# behavior/interface/mana.toml
-[interface]
+# behavior/hud/mana.toml
 visible = true                 # aparece ao entrar no mundo (padrão: true)
-hide = ["food_level"]          # partes do HUD do jogo escondidas enquanto ela aparece
-layer = 0                      # entre as interfaces do mod, a de layer maior fica por cima
-script = "scripts/interface/mana.lua"   # opcional: desenho em Lua (veja abaixo)
+hide = ["food_level"]          # partes do HUD do jogo escondidas enquanto ele aparece
+layer = 0                      # entre os HUDs do mod, o de layer maior fica por cima
+script = "scripts/hud/mana.lua"   # opcional: desenho em Lua (veja abaixo)
 
 [data]                         # valores que os scripts do servidor mandam
 mana = 100                     # número
@@ -38,7 +37,7 @@ text = "{data.title}: {data.mana}/100"
 ```
 
 Cada jogador tem a sua cópia do `[data]`. O valor inicial é o que está escrito no arquivo,
-e os scripts mudam só para um jogador (`jogador:set_ui_value(...)`).
+e os scripts mudam só para um jogador (`jogador:set_hud_value(...)`).
 
 ## Controles
 
@@ -87,7 +86,7 @@ juntas as partes de um mesmo elemento: mude o `offset` do `panel` e tudo anda ju
 
 Em `value`, `max`, `visible`, `item` e entre chaves no `text` de um `label`:
 
-- `data.<chave>`: uma chave do `[data]` desta interface.
+- `data.<chave>`: uma chave do `[data]` deste HUD.
 - `player.<campo>`: o próprio jogador, lido no jogo dele, sem script nenhum:
 
 | Campo | O que é |
@@ -100,10 +99,10 @@ Em `value`, `max`, `visible`, `item` e entre chaves no `text` de um `label`:
 
 Números inteiros aparecem sem casas (`17`); os outros, com uma casa (`17.5`).
 
-Uma interface só com `player.*` funciona sem nenhum script:
+Um HUD só com `player.*` funciona sem nenhum script:
 
 ```toml
-# behavior/interface/vida.toml
+# behavior/hud/vida.toml
 [[controls]]
 type = "label"
 anchor = "top_left"
@@ -113,7 +112,7 @@ text = "Vida: {player.health}/{player.max_health}"
 
 ### Esconder partes do HUD do jogo
 
-`hide` esconde partes do HUD do Minecraft enquanto a interface aparece: `crosshair` (mira),
+`hide` esconde partes do HUD do Minecraft enquanto o seu aparece: `crosshair` (mira),
 `hotbar`, `effects`, `boss_overlay` (barras de chefe), `player_health` (corações),
 `armor_level`, `food_level`, `vehicle_health`, `air_level`, `contextual_info_bar` (barra de
 XP), `selected_item_name`, `sleep_overlay`, `overlay_message`, `title`,
@@ -124,29 +123,29 @@ uma `bar` com `value = "player.health"` e `max = "player.max_health"`.
 
 ## No script do servidor
 
-Qualquer script (de mob, item, bloco, efeito ou função) muda a interface de um jogador:
+Qualquer script (de mob, item, bloco, efeito ou função) muda o HUD de um jogador:
 
 ```lua
-jogador:set_ui_value("mana", "mana", 75)        -- número do [data]
-jogador:set_ui_text("mana", "title", "Energia") -- texto do [data]
-jogador:hide_ui("mana")
-jogador:show_ui("mana")
+jogador:set_hud_value("mana", "mana", 75)        -- número do [data]
+jogador:set_hud_text("mana", "title", "Energia") -- texto do [data]
+jogador:hide_hud("mana")
+jogador:show_hud("mana")
 ```
 
-O compilador confere o nome da interface, se a chave existe no `[data]` e se o tipo bate
-(número com `set_ui_value`, texto com `set_ui_text`). O servidor guarda o que cada jogador
+O compilador confere o nome do HUD, se a chave existe no `[data]` e se o tipo bate
+(número com `set_hud_value`, texto com `set_hud_text`). O servidor guarda o que cada jogador
 tem e manda de novo quando ele volta ao mundo. Isso dura enquanto o servidor estiver
 ligado: para um valor que sobrevive a fechar o jogo, guarde também num
 [dado salvo](../avancado/03-dados-salvos.md) e mande de novo num gatilho `join`, como faz o
 exemplo da mana.
 
-## Desenho em Lua (script de interface)
+## Desenho em Lua (script de HUD)
 
 Para o que o TOML não alcança, `script` aponta para um Lua com `on_draw`. Ele **roda no jogo
 do jogador**, a cada quadro, depois dos `[[controls]]`:
 
 ```lua
--- behavior/scripts/interface/mana.lua
+-- behavior/scripts/hud/mana.lua
 function on_draw(screen, data, player)
   local x = screen:width() - 70
   screen:rect(x, 4, 66, 12, "#202040")
@@ -172,7 +171,7 @@ end
 `"#RRGGBB"`.
 
 > [!IMPORTANT]
-> O script de interface só desenha. Ele não tem o mundo: métodos como `player:give(...)` dão
+> O script de HUD só desenha. Ele não tem o mundo: métodos como `player:give(...)` dão
 > erro de compilação, e `screen`, `data` e `player` só servem como `screen:metodo(...)`,
 > `data.chave` e `player.campo`. Para mudar o que aparece, mude o `[data]` pelo servidor.
 
@@ -200,5 +199,5 @@ jogador:clear_sidebar()
   no `on_load`.
 - **Placar lateral:** só o jogador vê, e ele fica no lugar do placar do `/scoreboard`.
 
-Todos os métodos estão na [referência](../04-referencia/README.md), na categoria "Interface
+Todos os métodos estão na [referência](../04-referencia/README.md), na categoria "HUD
 (HUD)".

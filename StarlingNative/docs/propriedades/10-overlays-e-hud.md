@@ -1,12 +1,11 @@
-# Telas e interface: todas as propriedades
+# Overlays e HUD: todas as propriedades
 
-- **Tela** (`behavior/screens/`): uma imagem que o script mostra por um tempo, como um susto.
-- **Interface** (`behavior/interface/`): barras, textos e ícones que ficam no HUD.
+- **Overlay** (`behavior/overlays/`): uma imagem que o script mostra por um tempo, como um susto.
+- **HUD** (`behavior/hud/`): barras, textos e ícones que ficam na tela durante o jogo.
 
-## Tela: `behavior/screens/<nome>.toml`
+## Overlay: `behavior/overlays/<nome>.toml`
 
-```toml title="behavior/screens/aviso.toml"
-[screen]
+```toml title="behavior/overlays/aviso.toml"
 image = "assets/textures/gui/aviso.png"  # a imagem
 layout = "fixed"                 # tamanho fixo, num canto
 anchor = "top_right"             # em que ponto da tela se prende
@@ -15,7 +14,7 @@ offset = [-8, 8]                 # deslocamento a partir da âncora: x e y
 fade_in = 5                      # ticks para aparecer
 fade_out = 10                    # ticks para sumir
 sound = "minecraft:block.bell.use"  # toca ao abrir
-layer = 0                        # com duas telas abertas, a maior fica por cima
+layer = 0                        # com dois abertos, o de número maior fica por cima
 frames = 1                       # quadros de animação, empilhados na vertical da imagem
 frame_time = 2                   # ticks por quadro
 hide_hud = false                 # true: esconde a mira, a barra de itens e a mão
@@ -35,16 +34,15 @@ hide_hud = false                 # true: esconde a mira, a barra de itens e a m�
 | `frame_time` | inteiro a partir de 1 | `2` |
 | `hide_hud` | `true` ou `false` | `false` |
 
-O script abre com `jogador:show_screen("aviso", 40)`.
+O script abre com `jogador:show_overlay("aviso", 40)`.
 
-## Interface: `behavior/interface/<nome>.toml`
+## HUD: `behavior/hud/<nome>.toml`
 
-```toml title="behavior/interface/mana.toml"
-[interface]
+```toml title="behavior/hud/mana.toml"
 visible = true                   # aparece ao entrar no mundo
-hide = ["food_level"]            # partes do HUD do jogo que somem enquanto ela aparece
+hide = ["food_level"]            # partes do HUD do jogo que somem enquanto ele aparece
 layer = 0                        # a maior fica por cima
-script = "scripts/interface/mana.lua"  # opcional: desenho em Lua
+script = "scripts/hud/mana.lua"  # opcional: desenho em Lua
 
 [data]                           # valores que os scripts do servidor mudam
 mana = 100                       # número
@@ -90,20 +88,20 @@ texture = "assets/textures/gui/gota.png"
 size = [16, 16]
 ```
 
-```lua title="behavior/scripts/interface/mana.lua"
+```lua title="behavior/scripts/hud/mana.lua"
 function on_draw(screen, data, player)
   screen:text(data.title, 4, 30)
 end
 ```
 
-### `[interface]` e `[data]`
+### No topo do arquivo e `[data]`
 
 | Propriedade | Valores | Sem ela |
 | --- | --- | --- |
 | `visible` | `true` ou `false` | `true` |
 | `hide` | lista de partes do HUD: `crosshair`, `hotbar`, `effects`, `boss_overlay`, `player_health`, `armor_level`, `food_level`, `vehicle_health`, `air_level`, `contextual_info_bar`, `selected_item_name`, `sleep_overlay`, `overlay_message`, `title`, `scoreboard_sidebar`, `subtitle_overlay`, `chat`, `tab_list` | `[]` |
 | `layer` | inteiro | `0` |
-| `script` | um `.lua` de `scripts/interface/` | sem desenho em Lua |
+| `script` | um `.lua` de `scripts/hud/` | sem desenho em Lua |
 | `data` | tabela de chave = número ou texto (para sim e não, use 1 e 0) | sem valores próprios |
 | `controls` | lista `[[controls]]` | é preciso ter controles ou `script` |
 
@@ -136,5 +134,5 @@ end
 
 As cores daqui também aceitam opacidade na frente, `"#AARRGGBB"`: `"#80000000"` é preto pela metade.
 
-Os campos de `player` (vida, fome, experiência e ar) estão em [Interface](../02-conteudo/interface.md); mais sobre telas
-em [Telas](../02-conteudo/telas.md).
+Os campos de `player` (vida, fome, experiência e ar) estão em [HUD](../02-conteudo/hud.md); mais sobre overlays
+em [Overlays](../02-conteudo/overlays.md).

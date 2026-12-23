@@ -20,7 +20,7 @@ Para aprender com calma, com exemplos de uso, prefira a seção [Conteúdo (TOML
 | `behavior/recipes/*.toml`, `behavior/spawn_rules/*.toml` | [Receitas e spawn](07-receitas-e-spawn.md) |
 | `behavior/effects/*.toml`, `behavior/particles/*.toml`, `behavior/damage_types/*.toml` | [Efeitos, partículas e dano](08-efeitos-particulas-e-dano.md) |
 | `behavior/func/*.toml` | [Funções](09-funcoes.md) |
-| `behavior/screens/*.toml`, `behavior/interface/*.toml` | [Telas e interface](10-telas-e-interface.md) |
+| `behavior/overlays/*.toml`, `behavior/hud/*.toml` | [Overlays e HUD](10-overlays-e-hud.md) |
 | `behavior/conf/config.toml` | [Opções do mod](11-opcoes-do-mod.md) |
 | `assets/shaders/*.toml` | [Filtros de tela](12-filtros-de-tela.md) |
 | `behavior/worldgen/*.toml` | [Geração de mundo](13-geracao-de-mundo.md) |
@@ -35,8 +35,8 @@ hardness = 4.5            # número com casas: ponto, não vírgula
 occludes = false          # sim ou não: true ou false, sem aspas
 offset = [0, -40]         # lista: valores entre colchetes
 
-[entity]                  # tabela: tudo abaixo pertence a "entity"
-id = "guarda"
+[attributes]              # tabela: tudo abaixo pertence a "attributes"
+"minecraft:max_health" = 40
 
 [[drops]]                 # colchetes duplos: um item de uma lista
 item = "minecraft:coal"
@@ -46,7 +46,8 @@ item = "minecraft:diamond"
 ```
 
 - Tudo depois de `#` é comentário: o compilador ignora.
-- Escreva as propriedades soltas **antes** da primeira `[tabela]`. Depois dela, tudo pertence à tabela.
+- Escreva as propriedades soltas (`name`, `base`, `script`...) **no topo**, antes da primeira `[tabela]`. Depois dela,
+  tudo pertence à tabela.
 - Chaves com `:` precisam de aspas: `"minecraft:max_health" = 20`.
 - Uma propriedade com o nome errado é **erro de compilação**, não é ignorada. O erro diz qual é.
 

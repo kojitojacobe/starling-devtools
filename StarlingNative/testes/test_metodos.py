@@ -24,7 +24,7 @@ from core.script import api  # noqa: E402
 METODOS = {n: m for n, m in api.METHODS.items() if api.used_modules(m.rust)}
 MANIFESTO = ('format_version = 1\nid = "teste_metodos"\nname = "Teste"\nversion = "0.1.0"\n'
              'description = "Teste."\nauthors = ["StarlingNative"]\nuses_geckolib = false\n')
-FUNCAO = '[func]\nscript = "scripts/func/teste.lua"\n\n[[trigger]]\ntype = "command"\ncommand = "teste"\n'
+FUNCAO = 'script = "scripts/func/teste.lua"\n\n[[trigger]]\ntype = "command"\ncommand = "teste"\n'
 
 
 def chamadas(nome: str) -> list[str]:

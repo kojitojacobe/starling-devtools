@@ -1,5 +1,4 @@
 # /classe <nome>: guarda a classe no jogador.
-[func]
 script = "scripts/func/classe.lua"
 
 [[trigger]]

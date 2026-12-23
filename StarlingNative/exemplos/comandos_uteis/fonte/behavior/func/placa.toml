@@ -1,5 +1,4 @@
 # /placa: texto flutuante com o que você está olhando
-[func]
 script = "scripts/func/placa.lua"
 
 [[trigger]]

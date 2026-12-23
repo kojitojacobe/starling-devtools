@@ -4,7 +4,6 @@
 ícone e nome no HUD e no inventário:
 
 ```toml
-[effect]
 name = "Paralisia"
 category = "harmful"             # beneficial | harmful | neutral
 color = "#660000"                # cor do efeito (redemoinhos e poção)
@@ -12,12 +11,12 @@ icon = "assets/textures/mob_effect/paralisia.png"   # 18x18, como os vanilla
 particle = "meumod:sangue"       # opcional: troca os redemoinhos por outra partícula
 # particle_color = "#FF0000"     # ou: redemoinhos em pó colorido
 
-[[effect.modifiers]]             # o que muda enquanto dura (vezes o nível)
+[[modifiers]]             # o que muda enquanto dura (vezes o nível)
 attribute = "minecraft:movement_speed"
 amount = -1.0                    # -1 com add_multiplied_total = parado
 operation = "add_multiplied_total"   # add_value | add_multiplied_base | add_multiplied_total
 
-[[effect.modifiers]]
+[[modifiers]]
 attribute = "minecraft:jump_strength"
 amount = -1.0
 ```

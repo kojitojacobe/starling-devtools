@@ -5,7 +5,7 @@
 O 1º parâmetro é sempre a entidade dona do script; os outros podem ser omitidos.
 Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config()`.
 
-## Mob (`behavior/scripts/<mob-id>.lua` e `scripts/vanilla/<nome>.lua`)
+## Mob (`behavior/scripts/mobs/<mob-id>.lua` e `scripts/vanilla/<nome>.lua`)
 
 | Evento | Acesso ao mundo | Devolve | Quando |
 | --- | --- | --- | --- |

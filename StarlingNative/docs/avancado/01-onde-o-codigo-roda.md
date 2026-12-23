@@ -18,7 +18,7 @@ Os scripts (`on_tick`, `on_use`, as funções...) rodam **no servidor**. É lá 
 cura e o bloco solta drops. O jogador vê o resultado porque o servidor avisa o cliente, como faz
 com tudo no jogo.
 
-A exceção é o [script de interface](../02-conteudo/interface.md#desenho-em-lua-script-de-interface)
+A exceção é o [script de HUD](../02-conteudo/hud.md#desenho-em-lua-script-de-hud)
 (`on_draw`): ele roda **no jogo do jogador**, a cada quadro, e só desenha no HUD. Por isso não tem
 acesso ao mundo, e o compilador recusa métodos como `:give()` dentro dele.
 
@@ -30,15 +30,15 @@ jogador desenha. Na referência, esses métodos têm o selo **Efeito no cliente*
 
 | Grupo | Métodos |
 | --- | --- |
-| Telas | `:show_screen`, `:hide_screen`, `:flash`, `:show_text` |
+| Overlays | `:show_overlay`, `:hide_overlay`, `:flash`, `:show_text` |
 | Câmera | `:view_from`, `:view_reset` |
 | Filtros de tela | `:add_post_effect`, `:remove_post_effect`, `:clear_post_effects` |
 | Animações do modelo | `:play_animation`, `:stop_animation` |
 | Fotos | `:take_photo`, `:take_photo_into`, `:show_photo_list` |
-| Interface (HUD) | `:show_ui`, `:hide_ui`, `:set_ui_value`, `:set_ui_text`, `:show_boss_bar`, `:hide_boss_bar`, `:toast`, `:set_sidebar`, `:clear_sidebar` |
+| HUD | `:show_hud`, `:hide_hud`, `:set_hud_value`, `:set_hud_text`, `:show_boss_bar`, `:hide_boss_bar`, `:toast`, `:set_sidebar`, `:clear_sidebar` |
 
 Por isso, num servidor dedicado, instale o mesmo `.smod` **no servidor e no jogo de cada jogador**:
-o servidor roda os scripts e o jogo do jogador desenha as telas, a interface, os filtros e as
+o servidor roda os scripts e o jogo do jogador desenha os overlays, o HUD, os filtros e as
 animações.
 
 ## Só jogadores

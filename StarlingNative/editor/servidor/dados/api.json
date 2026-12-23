@@ -1365,11 +1365,11 @@
    "acao": true,
    "doc": "a vista volta ao jogador"
   },
-  "show_screen": {
+  "show_overlay": {
    "args": [
     {
-     "nome": "tela",
-     "tipo": "nome de tela (texto literal)"
+     "nome": "overlay",
+     "tipo": "nome de overlay (texto literal)"
     },
     {
      "nome": "ticks",
@@ -1379,7 +1379,7 @@
    ],
    "devolve": "",
    "acao": true,
-   "doc": "mostra uma tela de behavior/screens/ para o jogador"
+   "doc": "mostra um overlay (imagem na tela) de behavior/overlays/ para o jogador"
   },
   "show_form": {
    "args": [
@@ -1414,16 +1414,33 @@
    "acao": true,
    "doc": "para a animação disparada"
   },
-  "hide_screen": {
+  "set_variant": {
    "args": [
     {
-     "nome": "tela",
-     "tipo": "nome de tela (texto literal)"
+     "nome": "variante",
+     "tipo": "nome de variante de mob"
     }
    ],
    "devolve": "",
    "acao": true,
-   "doc": "esconde a tela"
+   "doc": "troca a aparência do mob por uma de [visual.variants]; \"default\" volta à normal"
+  },
+  "variant": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "a aparência do mob agora (\"default\" se for a normal)"
+  },
+  "hide_overlay": {
+   "args": [
+    {
+     "nome": "overlay",
+     "tipo": "nome de overlay (texto literal)"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "esconde o overlay"
   },
   "show_boss_bar": {
    "args": [
@@ -1494,33 +1511,33 @@
    "acao": true,
    "doc": "tira o placar lateral deste jogador"
   },
-  "show_ui": {
+  "show_hud": {
    "args": [
     {
-     "nome": "interface",
-     "tipo": "nome de interface (texto literal)"
+     "nome": "hud",
+     "tipo": "nome de HUD (texto literal)"
     }
    ],
    "devolve": "",
    "acao": true,
-   "doc": "mostra uma interface (HUD) de behavior/interface/ para o jogador"
+   "doc": "mostra um HUD de behavior/hud/ para o jogador"
   },
-  "hide_ui": {
+  "hide_hud": {
    "args": [
     {
-     "nome": "interface",
-     "tipo": "nome de interface (texto literal)"
+     "nome": "hud",
+     "tipo": "nome de HUD (texto literal)"
     }
    ],
    "devolve": "",
    "acao": true,
-   "doc": "esconde uma interface (HUD) do jogador"
+   "doc": "esconde um HUD do jogador"
   },
-  "set_ui_value": {
+  "set_hud_value": {
    "args": [
     {
-     "nome": "interface",
-     "tipo": "nome de interface (texto literal)"
+     "nome": "hud",
+     "tipo": "nome de HUD (texto literal)"
     },
     {
      "nome": "chave",
@@ -1533,13 +1550,13 @@
    ],
    "devolve": "",
    "acao": true,
-   "doc": "muda um número do [data] da interface só para este jogador"
+   "doc": "muda um número do [data] do HUD só para este jogador"
   },
-  "set_ui_text": {
+  "set_hud_text": {
    "args": [
     {
-     "nome": "interface",
-     "tipo": "nome de interface (texto literal)"
+     "nome": "hud",
+     "tipo": "nome de HUD (texto literal)"
     },
     {
      "nome": "chave",
@@ -1552,7 +1569,7 @@
    ],
    "devolve": "",
    "acao": true,
-   "doc": "muda um texto do [data] da interface só para este jogador"
+   "doc": "muda um texto do [data] do HUD só para este jogador"
   },
   "flash": {
    "args": [
@@ -8755,7 +8772,7 @@
     "doc": "vai sumir porque o lifetime acabou"
    }
   },
-  "interface": {
+  "hud": {
    "on_draw": {
     "params": [
      [
@@ -8772,7 +8789,7 @@
      ]
     ],
     "devolve": "",
-    "doc": "a cada quadro, no jogo do jogador: desenha na tela (o [data] da interface e o próprio jogador)"
+    "doc": "a cada quadro, no jogo do jogador: desenha na tela (o [data] do HUD e o próprio jogador)"
    }
   },
   "func": {

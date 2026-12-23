@@ -1,5 +1,4 @@
 # Todo zumbi vanilla fica mais forte e solta osso a mais.
-[vanilla]
 target = "minecraft:zombie"
 existing = true
 

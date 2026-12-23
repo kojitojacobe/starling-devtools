@@ -11,6 +11,19 @@ NV.content = (function () {
     return base.replace(/\.toml$/, "").toLowerCase();
   }
 
+  // Até a 2.0.0, as chaves do topo vinham num cabeçalho (core/compat.py faz o mesmo no compilador).
+  var OLD_HEADERS = { "behavior/mobs/": "entity", "behavior/vanilla/": "vanilla", "behavior/particles/": "particle" };
+
+  /** O TOML com as chaves do cabeçalho antigo no topo, onde elas ficam hoje. */
+  function modern(toml, dir) {
+    var name = OLD_HEADERS[dir];
+    var head = name && toml[name];
+    if (!head || typeof head !== "object") return toml;
+    var out = Object.assign({}, toml, head);
+    delete out[name];
+    return out;
+  }
+
   /** Os .toml de uma pasta de behavior/, só os do primeiro nível. */
   function tomls(files, dir, warnings) {
     var out = [];
@@ -18,7 +31,7 @@ NV.content = (function () {
       if (path.indexOf(dir) !== 0 || !path.endsWith(".toml")) return;
       if (path.slice(dir.length).indexOf("/") >= 0) return;
       try {
-        out.push({ path: path, toml: star.parseToml(star.text(bytes)) });
+        out.push({ path: path, toml: modern(star.parseToml(star.text(bytes)), dir) });
       } catch (e) {
         warnings.push(path + ": " + e.message);
       }
@@ -48,6 +61,23 @@ NV.content = (function () {
       return path;
     }
 
+    /** [visual.variants]: as outras aparências do mob. De uma lista de texturas aparece a primeira. */
+    function variants(visual, who) {
+      var table = visual.variants || {};
+      function first(v) {
+        return need(str(Array.isArray(v) ? v[0] : v), who);
+      }
+      return Object.keys(table).map(function (name) {
+        var v = table[name] || {};
+        return {
+          name: name,
+          texture: first(v.texture),
+          glow: first(v.glow),
+          geo: need(str(v.model), who) || str(visual.model),
+        };
+      });
+    }
+
     var items = tomls(files, "behavior/items/", warnings).map(function (f) {
       var id = str(f.toml.id) || stem(f.path);
       return { id: id, toml: f.toml, texture: need(str(f.toml.texture), f.path) };
@@ -64,7 +94,6 @@ NV.content = (function () {
     });
 
     var mobs = tomls(files, "behavior/mobs/", warnings).map(function (f) {
-      var entity = f.toml.entity || {};
       var visual = f.toml.visual || {};
       var anims = {};
       var table = f.toml.animations || {};
@@ -72,14 +101,15 @@ NV.content = (function () {
         if (typeof table[k] === "string") anims[k] = table[k];
       });
       return {
-        id: str(entity.id) || stem(f.path),
+        id: str(f.toml.id) || stem(f.path),
         toml: f.toml,
         geo: need(str(visual.model), f.path),
         texture: need(str(visual.texture), f.path),
         animation: need(str(visual.animation), f.path),
         glow: need(str(visual.glow), f.path),
-        base: str(entity.base),
+        base: str(f.toml.base),
         animations: anims,
+        variants: variants(visual, f.path),
       };
     });
 
@@ -94,13 +124,13 @@ NV.content = (function () {
         texture: need(visual.texture, f.path),
         animation: null,
         glow: null,
-        base: str((f.toml.vanilla || {}).target),
+        base: str(f.toml.target),
         animations: {},
       });
     });
 
     var particles = tomls(files, "behavior/particles/", warnings).map(function (f) {
-      var p = f.toml.particle || {};
+      var p = f.toml;
       var textures = Array.isArray(p.textures) ? p.textures.filter(function (t) {
         return typeof t === "string";
       }) : [];

@@ -1,6 +1,5 @@
-"""Telas: imagens por cima do jogo, abertas pelos scripts (`behavior/screens/<nome>.toml`).
+"""Overlays: imagens por cima do jogo, abertas pelos scripts (`behavior/overlays/<nome>.toml`).
 
-    [screen]
     image = "assets/textures/gui/jumpscare.png"   # PNG em assets/textures/gui/
     layout = "fill"        # fill: tela inteira (estica) | fit: o maior possível sem distorcer | fixed
     anchor = "center"      # fixed: center, top, bottom, left, right, top_left, top_right, bottom_left, bottom_right
@@ -14,7 +13,7 @@
     frame_time = 2         # ticks por quadro
     hide_hud = false       # true: enquanto aberta, some a mira, a hotbar, o resto do HUD e a mão
 
-No jogo, o script manda (`jogador:show_screen("jumpscare", 40)`) e o cliente desenha no
+No jogo, o script manda (`jogador:show_overlay("jumpscare", 40)`) e o cliente desenha no
 `render_gui_post`, como o jumpscare do Boiled One (testado). O PNG vai para
 `assets/<mod>/textures/gui/`, que o atlas de GUI enxerga como `<mod>:gui/<nome>`.
 """
@@ -37,7 +36,7 @@ ANCHORS = {"center": (0.5, 0.5), "top": (0.5, 0.0), "bottom": (0.5, 1.0), "left"
 
 
 @dataclass
-class Screen:
+class Overlay:
     name: str
     sprite: str
     width: int
@@ -58,40 +57,33 @@ class Screen:
 def _num(value, path, key, errors, lo=0, integer=True):
     ok = isinstance(value, int) if integer else isinstance(value, (int, float))
     if isinstance(value, bool) or not ok or value < lo:
-        errors.append(_diag(path, f"[screen].{key} deve ser {'inteiro' if integer else 'número'} >= {lo}"))
+        errors.append(_diag(path, f"{key} deve ser {'inteiro' if integer else 'número'} >= {lo}"))
         return None
     return value
 
 
-def compile_screen(path: str, data: bytes, namespace: str, files: dict[str, bytes],
-                   errors: list[Diagnostic]) -> Screen | None:
+def compile_overlay(path: str, data: bytes, namespace: str, files: dict[str, bytes],
+                   errors: list[Diagnostic]) -> Overlay | None:
     name = PurePosixPath(path).stem
     if not NAME_RE.fullmatch(name):
-        errors.append(_diag(path, "o nome do arquivo da tela deve usar letras minúsculas, números e underscore"))
+        errors.append(_diag(path, "o nome do arquivo do overlay deve usar letras minúsculas, números e underscore"))
         return None
-    doc = _parse_toml(data, path, errors)
-    if not isinstance(doc, dict):
-        return None
-    _expect_keys(doc, {"screen"}, path, errors)
-    sc = doc.get("screen")
-    if not isinstance(sc, dict):
-        errors.append(_diag(path, "[screen] obrigatório, com image = \"assets/textures/gui/<nome>.png\""))
-        return None
+    sc = _parse_toml(data, path, errors)
     _expect_keys(sc, {"image", "layout", "anchor", "size", "offset", "fade_in", "fade_out", "sound", "layer",
-                      "frames", "frame_time", "hide_hud"}, path + " [screen]", errors)
+                      "frames", "frame_time", "hide_hud"}, path, errors)
     image = sc.get("image")
     if not isinstance(image, str) or not image.startswith("assets/textures/gui/") or not image.endswith(".png"):
-        errors.append(_diag(path, "[screen].image deve ser um PNG em assets/textures/gui/"))
+        errors.append(_diag(path, "image deve ser um PNG em assets/textures/gui/"))
         return None
     png = files.get(image)
     if png is None:
-        errors.append(_diag(path, f"[screen].image aponta para arquivo inexistente: {image}"))
+        errors.append(_diag(path, f"image aponta para arquivo inexistente: {image}"))
         return None
     if len(png) < 24 or png[12:16] != b"IHDR":
         return None  # o validador de arquivos já relatou
     w, h = int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
     sprite = f"{namespace}:{PurePosixPath(image).relative_to('assets/textures').with_suffix('')}"
-    s = Screen(name, sprite, w, h)
+    s = Overlay(name, sprite, w, h)
     frames = _num(sc.get("frames", 1), path, "frames", errors, 1)
     if frames:
         if h % frames:
@@ -101,19 +93,19 @@ def compile_screen(path: str, data: bytes, namespace: str, files: dict[str, byte
     s.frame_time = _num(sc.get("frame_time", 2), path, "frame_time", errors, 1) or 2
     layout = sc.get("layout", "fill")
     if layout not in LAYOUTS:
-        errors.append(_diag(path, "[screen].layout deve ser fill, fit ou fixed"))
+        errors.append(_diag(path, "layout deve ser fill, fit ou fixed"))
     else:
         s.layout = LAYOUTS[layout]
     anchor = sc.get("anchor", "center")
     if anchor not in ANCHORS:
-        errors.append(_diag(path, f"[screen].anchor deve ser um de: {', '.join(ANCHORS)}"))
+        errors.append(_diag(path, f"anchor deve ser um de: {', '.join(ANCHORS)}"))
     else:
         s.anchor = ANCHORS[anchor]
     for key, default in (("size", (float(s.width), float(s.height))), ("offset", (0.0, 0.0))):
         v = sc.get(key, list(default))
         if not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool)
                                                             for x in v)):
-            errors.append(_diag(path, f"[screen].{key} deve ser [x, y]"))
+            errors.append(_diag(path, f"{key} deve ser [x, y]"))
         else:
             setattr(s, key, (float(v[0]), float(v[1])))
     if layout != "fixed" and any(k in sc for k in ("anchor", "size", "offset")):
@@ -122,17 +114,17 @@ def compile_screen(path: str, data: bytes, namespace: str, files: dict[str, byte
     s.fade_out = _num(sc.get("fade_out", 0), path, "fade_out", errors) or 0
     layer = sc.get("layer", 0)
     if isinstance(layer, bool) or not isinstance(layer, int):
-        errors.append(_diag(path, "[screen].layer deve ser inteiro"))
+        errors.append(_diag(path, "layer deve ser inteiro"))
     else:
         s.layer = layer
     hide = sc.get("hide_hud", False)
     if not isinstance(hide, bool):
-        errors.append(_diag(path, "[screen].hide_hud deve ser true ou false"))
+        errors.append(_diag(path, "hide_hud deve ser true ou false"))
     else:
         s.hide_hud = hide
     sound = sc.get("sound", "")
     if sound and (not isinstance(sound, str) or not SOUND_RE.fullmatch(sound)):
-        errors.append(_diag(path, "[screen].sound deve ser um id namespace:caminho"))
+        errors.append(_diag(path, "sound deve ser um id namespace:caminho"))
     else:
         s.sound = sound
     return s
@@ -142,7 +134,7 @@ def _f(x: float) -> str:
     return f"{float(x)!r}_f32"
 
 
-def module_source(screens: list[Screen], namespace: str) -> str:
+def module_source(overlays: list[Overlay], namespace: str) -> str:
     """`src/sm_tela.rs`: o pacote servidor -> cliente, o estado no cliente e o desenho."""
     defs = "\n".join(
         f"    Def {{ sprite: {rust_str(s.sprite)}, w: {_f(s.width)}, h: {_f(s.height)}, frames: {s.frames}, "
@@ -150,12 +142,12 @@ def module_source(screens: list[Screen], namespace: str) -> str:
         f"size: [{_f(s.size[0])}, {_f(s.size[1])}], offset: [{_f(s.offset[0])}, {_f(s.offset[1])}], "
         f"fade_in: {s.fade_in}, fade_out: {s.fade_out}, layer: {s.layer}, sound: {rust_str(s.sound)}, "
         f"hide_hud: {'true' if s.hide_hud else 'false'} }},"
-        for s in screens)
+        for s in overlays)
     payload = rust_str(f"{namespace}:sm_screen")
-    return TEMPLATE.replace("@N@", str(len(screens))).replace("@DEFS@", defs).replace("@PAYLOAD@", payload)
+    return TEMPLATE.replace("@N@", str(len(overlays))).replace("@DEFS@", defs).replace("@PAYLOAD@", payload)
 
 
-TEMPLATE = r'''//! Gerado pelo StarlingNative: telas de behavior/screens/, flash e texto na tela.
+TEMPLATE = r'''//! Gerado pelo StarlingNative: overlays de behavior/overlays/, flash e texto na tela.
 //! O servidor manda um pacote ao jogador; o cliente guarda o que está aberto e desenha no
 //! `render_gui_post` (o mesmo caminho do jumpscare do Boiled One). O handler nunca devolve Err.
 #![allow(dead_code)]

@@ -11,6 +11,13 @@ const secao = (label, directory) => ({ label, items: [{ autogenerate: { director
 export default defineConfig({
 	site: 'https://kojitojacobe.github.io',
 	base: '/starling-devtools',
+	// Páginas que mudaram de nome depois da 2.0.0: o endereço antigo continua abrindo.
+	redirects: {
+		'/conteudo/interface': '/starling-devtools/conteudo/hud/',
+		'/conteudo/telas': '/starling-devtools/conteudo/overlays/',
+		'/propriedades/telas-e-interface': '/starling-devtools/propriedades/overlays-e-hud/',
+		'/referencia/interface': '/starling-devtools/referencia/hud/',
+	},
 	integrations: [
 		starlight({
 			title: 'StarlingNative',

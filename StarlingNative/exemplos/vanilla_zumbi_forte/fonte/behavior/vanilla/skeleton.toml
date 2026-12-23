@@ -1,5 +1,4 @@
 # Esqueletos novos: só soltam flechas de pena e mais nada (troca a loot table).
-[vanilla]
 target = "minecraft:skeleton"
 existing = false
 

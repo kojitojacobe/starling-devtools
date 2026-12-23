@@ -1,5 +1,4 @@
 # /reforcar: encanta o item da mão e mostra os espaços livres
-[func]
 script = "scripts/func/reforcar.lua"
 
 [[trigger]]

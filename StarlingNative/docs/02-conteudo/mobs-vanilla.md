@@ -5,7 +5,6 @@ mudança vale para todos os mobs daquele tipo; condições (só de noite, só pe
 água...) ficam para o script.
 
 ```toml
-[vanilla]
 target = "minecraft:zombie"
 existing = true            # também os que já estão no mundo (padrão); false = só os novos
 

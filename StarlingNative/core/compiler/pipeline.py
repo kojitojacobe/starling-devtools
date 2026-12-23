@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from dataclasses import replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -16,6 +17,7 @@ from ..behaviors.controls import DEFAULT_MODE, SERVER_STATES, Anim, ControlSpec,
 from ..behaviors.armor import armor_sets
 from ..behaviors.items import compile_item
 from ..behaviors.trades import compile_trades
+from ..behaviors import variants as _variants
 from ..behaviors.mobs import _validate_mob
 from ..behaviors.recipes import compile_recipe
 from ..behaviors.spawn_rules import compile_spawn_rule
@@ -29,9 +31,9 @@ from ..vanilla import compile_vanilla
 from ..func import compile_func
 from ..forms import compile_form, module_source as form_module
 from ..projectiles import check_projectiles, compile_projectile, module_source as projectile_module
-from ..screens import compile_screen, module_source as screen_module
-from ..interface import compile_interface, module_source as ui_module, toast_module
-from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, FORM_EVENTS, INTERFACE_EVENTS, ITEM_EVENTS, PROJECTILE_EVENTS, func_events
+from ..overlays import compile_overlay, module_source as overlay_module
+from ..hud import compile_hud, module_source as hud_module, toast_module
+from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, FORM_EVENTS, HUD_EVENTS, ITEM_EVENTS, PROJECTILE_EVENTS, func_events
 from ..particles import compile_particle
 from ..effects import compile_effect
 from ..damage_types import compile_damage_type
@@ -39,7 +41,8 @@ from ..conf import PATH as CONFIG_PATH, compile_config, module_source as config_
 from ..archive.writer import write_smod
 from ..shaders import PACK_PATH, PASTA as SHADERS_PATH, compile_pack, compile_shaders, module_source as pack_module
 from ..diagnostics import CompileError, Diagnostic
-from .. import starconfig as _starconfig
+from .. import compat, starconfig as _starconfig
+from ..validation.sound import conferir_sons
 from ..validation.common import diagnostic as _diag, expect_keys as _expect_keys, parse_toml as _parse_toml
 
 
@@ -48,9 +51,8 @@ SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z
 ALLOWED_ROOT = {"manifest.toml", "starconfig.toml", "assets", "behavior"}
 ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders", "shaderpack"}
 ALLOWED_BEHAVIOR_DIRS = {"mobs", "blocks", "items", "controls", "recipes", "spawn_rules", "scripts", "vanilla",
-                         "func", "screens", "interface", "forms", "particles", "effects", "damage_types", "conf", "worldgen",
+                         "func", "overlays", "hud", "forms", "particles", "effects", "damage_types", "conf", "worldgen",
                          "trades", "projectiles"}
-AUDIO_EXT = {"ogg", "wav", "mp3", "flac"}
 MAX_TEXTURE = 512
 SUNRISE_PIN = "7a34d592d5da792abe8a003eaab564f2711a83fb"
 
@@ -126,11 +128,9 @@ def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
                         errors.append(_diag(path, f"textura {w}x{h}; dimensões permitidas: 1–{MAX_TEXTURE} em cada lado"))
             elif parts[1] == "textures":
                 errors.append(_diag(path, "texturas precisam ser PNG"))
-            elif parts[1] == "sounds" and PurePosixPath(path).suffix.lower().lstrip(".") not in AUDIO_EXT:
-                errors.append(_diag(path, f"formato de áudio não suportado; use {', '.join(sorted(AUDIO_EXT))}"))
         elif parts[0] == "behavior":
             if len(parts) < 3 or parts[1] not in ALLOWED_BEHAVIOR_DIRS:
-                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
+                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
             elif parts[1] == "scripts":
                 if path.endswith(".target"):
                     continue  # check_contracts
@@ -178,8 +178,7 @@ def _asset_id(namespace: str, ref: str, folder: str, suffix: str, keep_suffix: b
 def _sounds_json(files: dict[str, bytes], ns: str, generated: dict[str, bytes], errors: list[Diagnostic]) -> None:
     """Eventos de som: o `assets/sounds.json` do starmod, ou um evento por arquivo de assets/sounds/
     (`assets/sounds/tbo/grito.ogg` vira `<mod>:tbo.grito`). Sem ele o jogo não acha os sons."""
-    audio = sorted(p for p in files if p.startswith("assets/sounds/")
-                   and PurePosixPath(p).suffix.lower().lstrip(".") in AUDIO_EXT)
+    audio = sorted(p for p in files if p.startswith("assets/sounds/") and p.endswith(".ogg"))
     names = {f"{ns}:{PurePosixPath(p).relative_to('assets/sounds').with_suffix('')}" for p in audio}
     own = files.get("assets/sounds.json")
     if own is None:
@@ -233,6 +232,19 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         raise CompileError([_diag(str(source), "o compilador só aceita starmods: o arquivo precisa ter a extensão "
                                                ".star (um zip com manifest.toml, behavior/ e assets/)")])
     files, errors = _read_archive(source)
+    escrito = compat.modernizar(files, errors, warnings)
+    try:
+        return _compile(source, output, files, errors, warnings, info)
+    except CompileError as exc:
+        compat.como_escrito(exc.diagnostics, escrito)
+        raise
+    finally:
+        compat.como_escrito(warnings, escrito)
+
+
+def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], errors: list[Diagnostic],
+             warnings: list[Diagnostic], info: dict | None) -> Path:
+    """`compile_addon` depois da leitura: `files` já está no formato de hoje."""
     config_compilador = _starconfig.ler(files, errors, warnings)
     if info is not None:
         info["config"] = config_compilador
@@ -241,6 +253,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     manifest = _validate_manifest(files.get("manifest.toml", b""), errors)
     _validate_files(files, errors)
     _validate_json_files(files, errors)
+    conferir_sons(files, errors, warnings)
     generated: dict[str, bytes] = {}
     gecko_mobs: list[GeckoMob] = []
     mob_ids: set[str] = set()
@@ -261,8 +274,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     vanilla_targets: dict[str, str] = {}  # target -> arquivo
     funcs: dict[str, object] = {}  # nome -> Func
     forms: dict[str, object] = {}  # nome -> Form
-    screens: dict[str, object] = {}  # nome -> Screen
-    uis: dict[str, object] = {}  # nome -> core.interface.Interface
+    overlays: dict[str, object] = {}  # nome -> core.overlays.Overlay
+    uis: dict[str, object] = {}  # nome -> core.hud.Hud
     particle_ids: set[str] = set()
     effects: dict[str, object] = {}  # nome -> Effect
     effect_lang: dict[str, str] = {}
@@ -275,7 +288,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     strip_ai: list[tuple[str, bool, bool]] = []
     controls_by_mob: dict[str, ControlSpec] = {}
     mob_rules: list[MobRule] = []
-    spectator_refs: list[tuple[str, str, str]] = []  # (arquivo, mob, filtro) de [entity] spectator_shader
+    spectator_refs: list[tuple[str, str, str]] = []  # (arquivo, mob, filtro) da chave spectator_shader do mob
     for path, data in sorted(files.items()):
         if path.startswith("behavior/controls/") and path.endswith(".toml"):
             if not manifest.get("uses_geckolib"):
@@ -290,37 +303,36 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         if path.startswith("behavior/mobs/") and path.endswith(".toml"):
             _validate_mob(path, data, manifest, files, generated, errors)
             mob = _parse_toml(data, path, [])
-            entity = mob.get("entity", {}) if isinstance(mob, dict) else {}
-            visual = mob.get("visual", {}) if isinstance(mob, dict) else {}
-            animations = mob.get("animations", {}) if isinstance(mob, dict) else {}
-            if isinstance(entity, dict) and isinstance(visual, dict) and isinstance(animations, dict):
-                candidate_id = entity.get("id")
+            visual = mob.get("visual", {})
+            animations = mob.get("animations", {})
+            if isinstance(visual, dict) and isinstance(animations, dict):
+                candidate_id = mob.get("id")
                 mob_id = candidate_id if isinstance(candidate_id, str) else Path(path).stem.lower()
                 if mob_id in mob_ids:
                     errors.append(_diag(path, f"id de entidade duplicado: {mob_id}"))
                 else:
                     mob_ids.add(mob_id)
-                    if entity.get("spawn_egg") not in (None, False):
+                    if mob.get("spawn_egg") not in (None, False):
                         egg_id = f"{mob_id}_spawn_egg"
                         spawn_egg_ids.add(egg_id)
                         craftable_ids.add(egg_id)
-                    if entity.get("invulnerable") is True:
+                    if mob.get("invulnerable") is True:
                         invulnerable_ids.append(mob_id)
-                    if isinstance(entity.get("spectator_shader"), str):
-                        spectator_refs.append((path, mob_id, entity["spectator_shader"]))
+                    if isinstance(mob.get("spectator_shader"), str):
+                        spectator_refs.append((path, mob_id, mob["spectator_shader"]))
                     rule = MobRule(f"{manifest.get('id', 'invalid')}:{mob_id}")
-                    size = entity.get("size")
+                    size = mob.get("size")
                     if isinstance(size, list) and len(size) in (2, 3) and all(
                             isinstance(v, (int, float)) and not isinstance(v, bool) for v in size):
                         w, h = float(size[0]), float(size[1])
                         rule.size = (w, h, float(size[2]) if len(size) == 3 else round(h * 0.85, 4))
-                    rule.persistent = entity.get("persistent") is True
-                    rule.no_convert = entity.get("convert") is False
-                    if isinstance(entity.get("immune"), list):
-                        rule.immune = [v for v in entity["immune"] if isinstance(v, str)]
+                    rule.persistent = mob.get("persistent") is True
+                    rule.no_convert = mob.get("convert") is False
+                    if isinstance(mob.get("immune"), list):
+                        rule.immune = [v for v in mob["immune"] if isinstance(v, str)]
                     if rule.size or rule.persistent or rule.no_convert or rule.immune:
                         mob_rules.append(rule)
-                    ai = mob.get("ai", {}) if isinstance(mob, dict) else {}
+                    ai = mob.get("ai", {})
                     if isinstance(ai, dict) and (ai.get("vanilla_goals") is False or ai.get("vanilla_targets") is False):
                         strip_ai.append((f"{manifest.get('id', 'invalid')}:{mob_id}",
                                          ai.get("vanilla_goals") is False, ai.get("vanilla_targets") is False))
@@ -368,6 +380,12 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                                 transition_ticks=control.transition_ticks if control else 5,
                                 glow=(_asset_id(ns, visual["glow"], "textures", ".png", False)
                                       if isinstance(visual.get("glow"), str) else None),
+                                billboard=visual.get("billboard") is True,
+                                variants=[replace(
+                                    v, textures=[_asset_id(ns, p, "textures", ".png", False) for p in v.textures],
+                                    glows=[_asset_id(ns, p, "textures", ".png", False) for p in v.glows],
+                                    model=_asset_id(ns, v.model, "geo", ".geo.json", True) if v.model else None)
+                                    for v in _variants.read(visual, path, files, [], _diag)],
                                 **extra,
                             ))
         elif path.startswith("behavior/items/") and path.endswith(".toml"):
@@ -423,18 +441,18 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 effects[eff.name] = eff
         elif path.startswith("behavior/conf/") and path.endswith(".toml"):
             config = compile_config(path, data, manifest.get("id", "invalid"), config_lang, errors)
-        elif path.startswith("behavior/interface/") and path.endswith(".toml"):
-            ui = compile_interface(path, data, manifest.get("id", "invalid"), files, errors)
+        elif path.startswith("behavior/hud/") and path.endswith(".toml"):
+            ui = compile_hud(path, data, manifest.get("id", "invalid"), files, errors)
             if ui:
                 uis[ui.name] = ui
         elif path.startswith("behavior/forms/") and path.endswith(".toml"):
             menu = compile_form(path, data, errors)
             if menu:
                 forms[menu.name] = menu
-        elif path.startswith("behavior/screens/") and path.endswith(".toml"):
-            sc = compile_screen(path, data, manifest.get("id", "invalid"), files, errors)
-            if sc:
-                screens[sc.name] = sc
+        elif path.startswith("behavior/overlays/") and path.endswith(".toml"):
+            overlay = compile_overlay(path, data, manifest.get("id", "invalid"), files, errors)
+            if overlay:
+                overlays[overlay.name] = overlay
         elif path.startswith("behavior/scripts/") and path.endswith(".lua"):
             pending_scripts.append((path, data))
         elif path.startswith((SHADERS_PATH, PACK_PATH)):
@@ -457,7 +475,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         efeito = filtro
         if not filtro.startswith("minecraft:"):
             if filtro not in shader_names:
-                errors.append(_diag(path, f"[entity].spectator_shader: filtro '{filtro}' não existe em assets/shaders/ "
+                errors.append(_diag(path, f"spectator_shader: filtro '{filtro}' não existe em assets/shaders/ "
                                           f"(filtros: {', '.join(shader_names) or 'nenhum'})"))
             efeito = f"{manifest.get('id', 'invalid')}:{filtro}"
         spectator_shaders.append((f"{manifest.get('id', 'invalid')}:{mob_id}", efeito))
@@ -546,19 +564,20 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             generated[lang_path] = (json.dumps(lang_values, indent=2, ensure_ascii=False) + "\n").encode()
     namespace = manifest.get("id", "invalid")
     func_sigs = {name: fn.arg_types for name, fn in funcs.items()}
-    screen_names = sorted(screens)
+    overlay_names = sorted(overlays)
     form_list = [forms[n] for n in sorted(forms)]
     projectile_names = [p.name for p in projectiles]
     projectile_scripts: list = []  # [(índice do projétil, ScriptResult)]
     form_scripts: list = []  # [(índice do menu, ScriptResult)]
     ui_list = [uis[n] for n in sorted(uis)]
-    ui_scripts: dict[int, str] = {}  # índice da interface -> módulo Rust do on_draw
+    ui_scripts: dict[int, str] = {}  # índice do HUD -> módulo Rust do on_draw
     gui_textures = {}  # PNGs de assets/textures/gui/ para screen:image()
     for p, d in files.items():
         if p.startswith("assets/textures/gui/") and p.endswith(".png") and len(d) >= 24:
             sprite = f"{namespace}:{PurePosixPath(p).relative_to('assets/textures').with_suffix('')}"
             gui_textures[p] = (sprite, int.from_bytes(d[16:20], "big"), int.from_bytes(d[20:24], "big"))
     anim_names = sorted({n for m in gecko_mobs for n in m.triggers})
+    variant_names = sorted({v.name for m in gecko_mobs for v in m.variants})
     by_script: dict[str, list] = {}
     for fn in funcs.values():
         by_script.setdefault(fn.script, []).append(fn)
@@ -572,8 +591,9 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         except UnicodeDecodeError:
             return None  # já relatado em _validate_files
         result, script_errors = compile_script(path, source_text, namespace, mob_id, kind,
-                                               funcs=func_sigs, screens=screen_names, anims=anim_names,
+                                               funcs=func_sigs, overlays=overlay_names, anims=anim_names,
                                                config=config, shaders=shader_names, starcfg=config_compilador, uis=ui_list, files=files, forms=form_list, projectiles=projectile_names,
+                                               variants=variant_names,
                                                **kw)
         for e in script_errors:
             # O erro de um módulo aparece uma vez, no arquivo dele, mesmo que vários scripts o usem.
@@ -585,7 +605,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         compilados.setdefault(path, result)
         return result
 
-    package_ui_scripts: list = []  # scripts de interface (rodam no cliente; fora de all_results)
+    package_ui_scripts: list = []  # scripts de HUD (rodam no cliente; fora de all_results)
     for path, data in pending_scripts:
         parts = PurePosixPath(path).parts
         stem = PurePosixPath(path).stem
@@ -610,14 +630,14 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             if result:
                 scripts.append(result)
             continue
-        if len(parts) == 4 and parts[2] == "interface":
+        if len(parts) == 4 and parts[2] == "hud":
             donos = [i for i, u in enumerate(ui_list) if u.script == path]
             if not donos:
-                errors.append(_diag(path, "nenhuma interface de behavior/interface/ aponta para este script "
-                                          "(ponha script = \"" + path.removeprefix("behavior/") + "\" em [interface])"))
+                errors.append(_diag(path, "nenhum HUD de behavior/hud/ aponta para este script "
+                                          "(ponha script = \"" + path.removeprefix("behavior/") + "\" no TOML dele)"))
                 continue
             for i in donos:
-                result = run_compile(path, data, ui_list[i].name, events=INTERFACE_EVENTS, script_type="interface",
+                result = run_compile(path, data, ui_list[i].name, events=HUD_EVENTS, script_type="hud",
                                      ui=ui_list[i], gui_textures=gui_textures)
                 if result:
                     ui_scripts[i] = result.module
@@ -683,10 +703,10 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             if result:
                 block_scripts.append(result)
             continue
-        if len(parts) != 3:
-            errors.append(_diag(path, "script fora do lugar: mobs em behavior/scripts/, mobs vanilla em "
+        if len(parts) != 4 or parts[2] != "mobs":
+            errors.append(_diag(path, "script fora do lugar: mobs em scripts/mobs/, mobs vanilla em "
                                       "scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, "
-                                      "efeitos em scripts/effects/, menus em scripts/forms/, projéteis em scripts/projectiles/, módulos do require em scripts/lib/; outros só se um "
+                                      "efeitos em scripts/effects/, HUDs em scripts/hud/, menus em scripts/forms/, projéteis em scripts/projectiles/, módulos do require em scripts/lib/; outros só se um "
                                       "behavior/func/*.toml apontar para ele"))
             continue
         if stem not in mob_ids:
@@ -717,12 +737,12 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     if form_list and not uses_form:
         warnings.append(_diag("behavior/forms", "menus declarados, mas nenhum script chama :show_form(); "
                                                 "eles não aparecem no jogo"))
-    uses_screen = any(r.uses_screen for r in all_results)
+    uses_overlay = any(r.uses_overlay for r in all_results)
     if config and not any("crate::sm_conf::" in r.source for r in all_results):
         warnings.append(_diag(CONFIG_PATH, "nenhum script lê config(); as opções aparecem no menu, mas não mudam nada"))
-    if screens and not uses_screen:
-        warnings.append(_diag("behavior/screens", "telas declaradas, mas nenhum script chama :show_screen(); "
-                                                  "elas não aparecem no jogo"))
+    if overlays and not uses_overlay:
+        warnings.append(_diag("behavior/overlays", "overlays declarados, mas nenhum script chama :show_overlay(); "
+                                                   "eles não aparecem no jogo"))
     if craftable_ids:
         namespace = manifest.get("id", "invalid")
         tab_title_key = f"itemGroup.{namespace}.simplemod_items"
@@ -755,6 +775,9 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     if anim_names and not any(r.uses_anim for r in all_results):
         warnings.append(_diag("behavior/controls", "gatilhos declarados em [triggers], mas nenhum script chama "
                                                    ":play_animation(); eles nunca tocam"))
+    if variant_names and not any(r.uses_variant for r in all_results):
+        warnings.append(_diag("behavior/mobs", "há variantes em [visual.variants], mas nenhum script chama "
+                                               ":set_variant(); elas nunca aparecem"))
     # O Starling junta os usos do mod numa árvore só (/boiled spawn e /boiled reset convivem em
     # funções diferentes); as mesmas palavras em duas funções, porém, disputariam o mesmo nó.
     command_owner: dict[str, str] = {}
@@ -777,8 +800,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         items=item_scripts,
         blocks=block_scripts,
         funcs=func_scripts,
-        screens=[screens[n] for n in screen_names],
-        uses_screen=uses_screen,
+        overlays=[overlays[n] for n in overlay_names],
+        uses_overlay=uses_overlay,
         uis=ui_list,
         forms=form_list if form_scripts or uses_form else [],
         form_scripts=form_scripts,
@@ -841,6 +864,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             package["src/sm_estado.rs"] = (
                 fonte.replace("/*MOD*/", manifest["id"]).replace("/*QUANTOS*/", str(len(SERVER_STATES)))
                 .replace("/*ESTADOS*/", ", ".join(f'"{n}"' for n in SERVER_STATES))).encode()
+        if native.variants:
+            package["src/sm_variante.rs"] = _variants.module(gecko_mobs, manifest["id"], bool(all_results)).encode()
         if native.uses_boss:
             package["src/sm_boss.rs"] = (Path(__file__).resolve().parents[1] / "script" / "boss.rs").read_bytes()
         if native.uses_bloco:
@@ -852,11 +877,11 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         if native.uses_photo:
             package["src/sm_foto.rs"] = (Path(__file__).resolve().parents[1] / "script" / "foto.rs").read_bytes()
         if ui_list:
-            package["src/sm_ui.rs"] = ui_module(ui_list, manifest["id"], ui_scripts).encode()
+            package["src/sm_ui.rs"] = hud_module(ui_list, manifest["id"], ui_scripts).encode()
             for script in package_ui_scripts:
                 package[f"src/{script.module}.rs"] = script.source.encode()
-        if uses_screen:
-            package["src/sm_tela.rs"] = screen_module([screens[n] for n in screen_names], manifest["id"]).encode()
+        if uses_overlay:
+            package["src/sm_tela.rs"] = overlay_module([overlays[n] for n in overlay_names], manifest["id"]).encode()
         if gecko_mobs:
             package.update(_gecko_embed.embedded_files())
     if info is not None:

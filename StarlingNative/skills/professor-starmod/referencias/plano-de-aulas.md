@@ -14,6 +14,6 @@ Cada aula: conceito, exemplo, exercício, teste no jogo. Marque no PROGRESSO.md.
 | 7 | Laços e listas: `for i = 1, n do`, `for i, e in ipairs(...)`, `:nearby()` | `03-scripts/02-linguagem.md` | Item que cura todos os jogadores num raio de 8 blocos |
 | 8 | `vars`: guardar valores entre um evento e outro | `03-scripts/02-linguagem.md` | Contador de usos do item, mostrado na barra de ações |
 | 9 | Blocos e scripts de bloco | `02-conteudo/blocos.md`, `03-scripts/05-scripts-de-bloco.md` | Bloco que solta partículas ao ser clicado |
-| 10 | Opções do mod e telas | `02-conteudo/opcoes-do-mod.md`, `telas.md` | Opção liga/desliga para a mensagem de boas-vindas |
+| 10 | Opções do mod e overlays | `02-conteudo/opcoes-do-mod.md`, `overlays.md` | Opção liga/desliga para a mensagem de boas-vindas |
 | 11 | Mobs (GeckoLib) e scripts de mob | `02-conteudo/mobs.md`, `03-scripts/03-scripts-de-mob.md` | Ler o exemplo `mob_zumbi` e mudar a vida e a velocidade |
 | 12 | Projeto final, escolhido pelo aluno | toda a doc | Planejar em lista curta, fazer em partes, revisar a cada parte |

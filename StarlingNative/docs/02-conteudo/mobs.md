@@ -3,7 +3,6 @@
 Cada `behavior/mobs/<arquivo>.toml` declara um mob. Exemplo:
 
 ```toml
-[entity]
 id = "new_mob"
 name = "New Mob"
 base = "minecraft:zombie"
@@ -43,14 +42,14 @@ max_count = 2
 chance = 0.5
 ```
 
-Obrigatórios: `[entity].base`, que aceita `minecraft:zombie`,
+Só `base` é obrigatório. Ele aceita `minecraft:zombie`,
 `minecraft:skeleton`, `minecraft:drowned`, `minecraft:villager`,
 `minecraft:wandering_trader`, `minecraft:wolf`, `minecraft:cat` ou
 `minecraft:parrot`, os templates vivos suportados pelo Starling. O tipo herda
 classe, tamanho, modelo, textura, sons, comportamento e goals do template; os
 atributos são próprios. Wolf, cat e parrot mantêm o comportamento domesticável;
-skeleton e drowned mantêm seus comportamentos especiais. O id usa
-`[entity].id`, ou o nome do arquivo como padrão.
+skeleton e drowned mantêm seus comportamentos especiais. O id é
+o de `id` ou, sem ele, o nome do arquivo.
 `[attributes]` pode substituir atributos numéricos aceitos pelo compilador;
 valores omitidos continuam herdados do template. Os atributos reconhecidos no
 momento são `minecraft:max_health`, `minecraft:movement_speed`,
@@ -62,14 +61,14 @@ o tamanho efetivo conforme o suporte da entidade base. A lista de implementaçã
 `core/behaviors/mobs.py` (`ATTRIBUTES`). Não adicione um atributo a esta página sem
 confirmar que essa lista e a saída gerada o suportam.
 
-`[entity].name`, `allowed_in_peaceful`, `invulnerable`, `shadow_radius` e
+`name`, `allowed_in_peaceful`, `invulnerable`, `shadow_radius` e
 `shadow_strength` são opcionais. `invulnerable = true` gera um hook nativo que
 zera o dano recebido pela entidade. Os raios/sombras precisam ser números finitos
 não negativos. `[sounds]` aceita `ambient`, `hurt`, `death` e `step`; cada valor
-deve ser `none` ou um id namespace/caminho. `[entity].tags` aceita IDs completos
+deve ser `none` ou um id namespace/caminho. `tags` aceita IDs completos
 de tags de entidade; o compilador acrescenta o mob às tags declaradas, inclusive
 tags vanilla como `minecraft:undead`.
-Regras que viram código (hooks nativos), também opcionais em `[entity]`:
+Regras que viram código (hooks nativos), também opcionais e no topo do arquivo:
 
 ```toml
 size = [0.6, 4.5, 3.825]   # largura, altura e (opcional) altura dos olhos; padrão dos olhos: 85% da altura
@@ -83,12 +82,35 @@ Em `[visual]`, `glow = "assets/textures/entity/olhos.png"` acrescenta uma camada
 que brilha no escuro (os olhos do Boiled One): a textura tem o mesmo molde da
 principal, transparente onde não brilha.
 
+Um mob pode ter várias aparências e trocar entre elas pelo script. Cada uma é uma tabela
+`[visual.variants.<nome>]`, com `texture` e, se quiser, `glow` e `model` próprios:
+
+```toml
+[visual.variants.angry]
+texture = "assets/textures/entity/bicho_bravo.png"
+```
+
+```lua
+function on_tick(mob)
+  if mob:target() ~= nil then
+    mob:set_variant("angry")          -- todos os jogadores veem
+  else
+    mob:set_variant("default")
+  end
+end
+```
+
+A aparência fica salva com o mob. `mob:variant()` diz qual é a de agora, e `"default"` é a de
+`[visual]`. Com uma lista de texturas, elas tocam em sequência. `billboard = true` em
+`[visual]` deixa uma figura plana sempre de frente para quem olha. As propriedades estão em
+[Mobs](../propriedades/05-mobs.md). Ainda não foi testado no jogo.
+
 `spawn_egg = true` gera um ovo de spawn para a entidade e o inclui na aba
 criativa StarlingNative. Para escolher as cores (como o ovo do Boiled One), troque por
 uma tabela:
 
 ```toml
-[entity.spawn_egg]
+[spawn_egg]
 base_color = "#3B5B2A"   # casca
 spot_color = "#8FBF5A"   # manchas
 ```
@@ -97,7 +119,7 @@ O compilador pinta a textura 16x16 do ovo (formato clássico: borda, casca, bril
 manchas) com essas cores. Sem cores, o ovo sai cinza. Para usar um desenho próprio:
 
 ```toml
-[entity.spawn_egg]
+[spawn_egg]
 texture = "assets/textures/item/meu_ovo.png"
 ```
 
@@ -120,11 +142,11 @@ vermelho, `water`, `baby`, `walk` em movimento e `idle` parado.
 Os mobs GeckoLib levam uma cópia da RustGeckoLib (`DevTools/lib/RustGeckoLib`,
 versão em `VERSION`) em `src/geckolib/`, com `LICENSE-RustGeckoLib` e o crédito no
 manifesto. Não é dependência do crates.io nem um mod à parte. Para
-herdar o visual da entidade definida em `[entity].base` sem GeckoLib, omita `[visual]` e use
+herdar o visual da entidade definida em `base` sem GeckoLib, omita `[visual]` e use
 `uses_geckolib = false`.
 
 O mob declarativo gera `data/<addon-id>/sunrise/entity_type/<mob-id>.json`, com
-`template` igual ao valor de `[entity].base`. O compilador só aceita templates
+`template` igual ao valor de `base`. O compilador só aceita templates
 vivos que o Starling documenta; propriedades não suportadas, como hostilidade,
 gravidade ou abertura de portas, não devem ser silenciosamente aceitas.
 

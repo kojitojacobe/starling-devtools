@@ -4,7 +4,6 @@ Código que não pertence a um mob: `behavior/func/<nome>.toml` diz **quando** r
 e **qual script** roda.
 
 ```toml
-[func]
 script = "scripts/func/chuva.lua"   # dentro de behavior/
 
 [[trigger]]

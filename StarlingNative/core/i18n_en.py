@@ -30,8 +30,6 @@ EN = {
         '\'{}\' of :{}() must be "main" (main hand) or "off" (off hand), written directly in quotes',
     "'{}' de :{}() precisa ser entidade ou vec, não {}":
         "'{}' of :{}() must be an entity or vec, not {}",
-    "'{}' de :{}() precisa ser o nome da tela entre aspas":
-        "'{}' of :{}() must be the screen name in quotes",
     "'{}' de :{}() precisa ser o nome do gatilho entre aspas":
         "'{}' of :{}() must be the trigger name in quotes",
     "'{}' de :{}() precisa ser um texto escrito direto, entre aspas":
@@ -112,52 +110,40 @@ EN = {
         "[animations]: invalid name '{}'; use lowercase letters, numbers and underscore",
     '[attributes] precisa ser uma tabela':
         '[attributes] must be a table',
-    '[damage_type] obrigatório, com death_message':
-        '[damage_type] is required, with death_message',
     '[drops] mode = "replace" troca a loot table de {}; se outro mod também trocar, vale a do último carregado. Use mode = "add" para somar sem conflito':
         '[drops] mode = "replace" replaces the loot table of {}; if another mod also replaces it, the last one loaded wins. Use mode = "add" to add without conflict',
     '[drops] precisa ser uma tabela com mode e [[drops.items]]':
         '[drops] must be a table with mode and [[drops.items]]',
     '[drops].mode deve ser "add" (soma aos drops vanilla) ou "replace" (troca)':
         '[drops].mode must be "add" (adds to vanilla drops) or "replace" (replaces them)',
-    '[effect] obrigatório, com name, category e color':
-        '[effect] is required, with name, category and color',
-    '[entity] precisa ser uma tabela':
-        '[entity] must be a table',
-    '[entity].allowed_in_peaceful deve ser booleano':
-        '[entity].allowed_in_peaceful must be a boolean',
-    '[entity].id obrigatório; use letras minúsculas, números e underscore':
-        '[entity].id is required; use lowercase letters, numbers and underscore',
-    '[entity].immune deve ser uma lista de tipos de dano, ex.: ["minecraft:fall"]':
-        '[entity].immune must be a list of damage types, e.g. ["minecraft:fall"]',
-    '[entity].invulnerable deve ser booleano':
-        '[entity].invulnerable must be a boolean',
-    '[entity].name deve ser texto não vazio':
-        '[entity].name must be non-empty text',
-    '[entity].size deve ser [largura, altura] ou [largura, altura, olhos], em blocos (maior que 0, até 64)':
-        '[entity].size must be [width, height] or [width, height, eyes], in blocks (greater than 0, up to 64)',
-    '[entity].spawn_egg deve ser true, false ou a tabela [entity.spawn_egg]':
-        '[entity].spawn_egg must be true, false or the table [entity.spawn_egg]',
-    '[entity].tags deve ser uma lista de ids namespace:caminho':
-        '[entity].tags must be a list of namespace:path ids',
-    '[entity].tags não pode repetir ids':
-        '[entity].tags cannot repeat ids',
-    '[entity].{} deve ser número finito e não negativo':
-        '[entity].{} must be a finite, non-negative number',
-    '[entity].{} deve ser true ou false':
-        '[entity].{} must be true or false',
-    '[func] obrigatório, com script = "scripts/func/<nome>.lua"':
-        '[func] is required, with script = "scripts/func/<name>.lua"',
-    '[func].script aponta para arquivo inexistente: {}':
-        '[func].script points to a missing file: {}',
-    '[func].script deve ser o caminho de um .lua dentro de behavior/':
-        '[func].script must be the path of a .lua inside behavior/',
-    '[func].script precisa estar em behavior/scripts/ (ex.: scripts/func/x.lua)':
-        '[func].script must be in behavior/scripts/ (e.g. scripts/func/x.lua)',
+    'allowed_in_peaceful deve ser booleano':
+        'allowed_in_peaceful must be a boolean',
+    'id obrigatório; use letras minúsculas, números e underscore':
+        'id is required; use lowercase letters, numbers and underscore',
+    'immune deve ser uma lista de tipos de dano, ex.: ["minecraft:fall"]':
+        'immune must be a list of damage types, e.g. ["minecraft:fall"]',
+    'invulnerable deve ser booleano':
+        'invulnerable must be a boolean',
+    'name deve ser texto não vazio':
+        'name must be non-empty text',
+    'size deve ser [largura, altura] ou [largura, altura, olhos], em blocos (maior que 0, até 64)':
+        'size must be [width, height] or [width, height, eyes], in blocks (greater than 0, up to 64)',
+    'spawn_egg deve ser true, false ou a tabela [spawn_egg]':
+        'spawn_egg must be true, false or the table [spawn_egg]',
+    'tags deve ser uma lista de ids namespace:caminho':
+        'tags must be a list of namespace:path ids',
+    'tags não pode repetir ids':
+        'tags cannot repeat ids',
+    '{} deve ser número finito e não negativo':
+        '{} must be a finite, non-negative number',
+    '{} deve ser true ou false':
+        '{} must be true or false',
+    'script aponta para arquivo inexistente: {}':
+        'script points to a missing file: {}',
+    'script precisa estar em behavior/scripts/ (ex.: scripts/func/x.lua)':
+        'script must be in behavior/scripts/ (e.g. scripts/func/x.lua)',
     '[ingredients] declara símbolos não usados em pattern: {}':
         '[ingredients] declares symbols not used in pattern: {}',
-    '[particle] obrigatório, com textures = ["assets/textures/particle/<nome>.png"]':
-        '[particle] is required, with textures = ["assets/textures/particle/<name>.png"]',
     '[render] precisa ser uma tabela':
         '[render] must be a table',
     '[render].death_rotation deve ser um número de 0 a 360 (graus)':
@@ -168,38 +154,34 @@ EN = {
         "[render].head_bone: the bone '{}' does not exist in the model",
     '[render].{} deve ser true ou false':
         '[render].{} must be true or false',
-    '[screen] obrigatório, com image = "assets/textures/gui/<nome>.png"':
-        '[screen] is required, with image = "assets/textures/gui/<name>.png"',
-    '[screen].anchor deve ser um de: {}':
-        '[screen].anchor must be one of: {}',
-    '[screen].hide_hud deve ser true ou false':
-        '[screen].hide_hud must be true or false',
-    '[screen].image aponta para arquivo inexistente: {}':
-        '[screen].image points to a missing file: {}',
-    '[screen].image deve ser um PNG em assets/textures/gui/':
-        '[screen].image must be a PNG in assets/textures/gui/',
-    '[screen].layer deve ser inteiro':
-        '[screen].layer must be an integer',
-    '[screen].layout deve ser fill, fit ou fixed':
-        '[screen].layout must be fill, fit or fixed',
-    '[screen].sound deve ser um id namespace:caminho':
-        '[screen].sound must be a namespace:path id',
-    '[screen].{} deve ser [x, y]':
-        '[screen].{} must be [x, y]',
-    '[screen].{} deve ser {} >= {}':
-        '[screen].{} must be {} >= {}',
+    'anchor deve ser um de: {}':
+        'anchor must be one of: {}',
+    'hide_hud deve ser true ou false':
+        'hide_hud must be true or false',
+    'image aponta para arquivo inexistente: {}':
+        'image points to a missing file: {}',
+    'image deve ser um PNG em assets/textures/gui/':
+        'image must be a PNG in assets/textures/gui/',
+    'layer deve ser inteiro':
+        'layer must be an integer',
+    'layout deve ser fill, fit ou fixed':
+        'layout must be fill, fit or fixed',
+    'sound deve ser um id namespace:caminho':
+        'sound must be a namespace:path id',
+    '{} deve ser [x, y]':
+        '{} must be [x, y]',
+    '{} deve ser {} >= {}':
+        '{} must be {} >= {}',
     '[sounds] precisa ser uma tabela':
         '[sounds] must be a table',
     "[sounds].{} deve ser 'none' ou um id namespace:caminho":
         "[sounds].{} must be 'none' or a namespace:path id",
     '[triggers] precisa ser uma tabela nome = animação':
         '[triggers] must be a table name = animation',
-    '[vanilla] obrigatório, com target = "minecraft:<mob>"':
-        '[vanilla] is required, with target = "minecraft:<mob>"',
-    '[vanilla].existing deve ser true ou false':
-        '[vanilla].existing must be true or false',
-    '[vanilla].target deve ser o id de um mob vanilla, ex.: "minecraft:zombie"':
-        '[vanilla].target must be the id of a vanilla mob, e.g. "minecraft:zombie"',
+    'existing deve ser true ou false':
+        'existing must be true or false',
+    'target deve ser o id de um mob vanilla, ex.: "minecraft:zombie"':
+        'target must be the id of a vanilla mob, e.g. "minecraft:zombie"',
     '[visual] precisa ser uma tabela':
         '[visual] must be a table',
     '[visual] precisa ser uma tabela com texture e replaces':
@@ -302,8 +284,8 @@ EN = {
         'each key of [ingredients] must be a single character other than space',
     "cada geometria precisa conter 'description' e 'bones'":
         "each geometry must contain 'description' and 'bones'",
-    'cada valor de [entity].tags deve ser um id namespace:caminho válido':
-        'each value of [entity].tags must be a valid namespace:path id',
+    'cada valor de tags deve ser um id namespace:caminho válido':
+        'each value of tags must be a valid namespace:path id',
     'call("{}") recebe a entidade e até {} argumento(s)':
         'call("{}") takes the entity and up to {} argument(s)',
     'call("{}"): argumento {} precisa ser {}, não {}':
@@ -436,8 +418,6 @@ EN = {
         'find returns nil when nothing is found, and the starmod has no optional number; use text:contains(part) to test or text:position(part) (0 if not found)',
     'format_version obrigatório e deve ser o inteiro 1':
         'format_version is required and must be the integer 1',
-    'formato de áudio não suportado; use {}':
-        'unsupported audio format; use {}',
     'frame_ticks deve ser inteiro de 1 a 200':
         'frame_ticks must be an integer from 1 to 200',
     'frame_ticks só vale com animation = "loop"':
@@ -522,8 +502,8 @@ EN = {
         'mode must be one of: {}',
     "modelo GeckoLib precisa ter uma lista 'minecraft:geometry' não vazia":
         "GeckoLib model must have a non-empty 'minecraft:geometry' list",
-    'modifiers deve ser uma lista [[effect.modifiers]]':
-        'modifiers must be a list [[effect.modifiers]]',
+    'modifiers deve ser uma lista [[modifiers]]':
+        'modifiers must be a list [[modifiers]]',
     'name deve ser texto não vazio':
         'name must be non-empty text',
     'nenhum script lê config(); as opções aparecem no menu, mas não mudam nada':
@@ -576,8 +556,6 @@ EN = {
         'the function file name must use lowercase letters, numbers and underscore',
     'o nome do arquivo da partícula deve usar letras minúsculas, números e underscore':
         'the particle file name must use lowercase letters, numbers and underscore',
-    'o nome do arquivo da tela deve usar letras minúsculas, números e underscore':
-        'the screen file name must use lowercase letters, numbers and underscore',
     "o nome do arquivo deve corresponder ao id declarado em 'mob'":
         "the file name must match the id declared in 'mob'",
     'o nome do arquivo deve usar letras minúsculas, números e underscore':
@@ -728,10 +706,6 @@ EN = {
         'you can only assign to local variables, to mob.vars.name and to v.x/v.y/v.z',
     "só dá para chamar funções pelo nome (ou métodos com ':')":
         "functions can only be called by name (or methods with ':')",
-    "tela '{}' não existe em behavior/screens/ (telas: {})":
-        "screen '{}' does not exist in behavior/screens/ (screens: {})",
-    'telas declaradas, mas nenhum script chama :show_screen(); elas não aparecem no jogo':
-        'screens declared, but no script calls :show_screen(); they never show up in the game',
     'texto não tem :{}() (tem {})':
         'text has no :{}() (it has {})',
     'texto sem aspas de fechamento':
@@ -842,10 +816,8 @@ EN = {
         '{} was renamed: use {} (the old name still works)',
     'lua deve ser "5.4" ou "5.4-unbreakable"':
         'lua must be "5.4" or "5.4-unbreakable"',
-    '[entity].base deve ser um template vivo aceito pelo Starling: {}':
-        '[entity].base must be a living template accepted by Starling: {}',
-    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ ou scripts/{}':
-        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ or scripts/{}',
+    'base deve ser um template vivo aceito pelo Starling: {}':
+        'base must be a living template accepted by Starling: {}',
     'goto não é suportado':
         'goto is not supported',
     'método desconhecido :{}(){}':
@@ -1073,32 +1045,24 @@ EN = {
         '{}.{}() does not exist; create objects with {}.new(...)',
     '{}.{}: da classe só se usa {}.new(...)':
         '{}.{}: from the class itself only {}.new(...) is used',
-    "'{}' de :{}() precisa ser o nome da interface entre aspas":
-        "'{}' of :{}() must be the interface name in quotes",
     "'{}' de :{}() precisa ser uma chave do [data] entre aspas":
         "'{}' of :{}() must be a [data] key in quotes",
     "'{}' guarda número; item precisa de um texto com o id do item":
         "'{}' holds a number; item needs a text with the item id",
     "'{}' guarda texto; aqui precisa de número":
         "'{}' holds text; a number is needed here",
-    "'{}' guarda texto; use :set_ui_text()":
-        "'{}' holds text; use :set_ui_text()",
-    "'{}' guarda número; use :set_ui_value()":
-        "'{}' holds a number; use :set_ui_value()",
+    "'{}' guarda texto; use :set_hud_text()":
+        "'{}' holds text; use :set_hud_text()",
+    "'{}' guarda número; use :set_hud_value()":
+        "'{}' holds a number; use :set_hud_value()",
     "'{}' não foi declarado em [data] (chaves: {})":
         "'{}' was not declared in [data] (keys: {})",
-    "'{}' não foi declarado no [data] da interface '{}' (chaves: {})":
-        "'{}' was not declared in the [data] of interface '{}' (keys: {})",
     '[[controls.controls]] são os controles dentro do panel':
         '[[controls.controls]] are the controls inside the panel',
     '[[controls]] é uma lista de tabelas':
         '[[controls]] is a list of tables',
     '[data] deve ser uma tabela de chave = valor inicial':
         '[data] must be a table of key = initial value',
-    '[interface] deve ser uma tabela':
-        '[interface] must be a table',
-    'a interface não tem [[controls]] nem script: não desenha nada':
-        'the interface has no [[controls]] and no script: it draws nothing',
     'anchor {} não existe; âncoras: {}':
         'anchor {} does not exist; anchors: {}',
     'bar precisa de size = [largura, altura]':
@@ -1113,8 +1077,6 @@ EN = {
         'key {}: use lowercase letters, numbers and underscore',
     'hide deve ser uma lista, ex.: ["food_level"]':
         'hide must be a list, e.g. ["food_level"]',
-    "interface '{}' não existe em behavior/interface/ (interfaces: {})":
-        "interface '{}' does not exist in behavior/interface/ (interfaces: {})",
     'item precisa de item = "minecraft:diamond" ou "data.<chave>" (texto com o id)':
         'item needs item = "minecraft:diamond" or "data.<key>" (text with the id)',
     'label precisa de text = "..." (valores entre chaves: {data.x}, {player.health})':
@@ -1123,8 +1085,6 @@ EN = {
         'layer must be a whole number',
     'max deve ser um número maior que 0 ou data.<chave>/player.<campo>':
         'max must be a number above 0 or data.<key>/player.<field>',
-    'o nome do arquivo da interface deve usar letras minúsculas, números e underscore':
-        'the interface file name must use lowercase letters, numbers and underscore',
     'panel precisa de size = [largura, altura]':
         'panel needs size = [width, height]',
     'player.{} não existe; campos: {}':
@@ -1133,8 +1093,8 @@ EN = {
         'scale must be a number from 0 to 8',
     'script aponta para arquivo inexistente: behavior/{}':
         'script points to a missing file: behavior/{}',
-    'script deve ser "scripts/interface/<nome>.lua" (dentro de behavior/)':
-        'script must be "scripts/interface/<name>.lua" (inside behavior/)',
+    'script deve ser "scripts/hud/<nome>.lua" (dentro de behavior/)':
+        'script must be "scripts/hud/<name>.lua" (inside behavior/)',
     'shadow deve ser true ou false':
         'shadow must be true or false',
     'texture deve ser um PNG em assets/textures/gui/':
@@ -1155,10 +1115,6 @@ EN = {
         '\'{}\' of :{}() must be the PNG path in quotes, e.g. "assets/textures/gui/orb.png"',
     "faltou o argumento '{}' de screen:{}()":
         "missing argument '{}' of screen:{}()",
-    'nenhuma interface de behavior/interface/ aponta para este script (ponha script = "{}" em [interface])':
-        'no interface in behavior/interface/ points to this script (put script = "{}" in [interface])',
-    "o script de interface precisa de 'function on_draw(screen, data, player)'":
-        "the interface script needs 'function on_draw(screen, data, player)'",
     'screen não tem :{}() (tem {})':
         'screen has no :{}() (it has {})',
     'screen, data e player só servem como screen:metodo(...), data.chave e player.campo; não vão para variáveis nem para funções':
@@ -1183,10 +1139,10 @@ EN = {
         "'{}' is in values, but the shader does not use it",
     "'{}' está no arquivo, mas nenhum shader do filtro usa":
         "'{}' is in the file, but no shader of the filter uses it",
-    '[entity].spectator_shader deve ser o nome de um filtro de assets/shaders/ ou um efeito do Minecraft, ex.: "minecraft:creeper"':
-        '[entity].spectator_shader must be the name of a filter in assets/shaders/ or a Minecraft effect, e.g. "minecraft:creeper"',
-    "[entity].spectator_shader: filtro '{}' não existe em assets/shaders/ (filtros: {})":
-        "[entity].spectator_shader: filter '{}' does not exist in assets/shaders/ (filters: {})",
+    'spectator_shader deve ser o nome de um filtro de assets/shaders/ ou um efeito do Minecraft, ex.: "minecraft:creeper"':
+        'spectator_shader must be the name of a filter in assets/shaders/ or a Minecraft effect, e.g. "minecraft:creeper"',
+    "spectator_shader: filtro '{}' não existe em assets/shaders/ (filtros: {})":
+        "spectator_shader: filter '{}' does not exist in assets/shaders/ (filters: {})",
     '[targets.{}] precisa ser uma tabela':
         '[targets.{}] must be a table',
     '[targets.{}].{} deve ser um inteiro de 1 a 4096':
@@ -1347,8 +1303,6 @@ EN = {
         'the contract needs to know the value of {} (script line {}); write above: with {} = value',
     'os valores entre parênteses são {}; entidades e a fonte de dano ficam de fora, e se descrevem com with':
         'the values in parentheses are {}; entities and the damage source stay out and are described with with',
-    'scripts de interface ainda não têm contrato de eventos; separe a conta numa local function e ponha o contrato nela':
-        'interface scripts have no event contracts yet; move the math to a local function and put the contract on it',
     'with aceita nome = entity("minecraft:bee"), mob:health() = 5, mob.vars.nome = 1 e fonte.attacker = nome':
         'with accepts name = entity("minecraft:bee"), mob:health() = 5, mob.vars.name = 1 and source.attacker = name',
     '{} é {}, não {}':
@@ -1409,8 +1363,6 @@ EN = {
         'the table.concat separator must be text',
     'require só no topo do arquivo: local util = require("lib/util")':
         'require only at the top of the file: local util = require("lib/util")',
-    'script fora do lugar: mobs em behavior/scripts/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/, módulos do require em scripts/lib/; outros só se um behavior/func/*.toml apontar para ele':
-        'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/, require modules in scripts/lib/; others only if a behavior/func/*.toml points to it',
     'table.concat precisa de uma lista de números ou de textos':
         'table.concat needs a list of numbers or texts',
     'table.concat só junta listas de números ou de textos':
@@ -1533,10 +1485,6 @@ EN = {
         '{}width must be an integer from 20 to 400',
     '{}{} não aceita caracteres de controle{}':
         '{}{} does not accept control characters{}',
-    'script fora do lugar: mobs em behavior/scripts/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/, menus em scripts/forms/, módulos do require em scripts/lib/; outros só se um behavior/func/*.toml apontar para ele':
-        'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/, menus in scripts/forms/, require modules in scripts/lib/; others only if a behavior/func/*.toml points to it',
-    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ ou scripts/{}':
-        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ or scripts/{}',
     '[armor.set_bonus] precisa ser uma tabela com effects':
         '[armor.set_bonus] must be a table with effects',
     '[armor] precisa ser uma tabela com slot e material':
@@ -1545,8 +1493,6 @@ EN = {
         '[armor]: the body texture is missing at {}',
     "a situação de ataque se chama 'attacking'":
         "the attack state is called 'attacking'",
-    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/ ou scripts/{}':
-        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/ or scripts/{}',
     'count deve ser um inteiro de 1 a 64':
         'count must be an integer from 1 to 64',
     'declare ao menos uma troca com [[trades]]':
@@ -1607,8 +1553,8 @@ EN = {
         '[explosion] must be a table with power',
     '[explosion].power obrigatório: um número de 0.1 a 16 (creeper 3, TNT 4)':
         '[explosion].power is required: a number from 0.1 to 16 (creeper 3, TNT 4)',
-    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ ou scripts/{}':
-        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ or scripts/{}',
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ ou scripts/{}':
+        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ or scripts/{}',
     'effects deve ser uma lista [{ effect = ..., level = ..., seconds = ... }]':
         'effects must be a list [{ effect = ..., level = ..., seconds = ... }]',
     'effects[{}].seconds deve ser um número maior que 0':
@@ -1633,8 +1579,6 @@ EN = {
         'pierce must be an integer from 0 to 100',
     "projétil '{}' não existe em behavior/projectiles/ (projéteis: {})":
         "projectile '{}' does not exist in behavior/projectiles/ (projectiles: {})",
-    'script fora do lugar: mobs em behavior/scripts/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/, menus em scripts/forms/, projéteis em scripts/projectiles/, módulos do require em scripts/lib/; outros só se um behavior/func/*.toml apontar para ele':
-        'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/, menus in scripts/forms/, projectiles in scripts/projectiles/, require modules in scripts/lib/; others only if a behavior/func/*.toml points to it',
     'use item ou {}, não os dois: com item, o projétil tem a cara do item':
         'use item or {}, not both: with item, the projectile looks like the item',
     "{} '{}' não existe em behavior/particles/":
@@ -1643,4 +1587,83 @@ EN = {
         '{} must be an id, e.g. {}',
     '{} deve ser um número de {} a {}':
         '{} must be a number from {} to {}',
+    # formato novo (core/compat.py), HUD, overlays e sons
+    "'{}' de :{}() precisa ser o nome do HUD entre aspas":
+        "'{}' of :{}() must be the HUD name in quotes",
+    "'{}' de :{}() precisa ser o nome do overlay entre aspas":
+        "'{}' of :{}() must be the overlay name in quotes",
+    "'{}' está no topo do arquivo e em [{}]; deixe só a do topo":
+        "'{}' is both at the top of the file and in [{}]; keep only the one at the top",
+    "'{}' não foi declarado no [data] do HUD '{}' (chaves: {})":
+        "'{}' was not declared in the [data] of HUD '{}' (keys: {})",
+    ':{}() mudou de nome: use :{}() (o nome antigo ainda funciona)':
+        ':{}() was renamed: use :{}() (the old name still works)',
+    "HUD '{}' não existe em behavior/hud/ (HUDs: {})":
+        "HUD '{}' does not exist in behavior/hud/ (HUDs: {})",
+    '[{}] não é mais preciso: apague a linha e deixe as chaves dela no topo do arquivo, antes das outras tabelas (o jeito antigo ainda funciona; arquivos assim: {})':
+        '[{}] is no longer needed: delete the line and leave its keys at the top of the file, before the other tables (the old way still works; files like this: {})',
+    'a pasta mudou de nome: use {} (o nome antigo ainda funciona)':
+        'the folder was renamed: use {} (the old name still works)',
+    'este arquivo e {} são o mesmo, no lugar antigo e no novo; deixe só o novo':
+        'this file and {} are the same one, in the old and the new place; keep only the new one',
+    'este arquivo não é um som Ogg de verdade, só tem o nome; exporte como Ogg Vorbis (no Audacity, por exemplo)':
+        'this file is not a real Ogg sound, only its name is; export it as Ogg Vorbis (in Audacity, for example)',
+    'nenhum HUD de behavior/hud/ aponta para este script (ponha script = "{}" no TOML dele)':
+        'no HUD in behavior/hud/ points to this script (put script = "{}" in its TOML)',
+    'o HUD não tem [[controls]] nem script: não desenha nada':
+        'the HUD has no [[controls]] and no script: it draws nothing',
+    'o jogo só toca sons .ogg; exporte como Ogg Vorbis (no Audacity, por exemplo)':
+        'the game only plays .ogg sounds; export it as Ogg Vorbis (in Audacity, for example)',
+    'o nome do arquivo do HUD deve usar letras minúsculas, números e underscore':
+        'the HUD file name must use lowercase letters, numbers and underscore',
+    'o nome do arquivo do overlay deve usar letras minúsculas, números e underscore':
+        'the overlay file name must use lowercase letters, numbers and underscore',
+    "o script de HUD precisa de 'function on_draw(screen, data, player)'":
+        "the HUD script needs 'function on_draw(screen, data, player)'",
+    'o som Ogg está incompleto ou estragado; exporte de novo como Ogg Vorbis':
+        'the Ogg sound is incomplete or broken; export it again as Ogg Vorbis',
+    'o som está em {}, e o jogo só toca Ogg Vorbis; exporte de novo nesse formato':
+        'the sound is in {}, and the game only plays Ogg Vorbis; export it again in that format',
+    'os scripts dos mobs novos agora ficam em {}mobs/ (o lugar antigo ainda funciona)':
+        'scripts of new mobs now go in {}mobs/ (the old place still works)',
+    "overlay '{}' não existe em behavior/overlays/ (overlays: {})":
+        "overlay '{}' does not exist in behavior/overlays/ (overlays: {})",
+    'overlays declarados, mas nenhum script chama :show_overlay(); eles não aparecem no jogo':
+        'overlays declared, but no script calls :show_overlay(); they never show up in the game',
+    'script fora do lugar: mobs em scripts/mobs/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/, HUDs em scripts/hud/, menus em scripts/forms/, projéteis em scripts/projectiles/, módulos do require em scripts/lib/; outros só se um behavior/func/*.toml apontar para ele':
+        'script in the wrong place: mobs in scripts/mobs/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/, HUDs in scripts/hud/, menus in scripts/forms/, projectiles in scripts/projectiles/, require modules in scripts/lib/; others only if a behavior/func/*.toml points to it',
+    'script obrigatório: o caminho de um .lua dentro de behavior/':
+        'script is required: the path of a .lua inside behavior/',
+    'scripts de HUD ainda não têm contrato de eventos; separe a conta numa local function e ponha o contrato nela':
+        'HUD scripts have no event contracts yet; move the math to a local function and put the contract on it',
+    'som estéreo toca igual em todo lugar, sem distância nem direção. Para música, tudo bem; para mobs e blocos, exporte em mono (sons estéreo no mod: {})':
+        'stereo sound plays the same everywhere, without distance or direction. Fine for music; for mobs and blocks, export it in mono (stereo sounds in the mod: {})',
+    ':{}() precisa de [visual.variants.nome] em algum mob de behavior/mobs/':
+        ':{}() needs [visual.variants.name] in some mob of behavior/mobs/',
+    '[visual].billboard deve ser true ou false':
+        '[visual].billboard must be true or false',
+    "a variante '{}' não existe em [visual.variants] de nenhum mob (variantes: default, {})":
+        "variant '{}' does not exist in [visual.variants] of any mob (variants: default, {})",
+    "chave desconhecida '{}'; aceitas: {}":
+        "unknown key '{}'; accepted: {}",
+    'frame_time deve ser um número de ticks de 1 a 1200':
+        'frame_time must be a number of ticks from 1 to 1200',
+    'frame_time só vale com mais de uma textura':
+        'frame_time only applies with more than one texture',
+    'glow tem {} imagens e texture tem {}; use uma só ou uma para cada textura':
+        'glow has {} images and texture has {}; use a single one or one per texture',
+    'há variantes em [visual.variants], mas nenhum script chama :set_variant(); elas nunca aparecem':
+        'there are variants in [visual.variants], but no script calls :set_variant(); they never show up',
+    'model deve apontar para um .geo.json existente em assets/geo/':
+        'model must point to an existing .geo.json in assets/geo/',
+    'nome inválido; use letras minúsculas, números e underscore ("{}" já é a aparência de [visual])':
+        'invalid name; use lowercase letters, numbers and underscore ("{}" is already the look of [visual])',
+    'texture é obrigatório':
+        'texture is required',
+    'variants é um grupo de tabelas, uma por aparência: [visual.variants.nome]':
+        'variants is a group of tables, one per look: [visual.variants.name]',
+    '{} aceita de 1 a {} texturas':
+        '{} accepts 1 to {} textures',
+    '{} deve apontar para um PNG existente em assets/textures/ ({} não existe)':
+        '{} must point to an existing PNG in assets/textures/ ({} does not exist)',
 }

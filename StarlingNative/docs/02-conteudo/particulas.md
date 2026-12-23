@@ -6,7 +6,6 @@ id `<mod>:<nome>`, usado como as vanilla (`mob:particles("meumod:faisca")`) e no
 (`sunrise:behaviour`). Só jogadores do Starling a veem.
 
 ```toml
-[particle]
 textures = ["assets/textures/particle/faisca_0.png", "assets/textures/particle/faisca_1.png"]
 animation = "loop"        # age (1º ao último durante a vida) | loop | random | first
 frame_ticks = 3           # só com loop (1 a 200)

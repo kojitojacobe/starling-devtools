@@ -144,18 +144,18 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "effect_color", "particles", "particles_at",
     )),
     "animacoes-e-sons": ("Animações e sons", "Animações do modelo (GeckoLib), braço e sons.", (
-        "play_animation", "stop_animation", "swing", "play_sound",
+        "play_animation", "stop_animation", "set_variant", "variant", "swing", "play_sound",
         "play_sound_at",
     )),
-    "tela-e-camera": ("Tela e câmera", "O que aparece na tela do jogador: telas, flash, texto, filtros e "
+    "tela-e-camera": ("Tela e câmera", "O que aparece na tela do jogador: overlays, flash, texto, filtros e "
                       "a câmera em outro ponto.", (
-        "show_form", "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "in_remote_view",
+        "show_form", "show_overlay", "hide_overlay", "flash", "show_text", "view_from", "view_reset", "in_remote_view",
         "add_post_effect", "remove_post_effect", "clear_post_effects",
         "set_post_effect_strength", "post_effect_strength", "has_post_effect",
     )),
-    "interface": ("Interface (HUD)", "O HUD do mod (behavior/interface/), barra de chefe, avisos no canto da "
+    "hud": ("HUD", "O HUD do mod (behavior/hud/), barra de chefe, avisos no canto da "
                   "tela e placar lateral.", (
-        "show_ui", "hide_ui", "set_ui_value", "set_ui_text", "show_boss_bar", "hide_boss_bar", "toast",
+        "show_hud", "hide_hud", "set_hud_value", "set_hud_text", "show_boss_bar", "hide_boss_bar", "toast",
         "set_sidebar", "clear_sidebar",
     )),
     "fotos": ("Fotos", "Câmera fotográfica: tirar, guardar, imprimir, empilhar e pendurar fotos.", (
@@ -181,17 +181,18 @@ TIPOS = {
     api.PARTICLE: ("string", "id de partícula, escrito direto entre aspas"),
     api.EFFECT: ("string", "id de efeito, escrito direto entre aspas"),
     api.LITERAL: ("string", "escrito direto entre aspas"),
-    api.SCREEN: ("string", "nome de uma tela de behavior/screens/, entre aspas"),
+    api.OVERLAY: ("string", "nome de um overlay de behavior/overlays/, entre aspas"),
     api.PROJECTILE: ("string", "nome de um projétil de behavior/projectiles/, entre aspas"),
     api.FORM: ("string", "nome de um menu de behavior/forms/, entre aspas"),
     api.FORM_VALUES: ("form_values", "os campos de [[inputs]] (values.id)"),
-    api.UI: ("string", "nome de uma interface de behavior/interface/, entre aspas"),
-    api.UI_SCREEN: ("screen", "a tela; veja a página Interface (HUD)"),
-    api.UI_DATA: ("data", "o [data] da interface (data.chave)"),
+    api.HUD: ("string", "nome de um HUD de behavior/hud/, entre aspas"),
+    api.UI_SCREEN: ("screen", "a tela; veja a página HUD"),
+    api.UI_DATA: ("data", "o [data] do HUD (data.chave)"),
     api.UI_PLAYER: ("player", "o próprio jogador (player.health...)"),
-    api.UI_NUM: ("string", "chave de número do [data] da interface, entre aspas"),
-    api.UI_TXT: ("string", "chave de texto do [data] da interface, entre aspas"),
+    api.UI_NUM: ("string", "chave de número do [data] do HUD, entre aspas"),
+    api.UI_TXT: ("string", "chave de texto do [data] do HUD, entre aspas"),
     api.COLOR: ("string", "cor \"#RRGGBB\", entre aspas"),
+    api.VARIANT: ("string", "nome de uma variante de [visual.variants] do mob, ou \"default\""),
     api.ANIM: ("string", "nome de um gatilho de [triggers] dos controls, entre aspas"),
     api.HAND: ("string", "\"main\" ou \"off\", entre aspas"),
     api.SHADER_LEVELS: ("string", "nome de um filtro com `levels` no .toml, entre aspas"),
@@ -254,19 +255,20 @@ VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho nã
 }
 VALORES_LITERAIS = {
     api.PARTICLE: '"minecraft:flame"', api.EFFECT: '"minecraft:speed"', api.COLOR: '"#5333C9"',
-    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.UI: '"mana"', api.FORM: '"shop"', api.PROJECTILE: '"fire_ball"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
+    api.VARIANT: '"walking"',
+    api.HAND: '"main"', api.OVERLAY: '"susto"', api.HUD: '"mana"', api.FORM: '"shop"', api.PROJECTILE: '"fire_ball"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
 }
 
 SCRIPTS = (  # (script, título, pasta, eventos)
-    ("mob", "Mob", "behavior/scripts/<mob-id>.lua e scripts/vanilla/<nome>.lua", api.EVENTS),
+    ("mob", "Mob", "behavior/scripts/mobs/<mob-id>.lua e scripts/vanilla/<nome>.lua", api.EVENTS),
     ("item", "Item", "behavior/scripts/items/<item-id>.lua", api.ITEM_EVENTS),
     ("bloco", "Bloco", "behavior/scripts/blocks/<bloco-id>.lua", api.BLOCK_EVENTS),
     ("efeito", "Efeito", "behavior/scripts/effects/<efeito>.lua", api.EFFECT_EVENTS),
     ("menu", "Menu", "behavior/scripts/forms/<nome>.lua", api.FORM_EVENTS),
     ("projetil", "Projétil", "behavior/scripts/projectiles/<nome>.lua", api.PROJECTILE_EVENTS),
     ("funcao", "Função", "o script de um behavior/func/<nome>.toml", api.func_events(())),
-    ("interface", "Interface", "o script de um behavior/interface/<nome>.toml (roda no jogo do jogador)",
-     api.INTERFACE_EVENTS),
+    ("hud", "HUD", "o script de um behavior/hud/<nome>.toml (roda no jogo do jogador)",
+     api.HUD_EVENTS),
 )
 
 

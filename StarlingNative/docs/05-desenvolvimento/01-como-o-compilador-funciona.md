@@ -10,8 +10,10 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/compiler/` | Pipeline de validação e geração; `core/compiler/__init__.py` preserva a API `compile_addon` |
 | `core/archive/reader.py` | Leitura do `.star` (zip) e recusas de caminhos inseguros, duplicatas, executáveis, symlinks e arquivos grandes |
 | `core/archive/writer.py` | Escrita determinística e releitura para conferir o `.smod` |
+| `core/compat.py` | O formato até a 2.0.0: passa pastas, cabeçalhos, scripts e métodos antigos para os nomes de hoje, com aviso. O resto do compilador só conhece o formato novo |
+| `core/validation/sound.py` | Confere se cada som é Ogg Vorbis de verdade |
 | `core/validation/common.py` | Leitura TOML, diagnósticos e helpers compartilhados |
-| `core/behaviors/mobs.py` | Validação/geração de mobs (`[entity]`, `[attributes]`, `[visual]`, `[ai]`...) |
+| `core/behaviors/mobs.py` | Validação/geração de mobs (chaves do topo, `[attributes]`, `[visual]`, `[ai]`...) |
 | `core/behaviors/controls.py` | Esquema e validação dos estados de animação |
 | `core/behaviors/items.py` | Validação e geração de itens |
 | `core/behaviors/armor.py` | `[armor]` dos itens: peça, visual no corpo e conjuntos; o bônus roda em `core/script/metodos/armadura.rs` |
@@ -36,7 +38,8 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/spawn_egg/` | Textura do ovo de spawn pintada com as cores |
 | `core/func/` | Funções e gatilhos (`behavior/func/`) |
 | `core/conf/` | Opções do mod (`behavior/conf/config.toml`) e o `src/sm_conf.rs` |
-| `core/screens/` | Telas (`behavior/screens/`) e o `src/sm_tela.rs` |
+| `core/hud/` | HUD (`behavior/hud/`) e o `src/sm_ui.rs` |
+| `core/overlays/` | Overlays (`behavior/overlays/`) e o `src/sm_tela.rs` |
 | `core/particles/` | Partículas próprias (`behavior/particles/`) |
 | `core/effects/` | Efeitos próprios (`behavior/effects/`) |
 | `core/damage_types/` | Tipos de dano (`behavior/damage_types/`) |

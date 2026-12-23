@@ -1,5 +1,4 @@
 # /sn_salvo: depois de sair do mundo e voltar, confere se os dados ficaram guardados
-[func]
 script = "scripts/func/salvo.lua"
 
 [[trigger]]

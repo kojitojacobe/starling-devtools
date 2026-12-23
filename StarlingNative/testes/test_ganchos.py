@@ -20,21 +20,21 @@ from core.native import ganchos  # noqa: E402
 from core.native.assinaturas import ASSINATURAS  # noqa: E402
 from core.script import api  # noqa: E402
 from core.spawn_egg import egg_png  # noqa: E402
-from test_interface import compilar_mod  # noqa: E402
+from test_hud import compilar_mod  # noqa: E402
 
 FILA = (*ganchos.EVENTO, *ganchos.ESTADO)
 MANIFESTO = ('format_version = 1\nid = "ganchos"\nname = "Ganchos"\nversion = "0.1.0"\n'
              'description = "Teste."\nauthors = ["StarlingNative"]\nuses_geckolib = false\n')
-VANILLA = '[vanilla]\ntarget = "minecraft:{0}"\n'
+VANILLA = 'target = "minecraft:{0}"\n'
 BLOCO = 'id = "piso"\ntemplate = "minecraft:stone"\ntexture = "assets/textures/block/piso.png"\n'
 VALOR = {api.NUM: "1", api.BOOL: "false"}
-EFEITO = '[effect]\ncategory = "harmful"\ncolor = "#3366ff"\n'
+EFEITO = 'category = "harmful"\ncolor = "#3366ff"\n'
 LER = '  jogador:tell(jogador:event_id() .. jogador:event_value() .. jogador:event_pos().x)\n'
 
 
 def funcao(gatilhos) -> dict[str, str]:
     """Uma função com esses gatilhos, que lê os dados do acontecimento."""
-    toml = '[func]\nscript = "scripts/func/f.lua"\n' + "".join(f'\n[[trigger]]\ntype = "{g}"\n' for g in gatilhos)
+    toml = 'script = "scripts/func/f.lua"\n' + "".join(f'\n[[trigger]]\ntype = "{g}"\n' for g in gatilhos)
     return {"behavior/func/f.toml": toml, "behavior/scripts/func/f.lua": f"function run(jogador)\n{LER}end\n"}
 
 
@@ -181,7 +181,7 @@ class Ganchos(unittest.TestCase):
         self.assertIn("::on_hit(host, e, alvo)", lib)
 
     def test_modulo_so_entra_quando_usado(self):
-        self.lib({"behavior/func/f.toml": '[func]\nscript = "scripts/func/f.lua"\n\n[[trigger]]\ntype = "join"\n',
+        self.lib({"behavior/func/f.toml": 'script = "scripts/func/f.lua"\n\n[[trigger]]\ntype = "join"\n',
                   "behavior/scripts/func/f.lua": 'function run(jogador)\n  jogador:tell("oi")\nend\n'})
         self.assertNotIn("src/sm_evento.rs", self.pacote)
 

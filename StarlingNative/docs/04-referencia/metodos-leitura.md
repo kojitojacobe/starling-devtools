@@ -84,6 +84,7 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:day()` | número | quantos dias já passaram no mundo (começa em 0) |
 | `:difficulty()` | texto | dificuldade do mundo: "peaceful", "easy", "normal" ou "hard" |
 | `:selected_slot()` | número | espaço escolhido na barra de itens, 1 a 9 (0 se não é jogador) |
+| `:variant()` | texto | a aparência do mob agora ("default" se for a normal) |
 | `:post_effect_strength(filtro)` | número | a força atual do filtro, de 0 (desligado) a 1 |
 | `:has_post_effect(filtro)` | booleano | o filtro está ligado agora, em qualquer força |
 | `:world_number(chave)` | número | número inteiro guardado no mundo (vale para todo mundo, salva com o save); 0 se não existe |

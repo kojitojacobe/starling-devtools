@@ -6,7 +6,7 @@ Quase tudo roda **no servidor**: os scripts de mob, de item, de bloco, de efeito
 Mesmo jogando sozinho existe um servidor, dentro do próprio jogo, então tudo funciona igual no
 mundo solo e num servidor.
 
-As exceções são o que aparece na tela de um jogador: telas, filtros, câmera, a interface (HUD)
+As exceções são o que aparece na tela de um jogador: overlays, filtros, câmera, o HUD
 e os scripts `on_draw`, que rodam no jogo de cada jogador. Na referência, cada método mostra
 um selo **Servidor** ou **Efeito no cliente**. A explicação completa está em
 [Onde o código roda](../avancado/01-onde-o-codigo-roda.md).
@@ -14,7 +14,7 @@ um selo **Servidor** ou **Efeito no cliente**. A explicação completa está em
 ## Preciso instalar o mod no servidor e em quem joga?
 
 Sim. O mod precisa estar no servidor (é ele que roda os scripts) e no jogo de cada jogador (para
-ver os blocos, itens, modelos, sons e a interface).
+ver os blocos, itens, modelos, sons e o HUD).
 
 ## Como sei quais parâmetros um método aceita?
 

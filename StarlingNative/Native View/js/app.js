@@ -152,7 +152,20 @@ NV.app = (function () {
     }
   }
 
-  function select(kind, entry, button) {
+  /** Os botões das aparências do mob ([visual.variants]); escolher uma desenha o mob de novo. */
+  function variantButtons(entry, current, button) {
+    var row = el("div", "controls");
+    [{ name: "default" }].concat(entry.variants).forEach(function (v) {
+      var b = el("button", v.name === current ? "on" : "", v.name);
+      b.onclick = function () {
+        select("mob", entry, button, v.name);
+      };
+      row.append(b);
+    });
+    return row;
+  }
+
+  function select(kind, entry, button, variant) {
     disposeView();
     clearStage();
     ui.sidebar.querySelectorAll("button.on").forEach(function (b) {
@@ -177,7 +190,10 @@ NV.app = (function () {
       else message("Este bloco não tem texture nem model: ele usa o visual de " + (entry.toml.template || "um bloco do jogo") + ".");
     } else if (kind === "mob") {
       var base = entry.base || "um mob do jogo";
-      if (entry.geo) view = model3d(NV.geo, entry, files, warnings);
+      var look = (entry.variants || []).find(function (v) {
+        return v.name === variant;
+      });
+      if (entry.geo) view = model3d(NV.geo, look ? Object.assign({}, entry, look) : entry, files, warnings);
       else if (entry.texture && files.has(entry.texture)) {
         view = NV.texture.show(ui.view, files.get(entry.texture), warnings);
         warnings.push("a geometria é a de " + base + ", do próprio jogo; aqui aparece só a textura");
@@ -185,6 +201,7 @@ NV.app = (function () {
     }
     state.view = view;
     if (view && view.panel) ui.panel.append(view.panel);
+    if (entry.variants && entry.variants.length) ui.panel.append(variantButtons(entry, variant || "default", button));
     renderWarnings();
     // avisos que a visualização acha depois (ex.: PNG inválido)
     if (view) setTimeout(renderWarnings, 300);

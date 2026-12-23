@@ -6,7 +6,7 @@ const { Sim } = require("../js/particle.js");
 const half = () => 0.5; // zera o jitter: (0.5 * 2 - 1) = 0
 
 function one(toml, at = [0, 10, 0]) {
-  const sim = new Sim({ particle: toml }, half);
+  const sim = new Sim(toml, half);
   sim.spawn(at);
   return sim;
 }
@@ -72,18 +72,18 @@ test("chão: para em y = 0 e freia 0.7 no plano", () => {
 });
 
 test("jitter: rand 1 soma o jitter inteiro, rand 0 subtrai", () => {
-  const up = new Sim({ particle: { velocity: [0, 0.1, 0], velocity_jitter: [0.02, 0, 0], lifetime: 5 } }, () => 1);
+  const up = new Sim({ velocity: [0, 0.1, 0], velocity_jitter: [0.02, 0, 0], lifetime: 5 }, () => 1);
   up.spawn([0, 5, 0]);
   close(up.particles[0].vel[0], 0.02);
   close(up.particles[0].vel[1], 0.1);
-  const down = new Sim({ particle: { velocity_jitter: [0.02, 0, 0], lifetime: 5 } }, () => 0);
+  const down = new Sim({ velocity_jitter: [0.02, 0, 0], lifetime: 5 }, () => 0);
   down.spawn([0, 5, 0]);
   close(down.particles[0].vel[0], -0.02);
 });
 
 test("sem velocity nem jitter: velocidade padrão aproximada e aviso", () => {
   const warnings = [];
-  const sim = new Sim({ particle: { lifetime: 5 } }, Math.random, warnings);
+  const sim = new Sim({ lifetime: 5 }, Math.random, warnings);
   sim.spawn([0, 5, 0]);
   const v = sim.particles[0].vel;
   assert.ok(Math.hypot(v[0], v[1], v[2]) > 0);

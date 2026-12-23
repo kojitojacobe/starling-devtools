@@ -419,14 +419,15 @@ PT = "ponto"  # entidade ou vec
 PARTICLE = "id de partícula (texto literal)"
 EFFECT = "id de efeito (texto literal)"
 LITERAL = "texto literal"
-SCREEN = "nome de tela (texto literal)"  # uma tela de behavior/screens/
-UI = "nome de interface (texto literal)"  # uma interface de behavior/interface/
+OVERLAY = "nome de overlay (texto literal)"  # um overlay de behavior/overlays/
+HUD = "nome de HUD (texto literal)"  # um HUD de behavior/hud/
 PROJECTILE = "nome de projétil (texto literal)"  # um projétil de behavior/projectiles/
 FORM = "nome de menu (texto literal)"  # um menu de behavior/forms/
 UI_NUM = "chave de número do [data] (texto literal)"
 UI_TXT = "chave de texto do [data] (texto literal)"
 GUI_TEXTURE = "PNG de assets/textures/gui/ (texto literal)"
 COLOR = "cor \"#RRGGBB\" (texto literal)"
+VARIANT = "nome de variante de mob"  # um [visual.variants] de behavior/mobs/
 ANIM = "nome de gatilho de animação (texto literal)"  # um [triggers] de behavior/controls/
 HAND = "mão: \"main\" ou \"off\" (texto literal)"
 SHADER = "nome de filtro de tela (texto literal)"  # um assets/shaders/<nome>.fsh, ou minecraft:<efeito>
@@ -456,11 +457,11 @@ def _m(args, returns, rust, write=False, doc="", *, cliente=False, so_jogador=Fa
     return Method(tuple(args), returns, rust, write, doc, cliente, so_jogador, exemplo)
 
 
-# Script de interface (behavior/interface/, [interface] script): roda no jogo do jogador, só desenha.
+# Script de HUD (behavior/hud/, chave script): roda no jogo do jogador, só desenha.
 UI_SCREEN, UI_DATA, UI_PLAYER = "screen", "ui_data", "ui_player"
-INTERFACE_EVENTS = {
+HUD_EVENTS = {
     "on_draw": Event((UI_SCREEN, UI_DATA, UI_PLAYER), False, None,
-                     "a cada quadro, no jogo do jogador: desenha na tela (o [data] da interface e o próprio jogador)",
+                     "a cada quadro, no jogo do jogador: desenha na tela (o [data] do HUD e o próprio jogador)",
                      names=("screen", "data", "player")),
 }
 # Script de menu (behavior/scripts/forms/<nome>.lua): roda no servidor quando o jogador toca um botão.
@@ -766,9 +767,9 @@ METHODS: dict[str, Method] = {
                     "a vista do jogador vai para `ponto`, olhando para `alvo`, por `ticks`; ele fica parado "
                     "enquanto isso (bom para tripés e cenas)"),
     "view_reset": _m([], UNIT, "crate::sm_tela::view_reset(h, {s})", True, "a vista volta ao jogador"),
-    "show_screen": _m([Arg("tela", SCREEN), Arg("ticks", NUM, "40.0_f64")], UNIT,
+    "show_overlay": _m([Arg("overlay", OVERLAY), Arg("ticks", NUM, "40.0_f64")], UNIT,
                       "crate::sm_tela::show(h, {s}, {0}, {1})", True,
-                      "mostra uma tela de behavior/screens/ para o jogador"),
+                      "mostra um overlay (imagem na tela) de behavior/overlays/ para o jogador"),
     "show_form": _m([Arg("menu", FORM), Arg("texto", STR, "String::new()")], BOOL,
                     "crate::sm_form::show(h, {s}, {0}, &{1})", True,
                     "abre um menu de behavior/forms/; texto, se dado, troca o text do menu",
@@ -776,7 +777,12 @@ METHODS: dict[str, Method] = {
     "play_animation": _m([Arg("gatilho", ANIM)], UNIT, "crate::sm_anim::play(h, {s}, {0})", True,
                          "toca um gatilho de [triggers] dos controls (todos os jogadores veem)"),
     "stop_animation": _m([], UNIT, "crate::sm_anim::stop(h, {s})", True, "para a animação disparada"),
-    "hide_screen": _m([Arg("tela", SCREEN)], UNIT, "crate::sm_tela::hide(h, {s}, {0})", True, "esconde a tela"),
+    "set_variant": _m([Arg("variante", VARIANT)], UNIT, "crate::sm_variante::set(h, {s}, {0})", True,
+                      'troca a aparência do mob por uma de [visual.variants]; "default" volta à normal',
+                      exemplo='mob:set_variant("walking")'),
+    "variant": _m([], STR, "crate::sm_variante::get(&*h, {s})",
+                  doc='a aparência do mob agora ("default" se for a normal)'),
+    "hide_overlay": _m([Arg("overlay", OVERLAY)], UNIT, "crate::sm_tela::hide(h, {s}, {0})", True, "esconde o overlay"),
     "show_boss_bar": _m([Arg("nome", STR), Arg("cor", LITERAL, 'String::from("purple")'),
                          Arg("estilo", LITERAL, 'String::from("progress")')], UNIT,
                         "crate::sm_boss::show(h, {s}, MOD_ID, &{0}, &{1}, &{2})", True,
@@ -791,19 +797,19 @@ METHODS: dict[str, Method] = {
                       "placar lateral só deste jogador; as linhas vão separadas por \"\\n\" (até 15)",
                       exemplo='jogador:set_sidebar("Missão", "Zumbis: 3/10\\nOuro: 5")'),
     "clear_sidebar": _m([], UNIT, "rt::clear_sidebar(h, {s})", True, "tira o placar lateral deste jogador"),
-    "show_ui": _m([Arg("interface", UI)], UNIT, "crate::sm_ui::show(h, {s}, {0})", True,
-                  "mostra uma interface (HUD) de behavior/interface/ para o jogador",
-                  exemplo='jogador:show_ui("mana")'),
-    "hide_ui": _m([Arg("interface", UI)], UNIT, "crate::sm_ui::hide(h, {s}, {0})", True,
-                  "esconde uma interface (HUD) do jogador", exemplo='jogador:hide_ui("mana")'),
-    "set_ui_value": _m([Arg("interface", UI), Arg("chave", UI_NUM), Arg("valor", NUM)], UNIT,
+    "show_hud": _m([Arg("hud", HUD)], UNIT, "crate::sm_ui::show(h, {s}, {0})", True,
+                  "mostra um HUD de behavior/hud/ para o jogador",
+                  exemplo='jogador:show_hud("mana")'),
+    "hide_hud": _m([Arg("hud", HUD)], UNIT, "crate::sm_ui::hide(h, {s}, {0})", True,
+                  "esconde um HUD do jogador", exemplo='jogador:hide_hud("mana")'),
+    "set_hud_value": _m([Arg("hud", HUD), Arg("chave", UI_NUM), Arg("valor", NUM)], UNIT,
                        "crate::sm_ui::set_num(h, {s}, {0}, {1}, {2})", True,
-                       "muda um número do [data] da interface só para este jogador",
-                       exemplo='jogador:set_ui_value("mana", "mana", 0.5)'),
-    "set_ui_text": _m([Arg("interface", UI), Arg("chave", UI_TXT), Arg("texto", STR)], UNIT,
+                       "muda um número do [data] do HUD só para este jogador",
+                       exemplo='jogador:set_hud_value("mana", "mana", 0.5)'),
+    "set_hud_text": _m([Arg("hud", HUD), Arg("chave", UI_TXT), Arg("texto", STR)], UNIT,
                       "crate::sm_ui::set_txt(h, {s}, {0}, {1}, &{2})", True,
-                      "muda um texto do [data] da interface só para este jogador",
-                      exemplo='jogador:set_ui_text("mana", "title", "Energia")'),
+                      "muda um texto do [data] do HUD só para este jogador",
+                      exemplo='jogador:set_hud_text("mana", "title", "Energia")'),
     "flash": _m([Arg("cor", COLOR), Arg("ticks", NUM, "10.0_f64")], UNIT, "crate::sm_tela::flash(h, {s}, {0}, {1})",
                 True, "pisca a tela inteira numa cor"),
     "show_text": _m([Arg("texto", STR), Arg("ticks", NUM, "60.0_f64")], UNIT,
@@ -1605,13 +1611,13 @@ METHODS: dict[str, Method] = {
         doc="quantas peças desse material está vestindo (0 a 4)"),
 }
 
-# Conferidos no código (runtime.rs, foto.rs, core/screens): o script roda sempre no servidor; estes
+# Conferidos no código (runtime.rs, foto.rs, core/overlays): o script roda sempre no servidor; estes
 # mandam algo para o cliente do jogador (tela, câmera, filtro, animação, quadro da foto).
 CLIENTE = {
-    "show_form", "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "play_animation",
+    "show_form", "show_overlay", "hide_overlay", "flash", "show_text", "view_from", "view_reset", "play_animation",
     "stop_animation", "add_post_effect", "remove_post_effect", "clear_post_effects", "set_post_effect_strength",
     "show_photo_list",
-    "take_photo", "take_photo_into", "show_ui", "hide_ui", "set_ui_value", "set_ui_text", "show_boss_bar",
+    "take_photo", "take_photo_into", "show_hud", "hide_hud", "set_hud_value", "set_hud_text", "show_boss_bar",
     "hide_boss_bar", "toast", "set_sidebar", "clear_sidebar",
 }
 # Conferidos no código: sem jogador, não fazem nada ou devolvem o valor neutro.
@@ -1621,10 +1627,10 @@ SO_JOGADOR = {
     "give", "action_bar", "set_item_cooldown", "take_item", "set_xp_level", "add_post_effect", "remove_post_effect",
     "clear_post_effects", "set_post_effect_strength", "post_effect_strength", "has_post_effect", "player_text", "set_player_text", "show_title", "set_spawnpoint", "clear_inventory",
     "set_gamemode", "is_creative", "is_spectator", "saturation", "set_saturation", "add_exhaustion", "xp_total",
-    "is_flying", "set_can_fly", "set_selected_slot", "inventory_item", "show_screen", "hide_screen", "flash",
+    "is_flying", "set_can_fly", "set_selected_slot", "inventory_item", "show_overlay", "hide_overlay", "flash",
     "show_text", "view_from", "view_reset", "in_remote_view", "take_photo", "take_photo_into", "print_photo",
     "photo_list_take", "show_photo_list", "unstack_photo", "remove_photo_frames", "copy_photo", "edit_photo",
-    "add_chromatic_layer", "show_ui", "hide_ui", "set_ui_value", "set_ui_text", "toast", "set_sidebar",
+    "add_chromatic_layer", "show_hud", "hide_hud", "set_hud_value", "set_hud_text", "toast", "set_sidebar",
     "clear_sidebar", "xp_progress", "held_name", "set_held_name",
     # 2.0.0
     "feed", "xp_to_next_level", "give_levels", "set_xp_points", "item_cooldown_left", "clear_item_cooldown",

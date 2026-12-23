@@ -23,10 +23,10 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
 
     def __init__(self, path: str, mod_id: str, mob_id: str, chunk: Chunk, kind: str | None = None,
                  events: dict | None = None, script_type: str = "mob", funcs: dict | None = None,
-                 screens: list | None = None, anims: list | None = None, config=None,
+                 overlays: list | None = None, anims: list | None = None, config=None,
                  shaders: dict | None = None, starcfg=None, uis: list | None = None, ui=None,
                  gui_textures: dict | None = None, forms: list | None = None,
-                 projectiles: list | None = None):
+                 projectiles: list | None = None, variants: list | None = None):
         self.config = config  # core.conf.Config (behavior/conf/config.toml) ou None
         self.shaders = shaders or {}  # filtros de tela de assets/shaders/ -> níveis de força
         self.starcfg = starcfg  # core.starconfig.StarConfig ou None
@@ -35,19 +35,21 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.events = events if events is not None else EVENTS
         self.script_type = script_type  # "mob", "item", "block", "func" ou "effect"
         self.funcs = funcs or {}  # nome -> tipos dos argumentos do run (para call)
-        self.screens = screens or []  # nomes das telas, na ordem do índice
-        self.uses_screen = False
-        self.uis = uis or []  # core.interface.Interface, na ordem do índice
+        self.overlays = overlays or []  # nomes dos overlays, na ordem do índice
+        self.uses_overlay = False
+        self.uis = uis or []  # core.hud.Hud, na ordem do índice
         self.uses_ui = False
         self.forms = forms or []  # core.forms.Form, na ordem do índice
         self.uses_form = False
         self.projectiles = projectiles or []  # nomes de behavior/projectiles/, na ordem do índice
         self.uses_projectile = False
+        self.variants = variants or []  # nomes de [visual.variants] dos mobs
+        self.uses_variant = False
         self.uses_boss = False
         self.modules: set[str] = set()  # módulos de core/script/metodos/ que o script usa
         self.uses_seat = False
         self.uses_toast = False
-        self.ui = ui  # script de interface: a interface dele ([data]); de menu: o menu dele
+        self.ui = ui  # script de HUD: o HUD dele ([data]); de menu: o menu dele
         self.gui_textures = gui_textures or {}  # caminho -> (sprite, largura, altura)
         self.uses_effect_color = False
         self.uses_photo = False
@@ -219,8 +221,8 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
             if (f.name.startswith("on_") or f.name == "run") and f.name not in self.events:
                 self.errors.append(self.err(f, f"evento desconhecido '{f.name}'; eventos deste script: "
                                                f"{', '.join(self.events)}"))
-        if self.script_type == "interface" and "on_draw" not in self.functions:
-            self.errors.append(ScriptError(1, 1, "o script de interface precisa de "
+        if self.script_type == "hud" and "on_draw" not in self.functions:
+            self.errors.append(ScriptError(1, 1, "o script de HUD precisa de "
                                                  "'function on_draw(screen, data, player)'"))
         if self.script_type == "func" and "run" not in self.functions:
             self.errors.append(ScriptError(1, 1, "o script de uma função precisa de 'function run(jogador)'"))
@@ -255,9 +257,9 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         module = {"mob": f"script_{self.mob_id}", "item": f"item_{self.mob_id}", "block": f"block_{self.mob_id}",
                   "func": f"func_{self.mob_id}", "effect": f"effect_{self.mob_id}",
                   "form": f"form_{self.mob_id}", "projectile": f"projectile_{self.mob_id}",
-                  "interface": f"ui_{self.mob_id}", "lib": f"lib_{self.mob_id}"}[self.script_type]
-        return ScriptResult(module, self.module_source(events), events, self.keys, uses_screen=self.uses_screen,
-                            uses_effect_color=self.uses_effect_color, uses_anim=self.uses_anim, kind=self.kind,
+                  "hud": f"ui_{self.mob_id}", "lib": f"lib_{self.mob_id}"}[self.script_type]
+        return ScriptResult(module, self.module_source(events), events, self.keys, uses_overlay=self.uses_overlay,
+                            uses_effect_color=self.uses_effect_color, uses_anim=self.uses_anim, uses_variant=self.uses_variant, kind=self.kind,
                             uses_photo=self.uses_photo, uses_photo_view=self.uses_photo_view,
                             uses_ui=self.uses_ui, uses_form=self.uses_form, uses_projectile=self.uses_projectile, uses_boss=self.uses_boss, modules=self.modules, uses_seat=self.uses_seat,
                             uses_toast=self.uses_toast, compiler=self)

@@ -1,13 +1,12 @@
-# Telas
+# Overlays: imagens na tela
 
-`behavior/screens/<nome>.toml` declara uma imagem que os scripts mostram por cima
+`behavior/overlays/<nome>.toml` declara uma imagem que os scripts mostram por cima
 do jogo (como o jumpscare do Boiled One).
 
 Para algo que fica no HUD o tempo todo (uma barra, um contador), use a
-[interface](interface.md); para botões, um [menu](menus.md).
+[HUD](hud.md); para botões, um [menu](menus.md).
 
 ```toml
-[screen]
 image = "assets/textures/gui/susto.png"   # PNG em assets/textures/gui/
 layout = "fill"        # fill: tela inteira | fit: maior possível sem distorcer | fixed
 anchor = "top_right"   # só fixed: center, top, bottom, left, right, top_left...
@@ -28,14 +27,14 @@ foto tirada com F2 (`on_screenshot`) não pega a mira nem a hotbar.
 No script (só funciona em jogadores):
 
 ```lua
-jogador:show_screen("susto", 40)            -- 2 segundos
-jogador:hide_screen("susto")
+jogador:show_overlay("susto", 40)            -- 2 segundos
+jogador:hide_overlay("susto")
 jogador:flash("#FF0000", 10)                -- tela pisca vermelha
 jogador:show_text("Você está sendo observado", 60)
 ```
 
-O nome da tela é conferido na compilação. A tela não bloqueia o jogo: só desenha
-por cima. Uma nova abertura da mesma tela recomeça o tempo.
+O nome do overlay é conferido na compilação. Ele não bloqueia o jogo: só desenha
+por cima. Abrir de novo o mesmo overlay recomeça o tempo.
 
 ## Vista de outro ponto
 

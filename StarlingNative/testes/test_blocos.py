@@ -11,7 +11,7 @@ sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "testes"))
 
 from core.behaviors.blocks import compile_block, rotate_box  # noqa: E402
-from test_interface import compilar_mod  # noqa: E402
+from test_hud import compilar_mod  # noqa: E402
 
 MODELO = json.dumps({"textures": {"all": "minecraft:block/oak_planks"},
                      "elements": [{"from": [0, 0, 0], "to": [16, 8, 16],
@@ -158,7 +158,7 @@ class GatilhosNovos(unittest.TestCase):
         arquivos = {
             "manifest.toml": 'format_version = 1\nid = "a"\nname = "A"\nversion = "0.1.0"\n'
                              'description = "a"\nauthors = ["a"]\nuses_geckolib = false\n',
-            "behavior/func/f.toml": f'[func]\nscript = "scripts/func/f.lua"\n\n[[trigger]]\ntype = "{gatilho}"\n',
+            "behavior/func/f.toml": f'script = "scripts/func/f.lua"\n\n[[trigger]]\ntype = "{gatilho}"\n',
             "behavior/scripts/func/f.lua": 'function run(jogador)\n  jogador:tell("oi")\nend\n',
         }
         erros, pacote = compilar_mod(arquivos)

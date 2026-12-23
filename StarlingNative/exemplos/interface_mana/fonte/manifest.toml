@@ -2,6 +2,6 @@ format_version = 1
 id = "interface_mana"
 name = "Barra de mana"
 version = "0.1.0"
-description = "Exemplo: uma barra de mana no HUD (behavior/interface/), um cajado que gasta mana e a mana que volta com o tempo."
+description = "Exemplo: uma barra de mana no HUD (behavior/hud/), um cajado que gasta mana e a mana que volta com o tempo."
 author = "StarlingNative"
 uses_geckolib = false

@@ -10,8 +10,9 @@ por `.`:
 | `assets/sounds/grito.ogg` | `"<mod>:grito"` |
 | `assets/sounds/tbo/grito.ogg` | `"<mod>:tbo.grito"` |
 
-O formato é Ogg Vorbis, como no Minecraft. Sons para tocar num ponto do mundo (passos, blocos,
-mobs) devem ser **mono**: em estéreo o jogo não calcula de onde o som vem.
+O jogo só toca **Ogg Vorbis**, como o Minecraft. Se o seu som é `.mp3` ou `.wav`, abra no Audacity e exporte
+como Ogg Vorbis: trocar só o nome do arquivo não funciona, e o compilador recusa. Sons para tocar num ponto do mundo (passos, blocos,
+mobs) devem ser **mono**: em estéreo o jogo não calcula de onde o som vem, e o compilador avisa.
 
 ## Tocar um som
 

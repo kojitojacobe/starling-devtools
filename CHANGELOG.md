@@ -4,6 +4,20 @@
 
 StarlingNative
 
+- Clearer names. The old ones still compile, with a warning that shows what to change:
+  - `behavior/interface/` is now `behavior/hud/` and `behavior/screens/` is now `behavior/overlays/`.
+  - Scripts of new mobs go in `behavior/scripts/mobs/`, like items and blocks already did.
+  - No more `[entity]`, `[vanilla]`, `[effect]`, `[particle]`, `[damage_type]`, `[screen]`,
+    `[interface]` and `[func]` headers: their keys go at the top of the file.
+  - `:show_hud`, `:hide_hud`, `:set_hud_value`, `:set_hud_text`, `:show_overlay` and `:hide_overlay`
+    replace `:show_ui`, `:hide_ui`, `:set_ui_value`, `:set_ui_text`, `:show_screen` and `:hide_screen`.
+- Sounds are checked: a file that is not real Ogg Vorbis is now an error, and a stereo sound gives
+  a warning. `.wav`, `.mp3` and `.flac` used to compile, but Starling does not play them; they are
+  now refused.
+- One mob, several looks: `[visual.variants.<name>]` with its own `texture` (or a list that plays
+  in sequence), `glow` and `model`. Scripts change it with `mob:set_variant("name")` and read it
+  with `mob:variant()`; the look is saved with the mob. `[visual].billboard = true` keeps a flat
+  figure facing the viewer. Not tested in the game yet.
 - Ores that generate in the world: `behavior/worldgen/*.toml` (`block`, `deepslate_block`,
   `replaces`, `biomes`, `height`, `vein_size`, `per_chunk`). Example: `minerio_rubi`. Checked
   by tests against the format Starling reads; not tested in the game yet.

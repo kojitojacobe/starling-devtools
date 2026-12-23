@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/ajuda.lua"
 
 [[trigger]]

@@ -1,4 +1,3 @@
-[particle]
 textures = ["assets/textures/particle/sangue.png"]
 lifetime = 30
 gravity = 1.0

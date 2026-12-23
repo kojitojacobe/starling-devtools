@@ -65,7 +65,7 @@ def dados() -> dict:
         "eventos": {"mob": _eventos(api.EVENTS), "items": _eventos(api.ITEM_EVENTS), "blocks": _eventos(api.BLOCK_EVENTS),
                     "effects": _eventos(api.EFFECT_EVENTS), "forms": _eventos(api.FORM_EVENTS),
                     "projectiles": _eventos(api.PROJECTILE_EVENTS),
-                    "interface": _eventos(api.INTERFACE_EVENTS),
+                    "hud": _eventos(api.HUD_EVENTS),
                     "func": _eventos(api.func_events([]))},
         "globais": _globais(),
         "math": sorted([*api.MATH_1, "random", "min", "max", "atan"]),

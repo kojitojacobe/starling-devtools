@@ -88,7 +88,7 @@ def eventos() -> str:
     return (AVISO + "# Eventos\n\n"
             "O 1º parâmetro é sempre a entidade dona do script; os outros podem ser omitidos.\n"
             "Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config()`.\n\n"
-            "## Mob (`behavior/scripts/<mob-id>.lua` e `scripts/vanilla/<nome>.lua`)\n\n"
+            "## Mob (`behavior/scripts/mobs/<mob-id>.lua` e `scripts/vanilla/<nome>.lua`)\n\n"
             + _tabela_eventos(api.EVENTS)
             + "\n## Item (`behavior/scripts/items/<item-id>.lua`)\n\n"
             + _tabela_eventos(api.ITEM_EVENTS)

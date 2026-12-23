@@ -49,11 +49,11 @@ jogador:show_form("shop", "Você tem 5 esmeraldas.")   -- troca o text na hora
 Todas as chaves estão em [Menus: todas as propriedades](../propriedades/14-menus.md). O exemplo
 [`exemplos/loja_npc`](../../exemplos/loja_npc/fonte/) tem uma loja e um menu com os quatro campos.
 
-## Tela, interface ou menu?
+## Overlay, HUD ou menu?
 
 | Você quer | Use |
 | --- | --- |
-| que o jogador toque em algo ou escreva | menu (`forms`) |
-| uma barra, um texto ou um ícone sempre no HUD | [interface](interface.md) (`interface`) |
-| uma imagem por cima do jogo, por um tempo | [tela](telas.md) (`screens`) |
+| que o jogador toque em algo ou escreva | um menu, em `behavior/forms/` |
+| uma barra, um texto ou um ícone na tela durante o jogo | um [HUD](hud.md), em `behavior/hud/` |
+| uma imagem por cima do jogo, por um tempo | um [overlay](overlays.md), em `behavior/overlays/` |
 | guardar itens | [`storage`](blocos.md) no bloco |

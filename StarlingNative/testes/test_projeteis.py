@@ -14,7 +14,7 @@ from test_equipamento import MANIFESTO, png  # noqa: E402
 
 VISUAL = 'texture = "assets/textures/item/bola.png"\n'
 ITEM = 'name = "Pedra"\ntemplate = "minecraft:stick"\n'
-FUNC = '[func]\nscript = "scripts/func/f.lua"\n[[trigger]]\ntype = "command"\ncommand = "f"\n'
+FUNC = 'script = "scripts/func/f.lua"\n[[trigger]]\ntype = "command"\ncommand = "f"\n'
 ATIRA = 'function run(jogador)\n  jogador:shoot("bola")\nend\n'
 
 
@@ -77,9 +77,9 @@ class Projeteis(unittest.TestCase):
 
     def test_o_mob_pode_recusar_antes(self):
         """on_projectile do mob vem antes do impacto: um tiro recusado não gasta o projétil."""
-        mob = '[entity]\nid = "alvo"\nbase = "minecraft:zombie"\n'
+        mob = 'id = "alvo"\nbase = "minecraft:zombie"\n'
         lua = "function on_projectile(mob, projetil, tipo)\n  return false\nend\n"
-        erros, pacote = compilar(VISUAL, ATIRA, arquivos={"behavior/mobs/alvo.toml": mob, "behavior/scripts/alvo.lua": lua})
+        erros, pacote = compilar(VISUAL, ATIRA, arquivos={"behavior/mobs/alvo.toml": mob, "behavior/scripts/mobs/alvo.lua": lua})
         self.assertEqual(erros, [])
         lib = str(pacote["src/lib.rs"])
         self.assertEqual(lib.count("fn projectile_impact("), 1)
@@ -109,7 +109,7 @@ class Projeteis(unittest.TestCase):
         self.recusa("já é do projétil", 'item = "pedra"\n',
                     arquivos=pedra | {"behavior/projectiles/outra.toml": 'item = "pedra"\n'})
         self.recusa("já existe um mob 'bola'",
-                    arquivos={"behavior/mobs/bola.toml": '[entity]\nid = "bola"\nbase = "minecraft:zombie"\n'})
+                    arquivos={"behavior/mobs/bola.toml": 'id = "bola"\nbase = "minecraft:zombie"\n'})
         self.recusa("deve ser o de um projétil", arquivos={"behavior/scripts/projectiles/x.lua": "function on_tick(p)\nend\n"})
 
 

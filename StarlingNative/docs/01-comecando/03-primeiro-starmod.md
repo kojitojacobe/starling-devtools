@@ -79,7 +79,6 @@ end
 Uma **função**: código que roda quando algo acontece, aqui quando o jogador entra no mundo:
 
 ```toml title="behavior/func/boas_vindas.toml"
-[func]
 script = "scripts/func/boas_vindas.lua"
 
 [[trigger]]

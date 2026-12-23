@@ -1,4 +1,3 @@
-[entity]
 id = "new_mob"
 name = "Mob Teste"
 base = "minecraft:zombie"

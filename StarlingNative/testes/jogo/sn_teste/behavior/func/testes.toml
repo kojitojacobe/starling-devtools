@@ -1,5 +1,4 @@
 # O teste automático: um passo a cada meio segundo. /sn_passo 99 repete as falhas.
-[func]
 script = "scripts/func/testes.lua"
 
 [[trigger]]

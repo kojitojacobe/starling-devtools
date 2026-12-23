@@ -78,8 +78,9 @@ function chamada(f: Funcao): Sugestao {
 /** Que eventos valem no script, pela pasta dele. */
 export function tipoDoScript(caminho: string): string {
   const pasta = /behavior[\\/]scripts[\\/](\w+)[\\/]/.exec(caminho)?.[1];
-  if (!pasta || pasta === "vanilla") return "mob";
-  return ["items", "blocks", "effects", "interface", "forms", "projectiles"].includes(pasta) ? pasta : "func";
+  if (!pasta || pasta === "vanilla" || pasta === "mobs") return "mob";
+  if (pasta === "interface") return "hud"; // o nome da pasta até a 2.0.0
+  return ["items", "blocks", "effects", "hud", "forms", "projectiles"].includes(pasta) ? pasta : "func";
 }
 
 /** O tipo do que está antes de um `:` ou `.`, até onde dá para saber sem compilar. */

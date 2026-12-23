@@ -1,5 +1,4 @@
 # Os dois comandos usam o mesmo script, então dividem a mesma lista.
-[func]
 script = "scripts/func/lugares.lua"
 
 [[trigger]]

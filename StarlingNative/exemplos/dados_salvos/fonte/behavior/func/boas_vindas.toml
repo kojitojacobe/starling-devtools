@@ -1,5 +1,4 @@
 # Ao entrar no mundo: conta as visitas e cumprimenta pela classe escolhida.
-[func]
 script = "scripts/func/boas_vindas.lua"
 
 [[trigger]]

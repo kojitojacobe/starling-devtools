@@ -67,9 +67,9 @@ Uma página por pasta de `behavior/` (e os sons de `assets/`).
 | [Filtros de tela](02-conteudo/filtros-de-tela.md) | `assets/shaders/` |
 | [Shaders do jogo e shaderpacks](02-conteudo/shaders-do-jogo.md) | `assets/shaders/core/` e `assets/shaderpack/` |
 | [Tipos de dano](02-conteudo/tipos-de-dano.md) | `behavior/damage_types/*.toml` |
-| [Telas](02-conteudo/telas.md) | `behavior/screens/*.toml` |
+| [Overlays (imagens na tela)](02-conteudo/overlays.md) | `behavior/overlays/*.toml` |
 | [Menus com botões](02-conteudo/menus.md) | `behavior/forms/*.toml` |
-| [Interface (HUD)](02-conteudo/interface.md) | `behavior/interface/*.toml` |
+| [HUD](02-conteudo/hud.md) | `behavior/hud/*.toml` |
 | [Opções do mod](02-conteudo/opcoes-do-mod.md) | `behavior/conf/config.toml` |
 | [Sons](02-conteudo/sons.md) | `assets/sounds/` e `assets/sounds.json` |
 
@@ -86,7 +86,7 @@ Todas as propriedades de cada arquivo, com explicação, valores e padrão.
 7. [Receitas e spawn](propriedades/07-receitas-e-spawn.md)
 8. [Efeitos, partículas e dano](propriedades/08-efeitos-particulas-e-dano.md)
 9. [Funções](propriedades/09-funcoes.md)
-10. [Telas e interface](propriedades/10-telas-e-interface.md)
+10. [Overlays e HUD](propriedades/10-overlays-e-hud.md)
 11. [Opções do mod](propriedades/11-opcoes-do-mod.md)
 12. [Filtros de tela](propriedades/12-filtros-de-tela.md)
 13. [Geração de mundo](propriedades/13-geracao-de-mundo.md)

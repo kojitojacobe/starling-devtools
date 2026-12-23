@@ -13,7 +13,7 @@ sys.path[:0] = [str(RAIZ), str(RAIZ / "testes")]
 from test_equipamento import png  # noqa: E402
 from test_site import MANIFESTO_SEM_GECKOLIB, compilar_pagina  # noqa: E402
 
-from core import conf, damage_types, effects, forms, func, interface, particles, projectiles, screens  # noqa: E402
+from core import conf, damage_types, effects, forms, func, hud, overlays, particles, projectiles  # noqa: E402
 from core.behaviors import armor, blocks, controls, items, mobs, recipes, trades  # noqa: E402
 
 PAGINAS = RAIZ / "docs/propriedades"
@@ -31,7 +31,7 @@ MODULOS = {
     "07-receitas-e-spawn": ["behaviors/recipes.py", "behaviors/spawn_rules.py"],
     "08-efeitos-particulas-e-dano": ["effects/*.py", "particles/*.py", "damage_types/*.py"],
     "09-funcoes": ["func/__init__.py"],
-    "10-telas-e-interface": ["screens/*.py", "interface/*.py"],
+    "10-overlays-e-hud": ["overlays/*.py", "hud/*.py"],
     "11-opcoes-do-mod": ["conf/*.py"],
     "12-filtros-de-tela": ["shaders/filtros.py"],
     "13-geracao-de-mundo": ["behaviors/worldgen.py"],
@@ -48,8 +48,8 @@ VALORES = {
     "07-receitas-e-spawn": [recipes.COOKING_TYPES, recipes.CRAFTING_CATEGORIES],
     "08-efeitos-particulas-e-dano": [effects.OPERATIONS, particles.ANIMATIONS, damage_types.SCALING, damage_types.EFFECTS],
     "09-funcoes": [func.ARG_TYPES],
-    "10-telas-e-interface": [screens.LAYOUTS, screens.ANCHORS, interface.ANCHORS, interface.LAYERS, interface.KINDS,
-                             *interface.KEYS.values()],
+    "10-overlays-e-hud": [overlays.LAYOUTS, overlays.ANCHORS, hud.ANCHORS, hud.LAYERS, hud.KINDS,
+                             *hud.KEYS.values()],
     "14-menus": [forms.FORM_KEYS, forms.BUTTON_KEYS, forms.INPUT_KEYS, *forms.INPUT_KEYS.values(), {"label", "type"}],
     "16-projeteis": [projectiles.KEYS],
     "15-trocas": [trades.PROFESSIONS, [trades.WANDERING], trades.POOLS],
@@ -115,7 +115,7 @@ class Propriedades(unittest.TestCase):
                 and "scripts" not in f.parts and f.name != "manifest.toml"}
         self.compila("06-animacoes", COM_GECKOLIB, base)
         visual = next(b for b in re.findall(r"```toml\n(.*?)\n```", pagina("05-mobs"), re.S) if "[animations]" in b)
-        mob = '[entity]\nid = "bicho"\nbase = "minecraft:zombie"\n' + visual
+        mob = 'id = "bicho"\nbase = "minecraft:zombie"\n' + visual
         del base["behavior/controls/bicho.toml"]
         self.compila("05-mobs", COM_GECKOLIB, {**base, "behavior/mobs/bicho.toml": mob}, texto="sem blocos")
 

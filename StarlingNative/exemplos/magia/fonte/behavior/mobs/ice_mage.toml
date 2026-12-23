@@ -1,9 +1,8 @@
-[entity]
 id = "ice_mage"
 name = "Mago de gelo"
 base = "minecraft:skeleton"
 
-[entity.spawn_egg]
+[spawn_egg]
 base_color = "#2E5E8C"
 spot_color = "#BFEFFF"
 

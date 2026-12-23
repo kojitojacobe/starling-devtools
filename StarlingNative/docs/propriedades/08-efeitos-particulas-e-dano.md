@@ -5,14 +5,13 @@ Nos três, o id vem do nome do arquivo: `behavior/effects/paralisia.toml` vira `
 ## Efeito: `behavior/effects/<nome>.toml`
 
 ```toml title="behavior/effects/paralisia.toml"
-[effect]
 name = "Paralisia"               # nome que aparece no jogo
 category = "harmful"             # ruim: aparece em vermelho na dica da poção
 color = "#660000"                # cor da poção e das partículas
 icon = "assets/textures/mob_effect/paralisia.png"  # ícone, 18x18
 particle = "meumod:faisca"       # troca os redemoinhos por esta partícula
 
-[[effect.modifiers]]             # um atributo que muda enquanto o efeito dura
+[[modifiers]]                    # um atributo que muda enquanto o efeito dura
 attribute = "minecraft:movement_speed"  # qual atributo
 amount = -0.5                    # quanto, vezes o nível do efeito
 operation = "add_multiplied_total"  # como a conta é feita
@@ -26,9 +25,9 @@ operation = "add_multiplied_total"  # como a conta é feita
 | `icon` | PNG, de preferência 18x18 | textura de "não encontrada", com um aviso |
 | `particle` | id de partícula | os redemoinhos comuns |
 | `particle_color` | cor dos redemoinhos; não combina com `particle` | a de `color` |
-| `modifiers` | lista `[[effect.modifiers]]`, um por atributo | nada muda |
+| `modifiers` | lista `[[modifiers]]`, um por atributo | nada muda |
 
-Em cada `[[effect.modifiers]]`:
+Em cada `[[modifiers]]`:
 
 | Propriedade | Valores | Sem ela |
 | --- | --- | --- |
@@ -41,7 +40,6 @@ Com `add_multiplied_total`, `-0.5` é metade, `-1` é zero e `0.2` é 20% a mais
 ## Partícula: `behavior/particles/<nome>.toml`
 
 ```toml title="behavior/particles/faisca.toml"
-[particle]
 textures = ["assets/textures/particle/faisca_0.png", "assets/textures/particle/faisca_1.png"]  # os quadros
 animation = "loop"               # como os quadros passam
 frame_ticks = 3                  # ticks por quadro; só com "loop"
@@ -72,7 +70,6 @@ Fora `textures`, todas são opcionais; o que faltar usa o padrão do Starling.
 ## Tipo de dano: `behavior/damage_types/<nome>.toml`
 
 ```toml title="behavior/damage_types/fervura.toml"
-[damage_type]
 death_message = "%1$s foi fervido"  # mensagem de morte; %1$s é quem morreu
 death_message_player = "%1$s foi fervido fugindo de %2$s"  # com um atacante, o %2$s
 exhaustion = 0.1                 # fome que o dano gasta

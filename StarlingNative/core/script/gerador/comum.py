@@ -22,7 +22,7 @@ KEY_RE = re.compile(r"^[a-z0-9_.-]+:[a-z0-9_./-]+$")
 LOOP_LIMIT = 100_000
 RUST_TYPE = dict(api.RUST_TYPE)
 RUST_TYPE[FONTE] = "&rt::Fonte"
-# Parâmetros do on_draw do script de interface (só servem como screen:x(), data.x e player.x).
+# Parâmetros do on_draw do script de HUD (só servem como screen:x(), data.x e player.x).
 RUST_TYPE[api.UI_SCREEN] = "&mut crate::sm_ui::Tela<'_>"
 RUST_TYPE[api.UI_DATA] = "&crate::sm_ui::Estado"
 RUST_TYPE[api.UI_PLAYER] = "&crate::sm_ui::Jogador"
@@ -111,7 +111,7 @@ class ScriptResult:
     source: str
     events: set
     keys: api.Keys
-    uses_screen: bool = False  # chama métodos de tela (precisa de src/sm_tela.rs)
+    uses_overlay: bool = False  # chama métodos de tela (precisa de src/sm_tela.rs)
     uses_effect_color: bool = False  # chama :effect_color() (precisa do hook de partícula de efeito)
     uses_photo: bool = False  # chama :take_photo() (precisa de src/sm_foto.rs)
     uses_photo_view: bool = False  # chama :show_photo_list() (foto na tela, no cliente)
@@ -122,7 +122,8 @@ class ScriptResult:
     uses_seat: bool = False  # chama :sit()/:is_seated() (precisa de src/sm_bloco.rs)
     uses_form: bool = False  # chama :show_form() (precisa de src/sm_form.rs)
     uses_projectile: bool = False  # chama :shoot() (precisa de src/sm_projetil.rs)
-    uses_ui: bool = False  # chama :show_ui()/:set_ui_value()... (precisa de src/sm_ui.rs)
+    uses_ui: bool = False  # chama :show_hud()/:set_hud_value()... (precisa de src/sm_ui.rs)
     uses_anim: bool = False  # chama :play_animation()/:stop_animation() (precisa de src/sm_anim.rs)
+    uses_variant: bool = False  # chama :set_variant()/:variant() (precisa de src/sm_variante.rs)
     compiler: object = None  # o Compiler, para conferir o contrato (.target) do script
     kind: str = ""  # o que o script controla: id do mob, do item ou nome da função

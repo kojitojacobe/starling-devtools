@@ -86,8 +86,8 @@ class Modulo:
         fields.append(f"    pub cd: [f64; {n}],")
         inits.append(f"            cd: [0.0; {n}],")
         kind = self.kind
-        if self.script_type == "interface":
-            return self.interface_source(consts, fields, inits)
+        if self.script_type == "hud":
+            return self.hud_source(consts, fields, inits)
         wrappers = [
             "/// Um tick do servidor: conta a idade e roda o on_tick.",
             "pub fn tick(h: &mut dyn ServerHost, e: EntityRef) {",
@@ -200,8 +200,8 @@ class Modulo:
             *self.helper_sources,
         ]) + "\n"
 
-    def interface_source(self, consts: list[str], fields: list[str], inits: list[str]) -> str:
-        """Script de interface: roda no jogo do jogador, a cada quadro, sem mundo; um estado só."""
+    def hud_source(self, consts: list[str], fields: list[str], inits: list[str]) -> str:
+        """Script de HUD: roda no jogo do jogador, a cada quadro, sem mundo; um estado só."""
         return "\n".join([
             f"//! Gerado pelo StarlingNative a partir de {self.path}. Edite o script, não este arquivo.",
             "//! Roda no jogo do jogador (cliente), a cada quadro: só desenha.",

@@ -16,6 +16,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
+from sons import ogg  # noqa: E402
 from core.compiler import compile_addon  # noqa: E402
 from core.diagnostics import CompileError  # noqa: E402
 from core.script import compile_script  # noqa: E402
@@ -119,11 +120,11 @@ class ErrosDeScript(unittest.TestCase):
             with zipfile.ZipFile(zpath, "w") as z:
                 z.writestr("manifest.toml", 'format_version = 1\nid = "a"\nname = "A"\nversion = "1.0.0"\n'
                                             'description = "a"\nauthor = "a"\nuses_geckolib = false\n')
-                z.writestr("behavior/mobs/m.toml", '[entity]\nid = "m"\nbase = "minecraft:zombie"\n')
-                z.writestr("behavior/scripts/m.lua", "function on_tick(mob)\n  mob:voar()\nend\n")
+                z.writestr("behavior/mobs/m.toml", 'id = "m"\nbase = "minecraft:zombie"\n')
+                z.writestr("behavior/scripts/mobs/m.lua", "function on_tick(mob)\n  mob:voar()\nend\n")
             with self.assertRaises(CompileError) as ctx:
                 compile_addon(zpath, Path(tmp) / "a.smod")
-            self.assertIn("behavior/scripts/m.lua:2:6", str(ctx.exception.diagnostics[0].path))
+            self.assertIn("behavior/scripts/mobs/m.lua:2:6", str(ctx.exception.diagnostics[0].path))
 
 
 MANIFESTO = ('format_version = 1\nid = "a"\nname = "A"\nversion = "1.0.0"\n'
@@ -170,7 +171,7 @@ class OvoDeSpawn(unittest.TestCase):
     def test_cores(self):
         import json
         from core.spawn_egg import egg_png
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n[entity.spawn_egg]\nbase_color = "#3B5B2A"\nspot_color = "#8FBF5A"\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n[spawn_egg]\nbase_color = "#3B5B2A"\nspot_color = "#8FBF5A"\n'
         with tempfile.TemporaryDirectory() as tmp:
             pacote = compilar({"behavior/mobs/m.toml": mob}, tmp)
         self.assertEqual(pacote["assets/a/textures/item/m_spawn_egg.png"], egg_png("#3B5B2A", "#8FBF5A"))
@@ -180,7 +181,7 @@ class OvoDeSpawn(unittest.TestCase):
     def test_textura(self):
         import json
         from core.spawn_egg import egg_png
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n[entity.spawn_egg]\ntexture = "assets/textures/item/ovo.png"\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n[spawn_egg]\ntexture = "assets/textures/item/ovo.png"\n'
         with tempfile.TemporaryDirectory() as tmp:
             pacote = compilar({"behavior/mobs/m.toml": mob, "assets/textures/item/ovo.png": egg_png("#000000", "#333333")}, tmp)
         modelo = json.loads(pacote["assets/a/models/item/m_spawn_egg.json"])
@@ -188,14 +189,14 @@ class OvoDeSpawn(unittest.TestCase):
         self.assertNotIn("tints", json.loads(pacote["assets/a/items/m_spawn_egg.json"])["model"])
 
     def test_cor_invalida(self):
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n[entity.spawn_egg]\nbase_color = "verde"\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n[spawn_egg]\nbase_color = "verde"\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
             compilar({"behavior/mobs/m.toml": mob}, tmp)
         self.assertTrue(any("#RRGGBB" in d.message for d in ctx.exception.diagnostics))
 
 
 class MobsVanilla(unittest.TestCase):
-    ZUMBI = ('[vanilla]\ntarget = "minecraft:zombie"\n[attributes]\n"minecraft:max_health" = 40\n'
+    ZUMBI = ('target = "minecraft:zombie"\n[attributes]\n"minecraft:max_health" = 40\n'
              '[drops]\nmode = "add"\n[[drops.items]]\nitem = "minecraft:bone"\nchance = 0.5\n')
 
     def test_add_gera_codigo(self):
@@ -233,7 +234,7 @@ class MobsVanilla(unittest.TestCase):
 
     def test_textura(self):
         from core.spawn_egg import egg_png
-        toml = '[vanilla]\ntarget = "minecraft:zombie"\n[visual]\ntexture = "assets/textures/entity/z.png"\nreplaces = "entity/zombie/zombie"\n'
+        toml = 'target = "minecraft:zombie"\n[visual]\ntexture = "assets/textures/entity/z.png"\nreplaces = "entity/zombie/zombie"\n'
         png = egg_png("#000000", "#ffffff")
         with tempfile.TemporaryDirectory() as tmp:
             pacote = compilar({"behavior/vanilla/zombie.toml": toml, "assets/textures/entity/z.png": png}, tmp)
@@ -258,7 +259,7 @@ class ItensFuncoesTelas(unittest.TestCase):
         self.assertTrue(any("'nada' não existe" in d.message for d in ctx.exception.diagnostics))
 
     def test_funcao_com_comando(self):
-        toml = ('[func]\nscript = "scripts/func/f.lua"\n[[trigger]]\ntype = "command"\ncommand = "f"\n'
+        toml = ('script = "scripts/func/f.lua"\n[[trigger]]\ntype = "command"\ncommand = "f"\n'
                 'args = [{ name = "n", type = "integer" }]\n')
         lua = "function run(jogador, n)\n  jogador:tell(tostring(n))\nend\n"
         with tempfile.TemporaryDirectory() as tmp:
@@ -268,36 +269,36 @@ class ItensFuncoesTelas(unittest.TestCase):
         self.assertIn('arg_num(c, "n")', lib)
 
     def test_funcao_sem_run(self):
-        toml = '[func]\nscript = "scripts/func/f.lua"\n[[trigger]]\ntype = "call"\n'
+        toml = 'script = "scripts/func/f.lua"\n[[trigger]]\ntype = "call"\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
             compilar({"behavior/func/f.toml": toml, "behavior/scripts/func/f.lua": "function x()\nend\n"}, tmp)
         self.assertTrue(any("function run" in d.message for d in ctx.exception.diagnostics))
 
     def test_call_desconhecida(self):
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n'
         lua = 'function on_tick(mob)\n  call("nada", mob)\nend\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
-            compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/m.lua": lua}, tmp)
+            compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/mobs/m.lua": lua}, tmp)
         self.assertTrue(any("função 'nada' não existe" in d.message for d in ctx.exception.diagnostics))
 
     def test_tela(self):
         from core.spawn_egg import egg_png
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n'
-        lua = 'function on_tick(mob)\n  local p = mob:nearest("player", 8)\n  p:show_screen("susto", 20)\nend\n'
-        tela = '[screen]\nimage = "assets/textures/gui/susto.png"\nlayout = "fill"\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n'
+        lua = 'function on_tick(mob)\n  local p = mob:nearest("player", 8)\n  p:show_overlay("susto", 20)\nend\n'
+        tela = 'image = "assets/textures/gui/susto.png"\nlayout = "fill"\n'
         with tempfile.TemporaryDirectory() as tmp:
-            pacote = compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/m.lua": lua,
-                               "behavior/screens/susto.toml": tela,
+            pacote = compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/mobs/m.lua": lua,
+                               "behavior/overlays/susto.toml": tela,
                                "assets/textures/gui/susto.png": egg_png("#000000", "#ffffff")}, tmp)
         self.assertIn('sprite: "a:gui/susto"', pacote["src/sm_tela.rs"].decode())
         self.assertIn("fn render_gui_post", pacote["src/lib.rs"].decode())
 
     def test_tela_inexistente(self):
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n'
-        lua = 'function on_tick(mob)\n  mob:show_screen("nada")\nend\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n'
+        lua = 'function on_tick(mob)\n  mob:show_overlay("nada")\nend\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
-            compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/m.lua": lua}, tmp)
-        self.assertTrue(any("tela 'nada' não existe" in d.message for d in ctx.exception.diagnostics))
+            compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/mobs/m.lua": lua}, tmp)
+        self.assertTrue(any("overlay 'nada' não existe" in d.message for d in ctx.exception.diagnostics))
 
 
 class PocoesEfeitosParticulas(unittest.TestCase):
@@ -307,7 +308,7 @@ class PocoesEfeitosParticulas(unittest.TestCase):
 
     def test_particula(self):
         from core.spawn_egg import _png
-        toml = ('[particle]\ntextures = ["assets/textures/particle/p.png"]\nanimation = "loop"\n'
+        toml = ('textures = ["assets/textures/particle/p.png"]\nanimation = "loop"\n'
                 'frame_ticks = 2\nlifetime = 20\nsize = [0.1, 0.0]\n')
         with tempfile.TemporaryDirectory() as tmp:
             pacote = compilar({"behavior/particles/p.toml": toml,
@@ -318,7 +319,7 @@ class PocoesEfeitosParticulas(unittest.TestCase):
         self.assertIn("assets/a/textures/particle/p.png", pacote)
 
     def test_particula_invalida(self):
-        toml = '[particle]\ntextures = ["assets/textures/particle/x.png"]\nframe_ticks = 3\n'
+        toml = 'textures = ["assets/textures/particle/x.png"]\nframe_ticks = 3\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
             compilar({"behavior/particles/p.toml": toml}, tmp)
         msgs = [d.message for d in ctx.exception.diagnostics]
@@ -326,9 +327,9 @@ class PocoesEfeitosParticulas(unittest.TestCase):
         self.assertTrue(any("frame_ticks só vale" in m for m in msgs))
 
     def test_efeito_com_icone_e_modificadores(self):
-        toml = ('[effect]\nname = "Paralisia"\ncategory = "harmful"\ncolor = "#660000"\n'
+        toml = ('name = "Paralisia"\ncategory = "harmful"\ncolor = "#660000"\n'
                 'icon = "assets/textures/mob_effect/p.png"\n'
-                '[[effect.modifiers]]\nattribute = "minecraft:movement_speed"\namount = -1.0\n')
+                '[[modifiers]]\nattribute = "minecraft:movement_speed"\namount = -1.0\n')
         with tempfile.TemporaryDirectory() as tmp:
             pacote = compilar({"behavior/effects/paralisia.toml": toml,
                                "assets/textures/mob_effect/p.png": self._icone()}, tmp)
@@ -340,7 +341,7 @@ class PocoesEfeitosParticulas(unittest.TestCase):
         self.assertNotIn("src/lib.rs", pacote)  # só dados, sem código
 
     def test_pocao_com_script_de_efeito(self):
-        efeito = '[effect]\ncolor = "#00FF00"\nparticle_color = "#FF0000"\nicon = "assets/textures/mob_effect/v.png"\n'
+        efeito = 'color = "#00FF00"\nparticle_color = "#FF0000"\nicon = "assets/textures/mob_effect/v.png"\n'
         pocao = '[potion]\ncolor = "#00FF00"\neffects = [{ effect = "a:veneno", seconds = 5, level = 2 }]\n'
         lua = 'function on_tick(alvo, nivel)\n  alvo:heal(-1)\nend\nfunction on_removed(alvo)\n  alvo:clear_effects()\nend\n'
         with tempfile.TemporaryDirectory() as tmp:
@@ -368,10 +369,10 @@ class PocoesEfeitosParticulas(unittest.TestCase):
         self.assertTrue(any("'nada' não existe" in d.message for d in ctx.exception.diagnostics))
 
     def test_effect_color(self):
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n'
         lua = 'function on_spawn(mob)\n  mob:effect_color("minecraft:slowness", "#8B0000")\n  mob:add_effect("minecraft:slowness", 100, 6)\nend\n'
         with tempfile.TemporaryDirectory() as tmp:
-            pacote = compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/m.lua": lua}, tmp)
+            pacote = compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/mobs/m.lua": lua}, tmp)
         lib = pacote["src/lib.rs"].decode()
         self.assertIn("sm_rt::effect_color_of", lib)
 
@@ -385,7 +386,7 @@ def _bicho(controls: str | None, lua: str | None = None) -> dict:
     if controls is not None:
         arquivos["behavior/controls/bicho.toml"] = controls
     if lua is not None:
-        arquivos["behavior/scripts/bicho.lua"] = lua
+        arquivos["behavior/scripts/mobs/bicho.lua"] = lua
     return arquivos
 
 
@@ -470,14 +471,14 @@ class ControlesDeAnimacao(unittest.TestCase):
 
 class Revisao(unittest.TestCase):
     def test_controls_sem_visual_gecko(self):
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n'
         ctrl = 'mob = "m"\n[when]\nidle = "idle"\nmoving = "walk"\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
             compilar_gecko({"behavior/mobs/m.toml": mob, "behavior/controls/m.toml": ctrl}, tmp)
         self.assertTrue(any("não tem visual GeckoLib" in d.message for d in ctx.exception.diagnostics))
 
     def test_comando_repetido(self):
-        f = '[func]\nscript = "scripts/func/x.lua"\n[[trigger]]\ntype = "command"\ncommand = "oi"\n'
+        f = 'script = "scripts/func/x.lua"\n[[trigger]]\ntype = "command"\ncommand = "oi"\n'
         lua = "function run(jogador)\nend\n"
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
             compilar({"behavior/func/a.toml": f, "behavior/func/b.toml": f, "behavior/scripts/func/x.lua": lua}, tmp)
@@ -485,7 +486,7 @@ class Revisao(unittest.TestCase):
 
     def test_so_efeito_declara_registros(self):
         from core.spawn_egg import _png
-        ef = '[effect]\ncolor = "#FF0000"\nicon = "assets/textures/mob_effect/i.png"\n'
+        ef = 'color = "#FF0000"\nicon = "assets/textures/mob_effect/i.png"\n'
         with tempfile.TemporaryDirectory() as tmp:
             pacote = compilar({"behavior/effects/e.toml": ef,
                                "assets/textures/mob_effect/i.png": _png([[(0, 0, 0, 255)] * 18] * 18)}, tmp)
@@ -508,7 +509,7 @@ class Revisao(unittest.TestCase):
 class RecursosDoBoiled(unittest.TestCase):
     """Recursos genéricos acrescentados para portar o Boiled One."""
 
-    MOB = ('[entity]\nid = "m"\nbase = "minecraft:zombie"\nsize = [0.6, 4.5, 3.8]\npersistent = true\n'
+    MOB = ('id = "m"\nbase = "minecraft:zombie"\nsize = [0.6, 4.5, 3.8]\npersistent = true\n'
            'convert = false\nimmune = ["minecraft:fall", "a:fervura"]\n')
 
     def test_regras_do_mob_viram_hooks(self):
@@ -521,17 +522,17 @@ class RecursosDoBoiled(unittest.TestCase):
         self.assertIn('matches!(event.source.damage_type, "a:fervura" | "minecraft:fall")', lib)
 
     def test_regras_invalidas(self):
-        mob = ('[entity]\nid = "m"\nbase = "minecraft:zombie"\nsize = [0, 2]\npersistent = "sim"\n'
+        mob = ('id = "m"\nbase = "minecraft:zombie"\nsize = [0, 2]\npersistent = "sim"\n'
                'immune = ["fall"]\n')
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
             compilar({"behavior/mobs/m.toml": mob}, tmp)
         msgs = " | ".join(d.message for d in ctx.exception.diagnostics)
-        self.assertIn("[entity].size", msgs)
-        self.assertIn("[entity].persistent", msgs)
-        self.assertIn("[entity].immune", msgs)
+        self.assertIn("size deve", msgs)
+        self.assertIn("persistent deve", msgs)
+        self.assertIn("immune deve", msgs)
 
     def test_altura_dos_olhos_padrao(self):
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\nsize = [1, 2]\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\nsize = [1, 2]\n'
         with tempfile.TemporaryDirectory() as tmp:
             lib = compilar({"behavior/mobs/m.toml": mob}, tmp)["src/lib.rs"].decode()
         self.assertIn("[1.0_f32, 2.0_f32, 1.7_f32]", lib)
@@ -547,7 +548,7 @@ class RecursosDoBoiled(unittest.TestCase):
         self.assertIn('.glow_layer("a:entity/bicho")', lib)
 
     def test_tipo_de_dano(self):
-        d = ('[damage_type]\ndeath_message = "%1$s ferveu"\ndeath_message_player = "%1$s ferveu por %2$s"\n'
+        d = ('death_message = "%1$s ferveu"\ndeath_message_player = "%1$s ferveu por %2$s"\n'
              'exhaustion = 0.8\neffects = "burning"\n')
         with tempfile.TemporaryDirectory() as tmp:
             out = compilar({"behavior/damage_types/fervura.toml": d}, tmp)
@@ -558,7 +559,7 @@ class RecursosDoBoiled(unittest.TestCase):
         self.assertEqual(lang["death.attack.a.fervura.player"], "%1$s ferveu por %2$s")
 
     def test_tipo_de_dano_invalido(self):
-        d = '[damage_type]\ndeath_message = "sem nome"\nscaling = "às vezes"\neffects = "fogo"\n'
+        d = 'death_message = "sem nome"\nscaling = "às vezes"\neffects = "fogo"\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
             compilar({"behavior/damage_types/x.toml": d}, tmp)
         msgs = " | ".join(d.message for d in ctx.exception.diagnostics)
@@ -566,7 +567,7 @@ class RecursosDoBoiled(unittest.TestCase):
             self.assertIn(trecho, msgs)
 
     def test_gatilhos_de_cama(self):
-        f = '[func]\nscript = "scripts/func/x.lua"\n[[trigger]]\ntype = "sleep"\n[[trigger]]\ntype = "wake"\n'
+        f = 'script = "scripts/func/x.lua"\n[[trigger]]\ntype = "sleep"\n[[trigger]]\ntype = "wake"\n'
         lua = "function run(jogador)\n  if jogador:is_sleeping() then\n    jogador:tell(jogador:gamemode())\n  end\nend\n"
         with tempfile.TemporaryDirectory() as tmp:
             lib = compilar({"behavior/func/x.toml": f, "behavior/scripts/func/x.lua": lua}, tmp)["src/lib.rs"].decode()
@@ -574,7 +575,7 @@ class RecursosDoBoiled(unittest.TestCase):
         self.assertIn("fn player_bed_leave", lib)
 
     def test_gatilhos_novos_e_metodos_novos(self):
-        f = '[func]\nscript = "scripts/func/x.lua"\n' + "".join(
+        f = 'script = "scripts/func/x.lua"\n' + "".join(
             f'[[trigger]]\ntype = "{t}"\n' for t in ("craft", "level_up", "advancement", "toss", "chat"))
         lua = ("function run(jogador)\n"
                "  if jogador:fall_distance() > 3 or jogador:under_water() or jogador:frozen_ticks() > 0 then\n"
@@ -603,7 +604,7 @@ class RecursosDoBoiled(unittest.TestCase):
         novos = ("enchant", "brew", "smith", "anvil", "shear", "gamemode", "teleport", "sprint", "fly",
                  "elytra_boost", "riptide", "egg", "bucket_mob", "open_container", "pickup_xp", "set_spawn",
                  "swap_hands", "name_entity", "recipe_unlock", "mend")
-        f = '[func]\nscript = "scripts/func/x.lua"\n' + "".join(f'[[trigger]]\ntype = "{t}"\n' for t in novos)
+        f = 'script = "scripts/func/x.lua"\n' + "".join(f'[[trigger]]\ntype = "{t}"\n' for t in novos)
         lua = "function run(jogador)\n  jogador:tell(\"oi\")\nend\n"
         with tempfile.TemporaryDirectory() as tmp:
             lib = compilar({"behavior/func/x.toml": f, "behavior/scripts/func/x.lua": lua}, tmp)["src/lib.rs"].decode()
@@ -616,7 +617,7 @@ class RecursosDoBoiled(unittest.TestCase):
         from core.func import PLAYER_TRIGGERS
         from core.native.librs import PLAYER_HOOKS
         self.assertEqual(set(PLAYER_TRIGGERS), set(PLAYER_HOOKS))
-        f = '[func]\nscript = "scripts/func/x.lua"\n' + "".join(
+        f = 'script = "scripts/func/x.lua"\n' + "".join(
             f'[[trigger]]\ntype = "{t}"\n' for t in ("fish", "sign_book", "xp_gain", "hotbar", "bed_enter"))
         lua = ("function run(jogador)\n"
                "  if jogador:is_invisible() or jogador:is_glowing() or jogador:is_silent() or jogador:is_riding()"
@@ -651,7 +652,7 @@ class RecursosDoBoiled(unittest.TestCase):
                  "item_cooldown", "lectern_page", "loom", "map", "open_sign", "pick_block", "recipe_book",
                  "spectate", "stonecutter", "lectern_take", "end_gateway", "age_lock", "level_down", "siege")
         self.assertEqual(len(novos), 20)
-        f = '[func]\nscript = "scripts/func/x.lua"\n' + "".join(f'[[trigger]]\ntype = "{t}"\n' for t in novos)
+        f = 'script = "scripts/func/x.lua"\n' + "".join(f'[[trigger]]\ntype = "{t}"\n' for t in novos)
         lua = "function run(jogador)\n  jogador:tell(\"oi\")\nend\n"
         with tempfile.TemporaryDirectory() as tmp:
             lib = compilar({"behavior/func/x.toml": f, "behavior/scripts/func/x.lua": lua}, tmp)["src/lib.rs"].decode()
@@ -665,18 +666,18 @@ class RecursosDoBoiled(unittest.TestCase):
 
     def test_sons_sem_sounds_json(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = compilar({"assets/sounds/tbo/grito.ogg": b"OggS"}, tmp)
+            out = compilar({"assets/sounds/tbo/grito.ogg": ogg()}, tmp)
         eventos = json.loads(out["assets/a/sounds.json"])
         self.assertEqual(eventos, {"tbo.grito": {"sounds": [{"name": "a:tbo/grito"}]}})
 
     def test_sounds_json_com_arquivo_faltando(self):
         sj = '{"x": {"sounds": [{"name": "a:nao_tem"}]}}'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
-            compilar({"assets/sounds.json": sj, "assets/sounds/outro.ogg": b"OggS"}, tmp)
+            compilar({"assets/sounds.json": sj, "assets/sounds/outro.ogg": ogg()}, tmp)
         self.assertTrue(any("a:nao_tem" in d.message for d in ctx.exception.diagnostics))
 
     def test_mesma_raiz_em_funcoes_diferentes(self):
-        f = '[func]\nscript = "scripts/func/x.lua"\n[[trigger]]\ntype = "command"\ncommand = "boiled {}"\n'
+        f = 'script = "scripts/func/x.lua"\n[[trigger]]\ntype = "command"\ncommand = "boiled {}"\n'
         lua = "function run(jogador)\nend\n"
         with tempfile.TemporaryDirectory() as tmp:
             compilar({"behavior/func/a.toml": f.format("spawn"), "behavior/func/b.toml": f.format("reset"),
@@ -693,10 +694,10 @@ class OpcoesDoMod(unittest.TestCase):
         '[geral.forca]\ntype = "range"\nmin = 1\nmax = 10\ndefault = 3\n'
         '[geral.cor]\ntype = "color"\ndefault = "#FF0000"\nshow_when = "geral.modo == dificil"\n'
     )
-    MOB = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n'
+    MOB = 'id = "m"\nbase = "minecraft:zombie"\n'
 
     def compilar_mob(self, lua, conf=None, tmp=None, avisos=None):
-        arquivos = {"behavior/mobs/m.toml": self.MOB, "behavior/scripts/m.lua": lua}
+        arquivos = {"behavior/mobs/m.toml": self.MOB, "behavior/scripts/mobs/m.lua": lua}
         if conf is not False:
             arquivos["behavior/conf/config.toml"] = conf or self.CONF
         return compilar(arquivos, tmp, avisos)
@@ -736,7 +737,7 @@ class OpcoesDoMod(unittest.TestCase):
         lang = json.dumps({"a.config.geral.forca": "Força do golpe"})
         lua = 'function on_tick(mob)\n  print(tostring(config("geral.forca")))\nend\n'
         with tempfile.TemporaryDirectory() as tmp:
-            out = compilar({"behavior/mobs/m.toml": self.MOB, "behavior/scripts/m.lua": lua,
+            out = compilar({"behavior/mobs/m.toml": self.MOB, "behavior/scripts/mobs/m.lua": lua,
                             "behavior/conf/config.toml": self.CONF, "assets/lang/en_us.json": lang}, tmp)
         self.assertEqual(json.loads(out["assets/a/lang/en_us.json"])["a.config.geral.forca"], "Força do golpe")
 
@@ -795,7 +796,7 @@ class OpcoesDoMod(unittest.TestCase):
 
 class EventosDoJogadorEMetodos(unittest.TestCase):
     def test_eventos_do_jogador(self):
-        f = ('[func]\nscript = "scripts/func/x.lua"\n'
+        f = ('script = "scripts/func/x.lua"\n'
              + "".join(f'[[trigger]]\ntype = "{t}"\n' for t in ("join", "leave", "respawn", "dimension")))
         lua = "function run(jogador)\n  jogador:broadcast(jogador:name())\nend\n"
         with tempfile.TemporaryDirectory() as tmp:
@@ -804,13 +805,13 @@ class EventosDoJogadorEMetodos(unittest.TestCase):
             self.assertIn(f"fn {hook}(", lib)
 
     def test_gatilho_desconhecido_lista_os_validos(self):
-        f = '[func]\nscript = "scripts/func/x.lua"\n[[trigger]]\ntype = "entrar"\n'
+        f = 'script = "scripts/func/x.lua"\n[[trigger]]\ntype = "entrar"\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
             compilar({"behavior/func/x.toml": f, "behavior/scripts/func/x.lua": "function run(j)\nend\n"}, tmp)
         self.assertTrue(any("join" in d.message and "respawn" in d.message for d in ctx.exception.diagnostics))
 
     def test_metodos_novos(self):
-        mob = '[entity]\nid = "m"\nbase = "minecraft:zombie"\n'
+        mob = 'id = "m"\nbase = "minecraft:zombie"\n'
         lua = ("function on_tick(mob)\n"
                "  local p = mob:nearest(\"player\", 8)\n"
                "  if p ~= nil and p:food() < 5 and p:xp_level() >= 0 and p:air() > 0 then\n"
@@ -820,7 +821,7 @@ class EventosDoJogadorEMetodos(unittest.TestCase):
                "  if mob:vehicle() == nil and p ~= nil and not p:is_sprinting() and not p:is_swimming() then\n"
                "    mob:ride(p)\n  else\n    mob:dismount()\n  end\nend\n")
         with tempfile.TemporaryDirectory() as tmp:
-            src = compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/m.lua": lua}, tmp)["src/script_m.rs"].decode()
+            src = compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/mobs/m.lua": lua}, tmp)["src/script_m.rs"].decode()
         for fn in ("food", "set_food", "give_xp", "set_air", "block_light", "sky_light", "is_baby", "set_baby",
                    "vehicle", "ride", "dismount", "is_sprinting", "is_swimming", "xp_level", "air"):
             self.assertIn(f"rt::{fn}(", src)
@@ -856,7 +857,7 @@ class Fotos(unittest.TestCase):
 
     def test_hook_de_jogador_compartilhado(self):
         # Uma função com gatilho leave e as fotos usam o mesmo hook: ele aparece uma vez só.
-        f = '[func]\nscript = "scripts/func/x.lua"\n[[trigger]]\ntype = "leave"\n'
+        f = 'script = "scripts/func/x.lua"\n[[trigger]]\ntype = "leave"\n'
         lua_f = "function run(jogador)\n  jogador:broadcast(jogador:name())\nend\n"
         pkg = self.compilar_camera("function on_use(jogador)\n  jogador:take_photo()\n  return true\nend\n",
                                    {"behavior/func/x.toml": f, "behavior/scripts/func/x.lua": lua_f})
@@ -1065,7 +1066,7 @@ if __name__ == "__main__":
 
 class EventosNovos110(unittest.TestCase):
     """Os 21 eventos da 1.1.0: cada um gera o seu hook, uma vez só."""
-    MOB = '[entity]\nid = "m"\nbase = "minecraft:wolf"\n'
+    MOB = 'id = "m"\nbase = "minecraft:wolf"\n'
     ITEM = 'name = "I"\ntemplate = "minecraft:bow"\n'
     MOB_LUA = ("function on_mount(mob, v, s)\n  return true\nend\n"
                "function on_ridden(mob, p, s)\n  return true\nend\n"
@@ -1095,7 +1096,7 @@ class EventosNovos110(unittest.TestCase):
              "player_switch_hotbar_slot_post", "critical_hit")
 
     def compilar_tudo(self, extra=None):
-        arquivos = {"behavior/mobs/m.toml": self.MOB, "behavior/scripts/m.lua": self.MOB_LUA,
+        arquivos = {"behavior/mobs/m.toml": self.MOB, "behavior/scripts/mobs/m.lua": self.MOB_LUA,
                     "behavior/items/i.toml": self.ITEM, "behavior/scripts/items/i.lua": self.ITEM_LUA}
         arquivos.update(extra or {})
         with tempfile.TemporaryDirectory() as tmp:
@@ -1107,7 +1108,7 @@ class EventosNovos110(unittest.TestCase):
             self.assertEqual(lib.count(f"fn {hook}("), 1, hook)
 
     def test_divide_o_hook_com_os_gatilhos_das_funcoes(self):
-        func = ('[func]\nscript = "scripts/func/f.lua"\n'
+        func = ('script = "scripts/func/f.lua"\n'
                 + "".join(f'[[trigger]]\ntype = "{t}"\n' for t in ("toss", "craft", "hotbar", "pickup_item")))
         lib = self.compilar_tudo({"behavior/func/f.toml": func,
                                   "behavior/scripts/func/f.lua": "function run(j)\nend\n"})["src/lib.rs"].decode()
@@ -1121,4 +1122,4 @@ class EventosNovos110(unittest.TestCase):
     def test_retorno_errado_e_recusado(self):
         lua = "function on_xp_drop(mob, n)\n  return \"muito\"\nend\n"
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError):
-            compilar({"behavior/mobs/m.toml": self.MOB, "behavior/scripts/m.lua": lua}, tmp)
+            compilar({"behavior/mobs/m.toml": self.MOB, "behavior/scripts/mobs/m.lua": lua}, tmp)

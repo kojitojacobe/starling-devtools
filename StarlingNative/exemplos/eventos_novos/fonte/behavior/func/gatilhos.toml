@@ -1,5 +1,4 @@
 # Os 20 gatilhos do jogador da 1.1.0: cada um avisa na barra de ação.
-[func]
 script = "scripts/func/gatilhos.lua"
 
 [[trigger]]

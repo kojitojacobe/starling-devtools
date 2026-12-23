@@ -884,7 +884,8 @@ ossos, como nos renderizadores.
 
 `new`, `defaulted`, `animations`, `controller`, `head_bone`, `scale`, `scale_xy`,
 `death_rotation`, `bone_reset_time`, `auto_sounds`, `auto_particles`, `lod`, `hurt_tint`, `render_type`, `layer`, `glow_layer`,
-`auto_glow`, `bone_style`, `at_bone`, `custom_pose`, `molang`, `texture_for`. No `Arc`:
+`auto_glow`, `bone_style`, `at_bone`, `custom_pose`, `molang`, `texture_for`, `look_for` (modelo, textura e brilho de uma vez), `billboard` (sempre de frente para quem
+olha; chame `geckolib::frame(host)` no `render_frame_pre`). No `Arc`:
 `trigger`, `stop_trigger`, `has_trigger`, `with_animator`.
 
 ### `GeoBlockRenderer`

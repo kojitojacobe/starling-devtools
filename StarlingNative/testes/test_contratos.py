@@ -218,8 +218,8 @@ end
 
 class Eventos(unittest.TestCase):
     def erros(self, alvo: str, lua: str = GUARDA) -> list[str]:
-        arquivos = {"behavior/mobs/guarda.toml": '[entity]\nid = "guarda"\nbase = "minecraft:zombie"\n',
-                    "behavior/scripts/guarda.lua": lua, "behavior/scripts/guarda.target": alvo,
+        arquivos = {"behavior/mobs/guarda.toml": 'id = "guarda"\nbase = "minecraft:zombie"\n',
+                    "behavior/scripts/mobs/guarda.lua": lua, "behavior/scripts/mobs/guarda.target": alvo,
                     "starconfig.toml": 'lua = "5.4-unbreakable"\n'}
         with tempfile.TemporaryDirectory() as tmp:
             try:

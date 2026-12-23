@@ -1,5 +1,4 @@
 # A ideia do usuário: lentidão a ponto de paralisar, com as partículas do efeito noutra cor.
-[func]
 script = "scripts/func/paralisar.lua"
 
 [[trigger]]

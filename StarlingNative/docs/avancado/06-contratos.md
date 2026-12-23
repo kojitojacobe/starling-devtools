@@ -155,7 +155,7 @@ entrada e escreva o exemplo.
 - **O que só o jogo sabe:** se o mob achou o caminho, se a animação ficou boa, se o Starling faz mesmo o que a
   ação pede.
 - **Outras funções do mod:** `call("nome", jogador)` não roda a outra função.
-- **Scripts de interface** (`on_draw`) e parâmetros `list`, de uma classe ou de listas de entidades e de objetos.
+- **Scripts de HUD** (`on_draw`) e parâmetros `list`, de uma classe ou de listas de entidades e de objetos.
   Separe a conta numa `local function`. Listas de números, textos, `vec` e `boolean` valem: `({1, 2, 3}) == 6`.
 - **O contrato errado.** Se você escrever `(1, 1) == 0` querendo somar, o compilador vai exigir o erro.
   Escreva o contrato pensando no que o mod deve fazer, não olhando para o código.

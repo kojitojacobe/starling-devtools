@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/armadura.lua"
 
 [[trigger]]

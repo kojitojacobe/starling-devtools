@@ -1,14 +1,14 @@
 """Ovos de spawn dos mobs: cor (casca e pintas) ou textura própria.
 
-No TOML do mob, `[entity]`:
+No TOML do mob:
 
     spawn_egg = true                      # ovo com as cores padrão
 
-    [entity.spawn_egg]
+    [spawn_egg]
     base_color = "#3B5B2A"                # cor da casca
     spot_color = "#8FBF5A"                # cor das pintas
 
-    [entity.spawn_egg]
+    [spawn_egg]
     texture = "assets/textures/item/meu_ovo.png"   # textura pronta, sem tinta
 
 Desde a 1.21.5 o jogo não tem mais o modelo `template_spawn_egg` (cada ovo vanilla tem textura
@@ -92,9 +92,9 @@ def validate(value: Any, path: str, files: dict[str, bytes], errors: list[Diagno
     if value is True:
         return {"base_color": DEFAULT_BASE, "spot_color": DEFAULT_SPOT}
     if not isinstance(value, dict):
-        errors.append(_diag(path, "[entity].spawn_egg deve ser true, false ou a tabela [entity.spawn_egg]"))
+        errors.append(_diag(path, "spawn_egg deve ser true, false ou a tabela [spawn_egg]"))
         return None
-    where = path + " [entity.spawn_egg]"
+    where = path + " [spawn_egg]"
     _expect_keys(value, {"base_color", "spot_color", "texture"}, where, errors)
     if "texture" in value:
         if "base_color" in value or "spot_color" in value:

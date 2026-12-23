@@ -1,5 +1,4 @@
 # A mana volta 5 pontos por segundo e é mostrada ao entrar no mundo.
-[func]
 script = "scripts/func/mana.lua"
 
 [[trigger]]

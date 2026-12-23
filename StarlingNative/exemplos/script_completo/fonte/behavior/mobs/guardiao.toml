@@ -1,4 +1,3 @@
-[entity]
 id = "guardiao"
 name = "Guardião"
 base = "minecraft:skeleton"

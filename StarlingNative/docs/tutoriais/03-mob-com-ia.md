@@ -24,7 +24,6 @@ Blockbench, veja [Mobs](../02-conteudo/mobs.md) e [Controles de animação](../0
 ## 2. O mob
 
 ```toml title="behavior/mobs/sentinela.toml"
-[entity]
 id = "sentinela"
 name = "Sentinela"
 base = "minecraft:zombie"
@@ -49,7 +48,7 @@ vanilla_targets = false
 
 O script de um mob fica em `behavior/scripts/` com o **mesmo id** do mob:
 
-```lua title="behavior/scripts/sentinela.lua"
+```lua title="behavior/scripts/mobs/sentinela.lua"
 local RAIO = 12            -- até onde ele procura zumbis
 local LONGE = 10           -- distância máxima de casa
 

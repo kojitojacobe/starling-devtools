@@ -4,6 +4,7 @@ from __future__ import annotations
 import tomllib
 from typing import Any
 
+from ..compat import sem_cabecalho
 from ..diagnostics import Diagnostic
 
 
@@ -16,7 +17,7 @@ def parse_toml(data: bytes, path: str, errors: list[Diagnostic]) -> dict[str, An
         value = tomllib.loads(data.decode("utf-8"))
         if not isinstance(value, dict):
             raise ValueError("a raiz precisa ser uma tabela TOML")
-        return value
+        return sem_cabecalho(value, path, errors)
     except (UnicodeDecodeError, tomllib.TOMLDecodeError, ValueError) as exc:
         errors.append(diagnostic(path, f"TOML inválido: {exc}"))
         return {}

@@ -8,7 +8,6 @@ Um mob novo fica em `behavior/mobs/`. Para mudar um que já existe no Minecraft,
 Só `base` é obrigatória.
 
 ```toml title="behavior/mobs/guarda.toml"
-[entity]
 id = "guarda"                    # id do mob: vira meumod:guarda
 name = "Guarda"                  # nome que aparece no jogo
 base = "minecraft:zombie"        # mob que serve de base: corpo, sons e inteligência
@@ -23,7 +22,7 @@ shadow_strength = 1.0            # quão escura é a sombra
 tags = ["minecraft:undead"]      # grupos a que ele pertence
 spectator_shader = "minecraft:creeper"  # filtro de quem vê pelos olhos dele no modo espectador
 
-[entity.spawn_egg]               # ovo de spawn (ou só spawn_egg = true, em cinza)
+[spawn_egg]                      # ovo de spawn (ou só spawn_egg = true, em cinza)
 base_color = "#3B5B2A"           # cor da casca
 spot_color = "#8FBF5A"           # cor das manchas
 
@@ -56,7 +55,7 @@ max_count = 3                    # quantidade máxima
 chance = 0.5                     # 0.5 = metade das vezes
 ```
 
-### `[entity]`
+### No topo do arquivo
 
 | Propriedade | Valores | Sem ela |
 | --- | --- | --- |
@@ -72,12 +71,12 @@ chance = 0.5                     # 0.5 = metade das vezes
 | `shadow_radius`, `shadow_strength` | número a partir de 0 | os da base |
 | `tags` | lista de tags, sem `#` e sem repetir | `[]` |
 | `spectator_shader` | filtro de `assets/shaders/` ou do Minecraft | nenhum |
-| `spawn_egg` | `true`, `false` ou a tabela `[entity.spawn_egg]` | sem ovo |
+| `spawn_egg` | `true`, `false` ou a tabela `[spawn_egg]` | sem ovo |
 
 `size` muda a caixa em que o mob esbarra e é acertado, não o desenho. Para mudar os dois juntos, use
 `"minecraft:scale"`.
 
-### `[entity.spawn_egg]`
+### `[spawn_egg]`
 
 | Propriedade | Valores | Sem ela |
 | --- | --- | --- |
@@ -125,6 +124,30 @@ roar = "animation.bicho.roar"         # outros nomes são livres
 | `model` | `.geo.json` em `assets/geo/` | erro: é obrigatória |
 | `animation` | `.animation.json` em `assets/animations/` | erro: é obrigatória |
 | `glow` | PNG com o mesmo molde, transparente onde não brilha | nada brilha |
+| `billboard` | `true`: o modelo fica sempre de frente para quem olha, como uma figura de papel | `false` |
+| `variants` | as outras aparências do mob (veja abaixo) | uma só |
+
+### Várias aparências: `[visual.variants.<nome>]`
+
+O mesmo mob pode trocar de textura, de brilho e até de modelo durante o jogo. O script escolhe com
+`mob:set_variant("walking")` e volta à aparência de `[visual]` com `mob:set_variant("default")`.
+
+```toml
+[visual.variants.walking]
+texture = ["assets/textures/entity/bicho_anda_1.png", "assets/textures/entity/bicho_anda_2.png"]
+glow = ["assets/textures/entity/bicho_anda_1_olhos.png", "assets/textures/entity/bicho_anda_2_olhos.png"]
+frame_time = 5
+
+[visual.variants.angry]
+texture = "assets/textures/entity/bicho_bravo.png"
+```
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `texture` | um PNG, ou uma lista de até 32 que tocam em sequência | erro: é obrigatória |
+| `glow` | um PNG, ou um para cada textura | nada brilha nesta aparência |
+| `model` | outro `.geo.json`, com os ossos que as animações usam | o modelo de `[visual]` |
+| `frame_time` | ticks que cada textura da lista fica, de 1 a 1200 (20 ticks = 1 segundo) | `4` |
 
 Os apelidos `death`, `hurt`, `water` e `baby` são usados sozinhos quando existem. Para escolher quando cada animação toca,
 veja [Animações](06-animacoes.md).
@@ -132,7 +155,6 @@ veja [Animações](06-animacoes.md).
 ## Mob do Minecraft: `behavior/vanilla/<nome>.toml`
 
 ```toml title="behavior/vanilla/zumbi_forte.toml"
-[vanilla]
 target = "minecraft:zombie"      # o mob que muda
 existing = true                  # muda também os que já estão no mundo
 

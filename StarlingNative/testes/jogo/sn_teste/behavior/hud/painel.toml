@@ -1,7 +1,6 @@
 # Painel desenhado pelo script on_draw
-[interface]
 visible = false
-script = "scripts/interface/painel.lua"
+script = "scripts/hud/painel.lua"
 
 [data]
 valor = 50

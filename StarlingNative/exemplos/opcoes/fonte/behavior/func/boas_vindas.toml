@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/boas_vindas.lua"
 
 [[trigger]]

@@ -74,7 +74,7 @@ tools first.
 | Lua 5.4 Unbreakable | Experimental: a new typed language mode, introduced in 1.0.0 |
 | Native View | Experimental, introduced in 1.1.0: shows textures, items, blocks, mobs and particles of a `.star` in the browser; a preview that can differ from the game |
 | Events and triggers of 1.1.0 | Verified by compilation (`cargo check`); not yet tested in the game |
-| Interface (HUD) of 1.2.0 | Tested in the game with the `interface_mana` example (TOML controls and `:set_ui_value`) |
+| HUD of 1.2.0 | Tested in the game with the `interface_mana` example (TOML controls and `:set_hud_value`) |
 | `on_draw` scripts, boss bars, toasts and sidebar of 1.2.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 | Block rotation, shapes, seats, the 20 methods and the 10 triggers of 1.3.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 | The 200 methods and the 250 triggers and events of 2.0.0 | Verified by compilation (`cargo check`); not yet tested in the game |
@@ -87,7 +87,7 @@ report anything that behaves differently from the documentation.
 Two ways to build a mod are supported:
 
 - **Starmod** (recommended for most mods): TOML and Lua, compiled by StarlingNative. Items,
-  blocks, mobs, recipes, potions, particles, sounds, screens, commands and scripted
+  blocks, mobs, recipes, potions, particles, sounds, overlays, commands and scripted
   behaviour, without writing Rust.
 - **Native mod**: Rust code against the Starling API, for anything the starmod format does
   not cover. The `Tools/` folder creates, checks and packages these mods.
@@ -110,7 +110,7 @@ ever reaches the game.
 | Area | What a starmod can declare |
 | --- | --- |
 | Content | Items, tools, armour, blocks (including 3D models), mobs, changes to vanilla mobs, recipes, effects and potions, particles, sounds, damage types, spawn rules |
-| Visuals | Blockbench models and animations (via RustGeckoLib), animation controllers, screens, shaders (screen filters, sky and shader packs) |
+| Visuals | Blockbench models and animations (via RustGeckoLib), animation controllers, HUD, overlays, shaders (screen filters, sky and shader packs) |
 | Behaviour | Lua scripts on mobs, items, blocks and effects; functions run by commands, timers or more than 200 player and world triggers (join, jump, hurt, explosion, crop growth...) |
 | Scripting API | 456 methods: movement, combat, effects, inventory, enchantments, world, blocks, biomes, structures, mobs, projectiles, villagers, floating text, teams, sounds, particles, game rules, saved data and more |
 | Saved data | Numbers stored in the world, in entities and in blocks, and text stored in players, kept in the save |
@@ -141,10 +141,10 @@ my_mod/
 │   └── sounds/...
 └── behavior/
     ├── items/ruby.toml        one file per item
-    ├── blocks/  mobs/  recipes/  effects/  particles/  screens/  interface/  func/ ...
+    ├── blocks/  mobs/  recipes/  effects/  particles/  overlays/  hud/  func/ ...
     └── scripts/
         ├── items/ruby.lua     behaviour of the item "ruby"
-        ├── guardian.lua       behaviour of the mob "guardian"
+        ├── mobs/guardian.lua  behaviour of the mob "guardian"
         └── func/gift.lua      a function (command, trigger or timer)
 ```
 
@@ -182,7 +182,6 @@ end
 `behavior/mobs/guardian.toml`
 
 ```toml
-[entity]
 id = "guardian"
 name = "Stone Guardian"
 base = "minecraft:zombie"
@@ -191,12 +190,12 @@ base = "minecraft:zombie"
 "minecraft:max_health" = 40.0
 "minecraft:movement_speed" = 0.23
 
-[entity.spawn_egg]
+[spawn_egg]
 base_color = "#5A5A5A"
 spot_color = "#C9A7FF"
 ```
 
-`behavior/scripts/guardian.lua`
+`behavior/scripts/mobs/guardian.lua`
 
 ```lua
 vars = { warned = false }
@@ -228,7 +227,6 @@ sections (see `StarlingNative/docs/02-conteudo/mobs.md`).
 `behavior/func/gift.toml`
 
 ```toml
-[func]
 script = "scripts/func/gift.lua"
 
 [[trigger]]
@@ -321,7 +319,7 @@ are all refused at build time, each with a suggestion.
 | --- | --- |
 | [`StarlingNative/docs/README.md`](StarlingNative/docs/README.md) | Index |
 | `docs/01-comecando/` | Getting started, structure, manifest, `starconfig.toml`, examples |
-| `docs/02-conteudo/` | Items, blocks, mobs, recipes, effects, particles, sounds, screens, filters, options |
+| `docs/02-conteudo/` | Items, blocks, mobs, recipes, effects, particles, sounds, HUD, overlays, filters, options |
 | `docs/03-scripts/` | The script language, events of each kind, functions, limits, Lua 5.4 Unbreakable |
 | `docs/04-referencia/` | Generated reference of every method, event, trigger and global |
 | `docs/05-desenvolvimento/` | How the compiler works and how to extend it |

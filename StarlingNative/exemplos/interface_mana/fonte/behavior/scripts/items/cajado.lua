@@ -7,7 +7,7 @@ function on_use(jogador)
   end
   mana = mana - 25
   jogador:set_entity_number("mana", mana)
-  jogador:set_ui_value("mana", "mana", mana)
+  jogador:set_hud_value("mana", "mana", mana)
   jogador:add_effect("minecraft:speed", 200, 1)
   jogador:play_sound("minecraft:entity.illusioner.cast_spell")
   return true

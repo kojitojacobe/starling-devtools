@@ -60,7 +60,7 @@ pub use item::{GeoItemRenderer, assign_stack_id, register_item};
 pub use particles::{ParticleAnimation, ParticleEffect, SpriteMode};
 pub use player::{Blend, ItemPick, PlayerAnimator, register_player};
 pub use player_state::{PlayerInfo, PlayerView};
-pub use render::{BoneStyle, DrawHooks, FrameInfo, GeoEntityRenderer, Layer, Lod, draw_model, draw_model_with, register_entity};
+pub use render::{BoneStyle, DrawHooks, FrameInfo, GeoEntityRenderer, Layer, Lod, Look, draw_model, draw_model_with, frame, register_entity};
 pub use stats::Stats;
 pub use sync::Target;
 pub use texture::RenderType;

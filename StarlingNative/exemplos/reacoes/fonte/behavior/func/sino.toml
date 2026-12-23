@@ -1,5 +1,4 @@
 # Tocar um sino mostra onde ele está; uma explosão também.
-[func]
 script = "scripts/func/sino.lua"
 
 [[trigger]]

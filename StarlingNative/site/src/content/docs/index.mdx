@@ -25,7 +25,6 @@ O comportamento fica num script Lua. O compilador traduz tudo para Rust e entreg
 pronto para o Starling.
 
 ```toml title="behavior/mobs/guarda.toml"
-[entity]
 id = "guarda"
 name = "Guarda"
 base = "minecraft:zombie"
@@ -34,7 +33,7 @@ base = "minecraft:zombie"
 "minecraft:max_health" = 40.0
 ```
 
-```lua title="behavior/scripts/guarda.lua"
+```lua title="behavior/scripts/mobs/guarda.lua"
 function on_tick(mob)
   local alvo = mob:nearest("player", 12)
   if alvo ~= nil and mob:cooldown("grito", 100) then
@@ -46,7 +45,7 @@ end
 
 <CardGrid>
 	<Card title="Conteúdo em TOML" icon="document">
-		Mobs, itens, blocos, receitas, efeitos, poções, partículas, telas e opções do mod, cada um num
+		Mobs, itens, blocos, receitas, efeitos, poções, partículas, HUD e opções do mod, cada um num
 		arquivo simples.
 	</Card>
 	<Card title={`${contagens.metodos} métodos prontos`} icon="puzzle">

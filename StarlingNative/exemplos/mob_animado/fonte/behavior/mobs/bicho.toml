@@ -1,4 +1,3 @@
-[entity]
 id = "bicho"
 name = "Bicho Animado"
 base = "minecraft:zombie"

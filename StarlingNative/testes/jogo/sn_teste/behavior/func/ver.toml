@@ -1,5 +1,4 @@
 # /sn_ver: 15 efeitos para conferir a olho, um a cada 4 segundos
-[func]
 script = "scripts/func/ver.lua"
 
 [[trigger]]

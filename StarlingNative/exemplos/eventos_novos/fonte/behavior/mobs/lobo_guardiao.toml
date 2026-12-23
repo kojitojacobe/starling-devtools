@@ -1,8 +1,7 @@
-[entity]
 id = "lobo_guardiao"
 name = "Lobo Guardião"
 base = "minecraft:wolf"
 
-[entity.spawn_egg]
+[spawn_egg]
 base_color = "#5A5A5A"
 spot_color = "#E0C080"

@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/g_bed_enter.lua"
 
 [[trigger]]

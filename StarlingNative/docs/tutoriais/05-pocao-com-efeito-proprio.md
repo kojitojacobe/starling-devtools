@@ -21,18 +21,17 @@ uses_geckolib = false
 ## 2. O efeito
 
 ```toml title="behavior/effects/leveza.toml"
-[effect]
 name = "Leveza"
 category = "beneficial"
 color = "#B8E6FF"
 icon = "assets/textures/mob_effect/leveza.png"
 
-[[effect.modifiers]]
+[[modifiers]]
 attribute = "minecraft:movement_speed"
 amount = 0.3
 operation = "add_multiplied_total"
 
-[[effect.modifiers]]
+[[modifiers]]
 attribute = "minecraft:jump_strength"
 amount = 0.4
 operation = "add_multiplied_total"
@@ -42,7 +41,7 @@ operation = "add_multiplied_total"
 - `category` muda a cor do nome no inventário (`beneficial`, `harmful` ou `neutral`); `color` é a
   cor dos redemoinhos e do líquido da poção.
 - `icon` é um PNG 18x18 (o tamanho dos ícones vanilla), em `assets/textures/mob_effect/`.
-- Cada `[[effect.modifiers]]` muda um atributo enquanto o efeito dura. Com `add_multiplied_total`,
+- Cada `[[modifiers]]` muda um atributo enquanto o efeito dura. Com `add_multiplied_total`,
   `0.3` é +30%. O valor é multiplicado pelo nível do efeito.
 
 O efeito já funciona com `/effect give @s pocao:leveza 30`. Todos os campos estão em
@@ -111,5 +110,5 @@ Leveza aparece no canto da tela, você anda mais rápido, pula mais alto e solta
 ## Para ir além
 
 - Efeitos vanilla também entram na poção: `{ effect = "minecraft:night_vision", seconds = 60 }`.
-- `particle_color = "#FF0000"` no `[effect]` troca os redemoinhos por pó colorido.
+- `particle_color = "#FF0000"` no topo do arquivo troca os redemoinhos por pó colorido.
 - O exemplo `exemplos/pocoes` tem um efeito que paralisa e a poção dele.

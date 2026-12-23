@@ -140,8 +140,8 @@ end
 - Com o item na mão, o F2 **não grava PNG** na pasta de screenshots; o chat mostra
   a linha de tradução `starlingnative.photo_taken` ("Photo taken" sem tradução).
 - Sem o mod no servidor, o F2 continua sendo um print normal.
-- Para a foto sair sem mira e sem hotbar, abra uma tela com `hide_hud = true`
-  (ver Telas) enquanto o jogador mira.
+- Para a foto sair sem mira e sem hotbar, abra um overlay com `hide_hud = true`
+  (ver [Overlays](../02-conteudo/overlays.md)) enquanto o jogador mira.
 
 ### Exposição, filtro, cópias e fotos envelhecidas
 

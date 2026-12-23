@@ -114,7 +114,7 @@ class Expressoes:
         raise self.err(node, f"{typ} não tem o campo '{node.name}'")
 
     def ui_field(self, node, var) -> tuple[str, str]:
-        """data.chave (o [data] da interface) e player.campo (o próprio jogador) no on_draw."""
+        """data.chave (o [data] do HUD) e player.campo (o próprio jogador) no on_draw."""
         if var.type == api.UI_PLAYER:
             if node.name not in api.UI_PLAYER_FIELDS:
                 raise self.err(node, f"player.{node.name} não existe; campos: {', '.join(api.UI_PLAYER_FIELDS)}")

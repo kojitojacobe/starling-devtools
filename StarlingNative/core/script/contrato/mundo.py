@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from ..api import BOOL, ENT, LIST, METHODS, NUM, STR, UNIT, VEC
+from ..api import BOOL, ENT, LIST, METHODS, NUM, STR, UNIT, VARIANT, VEC
 
 JOGADOR = "minecraft:player"
 # Valem para o mundo todo, não para uma entidade.
@@ -64,7 +64,7 @@ def _setters() -> dict[str, tuple[str, int]]:
             r = METHODS.get(leitura)
             n = len(r.args) if r else 0
             if r and not r.write and len(m.args) > n and all(a.kind == b.kind for a, b in zip(r.args, m.args)) \
-                    and m.args[n].kind == r.returns:
+                    and (m.args[n].kind == r.returns or (m.args[n].kind == VARIANT and r.returns == STR)):
                 saida[nome] = (leitura, n)
                 break
     return saida

@@ -133,7 +133,7 @@ indicada.
   Os caminhos são os do TOML (relativos à raiz do `.star`). O id é o nome do arquivo sem
   `.toml` (como o compilador faz para mobs e partículas) ou o `id` do TOML quando houver.
   Fontes: `behavior/items/*.toml`, `behavior/blocks/*.toml`, `behavior/mobs/*.toml`
-  (`[visual]` e `[animations]`), `behavior/particles/*.toml` (`[particle].textures`).
+  (`[visual]` e `[animations]`), `behavior/particles/*.toml` (`textures`).
   Sem `manifest.toml`: lança `Error("o .star não tem manifest.toml")`.
 
 - [ ] **Passo 1: testes que falham**

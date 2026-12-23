@@ -63,7 +63,7 @@ class Metodos:
             lets.append(f"let {temp} = {self.arg(arg, spec, node.name, ctx)};")
             names.append(temp)
         if "sm_tela" in m.rust:
-            self.uses_screen = True
+            self.uses_overlay = True
         if "sm_aviso" in m.rust:
             self.uses_toast = True
         self.modules |= api.used_modules(m.rust)
@@ -79,6 +79,10 @@ class Metodos:
             self.uses_projectile = True
         if "sm_anim" in m.rust:
             self.uses_anim = True
+        if "sm_variante" in m.rust:
+            if not self.variants:
+                raise self.err(node, f":{node.name}() precisa de [visual.variants.nome] em algum mob de behavior/mobs/")
+            self.uses_variant = True
         if "sm_foto" in m.rust:
             self.uses_photo = True
         if "show_photo_list" in m.rust:
@@ -92,7 +96,7 @@ class Metodos:
         return f"{{ {' '.join(lets)} {rust} }}", m.returns
 
     def screen_method(self, node: Method, recv_code: str, ctx: Ctx) -> tuple[str, str]:
-        """screen:text(...), screen:bar(...)... no on_draw do script de interface."""
+        """screen:text(...), screen:bar(...)... no on_draw do script de HUD."""
         if node.name not in api.SCREEN_METHODS:
             raise self.err(node, f"screen não tem :{node.name}() (tem {', '.join(api.SCREEN_METHODS)})")
         args, ret, rust, _ = api.SCREEN_METHODS[node.name]
@@ -121,6 +125,13 @@ class Metodos:
                 have = ", ".join(self.anims) or "nenhum"
                 raise self.err(arg, f"gatilho de animação '{arg.value}' não existe em [triggers] de behavior/controls/ "
                                     f"(gatilhos: {have})")
+            return json.dumps(arg.value)
+        if spec.kind == api.VARIANT:
+            if not isinstance(arg, Str):  # um texto calculado: nome errado mostra a aparência normal
+                return "&" + self.arg(arg, api.Arg(spec.name, api.STR), method, ctx)
+            if arg.value not in ("default", *self.variants):
+                raise self.err(arg, f"a variante '{arg.value}' não existe em [visual.variants] de nenhum mob "
+                                    f"(variantes: default, {', '.join(self.variants)})")
             return json.dumps(arg.value)
         if spec.kind == api.HAND:
             if not isinstance(arg, Str) or arg.value not in ("main", "off"):
@@ -154,13 +165,13 @@ class Metodos:
                 raise self.err(arg, f"textura '{arg.value}' não existe em assets/textures/gui/ (texturas: {have})")
             sprite, w, h = self.gui_textures[arg.value]
             return f"({rust_str(sprite)}, {float(w)!r}_f32, {float(h)!r}_f32)"
-        if spec.kind == api.UI:
+        if spec.kind == api.HUD:
             nomes = [u.name for u in self.uis]
             if not isinstance(arg, Str):
-                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome da interface entre aspas")
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do HUD entre aspas")
             if arg.value not in nomes:
-                have = ", ".join(nomes) or "nenhuma"
-                raise self.err(arg, f"interface '{arg.value}' não existe em behavior/interface/ (interfaces: {have})")
+                have = ", ".join(nomes) or "nenhum"
+                raise self.err(arg, f"HUD '{arg.value}' não existe em behavior/hud/ (HUDs: {have})")
             self.ui_atual = self.uis[nomes.index(arg.value)]
             return f"{nomes.index(arg.value)}_usize"
         if spec.kind == api.FORM:
@@ -184,21 +195,21 @@ class Metodos:
                 raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser uma chave do [data] entre aspas")
             if arg.value not in ui.data:
                 have = ", ".join(ui.data) or "nenhuma"
-                raise self.err(arg, f"'{arg.value}' não foi declarado no [data] da interface '{ui.name}' "
+                raise self.err(arg, f"'{arg.value}' não foi declarado no [data] do HUD '{ui.name}' "
                                     f"(chaves: {have})")
             typ = "number" if spec.kind == api.UI_NUM else "string"
             if ui.data[arg.value][0] != typ:
                 if typ == "number":
-                    raise self.err(arg, f"'{arg.value}' guarda texto; use :set_ui_text()")
-                raise self.err(arg, f"'{arg.value}' guarda número; use :set_ui_value()")
+                    raise self.err(arg, f"'{arg.value}' guarda texto; use :set_hud_text()")
+                raise self.err(arg, f"'{arg.value}' guarda número; use :set_hud_value()")
             return f"{ui.keys(typ).index(arg.value)}_usize"
-        if spec.kind == api.SCREEN:
+        if spec.kind == api.OVERLAY:
             if not isinstance(arg, Str):
-                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome da tela entre aspas")
-            if arg.value not in self.screens:
-                have = ", ".join(self.screens) or "nenhuma"
-                raise self.err(arg, f"tela '{arg.value}' não existe em behavior/screens/ (telas: {have})")
-            return f"{self.screens.index(arg.value)}_usize"
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do overlay entre aspas")
+            if arg.value not in self.overlays:
+                have = ", ".join(self.overlays) or "nenhum"
+                raise self.err(arg, f"overlay '{arg.value}' não existe em behavior/overlays/ (overlays: {have})")
+            return f"{self.overlays.index(arg.value)}_usize"
         if spec.kind == api.COLOR:
             if self.is_config_call(arg):
                 i, setting = self.config_setting(arg)

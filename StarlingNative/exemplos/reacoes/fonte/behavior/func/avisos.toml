@@ -1,5 +1,4 @@
 # Avisa quando o corpo do jogador muda de estado.
-[func]
 script = "scripts/func/avisos.lua"
 
 [[trigger]]

@@ -1,4 +1,3 @@
-[screen]
 image = "assets/textures/gui/olho.png"
 layout = "fit"
 fade_in = 5

@@ -107,7 +107,6 @@ function on_use(jogador)
 end
 ''',
         "behavior/func/boas_vindas.toml": '''# Uma função: roda o run() do script quando o gatilho acontece.
-[func]
 script = "scripts/func/boas_vindas.lua"
 
 [[trigger]]

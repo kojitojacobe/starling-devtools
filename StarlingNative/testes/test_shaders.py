@@ -80,7 +80,7 @@ class Filtros(unittest.TestCase):
 
 
 FORCA = "void main() {\n  fragColor = mix(texture(InSampler, texCoord), vec4(Tint, 1.0), Strength);\n}\n"
-MOB = '[entity]\nid = "m"\nname = "M"\nbase = "minecraft:zombie"\n'
+MOB = 'id = "m"\nname = "M"\nbase = "minecraft:zombie"\n'
 PNG = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">II", 16, 8) + b"\x08\x06\0\0\0"
 GBUFFERS = "assets/shaderpack/shaders/gbuffers_basic.fsh"
 

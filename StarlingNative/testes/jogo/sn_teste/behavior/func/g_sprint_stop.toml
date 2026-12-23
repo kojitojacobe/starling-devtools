@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/g_sprint_stop.lua"
 
 [[trigger]]

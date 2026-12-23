@@ -266,6 +266,18 @@ pub struct Layer {
     pub tint: u32,
 }
 
+/// A aparência de uma entidade agora ([`GeoEntityRenderer::look_for`]): troca o modelo, a textura e
+/// o brilho de uma vez, para mobs com várias poses ou variantes.
+#[derive(Clone, Debug, Default)]
+pub struct Look {
+    /// Outro modelo; `None` usa o do renderizador. As animações são as mesmas, então os ossos que
+    /// elas mexem precisam existir nele.
+    pub model: Option<String>,
+    pub texture: String,
+    /// O sprite que brilha, no lugar das camadas do renderizador; `None` não brilha.
+    pub glow: Option<String>,
+}
+
 /// Informações do quadro para as funções do renderizador.
 pub struct FrameInfo<'a> {
     pub entity: &'a EntityRenderState,
@@ -277,11 +289,15 @@ pub struct FrameInfo<'a> {
 type PoseFn = dyn Fn(&mut PoseEditor<'_>, &FrameInfo<'_>) + Send + Sync;
 type VarsFn = dyn Fn(&EntityRenderState, &mut Scope) + Send + Sync;
 type TextureFn = dyn Fn(&EntityRenderState) -> String + Send + Sync;
+type LookFn = dyn Fn(&EntityRenderState) -> Option<Look> + Send + Sync;
 type BoneStyleFn = dyn Fn(&str, &EntityRenderState) -> Option<BoneStyle> + Send + Sync;
 type BoneDrawFn = dyn Fn(&EntityRenderState, &mut dyn BlockEntityDrawContext) + Send + Sync;
 
 struct Instance {
     animator: Animator,
+    /// O modelo da pose guardada: se a aparência trocar de modelo, os ossos são outros. `None`
+    /// numa entidade que recebeu um gatilho antes de ser desenhada.
+    model: Option<Arc<GeoModel>>,
     seen: Instant,
     /// Quadros desenhados (para o `Lod::animate_every`).
     frames: u32,
@@ -307,6 +323,8 @@ pub struct GeoEntityRenderer {
     pose_fn: Option<Arc<PoseFn>>,
     vars_fn: Option<Arc<VarsFn>>,
     texture_fn: Option<Arc<TextureFn>>,
+    look_fn: Option<Arc<LookFn>>,
+    billboard: bool,
     bone_style_fn: Option<Arc<BoneStyleFn>>,
     at_bones: Vec<(String, Arc<BoneDrawFn>)>,
     lod: Lod,
@@ -333,6 +351,8 @@ impl GeoEntityRenderer {
             pose_fn: None,
             vars_fn: None,
             texture_fn: None,
+            look_fn: None,
+            billboard: false,
             bone_style_fn: None,
             at_bones: Vec::new(),
             lod: Lod::default(),
@@ -477,6 +497,19 @@ impl GeoEntityRenderer {
         self
     }
 
+    /// Escolhe modelo, textura e brilho por entidade ([`Look`]). `None` deixa a aparência normal.
+    pub fn look_for(mut self, f: impl Fn(&EntityRenderState) -> Option<Look> + Send + Sync + 'static) -> Self {
+        self.look_fn = Some(Arc::new(f));
+        self
+    }
+
+    /// O modelo fica de pé e sempre de frente para quem olha, para figuras planas (uma folha com
+    /// a face para o norte). Chame [`frame`] no `render_frame_pre`: é dele que vem a câmera.
+    pub fn billboard(mut self, on: bool) -> Self {
+        self.billboard = on;
+        self
+    }
+
     /// Dispara uma animação `triggerable` na entidade `entity` (no cliente).
     /// `controller: None` tenta em todos os controladores.
     pub fn trigger(&self, entity: u32, controller: Option<&str>, animation: &str) -> bool {
@@ -484,7 +517,7 @@ impl GeoEntityRenderer {
             return false;
         }
         let mut g = self.instances.lock().unwrap_or_else(|p| p.into_inner());
-        let inst = g.0.entry(entity).or_insert_with(|| self.new_instance());
+        let inst = g.0.entry(entity).or_insert_with(|| self.new_instance(None));
         inst.animator.trigger(controller, animation)
     }
 
@@ -505,10 +538,10 @@ impl GeoEntityRenderer {
         g.0.get_mut(&entity).map(|i| f(&mut i.animator))
     }
 
-    fn new_instance(&self) -> Instance {
+    fn new_instance(&self, model: Option<&Arc<GeoModel>>) -> Instance {
         let mut animator = Animator::new(&self.controllers);
         animator.bone_reset_time = self.bone_reset_time;
-        Instance { animator, seen: Instant::now(), frames: 0, animated: false }
+        Instance { animator, model: model.cloned(), seen: Instant::now(), frames: 0, animated: false }
     }
 
     fn namespace(&self) -> &str {
@@ -535,7 +568,11 @@ impl GeoEntityRenderer {
             let now = Instant::now();
             map.retain(|_, i| now.duration_since(i.seen) < Duration::from_secs(30));
         }
-        let inst = map.entry(entity.id).or_insert_with(|| self.new_instance());
+        let inst = map.entry(entity.id).or_insert_with(|| self.new_instance(Some(model)));
+        if self.look_fn.is_some() && inst.model.as_ref().is_some_and(|m| !Arc::ptr_eq(m, model)) {
+            *inst = self.new_instance(Some(model));
+        }
+        inst.model.get_or_insert_with(|| model.clone());
         inst.seen = Instant::now();
         inst.frames = inst.frames.wrapping_add(1);
         // Lod: longe, reaproveita a pose de antes na maioria dos quadros
@@ -604,7 +641,10 @@ impl GeoEntityRenderer {
     /// `applyRotations` do `GeoEntityRenderer`.
     fn apply_rotations(&self, entity: &EntityRenderState, draw: &mut dyn BlockEntityDrawContext) {
         let living = entity.living.as_ref();
-        let yaw = living.map_or(entity.yaw, |l| l.body_rot);
+        let yaw = match camera() {
+            Some(from) if self.billboard => yaw_towards(entity.position, from),
+            _ => living.map_or(entity.yaw, |l| l.body_rot),
+        };
         let sleeping = living.is_some_and(|l| l.pose == EntityPose::Sleeping);
         if !sleeping {
             draw.rotate_about([0.0, 1.0, 0.0], 180.0 - yaw, [0.0; 3]);
@@ -634,7 +674,9 @@ impl GeoEntityRenderer {
 impl EntityRenderer for GeoEntityRenderer {
     fn submit(&self, entity: &EntityRenderState, draw: &mut dyn BlockEntityDrawContext) -> Result<(), String> {
         // Ainda não carregou (primeiro quadro antes do client_setup/tick): nada a desenhar.
-        let Some(model) = cache::model(&self.model) else { return Ok(()) };
+        let look = self.look_fn.as_ref().and_then(|f| f(entity));
+        let model_id = look.as_ref().and_then(|l| l.model.as_deref()).unwrap_or(&self.model);
+        let Some(model) = cache::model(model_id) else { return Ok(()) };
         let distance = entity.distance_to_camera_sq.sqrt() as f32;
         if self.lod.culls(distance) {
             super::stats::culled();
@@ -664,7 +706,15 @@ impl EntityRenderer for GeoEntityRenderer {
                 }
             }
         }
-        let texture = self.texture_fn.as_ref().map_or_else(|| self.texture.clone(), |f| f(entity));
+        let texture = match (&look, &self.texture_fn) {
+            (Some(l), _) => l.texture.clone(),
+            (None, Some(f)) => f(entity),
+            (None, None) => self.texture.clone(),
+        };
+        let look_layers = look.map(|l| {
+            let glow = l.glow.map(|sprite| Layer { sprite, glow: true, tint: 0xFFFFFF });
+            glow.into_iter().collect::<Vec<_>>()
+        });
         let red = self.hurt_tint && entity.living.as_ref().is_some_and(|l| l.has_red_overlay);
         let tint = if red { 0xFF9999 } else { 0xFFFFFF };
 
@@ -686,7 +736,7 @@ impl EntityRenderer for GeoEntityRenderer {
             at_bone: if self.at_bones.is_empty() { None } else { Some(&mut at_bone as &mut AtBoneFn<'_>) },
         };
         let ok = draw_model_with(draw, &model, &pose, &texture, tint, &mut hooks);
-        let layers: &[Layer] = if self.lod.draws_layers(distance) { &self.layers } else { &[] };
+        let layers: &[Layer] = if self.lod.draws_layers(distance) { look_layers.as_ref().unwrap_or(&self.layers) } else { &[] };
         for layer in layers {
             let sprite = if layer.sprite.is_empty() { format!("{texture}_glowmask") } else { layer.sprite.clone() };
             if layer.glow {
@@ -707,6 +757,25 @@ impl EntityRenderer for GeoEntityRenderer {
         draw.pop();
         if ok { Ok(()) } else { Err(format!("[geckolib] sprite desconhecido: {texture}")) }
     }
+}
+
+// ------------------------------------------------------------------ câmera (billboard)
+
+static CAMERA: Mutex<Option<[f64; 3]>> = Mutex::new(None);
+
+/// Guarda onde está a câmera, para o [`GeoEntityRenderer::billboard`]. Chame no `render_frame_pre`.
+/// É a câmera do quadro anterior: numa figura que só gira, a diferença não aparece.
+pub fn frame(host: &dyn mod_api::ClientHost) {
+    *CAMERA.lock().unwrap_or_else(|p| p.into_inner()) = host.camera().map(|c| c.position);
+}
+
+fn camera() -> Option<[f64; 3]> {
+    *CAMERA.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+/// O yaw de quem está em `from` olhando para `to` (0 = sul, 90 = oeste).
+fn yaw_towards(from: [f64; 3], to: [f64; 3]) -> f32 {
+    (from[0] - to[0]).atan2(to[2] - from[2]).to_degrees() as f32
 }
 
 /// Registra `renderer` para o tipo de entidade `entity_type` e devolve uma cópia dele, para

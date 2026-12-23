@@ -1,6 +1,6 @@
 # Scripts de mob
 
-`behavior/scripts/<mob-id>.lua` dá comportamento ao mob de mesmo id;
+`behavior/scripts/mobs/<mob-id>.lua` dá comportamento ao mob de mesmo id;
 `behavior/scripts/vanilla/<nome>.lua`, a um mob vanilla de `behavior/vanilla/<nome>.toml`.
 Os dois recebem os mesmos eventos.
 
@@ -46,7 +46,7 @@ quando o mob volta ao carregar o mundo ou o chunk (o `on_spawn` não roda aí).
   `on_knockback` e `on_drown` devolvem o novo valor (`0` cancela o empurrão ou o
   afogamento deste tick); `on_totem` devolve `false` para o totem não salvar o mob.
 
-Exemplo completo: [exemplos/eventos_novos](../../exemplos/eventos_novos/fonte/behavior/scripts/lobo_guardiao.lua).
+Exemplo completo: [exemplos/eventos_novos](../../exemplos/eventos_novos/fonte/behavior/scripts/mobs/lobo_guardiao.lua).
 
 Se o `on_tick` do mob golpeia outro mob com script, o `on_attack` dele roda dentro
 do mesmo tick; mudanças em `mob.vars` feitas nesse `on_attack` se perdem (o estado

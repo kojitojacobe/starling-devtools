@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/comer_sozinho.lua"
 
 [[trigger]]

@@ -1,5 +1,4 @@
 # Barra de mana acima da hotbar. O servidor manda o valor; o jogo do jogador desenha.
-[interface]
 visible = true
 
 [data]

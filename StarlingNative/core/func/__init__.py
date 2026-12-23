@@ -1,6 +1,5 @@
 """Funções: código que não pertence a um mob (`behavior/func/<nome>.toml` + um script Lua).
 
-    [func]
     script = "scripts/func/chuva.lua"   # caminho dentro de behavior/
 
     [[trigger]]
@@ -319,22 +318,17 @@ def compile_func(path: str, data: bytes, files: dict[str, bytes], errors: list[D
     doc = _parse_toml(data, path, errors)
     if not isinstance(doc, dict):
         return None
-    _expect_keys(doc, {"func", "trigger"}, path, errors)
-    head = doc.get("func")
-    if not isinstance(head, dict):
-        errors.append(_diag(path, "[func] obrigatório, com script = \"scripts/func/<nome>.lua\""))
-        return None
-    _expect_keys(head, {"script"}, path + " [func]", errors)
-    script = head.get("script")
+    _expect_keys(doc, {"script", "trigger"}, path, errors)
+    script = doc.get("script")
     if not isinstance(script, str) or not script.endswith(".lua"):
-        errors.append(_diag(path, "[func].script deve ser o caminho de um .lua dentro de behavior/"))
+        errors.append(_diag(path, "script obrigatório: o caminho de um .lua dentro de behavior/"))
         return None
     full = script if script.startswith("behavior/") else f"behavior/{script}"
     if not full.startswith("behavior/scripts/"):
-        errors.append(_diag(path, "[func].script precisa estar em behavior/scripts/ (ex.: scripts/func/x.lua)"))
+        errors.append(_diag(path, "script precisa estar em behavior/scripts/ (ex.: scripts/func/x.lua)"))
         return None
     if full not in files:
-        errors.append(_diag(path, f"[func].script aponta para arquivo inexistente: {full}"))
+        errors.append(_diag(path, f"script aponta para arquivo inexistente: {full}"))
         return None
     fn = Func(name, path, full)
     triggers = doc.get("trigger", [])

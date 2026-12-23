@@ -4,7 +4,6 @@
 mensagem de morte própria e para mobs imunes a ele.
 
 ```toml
-[damage_type]
 death_message = "%1$s foi fervido"                          # %1$s = quem morreu
 death_message_player = "%1$s foi fervido fugindo de %2$s"   # opcional: %2$s = atacante
 exhaustion = 0.8          # fome gasta (padrão 0.1)
@@ -29,7 +28,6 @@ alvo:hurt(4, "meumod:fervura")
 
 ```toml
 # num mob: imune a fervura e a fogo
-[entity]
 immune = ["meumod:fervura", "minecraft:in_fire"]
 ```
 

@@ -1,5 +1,4 @@
 # Mostra quanto dano você causou.
-[func]
 script = "scripts/func/dano.lua"
 
 [[trigger]]

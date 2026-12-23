@@ -1,14 +1,13 @@
-[effect]
 name = "Paralisia"
 category = "harmful"
 color = "#660000"
 icon = "assets/textures/mob_effect/paralisia.png"
 particle = "pocoes:sangue"
 
-[[effect.modifiers]]
+[[modifiers]]
 attribute = "minecraft:movement_speed"
 amount = -1.0
 
-[[effect.modifiers]]
+[[modifiers]]
 attribute = "minecraft:jump_strength"
 amount = -1.0

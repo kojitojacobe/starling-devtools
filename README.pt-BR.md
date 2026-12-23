@@ -71,7 +71,7 @@ de pesquisa e desenvolvimento.
 | Lua 5.4 Unbreakable | Experimental: modo de linguagem tipada novo, introduzido na 1.0.0 |
 | Native View | Experimental, introduzido na 1.1.0: mostra texturas, itens, blocos, mobs e partículas de um `.star` no navegador; uma prévia que pode ser diferente do jogo |
 | Eventos e gatilhos da 1.1.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
-| Interface (HUD) da 1.2.0 | Testada no jogo com o exemplo `interface_mana` (controles do TOML e `:set_ui_value`) |
+| HUD da 1.2.0 | Testado no jogo com o exemplo `interface_mana` (controles do TOML e `:set_hud_value`) |
 | Scripts `on_draw`, barras de chefe, avisos e placar da 1.2.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Rotação, forma e assento de blocos, os 20 métodos e os 10 gatilhos da 1.3.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Os 200 métodos e os 250 gatilhos e eventos da 2.0.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
@@ -82,7 +82,7 @@ que se comportar diferente da documentação.
 ### Duas formas de fazer um mod
 
 - **Starmod** (recomendado para a maioria dos mods): TOML e Lua, compilados pelo
-  StarlingNative. Itens, blocos, mobs, receitas, poções, partículas, sons, telas, comandos
+  StarlingNative. Itens, blocos, mobs, receitas, poções, partículas, sons, overlays, comandos
   e comportamento por script, sem escrever Rust.
 - **Mod nativo**: código Rust sobre a API do Starling, para o que o formato starmod não
   cobre. A pasta `Tools/` cria, confere e empacota esses mods.
@@ -136,10 +136,10 @@ meu_mod/
 │   └── sounds/...
 └── behavior/
     ├── items/rubi.toml        um arquivo por item
-    ├── blocks/  mobs/  recipes/  effects/  particles/  screens/  interface/  func/ ...
+    ├── blocks/  mobs/  recipes/  effects/  particles/  overlays/  hud/  func/ ...
     └── scripts/
         ├── items/rubi.lua     comportamento do item "rubi"
-        ├── guardiao.lua       comportamento do mob "guardiao"
+        ├── mobs/guardiao.lua  comportamento do mob "guardiao"
         └── func/presente.lua  uma função (comando, gatilho ou timer)
 ```
 
@@ -177,7 +177,6 @@ end
 `behavior/mobs/guardiao.toml`
 
 ```toml
-[entity]
 id = "guardiao"
 name = "Guardião de Pedra"
 base = "minecraft:zombie"
@@ -186,12 +185,12 @@ base = "minecraft:zombie"
 "minecraft:max_health" = 40.0
 "minecraft:movement_speed" = 0.23
 
-[entity.spawn_egg]
+[spawn_egg]
 base_color = "#5A5A5A"
 spot_color = "#C9A7FF"
 ```
 
-`behavior/scripts/guardiao.lua`
+`behavior/scripts/mobs/guardiao.lua`
 
 ```lua
 vars = { avisou = false }
@@ -223,7 +222,6 @@ e `[animations]` (veja `StarlingNative/docs/02-conteudo/mobs.md`).
 `behavior/func/presente.toml`
 
 ```toml
-[func]
 script = "scripts/func/presente.lua"
 
 [[trigger]]
@@ -314,7 +312,7 @@ texturas grandes demais são recusados na compilação, cada um com uma sugestã
 | --- | --- |
 | [`StarlingNative/docs/README.md`](StarlingNative/docs/README.md) | Índice |
 | `docs/01-comecando/` | Primeiros passos, estrutura, manifesto, `starconfig.toml`, exemplos |
-| `docs/02-conteudo/` | Itens, blocos, mobs, receitas, efeitos, partículas, sons, telas, filtros, opções |
+| `docs/02-conteudo/` | Itens, blocos, mobs, receitas, efeitos, partículas, sons, HUD, overlays, filtros, opções |
 | `docs/03-scripts/` | A linguagem, os eventos de cada tipo, funções, limitações, Lua 5.4 Unbreakable |
 | `docs/04-referencia/` | Referência gerada de todos os métodos, eventos, gatilhos e globais |
 | `docs/05-desenvolvimento/` | Como o compilador funciona e como estendê-lo |

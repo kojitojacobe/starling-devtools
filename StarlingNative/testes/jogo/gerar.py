@@ -39,7 +39,6 @@ GATILHOS = {
 }
 
 FUNCAO = """# Lista de gatilhos já vistos. /sn_lista mostra os que faltam.
-[func]
 script = "scripts/func/{script}.lua"
 """
 
@@ -50,14 +49,14 @@ def gerar() -> None:
             velho.unlink()
     for g in GATILHOS:
         (FUNC / f"g_{g}.toml").write_text(
-            f'[func]\nscript = "scripts/func/g_{g}.lua"\n\n[[trigger]]\ntype = "{g}"\n', encoding="utf-8")
+            f'script = "scripts/func/g_{g}.lua"\n\n[[trigger]]\ntype = "{g}"\n', encoding="utf-8")
         (SCRIPTS / f"g_{g}.lua").write_text(
             f'function run(jogador)\n  call("lista", jogador, "{g}")\nend\n', encoding="utf-8")
     (FUNC / "lista.toml").write_text(
         FUNCAO.format(script="lista") + '\n[[trigger]]\ntype = "command"\ncommand = "sn_marcar"\n'
         'args = [{ name = "gatilho", type = "word" }]\n', encoding="utf-8")
     (FUNC / "ver_lista.toml").write_text(
-        '[func]\nscript = "scripts/func/ver_lista.lua"\n\n[[trigger]]\ntype = "command"\ncommand = "sn_lista"\n',
+        'script = "scripts/func/ver_lista.lua"\n\n[[trigger]]\ntype = "command"\ncommand = "sn_lista"\n',
         encoding="utf-8")
     (SCRIPTS / "ver_lista.lua").write_text(
         'function run(jogador)\n  call("lista", jogador, "?")\nend\n', encoding="utf-8")

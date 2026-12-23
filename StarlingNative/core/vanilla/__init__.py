@@ -1,6 +1,5 @@
 """Mobs vanilla modificados: `behavior/vanilla/<nome>.toml` (+ `behavior/scripts/vanilla/<nome>.lua`).
 
-    [vanilla]
     target = "minecraft:zombie"   # o mob vanilla que muda
     existing = true               # também os que já existem no mundo (padrão); false = só os novos
 
@@ -76,19 +75,14 @@ def compile_vanilla(path: str, data: bytes, files: dict[str, bytes], generated: 
     doc = _parse_toml(data, path, errors)
     if not isinstance(doc, dict):
         return None
-    _expect_keys(doc, {"vanilla", "attributes", "ai", "drops", "visual"}, path, errors)
-    head = doc.get("vanilla")
-    if not isinstance(head, dict):
-        errors.append(_diag(path, "[vanilla] obrigatório, com target = \"minecraft:<mob>\""))
-        return None
-    _expect_keys(head, {"target", "existing"}, path + " [vanilla]", errors)
-    target = head.get("target")
+    _expect_keys(doc, {"target", "existing", "attributes", "ai", "drops", "visual"}, path, errors)
+    target = doc.get("target")
     if not isinstance(target, str) or not TARGET_RE.fullmatch(target):
-        errors.append(_diag(path, "[vanilla].target deve ser o id de um mob vanilla, ex.: \"minecraft:zombie\""))
+        errors.append(_diag(path, "target deve ser o id de um mob vanilla, ex.: \"minecraft:zombie\""))
         return None
-    existing = head.get("existing", True)
+    existing = doc.get("existing", True)
     if not isinstance(existing, bool):
-        errors.append(_diag(path, "[vanilla].existing deve ser true ou false"))
+        errors.append(_diag(path, "existing deve ser true ou false"))
         existing = True
     vm = VanillaMob(path, stem, target, existing)
 

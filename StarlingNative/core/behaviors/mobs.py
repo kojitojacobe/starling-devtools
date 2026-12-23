@@ -10,6 +10,7 @@ from typing import Any
 from ..archive.reader import safe_zip_name
 from ..diagnostics import Diagnostic
 from .. import spawn_egg as _spawn_egg
+from . import variants as _variants
 from ..validation.common import diagnostic as _diag, expect_keys as _expect_keys, parse_toml as _parse_toml
 
 ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
@@ -75,31 +76,39 @@ def loot_entries_from(drops: list, path: str, errors: list[Diagnostic], where: s
 
 
 def _validate_rules(entity: dict, visual: dict, path: str, files: dict[str, bytes], errors: list[Diagnostic]) -> None:
-    """[entity] size/persistent/convert/immune e [visual].glow: viram código (hooks), não JSON."""
+    """size/persistent/convert/immune e [visual].glow: viram código (hooks), não JSON."""
     size = entity.get("size")
     if size is not None and (not isinstance(size, list) or len(size) not in (2, 3)
                              or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
                                         and 0 < v <= 64 for v in size)):
-        errors.append(_diag(path, "[entity].size deve ser [largura, altura] ou [largura, altura, olhos], "
+        errors.append(_diag(path, "size deve ser [largura, altura] ou [largura, altura, olhos], "
                                   "em blocos (maior que 0, até 64)"))
     for key in ("persistent", "convert"):
         if key in entity and not isinstance(entity[key], bool):
-            errors.append(_diag(path, f"[entity].{key} deve ser true ou false"))
+            errors.append(_diag(path, f"{key} deve ser true ou false"))
     immune = entity.get("immune")
     if immune is not None and (not isinstance(immune, list)
                                or not all(isinstance(v, str) and NAMESPACE_ID_RE.fullmatch(v) for v in immune)):
-        errors.append(_diag(path, "[entity].immune deve ser uma lista de tipos de dano, ex.: [\"minecraft:fall\"]"))
+        errors.append(_diag(path, "immune deve ser uma lista de tipos de dano, ex.: [\"minecraft:fall\"]"))
     glow = visual.get("glow")
     if glow is not None:
         if (not isinstance(glow, str) or not glow.startswith("assets/textures/") or not glow.endswith(".png")
                 or glow not in files):
             errors.append(_diag(path, "[visual].glow deve apontar para um PNG existente em assets/textures/ "
                                       "(as partes que brilham no escuro)"))
+    if not isinstance(visual.get("billboard", False), bool):
+        errors.append(_diag(path, "[visual].billboard deve ser true ou false"))
+    _variants.read(visual, path, files, errors, _diag)
+
+
+# As chaves do topo do arquivo; o resto são tabelas.
+ENTITY_KEYS = {"id", "name", "base", "allowed_in_peaceful", "invulnerable", "shadow_radius", "shadow_strength", "tags",
+               "spawn_egg", "size", "persistent", "convert", "immune", "spectator_shader"}
 
 
 def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[str, bytes], out: dict[str, bytes], errors: list[Diagnostic]) -> None:
     mob = _parse_toml(data, path, errors)
-    _expect_keys(mob, {"entity", "attributes", "visual", "animations", "sounds", "drops", "ai"}, path, errors)
+    _expect_keys(mob, ENTITY_KEYS | {"attributes", "visual", "animations", "sounds", "drops", "ai"}, path, errors)
     ai = mob.get("ai", {})
     if not isinstance(ai, dict):
         errors.append(_diag(path, "[ai] precisa ser uma tabela"))
@@ -108,11 +117,9 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
     for key in ("vanilla_goals", "vanilla_targets"):
         if key in ai and not isinstance(ai[key], bool):
             errors.append(_diag(path, f"[ai].{key} deve ser true ou false"))
-    entity = mob.get("entity", {})
     attrs = mob.get("attributes", {})
     drops = mob.get("drops", [])
     visual = mob.get("visual", {})
-    if not isinstance(entity, dict): entity = {}; errors.append(_diag(path, "[entity] precisa ser uma tabela"))
     if not isinstance(attrs, dict): attrs = {}; errors.append(_diag(path, "[attributes] precisa ser uma tabela"))
     if not isinstance(visual, dict): visual = {}; errors.append(_diag(path, "[visual] precisa ser uma tabela"))
     if not isinstance(drops, list):
@@ -120,51 +127,49 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
         drops = []
     animations = mob.get("animations", {})
     if not isinstance(animations, dict): animations = {}; errors.append(_diag(path, "[animations] precisa ser uma tabela"))
-    _expect_keys(entity, {"id", "name", "base", "allowed_in_peaceful", "invulnerable", "shadow_radius", "shadow_strength", "tags", "spawn_egg",
-                          "size", "persistent", "convert", "immune", "spectator_shader"}, path + " [entity]", errors)
     _expect_keys(attrs, ATTRIBUTES, path + " [attributes]", errors)
-    _expect_keys(visual, {"texture", "model", "animation", "glow"}, path + " [visual]", errors)
+    _expect_keys(visual, {"texture", "model", "animation", "glow", "billboard", "variants"}, path + " [visual]", errors)
     # idle e walk são obrigatórios; outros nomes livres (run, roar...) servem aos controls e gatilhos.
     for key in animations:
         if not ID_RE.fullmatch(str(key)):
             errors.append(_diag(path, f"[animations]: nome '{key}' inválido; use letras minúsculas, números e underscore"))
     animation_keys = {"idle", "walk"} | {k for k in animations if ID_RE.fullmatch(str(k))}
-    name = entity.get("id", Path(path).stem.lower())
+    name = mob.get("id", Path(path).stem.lower())
     if not isinstance(name, str) or not ID_RE.fullmatch(name):
-        errors.append(_diag(path, "[entity].id obrigatório; use letras minúsculas, números e underscore"))
+        errors.append(_diag(path, "id obrigatório; use letras minúsculas, números e underscore"))
         name = Path(path).stem.lower()
-    base = entity.get("base")
+    base = mob.get("base")
     if base not in LIVING_BASES:
         errors.append(_diag(
             path,
-            "[entity].base deve ser um template vivo aceito pelo Starling: "
+            "base deve ser um template vivo aceito pelo Starling: "
             + ", ".join(sorted(LIVING_BASES)),
         ))
-    if "name" in entity and (not isinstance(entity["name"], str) or not entity["name"].strip()):
-        errors.append(_diag(path, "[entity].name deve ser texto não vazio"))
-    if "allowed_in_peaceful" in entity and not isinstance(entity["allowed_in_peaceful"], bool):
-        errors.append(_diag(path, "[entity].allowed_in_peaceful deve ser booleano"))
-    if "invulnerable" in entity and not isinstance(entity["invulnerable"], bool):
-        errors.append(_diag(path, "[entity].invulnerable deve ser booleano"))
-    if "spectator_shader" in entity and (not isinstance(entity["spectator_shader"], str) or not re.fullmatch(
-            r"(minecraft:)?[a-z0-9_]+", entity["spectator_shader"])):
-        errors.append(_diag(path, "[entity].spectator_shader deve ser o nome de um filtro de assets/shaders/ ou um "
+    if "name" in mob and (not isinstance(mob["name"], str) or not mob["name"].strip()):
+        errors.append(_diag(path, "name deve ser texto não vazio"))
+    if "allowed_in_peaceful" in mob and not isinstance(mob["allowed_in_peaceful"], bool):
+        errors.append(_diag(path, "allowed_in_peaceful deve ser booleano"))
+    if "invulnerable" in mob and not isinstance(mob["invulnerable"], bool):
+        errors.append(_diag(path, "invulnerable deve ser booleano"))
+    if "spectator_shader" in mob and (not isinstance(mob["spectator_shader"], str) or not re.fullmatch(
+            r"(minecraft:)?[a-z0-9_]+", mob["spectator_shader"])):
+        errors.append(_diag(path, "spectator_shader deve ser o nome de um filtro de assets/shaders/ ou um "
                                   "efeito do Minecraft, ex.: \"minecraft:creeper\""))
-    _validate_rules(entity, visual, path, files, errors)
-    egg_spec = _spawn_egg.validate(entity.get("spawn_egg"), path, files, errors)
-    entity_tags = entity.get("tags", [])
+    _validate_rules(mob, visual, path, files, errors)
+    egg_spec = _spawn_egg.validate(mob.get("spawn_egg"), path, files, errors)
+    entity_tags = mob.get("tags", [])
     if not isinstance(entity_tags, list):
-        errors.append(_diag(path, "[entity].tags deve ser uma lista de ids namespace:caminho"))
+        errors.append(_diag(path, "tags deve ser uma lista de ids namespace:caminho"))
         entity_tags = []
     elif any(not isinstance(tag, str) or not TAG_ID_RE.fullmatch(tag) for tag in entity_tags):
-        errors.append(_diag(path, "cada valor de [entity].tags deve ser um id namespace:caminho válido"))
+        errors.append(_diag(path, "cada valor de tags deve ser um id namespace:caminho válido"))
     elif len(set(entity_tags)) != len(entity_tags):
-        errors.append(_diag(path, "[entity].tags não pode repetir ids"))
+        errors.append(_diag(path, "tags não pode repetir ids"))
     for key in ("shadow_radius", "shadow_strength"):
-        if key in entity:
-            value = entity[key]
+        if key in mob:
+            value = mob[key]
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
-                errors.append(_diag(path, f"[entity].{key} deve ser número finito e não negativo"))
+                errors.append(_diag(path, f"{key} deve ser número finito e não negativo"))
     if manifest.get("uses_geckolib") and not visual:
         errors.append(_diag(path, "uses_geckolib = true requer [visual] com textura, modelo e animação"))
     if visual and not manifest.get("uses_geckolib"):
@@ -214,11 +219,11 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
     out_json: dict[str, Any] = {"template": base if isinstance(base, str) else "minecraft:zombie"}
     if json_attrs:
         out_json["attributes"] = json_attrs
-    if "allowed_in_peaceful" in entity:
-        out_json["allowed_in_peaceful"] = entity["allowed_in_peaceful"]
+    if "allowed_in_peaceful" in mob:
+        out_json["allowed_in_peaceful"] = mob["allowed_in_peaceful"]
     for key in ("shadow_radius", "shadow_strength"):
-        if key in entity and isinstance(entity[key], (int, float)) and not isinstance(entity[key], bool) and math.isfinite(entity[key]) and entity[key] >= 0:
-            out_json[key] = entity[key]
+        if key in mob and isinstance(mob[key], (int, float)) and not isinstance(mob[key], bool) and math.isfinite(mob[key]) and mob[key] >= 0:
+            out_json[key] = mob[key]
     if isinstance(sounds, dict):
         out_json["sounds"] = sounds
     loot_entries = loot_entries_from(drops, path, errors)
@@ -237,7 +242,7 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
             json.dumps(egg, ensure_ascii=False, indent=2) + "\n"
         ).encode()
         _spawn_egg.generate(egg_spec, manifest.get('id', 'invalid'), egg_id, out)
-        display_name = entity.get("name", name.replace("_", " ").title())
+        display_name = mob.get("name", name.replace("_", " ").title())
         lang_path = f"assets/{manifest.get('id', 'invalid')}/lang/en_us.json"
         try:
             translations = json.loads(out.get(lang_path, files.get(lang_path, b"{}")).decode("utf-8"))
@@ -269,7 +274,7 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
             out[tag_file] = (json.dumps({"replace": False, "values": values}, indent=2) + "\n").encode()
     output = f"data/{manifest.get('id', 'invalid')}/sunrise/entity_type/{name}.json"
     out[output] = (json.dumps(out_json, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
-    display = entity.get("name")
+    display = mob.get("name")
     if isinstance(display, str) and display.strip():
         lang_path = f"assets/{manifest.get('id', 'invalid')}/lang/en_us.json"
         try:

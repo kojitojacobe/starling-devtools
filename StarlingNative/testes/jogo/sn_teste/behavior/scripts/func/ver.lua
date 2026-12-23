@@ -83,9 +83,9 @@ function run(j, pedido)
     j:particles_at("minecraft:heart", frente + vec(0, 1.5, 0), 15, vec(0.5, 0.5, 0.5))
   elseif n == 13 then
     j:tell("13/15: painel escrito em Lua no alto à esquerda (texto, barra pela metade e pão)")
-    j:show_ui("painel")
+    j:show_hud("painel")
   elseif n == 14 then
-    j:hide_ui("painel")
+    j:hide_hud("painel")
     j:tell("14/15: o painel sumiu e a câmera olha você de cima por 2 segundos")
     j:view_from(j:pos() + vec(4, 5, 4), j:pos(), 40)
   else

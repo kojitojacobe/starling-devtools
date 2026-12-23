@@ -1,4 +1,4 @@
-"""Testes da interface (behavior/interface/*.toml): o HUD no estilo Bedrock."""
+"""Testes do HUD (behavior/hud/*.toml), no estilo do Bedrock."""
 from __future__ import annotations
 
 import sys
@@ -13,14 +13,13 @@ sys.path.insert(0, str(RAIZ / "testes"))
 
 from core.compiler import compile_addon  # noqa: E402
 from core.diagnostics import CompileError  # noqa: E402
-from core.interface import compile_interface  # noqa: E402
+from core.hud import compile_hud  # noqa: E402
 from test_compilador import MANIFESTO  # noqa: E402
 
 PNG_8x4 = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" + (8).to_bytes(4, "big") + (4).to_bytes(4, "big")
            + b"\x08\x06\x00\x00\x00" + b"\x00" * 40)
 
 MANA = """
-[interface]
 hide = ["food_level"]
 
 [data]
@@ -61,13 +60,13 @@ visible = "data.mana"
 
 def compilar(texto: str, arquivos: dict | None = None):
     erros = []
-    ui = compile_interface("behavior/interface/mana.toml", texto.encode(), "mod",
+    ui = compile_hud("behavior/hud/mana.toml", texto.encode(), "mod",
                            {"assets/textures/gui/orb.png": PNG_8x4, **(arquivos or {})}, erros)
     return ui, [e.message for e in erros]
 
 
 class CompilarInterface(unittest.TestCase):
-    def test_interface_completa(self):
+    def test_hud_completa(self):
         ui, erros = compilar(MANA)
         self.assertEqual(erros, [])
         self.assertEqual(ui.name, "mana")
@@ -126,10 +125,10 @@ class CompilarInterface(unittest.TestCase):
         self.assertTrue(any("mana" in e and "número" in e for e in erros), erros)
 
     def test_script_aponta_para_arquivo(self):
-        _, erros = compilar(MANA.replace("[interface]\n", '[interface]\nscript = "scripts/interface/x.lua"\n'))
-        self.assertTrue(any("scripts/interface/x.lua" in e for e in erros), erros)
-        _, erros = compilar(MANA.replace("[interface]\n", '[interface]\nscript = "scripts/interface/x.lua"\n'),
-                            {"behavior/scripts/interface/x.lua": b"function on_draw(screen)\nend\n"})
+        _, erros = compilar('script = "scripts/hud/x.lua"\n' + MANA)
+        self.assertTrue(any("scripts/hud/x.lua" in e for e in erros), erros)
+        _, erros = compilar('script = "scripts/hud/x.lua"\n' + MANA,
+                            {"behavior/scripts/hud/x.lua": b"function on_draw(screen)\nend\n"})
         self.assertEqual(erros, [])
 
 
@@ -157,13 +156,13 @@ ITEM = 'id = "x"\nname = "X"\ntemplate = "minecraft:stick"\n'
 
 class InterfaceNoMod(unittest.TestCase):
     def arquivos(self, lua: str) -> dict:
-        return {"behavior/interface/mana.toml": MANA, "assets/textures/gui/orb.png": PNG_8x4,
+        return {"behavior/hud/mana.toml": MANA, "assets/textures/gui/orb.png": PNG_8x4,
                 "behavior/items/x.toml": ITEM, "behavior/scripts/items/x.lua": lua}
 
     def test_metodos_do_servidor(self):
-        lua = ('function on_use(jogador)\n  jogador:set_ui_value("mana", "mana", 0.5)\n'
-               '  jogador:set_ui_text("mana", "title", "Energia")\n  jogador:show_ui("mana")\n'
-               '  jogador:hide_ui("mana")\n  return true\nend\n')
+        lua = ('function on_use(jogador)\n  jogador:set_hud_value("mana", "mana", 0.5)\n'
+               '  jogador:set_hud_text("mana", "title", "Energia")\n  jogador:show_hud("mana")\n'
+               '  jogador:hide_hud("mana")\n  return true\nend\n')
         erros, smod = self.compilado(lua)
         self.assertEqual(erros, [])
         rs = smod["src/sm_ui.rs"].decode()
@@ -173,23 +172,23 @@ class InterfaceNoMod(unittest.TestCase):
     def compilado(self, lua):
         return compilar_mod(self.arquivos(lua))
 
-    def test_interface_desconhecida(self):
-        erros, _ = self.compilado('function on_use(j)\n  j:show_ui("vida")\n  return true\nend\n')
+    def test_hud_desconhecida(self):
+        erros, _ = self.compilado('function on_use(j)\n  j:show_hud("vida")\n  return true\nend\n')
         self.assertTrue(any("'vida'" in e and "mana" in e for e in erros), erros)
 
     def test_chave_desconhecida_no_script(self):
-        erros, _ = self.compilado('function on_use(j)\n  j:set_ui_value("mana", "vida", 1)\n  return true\nend\n')
+        erros, _ = self.compilado('function on_use(j)\n  j:set_hud_value("mana", "vida", 1)\n  return true\nend\n')
         self.assertTrue(any("'vida'" in e and "[data]" in e for e in erros), erros)
 
     def test_tipo_errado_no_script(self):
-        erros, _ = self.compilado('function on_use(j)\n  j:set_ui_value("mana", "title", 1)\n  return true\nend\n')
-        self.assertTrue(any("'title'" in e and "set_ui_text" in e for e in erros), erros)
-        erros, _ = self.compilado('function on_use(j)\n  j:set_ui_text("mana", "mana", "x")\n  return true\nend\n')
-        self.assertTrue(any("'mana'" in e and "set_ui_value" in e for e in erros), erros)
+        erros, _ = self.compilado('function on_use(j)\n  j:set_hud_value("mana", "title", 1)\n  return true\nend\n')
+        self.assertTrue(any("'title'" in e and "set_hud_text" in e for e in erros), erros)
+        erros, _ = self.compilado('function on_use(j)\n  j:set_hud_text("mana", "mana", "x")\n  return true\nend\n')
+        self.assertTrue(any("'mana'" in e and "set_hud_value" in e for e in erros), erros)
 
-    def test_interface_sem_script_funciona_sozinha(self):
+    def test_hud_sem_script_funciona_sozinha(self):
         """Só com o TOML (vida e fome do próprio jogador), sem nenhum script: o HUD já aparece."""
-        arquivos = {"behavior/interface/vida.toml": '[[controls]]\ntype = "label"\nanchor = "top_left"\n'
+        arquivos = {"behavior/hud/vida.toml": '[[controls]]\ntype = "label"\nanchor = "top_left"\n'
                                                    'text = "{player.health}"\n'}
         erros, smod = compilar_mod(arquivos)
         self.assertEqual(erros, [])
@@ -211,11 +210,11 @@ end
 """
 
 
-class ScriptDeInterface(unittest.TestCase):
+class ScriptDeHud(unittest.TestCase):
     def arquivos(self, lua: str) -> dict:
-        toml = MANA.replace("[interface]\n", '[interface]\nscript = "scripts/interface/mana.lua"\n')
-        return {"behavior/interface/mana.toml": toml, "assets/textures/gui/orb.png": PNG_8x4,
-                "behavior/scripts/interface/mana.lua": lua}
+        toml = 'script = "scripts/hud/mana.lua"\n' + MANA
+        return {"behavior/hud/mana.toml": toml, "assets/textures/gui/orb.png": PNG_8x4,
+                "behavior/scripts/hud/mana.lua": lua}
 
     def test_on_draw_compila(self):
         erros, smod = compilar_mod(self.arquivos(DESENHO))
@@ -257,21 +256,21 @@ class ScriptDeInterface(unittest.TestCase):
         erros, _ = compilar_mod(self.arquivos("function desenhar(screen)\nend\n"))
         self.assertTrue(any("on_draw" in e for e in erros), erros)
 
-    def test_script_sem_interface(self):
-        erros, _ = compilar_mod({"behavior/scripts/interface/solto.lua": "function on_draw(screen)\nend\n"})
-        self.assertTrue(any("nenhuma interface" in e for e in erros), erros)
+    def test_script_sem_hud(self):
+        erros, _ = compilar_mod({"behavior/scripts/hud/solto.lua": "function on_draw(screen)\nend\n"})
+        self.assertTrue(any("nenhum HUD" in e for e in erros), erros)
 
 
 if __name__ == "__main__":
     unittest.main()
 
 
-MOB = '[entity]\nid = "rei"\nbase = "minecraft:zombie"\n'
+MOB = 'id = "rei"\nbase = "minecraft:zombie"\n'
 
 
 class BarraDeChefe(unittest.TestCase):
     def compilar(self, lua: str):
-        return compilar_mod({"behavior/mobs/rei.toml": MOB, "behavior/scripts/rei.lua": lua})
+        return compilar_mod({"behavior/mobs/rei.toml": MOB, "behavior/scripts/mobs/rei.lua": lua})
 
     def test_mostrar_e_esconder(self):
         erros, smod = self.compilar('function on_spawn(mob)\n  mob:show_boss_bar("Rei Zumbi", "red", "notched_10")\nend\n'
@@ -326,23 +325,23 @@ class AvisoEPlacar(unittest.TestCase):
         self.assertIn("rt::set_sidebar(h,", smod["src/item_x.rs"].decode())
 
 
-class PaginaDaInterface(unittest.TestCase):
-    """O código da página docs/02-conteudo/interface.md compila de verdade."""
+class PaginaDoHud(unittest.TestCase):
+    """O código da página docs/02-conteudo/hud.md compila de verdade."""
 
     def test_codigo_da_pagina_compila(self):
         import re
-        texto = (RAIZ / "docs/02-conteudo/interface.md").read_text(encoding="utf-8")
+        texto = (RAIZ / "docs/02-conteudo/hud.md").read_text(encoding="utf-8")
         blocos = re.findall(r"```(toml|lua)\n(.*?)```", texto, re.S)
         tomls = [b for k, b in blocos if k == "toml"]
         luas = [b for k, b in blocos if k == "lua"]
-        mana = next(b for b in tomls if "behavior/interface/mana.toml" in b)
-        vida = next(b for b in tomls if "behavior/interface/vida.toml" in b)
+        mana = next(b for b in tomls if "behavior/hud/mana.toml" in b)
+        vida = next(b for b in tomls if "behavior/hud/vida.toml" in b)
         desenho = next(b for b in luas if "function on_draw" in b)
         servidor = [b for b in luas if "function" not in b]
         corpo = "\n".join(servidor).replace("mob:", "jogador:")
         arquivos = {
-            "behavior/interface/mana.toml": mana, "behavior/interface/vida.toml": vida,
-            "behavior/scripts/interface/mana.lua": desenho,
+            "behavior/hud/mana.toml": mana, "behavior/hud/vida.toml": vida,
+            "behavior/scripts/hud/mana.lua": desenho,
             "behavior/items/x.toml": ITEM,
             "behavior/scripts/items/x.lua": "function on_use(jogador)\n" + corpo + "\n  return true\nend\n",
         }

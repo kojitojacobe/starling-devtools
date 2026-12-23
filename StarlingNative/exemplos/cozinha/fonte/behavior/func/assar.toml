@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/assar.lua"
 
 [[trigger]]

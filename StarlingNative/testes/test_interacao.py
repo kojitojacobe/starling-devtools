@@ -10,9 +10,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "testes")]
 
-from test_interface import compilar_mod  # noqa: E402
+from test_hud import compilar_mod  # noqa: E402
 
-FUNC = '[func]\nscript = "scripts/func/abrir.lua"\n\n[[trigger]]\ntype = "command"\ncommand = "abrir"\n'
+FUNC = 'script = "scripts/func/abrir.lua"\n\n[[trigger]]\ntype = "command"\ncommand = "abrir"\n'
 MENU = 'title = "Loja"\n[[buttons]]\nid = "buy"\ntext = "Comprar"\n'
 CAMPO = '[[inputs]]\nid = "amount"\ntype = "slider"\nlabel = "Quantos"\nmin = 1\nmax = 16\n'
 ABRIR = 'function run(jogador)\n  jogador:show_form("shop")\nend\n'

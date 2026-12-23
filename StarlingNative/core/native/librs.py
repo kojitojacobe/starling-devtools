@@ -35,6 +35,8 @@ class GeckoMob:
     keyframe_sounds: bool = True
     hurt_tint: bool = True
     glow: str | None = None  # sprite da camada que brilha ([visual].glow)
+    billboard: bool = False  # sempre de frente para quem olha ([visual].billboard)
+    variants: list = field(default_factory=list)  # [core.behaviors.variants.Variant], com ids de asset
 
 
 @dataclass
@@ -89,9 +91,9 @@ class NativeParts:
     items: list = field(default_factory=list)  # [ScriptResult] scripts de item (kind = id do item)
     blocks: list = field(default_factory=list)  # [ScriptResult] scripts de bloco (kind = id do bloco)
     funcs: list = field(default_factory=list)  # [(core.func.Func, ScriptResult)]
-    screens: list = field(default_factory=list)  # [core.screens.Screen]
-    uses_screen: bool = False
-    uis: list = field(default_factory=list)  # [core.interface.Interface] (behavior/interface/)
+    overlays: list = field(default_factory=list)  # [core.overlays.Overlay]
+    uses_overlay: bool = False
+    uis: list = field(default_factory=list)  # [core.hud.Hud] (behavior/hud/)
     forms: list = field(default_factory=list)  # [core.forms.Form] (src/sm_form.rs)
     form_scripts: list = field(default_factory=list)  # [(índice do menu, ScriptResult)]
     projectiles: list = field(default_factory=list)  # [core.projectiles.Projectile] (src/sm_projetil.rs)
@@ -103,8 +105,8 @@ class NativeParts:
     block_storage: dict = field(default_factory=dict)  # id do bloco -> espaços (storage)
     block_features: dict = field(default_factory=dict)  # id do bloco -> (gira, altura do assento ou None)
     uses_seat: bool = False  # scripts chamam :sit()/:is_seated() (src/sm_bloco.rs)
-    uses_ui: bool = False  # scripts chamam :show_ui()/:set_ui_value()...
-    ui_scripts: dict = field(default_factory=dict)  # índice da interface -> módulo do on_draw
+    uses_ui: bool = False  # scripts chamam :show_hud()/:set_hud_value()...
+    ui_scripts: dict = field(default_factory=dict)  # índice do HUD -> módulo do on_draw
     effects: list = field(default_factory=list)  # [core.effects.Effect]
     effect_scripts: list = field(default_factory=list)  # [(Effect, ScriptResult)]
     uses_effect_color: bool = False
@@ -124,6 +126,11 @@ class NativeParts:
         return {i: nomes for i, nomes in usadas.items() if nomes}
 
     @property
+    def variants(self) -> bool:
+        """Algum mob tem outras aparências (src/sm_variante.rs)."""
+        return any(m.variants for m in self.gecko)
+
+    @property
     def seats(self) -> dict:
         return {i: s for i, (_, s) in self.block_features.items() if s is not None}
 
@@ -135,7 +142,7 @@ class NativeParts:
     def needed(self) -> bool:
         return bool(self.gecko or self.invulnerable or self.scripts or self.strip_ai or self.items or self.blocks
                     or self.funcs or self.form_scripts or self.projectiles
-                    or self.uses_screen or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
+                    or self.uses_overlay or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
                     or self.armor_bonus or self.uses_photo or self.uses_bloco or self.block_storage
                     or self.spectator_shaders or self.shader_levels or self.uses_pack
                     or any(e.particle or e.particle_color is not None for e in self.effects)
@@ -195,6 +202,10 @@ def _renderer_extras(m: GeckoMob) -> str:
                 f"{trig})")
     if m.glow:
         out += f"\n                .glow_layer({json.dumps(m.glow)})"
+    if m.billboard:
+        out += "\n                .billboard(true)"
+    if m.variants:
+        out += f"\n                .look_for(|e| sm_variante::aparencia({json.dumps(m.entity_id)}, e))"
     if m.head_bone:
         out += f"\n                .head_bone({json.dumps(m.head_bone)})"
     if m.death_rotation is not None:
@@ -1106,6 +1117,16 @@ def lib_rs(parts: NativeParts) -> str:
             "        geckolib::reload(context);\n    }"
         )
         client_tick.insert(0, "        geckolib::client_tick(host);")
+        if any(m.billboard for m in parts.gecko):
+            imports.add("RenderFramePreEvent")
+            methods.append(
+                "    /// De onde a câmera olha, para os mobs que ficam sempre de frente.\n"
+                "    fn render_frame_pre(&self, host: &mut dyn ClientHost, _: &mut RenderFramePreEvent) {\n"
+                "        geckolib::frame(&*host);\n    }")
+    if parts.variants:
+        mods.append("mod sm_variante;")
+        register_extra.append("        sm_variante::register(registrar);")
+        client_tick.append("        sm_variante::client_tick(host);")
     if parts.server_states:
         mods.append("mod sm_estado;")
         register_extra.append("        sm_estado::register(registrar);")
@@ -1163,7 +1184,7 @@ def lib_rs(parts: NativeParts) -> str:
             "    /// O processo sobrevive à troca de mundo: o estado dos scripts é zerado aqui.\n"
             "    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {\n"
             f"{resets}\n        sm_rt::reset();\n" + ("        sm_foto::reset();\n" if parts.uses_photo else "")
-            + ("        sm_tela::reset();\n" if parts.uses_screen else "")
+            + ("        sm_tela::reset();\n" if parts.uses_overlay else "")
             + ("        sm_ui::reset();\n" if parts.uis else "")
             + ("        sm_form::reset();\n" if parts.forms else "")
             + ("        sm_boss::reset();\n" if parts.uses_boss else "")
@@ -1261,14 +1282,14 @@ def lib_rs(parts: NativeParts) -> str:
         logout.append("        sm_ui::limpar();")
         if any(u.hide for u in parts.uis):
             layer_pre.append("sm_ui::esconde(event.layer)")
-    if parts.uses_screen:
+    if parts.uses_overlay:
         mods.append("mod sm_tela;")
         register_extra.append("        sm_tela::register(registrar);")
         imports |= {"ClientHost", "RenderGuiPostEvent", "ClientPlayerLoggingOutEvent"}
         client_tick.append("        sm_tela::tick(host);")
         gui_post.append("        sm_tela::desenhar(event.draw);")
         logout.append("        sm_tela::limpar();")
-        if any(sc.hide_hud for sc in parts.screens):
+        if any(sc.hide_hud for sc in parts.overlays):
             imports |= {"Flow", "RenderHandEvent"}
             layer_pre.insert(0, "sm_tela::esconde_hud()")
             methods.append(
@@ -1284,14 +1305,14 @@ def lib_rs(parts: NativeParts) -> str:
         imports |= {"ClientHost", "Flow", "GuiLayerPreEvent"}
         usa = any("event" in c for c in layer_pre)
         methods.append(
-            "    /// Camadas do HUD do jogo escondidas (telas com hide_hud, interfaces com hide).\n"
+            "    /// Camadas do HUD do jogo escondidas (overlays com hide_hud, HUDs com hide).\n"
             f"    fn gui_layer_pre(&self, _: &dyn ClientHost, {'event' if usa else '_'}: &mut GuiLayerPreEvent<'_>) -> Flow {{\n"
             f"        if {' || '.join(layer_pre)} {{ Flow::Cancel }} else {{ Flow::Continue }}\n    }}")
     if gui_post:
         imports |= {"ClientHost", "RenderGuiPostEvent"}
         host = "host" if any("host" in line for line in gui_post) else "_"
         methods.append(
-            "    /// Interfaces (HUD), telas abertas pelos scripts (behavior/screens/, flash, texto) e fotos na tela.\n"
+            "    /// HUDs, overlays abertos pelos scripts (behavior/overlays/, flash, texto) e fotos na tela.\n"
             f"    fn render_gui_post(&self, {host}: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {{\n"
             + "\n".join(gui_post) + "\n    }")
     if logout:
@@ -1318,7 +1339,7 @@ def lib_rs(parts: NativeParts) -> str:
             + "\n".join(server_started) + "\n    }")
     server_tick: list[str] = []  # linhas do server_tick (timers, efeitos)
     player_extra: dict[str, list[str]] = {}
-    if parts.uses_screen and all_scripts:
+    if parts.uses_overlay and all_scripts:
         server_tick.append("        sm_tela::tick_server(host);")
     if parts.uses_ui:
         player_extra.setdefault("join", []).append(
@@ -1346,7 +1367,7 @@ def lib_rs(parts: NativeParts) -> str:
     if ganchos.usados(parts):
         imports |= {"EntityRef", "ServerHost"}
         helpers.append(ganchos.despachante(parts, _defaults))
-    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.projectiles or parts.armor_bonus or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
+    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.projectiles or parts.armor_bonus or parts.uses_photo or parts.uses_boss or (parts.uses_overlay and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
         imports |= {"ServerTickEvent", "ServerHost"}
         uses = any("host" in line for line in server_tick)
         head = "        let t = sm_rt::now() as u64;\n" if any("t %" in line for line in server_tick) else ""

@@ -1,8 +1,7 @@
-[entity]
 id = "sombra"
 name = "Sombra"
 base = "minecraft:zombie"
 
-[entity.spawn_egg]
+[spawn_egg]
 base_color = "#101018"
 spot_color = "#6A2C8C"

@@ -1,4 +1,3 @@
-[func]
 script = "scripts/func/g_deal_damage.lua"
 
 [[trigger]]
