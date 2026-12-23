@@ -816,6 +816,11 @@ METHODS: dict[str, Method] = {
                       exemplo='jogador:set_hud_text("mana", "title", "Energia")'),
     "flash": _m([Arg("cor", COLOR), Arg("ticks", NUM, "10.0_f64")], UNIT, "crate::sm_tela::flash(h, {s}, {0}, {1})",
                 True, "pisca a tela inteira numa cor"),
+    "shake_screen": _m([Arg("forca", NUM, "1.0_f64"), Arg("ticks", NUM, "10.0_f64")], UNIT,
+                       "crate::sm_tela::shake(h, {s}, {0}, {1})", True,
+                       "treme a câmera só deste jogador (0.3 = leve, 1 = forte, até 5); a mira não muda. "
+                       "Chamar de novo antes de acabar continua o tremor",
+                       exemplo="jogador:shake_screen(0.6, 20)"),
     "show_text": _m([Arg("texto", STR), Arg("ticks", NUM, "60.0_f64")], UNIT,
                     "crate::sm_tela::text(h, {s}, &{0}, {1})", True, "texto grande no meio da tela"),
     "move_to": _m([Arg("ponto", PT), Arg("velocidade", NUM, "1.0_f64")], UNIT, "rt::move_to(h, {s}, {0}, {1})", True,
@@ -1628,7 +1633,7 @@ METHODS: dict[str, Method] = {
 # Conferidos no código (runtime.rs, foto.rs, core/overlays): o script roda sempre no servidor; estes
 # mandam algo para o cliente do jogador (tela, câmera, filtro, animação, quadro da foto).
 CLIENTE = {
-    "show_form", "show_overlay", "hide_overlay", "flash", "show_text", "view_from", "view_reset", "play_animation",
+    "show_form", "show_overlay", "hide_overlay", "flash", "shake_screen", "show_text", "view_from", "view_reset", "play_animation",
     "stop_animation", "add_post_effect", "remove_post_effect", "clear_post_effects", "set_post_effect_strength",
     "show_photo_list",
     "take_photo", "take_photo_into", "show_hud", "hide_hud", "set_hud_value", "set_hud_text", "show_boss_bar",
@@ -1641,7 +1646,7 @@ SO_JOGADOR = {
     "give", "action_bar", "set_item_cooldown", "take_item", "set_xp_level", "add_post_effect", "remove_post_effect",
     "clear_post_effects", "set_post_effect_strength", "post_effect_strength", "has_post_effect", "player_text", "set_player_text", "show_title", "set_spawnpoint", "clear_inventory",
     "set_gamemode", "is_creative", "is_spectator", "saturation", "set_saturation", "add_exhaustion", "xp_total",
-    "is_flying", "set_can_fly", "set_selected_slot", "inventory_item", "show_overlay", "hide_overlay", "flash",
+    "is_flying", "set_can_fly", "set_selected_slot", "inventory_item", "show_overlay", "hide_overlay", "flash", "shake_screen",
     "show_text", "view_from", "view_reset", "in_remote_view", "take_photo", "take_photo_into", "print_photo",
     "photo_list_take", "show_photo_list", "unstack_photo", "remove_photo_frames", "copy_photo", "edit_photo",
     "add_chromatic_layer", "show_hud", "hide_hud", "set_hud_value", "set_hud_text", "toast", "set_sidebar",

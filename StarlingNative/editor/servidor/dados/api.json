@@ -1587,6 +1587,23 @@
    "acao": true,
    "doc": "pisca a tela inteira numa cor"
   },
+  "shake_screen": {
+   "args": [
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "1"
+    },
+    {
+     "nome": "ticks",
+     "tipo": "number",
+     "padrao": "10"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "treme a câmera só deste jogador (0.3 = leve, 1 = forte, até 5); a mira não muda. Chamar de novo antes de acabar continua o tremor"
+  },
   "show_text": {
    "args": [
     {

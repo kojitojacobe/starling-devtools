@@ -1,6 +1,8 @@
 """Overlays: imagens por cima do jogo, abertas pelos scripts (`behavior/overlays/<nome>.toml`).
 
     image = "assets/textures/gui/jumpscare.png"   # PNG em assets/textures/gui/
+                                                  # ou em pedaços iguais, uma lista por linha:
+                                                  # [["a1.png", "a2.png"], ["b1.png", "b2.png"]]
     layout = "fill"        # fill: tela inteira (estica) | fit: o maior possível sem distorcer | fixed
     anchor = "center"      # fixed: center, top, bottom, left, right, top_left, top_right, bottom_left, bottom_right
     size = [64, 64]        # fixed: tamanho em pixels de GUI (padrão: o da imagem)
@@ -38,7 +40,8 @@ ANCHORS = {"center": (0.5, 0.5), "top": (0.5, 0.0), "bottom": (0.5, 1.0), "left"
 @dataclass
 class Overlay:
     name: str
-    sprite: str
+    sprites: list[str]  # os pedaços, linha por linha (quase sempre um só)
+    columns: int
     width: int
     height: int  # de um quadro
     frames: int = 1
@@ -62,6 +65,33 @@ def _num(value, path, key, errors, lo=0, integer=True):
     return value
 
 
+def _pieces(image, path: str, namespace: str, files: dict[str, bytes], errors: list[Diagnostic]):
+    """`image`: um PNG, ou linhas de PNGs do mesmo tamanho. O jogo descarta sem aviso imagens de tela
+    maiores que 1024x512, então uma página cheia de texto vem em pedaços. Devolve (sprites, colunas, w, h)."""
+    rows = [[image]] if isinstance(image, str) else image
+    if not (isinstance(rows, list) and rows and all(isinstance(r, list) and r and len(r) == len(rows[0]) for r in rows)):
+        errors.append(_diag(path, "image deve ser um PNG ou uma lista de linhas, todas com o mesmo número de pedaços"))
+        return None
+    sprites, sizes = [], set()
+    for piece in (p for row in rows for p in row):
+        if not isinstance(piece, str) or not piece.startswith("assets/textures/gui/") or not piece.endswith(".png"):
+            errors.append(_diag(path, "image deve ser um PNG em assets/textures/gui/"))
+            return None
+        png = files.get(piece)
+        if png is None:
+            errors.append(_diag(path, f"image aponta para arquivo inexistente: {piece}"))
+            return None
+        if len(png) < 24 or png[12:16] != b"IHDR":
+            return None  # o validador de arquivos já relatou
+        sizes.add((int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")))
+        sprites.append(f"{namespace}:{PurePosixPath(piece).relative_to('assets/textures').with_suffix('')}")
+    if len(sizes) > 1:
+        errors.append(_diag(path, "os pedaços de image devem ter todos o mesmo tamanho"))
+        return None
+    w, h = sizes.pop()
+    return sprites, len(rows[0]), w * len(rows[0]), h * len(rows)
+
+
 def compile_overlay(path: str, data: bytes, namespace: str, files: dict[str, bytes],
                    errors: list[Diagnostic]) -> Overlay | None:
     name = PurePosixPath(path).stem
@@ -71,21 +101,15 @@ def compile_overlay(path: str, data: bytes, namespace: str, files: dict[str, byt
     sc = _parse_toml(data, path, errors)
     _expect_keys(sc, {"image", "layout", "anchor", "size", "offset", "fade_in", "fade_out", "sound", "layer",
                       "frames", "frame_time", "hide_hud"}, path, errors)
-    image = sc.get("image")
-    if not isinstance(image, str) or not image.startswith("assets/textures/gui/") or not image.endswith(".png"):
-        errors.append(_diag(path, "image deve ser um PNG em assets/textures/gui/"))
+    pieces = _pieces(sc.get("image"), path, namespace, files, errors)
+    if pieces is None:
         return None
-    png = files.get(image)
-    if png is None:
-        errors.append(_diag(path, f"image aponta para arquivo inexistente: {image}"))
-        return None
-    if len(png) < 24 or png[12:16] != b"IHDR":
-        return None  # o validador de arquivos já relatou
-    w, h = int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
-    sprite = f"{namespace}:{PurePosixPath(image).relative_to('assets/textures').with_suffix('')}"
-    s = Overlay(name, sprite, w, h)
+    sprites, columns, w, h = pieces
+    s = Overlay(name, sprites, columns, w, h)
     frames = _num(sc.get("frames", 1), path, "frames", errors, 1)
-    if frames:
+    if frames and frames > 1 and len(sprites) > 1:
+        errors.append(_diag(path, "frames não vale com image em pedaços"))
+    elif frames:
         if h % frames:
             errors.append(_diag(path, f"a imagem tem {h} px de altura, que não divide em {frames} quadros iguais"))
         else:
@@ -137,7 +161,7 @@ def _f(x: float) -> str:
 def module_source(overlays: list[Overlay], namespace: str) -> str:
     """`src/sm_tela.rs`: o pacote servidor -> cliente, o estado no cliente e o desenho."""
     defs = "\n".join(
-        f"    Def {{ sprite: {rust_str(s.sprite)}, w: {_f(s.width)}, h: {_f(s.height)}, frames: {s.frames}, "
+        f"    Def {{ sprites: &[{', '.join(rust_str(p) for p in s.sprites)}], columns: {s.columns}, w: {_f(s.width)}, h: {_f(s.height)}, frames: {s.frames}, "
         f"frame_time: {s.frame_time}, layout: {s.layout}, anchor: [{_f(s.anchor[0])}, {_f(s.anchor[1])}], "
         f"size: [{_f(s.size[0])}, {_f(s.size[1])}], offset: [{_f(s.offset[0])}, {_f(s.offset[1])}], "
         f"fade_in: {s.fade_in}, fade_out: {s.fade_out}, layer: {s.layer}, sound: {rust_str(s.sound)}, "
@@ -160,17 +184,28 @@ use crate::sm_rt as rt;
 
 #[derive(Wire)]
 pub struct Tela {
-    /// 0 abre tela, 1 fecha tela, 2 flash, 3 texto, 4 vista de outra entidade (id em `color`),
-    /// 5 vista de volta ao jogador.
+    /// 0 abre tela, 1 fecha tela, 2 flash, 3 texto, 4 vista de outro ponto (id do olho em `color`,
+    /// lugar em `x`, `y`, `z`), 5 vista de volta ao jogador, 6 tremor (força em `x`).
     pub op: u8,
     pub id: u16,
     pub ticks: u32,
     pub color: u32,
     pub text: String,
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+}
+
+impl Tela {
+    fn nova(op: u8) -> Self {
+        Tela { op, id: 0, ticks: 1, color: 0, text: String::new(), x: 0.0, y: 0.0, z: 0.0 }
+    }
 }
 
 struct Def {
-    sprite: &'static str,
+    /// Os pedaços da imagem, linha por linha.
+    sprites: &'static [&'static str],
+    columns: usize,
     w: f32,
     h: f32,
     frames: u32,
@@ -216,7 +251,7 @@ fn ticks(t: f64) -> u32 {
 }
 
 pub fn show(h: &mut dyn ServerHost, e: rt::Ent, id: usize, t: f64) {
-    enviar(h, e, Tela { op: 0, id: id as u16, ticks: ticks(t), color: 0, text: String::new() });
+    enviar(h, e, Tela { id: id as u16, ticks: ticks(t), ..Tela::nova(0) });
     if let Some(def) = TELAS.get(id)
         && !def.sound.is_empty()
     {
@@ -225,15 +260,22 @@ pub fn show(h: &mut dyn ServerHost, e: rt::Ent, id: usize, t: f64) {
 }
 
 pub fn hide(h: &mut dyn ServerHost, e: rt::Ent, id: usize) {
-    enviar(h, e, Tela { op: 1, id: id as u16, ticks: 0, color: 0, text: String::new() });
+    enviar(h, e, Tela { id: id as u16, ..Tela::nova(1) });
 }
 
 pub fn flash(h: &mut dyn ServerHost, e: rt::Ent, color: u32, t: f64) {
-    enviar(h, e, Tela { op: 2, id: 0, ticks: ticks(t), color, text: String::new() });
+    enviar(h, e, Tela { ticks: ticks(t), color, ..Tela::nova(2) });
 }
 
 pub fn text(h: &mut dyn ServerHost, e: rt::Ent, msg: &str, t: f64) {
-    enviar(h, e, Tela { op: 3, id: 0, ticks: ticks(t), color: 0, text: msg.to_string() });
+    enviar(h, e, Tela { ticks: ticks(t), text: msg.to_string(), ..Tela::nova(3) });
+}
+
+/// A câmera do jogador treme por `t` ticks. Força 1 = um susto forte. Um tremor novo troca o anterior.
+pub fn shake(h: &mut dyn ServerHost, e: rt::Ent, forca: f64, t: f64) {
+    if forca.is_finite() {
+        enviar(h, e, Tela { ticks: ticks(t), x: forca.clamp(0.0, 5.0), ..Tela::nova(6) });
+    }
 }
 
 // ------------------------------------------------------------------ vista de outro ponto
@@ -276,12 +318,12 @@ pub fn view_from(h: &mut dyn ServerHost, e: rt::Ent, ponto: rt::V3, alvo: rt::V3
     let d = [alvo[0] - ponto[0], alvo[1] - ponto[1], alvo[2] - ponto[2]];
     let yaw = (-d[0].atan2(d[2])).to_degrees() as f32;
     let pitch = (-d[1].atan2((d[0] * d[0] + d[2] * d[2]).sqrt())).to_degrees() as f32;
-    let altura = olho.eye_height(&*h).unwrap_or(0.45);
-    let _ = olho.teleport_to(h, [ponto[0], ponto[1] - altura, ponto[2]], Some([yaw, pitch]));
+    // O olho fica com os pés no ponto, nunca dentro do piso; quem põe a câmera no lugar exato é o cliente.
+    let _ = olho.teleport_to(h, ponto, Some([yaw, pitch]));
     let _ = olho.set_rotation(h, yaw, pitch);
     let _ = olho.set_head_yaw(h, yaw);
     VISTAS.lock().unwrap_or_else(|p| p.into_inner()).push((p.uuid(), olho, rt::now() + ticks(t) as f64, p.entity().id()));
-    enviar(h, e, Tela { op: 4, id: 0, ticks: ticks(t), color: olho.id(), text: String::new() });
+    enviar(h, e, Tela { color: olho.id(), x: ponto[0], y: ponto[1], z: ponto[2], ..Tela::nova(4) });
     true
 }
 
@@ -289,7 +331,7 @@ pub fn view_from(h: &mut dyn ServerHost, e: rt::Ent, ponto: rt::V3, alvo: rt::V3
 pub fn view_reset(h: &mut dyn ServerHost, e: rt::Ent) {
     let Some(p) = e.and_then(|e| h.living(e)).and_then(|l| l.player(&*h)) else { return };
     fechar_vista(h, p.uuid());
-    enviar(h, e, Tela { op: 5, id: 0, ticks: 1, color: 0, text: String::new() });
+    enviar(h, e, Tela::nova(5));
 }
 
 /// O jogador está vendo por outro ponto agora?
@@ -320,6 +362,21 @@ pub fn tick_server(h: &mut dyn ServerHost) {
 /// Cliente: (id da entidade que a vista deve seguir, tentativas restantes, voltar ao jogador).
 static CAMERA: Mutex<(u32, u32, bool)> = Mutex::new((0, 0, false)); // devtools: processo (limpo no logout)
 
+/// Cliente: (id do olho, ponto exato da câmera). Sem isso, a altura dos olhos do jogador desce aos
+/// poucos até a do olho novo, e a vista passa por dentro dos blocos no caminho.
+static PONTO: Mutex<Option<(u32, [f64; 3])>> = Mutex::new(None); // devtools: processo (limpo no logout)
+
+struct Tremor {
+    alvo: f32,
+    resta: u32,
+    /// A força no tick anterior e agora: ela sobe e desce aos poucos.
+    antes: f32,
+    forca: f32,
+    tempo: u32,
+}
+
+static TREMOR: Mutex<Tremor> = Mutex::new(Tremor { alvo: 0.0, resta: 0, antes: 0.0, forca: 0.0, tempo: 0 }); // devtools: processo (limpo no logout)
+
 struct Aberta {
     op: u8,
     id: u16,
@@ -332,7 +389,14 @@ struct Aberta {
 static ABERTAS: Mutex<Vec<Aberta>> = Mutex::new(Vec::new()); // devtools: processo (limpo no logout)
 
 fn chegou(t: Tela) {
+    if t.op == 6 {
+        let mut v = TREMOR.lock().unwrap_or_else(|p| p.into_inner());
+        v.alvo = t.x as f32;
+        v.resta = t.ticks;
+        return;
+    }
     if t.op == 4 || t.op == 5 {
+        *PONTO.lock().unwrap_or_else(|p| p.into_inner()) = (t.op == 4).then_some((t.color, [t.x, t.y, t.z]));
         let mut c = CAMERA.lock().unwrap_or_else(|p| p.into_inner());
         *c = if t.op == 4 { (t.color, 40, false) } else { (0, 0, true) };
         return;
@@ -369,6 +433,17 @@ pub fn tick(host: &mut dyn ClientHost) {
             }
         }
     }
+    {
+        let mut t = TREMOR.lock().unwrap_or_else(|p| p.into_inner());
+        t.antes = t.forca;
+        t.tempo = t.tempo.wrapping_add(1) % 72_000;
+        if t.resta > 0 {
+            t.resta -= 1;
+            t.forca += (t.alvo - t.forca) * 0.5;
+        } else {
+            t.forca = if t.forca < 0.01 { 0.0 } else { t.forca * 0.7 };
+        }
+    }
     let mut v = ABERTAS.lock().unwrap_or_else(|p| p.into_inner());
     for a in v.iter_mut() {
         a.idade += 1;
@@ -385,7 +460,34 @@ pub fn esconde_hud() -> bool {
         .any(|a| a.op == 0 && TELAS.get(usize::from(a.id)).is_some_and(|d| d.hide_hud))
 }
 
+/// Onde a câmera deve estar neste quadro, se a vista está em outro ponto.
+pub fn ponto_da_camera(host: &dyn ClientHost) -> Option<[f64; 3]> {
+    let (olho, p) = (*PONTO.lock().unwrap_or_else(|p| p.into_inner()))?;
+    (host.camera_entity()?.id() == olho).then_some(p)
+}
+
+/// Quanto girar a câmera neste quadro: [yaw, pitch, roll] em graus. Respeita a opção de
+/// acessibilidade "Efeitos de distorção".
+pub fn tremor(host: &dyn ClientHost, partial: f32) -> Option<[f32; 3]> {
+    let (forca, t) = {
+        let v = TREMOR.lock().unwrap_or_else(|p| p.into_inner());
+        (v.antes + (v.forca - v.antes) * partial, v.tempo as f32 + partial)
+    };
+    if forca <= 0.0 {
+        return None;
+    }
+    let k = forca * host.gui_options().screen_effect_scale;
+    // Três ondas que não combinam entre si: parece solavanco, não balanço.
+    let onda = |a: f32, b: f32, fase: f32| ((t * a + fase).sin() + (t * b + fase * 1.7).sin()) * 0.5;
+    Some([onda(1.9, 3.1, 0.0) * 1.3 * k, onda(2.3, 3.7, 2.1) * 1.3 * k, onda(1.5, 2.9, 4.2) * 1.8 * k])
+}
+
 pub fn limpar() {
+    *PONTO.lock().unwrap_or_else(|p| p.into_inner()) = None;
+    {
+        let mut t = TREMOR.lock().unwrap_or_else(|p| p.into_inner());
+        *t = Tremor { alvo: 0.0, resta: 0, antes: 0.0, forca: 0.0, tempo: 0 };
+    }
     *CAMERA.lock().unwrap_or_else(|p| p.into_inner()) = (0, 0, false);
     ABERTAS.lock().unwrap_or_else(|p| p.into_inner()).clear();
 }
@@ -420,7 +522,6 @@ pub fn desenhar(draw: &mut dyn DrawContext) {
             0 => {
                 let d = &TELAS[usize::from(a.id)];
                 let quadro = if d.frames > 1 { (a.idade / d.frame_time) % d.frames } else { 0 };
-                let src = [0.0, quadro as f32 * d.h, d.w, d.h];
                 let dst = match d.layout {
                     0 => [0.0, 0.0, tw, th],
                     1 => {
@@ -436,7 +537,15 @@ pub fn desenhar(draw: &mut dyn DrawContext) {
                     }
                 };
                 let tint = argb(alfa(a.idade, a.total, d.fade_in, d.fade_out), 0xFF_FFFF);
-                let _ = draw.sprite(d.sprite, src, dst, Some(tint));
+                let (nx, ny) = (d.columns as f32, (d.sprites.len() / d.columns) as f32);
+                let (pw, ph) = (d.w / nx, d.h / ny);
+                for (i, sprite) in d.sprites.iter().enumerate() {
+                    let (cx, cy) = ((i % d.columns) as f32, (i / d.columns) as f32);
+                    // As beiradas saem da mesma conta nos dois vizinhos: não sobra fresta.
+                    let (x0, x1) = (dst[0] + dst[2] * cx / nx, dst[0] + dst[2] * (cx + 1.0) / nx);
+                    let (y0, y1) = (dst[1] + dst[3] * cy / ny, dst[1] + dst[3] * (cy + 1.0) / ny);
+                    let _ = draw.sprite(sprite, [0.0, quadro as f32 * d.h, pw, ph], [x0, y0, x1 - x0, y1 - y0], Some(tint));
+                }
             }
             2 => {
                 let k = 1.0 - a.idade as f32 / a.total.max(1) as f32;

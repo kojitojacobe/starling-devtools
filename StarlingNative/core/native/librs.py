@@ -1289,6 +1289,17 @@ def lib_rs(parts: NativeParts) -> str:
         client_tick.append("        sm_tela::tick(host);")
         gui_post.append("        sm_tela::desenhar(event.draw);")
         logout.append("        sm_tela::limpar();")
+        imports |= {"CameraPositionEvent", "ComputeCameraAnglesEvent"}
+        methods.append(
+            "    /// `:shake_screen()`: gira só a imagem; a mira do jogador não muda.\n"
+            "    fn compute_camera_angles(&self, host: &dyn ClientHost, event: &mut ComputeCameraAnglesEvent) {\n"
+            "        if let Some([yaw, pitch, roll]) = sm_tela::tremor(host, event.partial) {\n"
+            "            event.yaw += yaw;\n            event.pitch += pitch;\n            event.roll += roll;\n        }\n    }")
+        methods.append(
+            "    /// `:view_from()`: a câmera fica no ponto exato pedido pelo script.\n"
+            "    fn camera_position(&self, host: &dyn ClientHost, event: &mut CameraPositionEvent<'_>) {\n"
+            "        if let Some([x, y, z]) = sm_tela::ponto_da_camera(host) {\n"
+            "            let _ = event.position.set([Some(x), Some(y), Some(z)]);\n        }\n    }")
         if any(sc.hide_hud for sc in parts.overlays):
             imports |= {"Flow", "RenderHandEvent"}
             layer_pre.insert(0, "sm_tela::esconde_hud()")

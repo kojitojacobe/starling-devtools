@@ -149,7 +149,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     )),
     "tela-e-camera": ("Tela e câmera", "O que aparece na tela do jogador: overlays, flash, texto, filtros e "
                       "a câmera em outro ponto.", (
-        "show_form", "show_overlay", "hide_overlay", "flash", "show_text", "view_from", "view_reset", "in_remote_view",
+        "show_form", "show_overlay", "hide_overlay", "flash", "shake_screen", "show_text", "view_from", "view_reset", "in_remote_view",
         "add_post_effect", "remove_post_effect", "clear_post_effects",
         "set_post_effect_strength", "post_effect_strength", "has_post_effect",
     )),

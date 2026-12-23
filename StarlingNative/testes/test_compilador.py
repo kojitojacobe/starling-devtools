@@ -290,7 +290,7 @@ class ItensFuncoesTelas(unittest.TestCase):
             pacote = compilar({"behavior/mobs/m.toml": mob, "behavior/scripts/mobs/m.lua": lua,
                                "behavior/overlays/susto.toml": tela,
                                "assets/textures/gui/susto.png": egg_png("#000000", "#ffffff")}, tmp)
-        self.assertIn('sprite: "a:gui/susto"', pacote["src/sm_tela.rs"].decode())
+        self.assertIn('sprites: &["a:gui/susto"]', pacote["src/sm_tela.rs"].decode())
         self.assertIn("fn render_gui_post", pacote["src/lib.rs"].decode())
 
     def test_tela_inexistente(self):

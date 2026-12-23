@@ -30,17 +30,38 @@ No script (só funciona em jogadores):
 jogador:show_overlay("susto", 40)            -- 2 segundos
 jogador:hide_overlay("susto")
 jogador:flash("#FF0000", 10)                -- tela pisca vermelha
+jogador:shake_screen(0.6, 20)               -- a câmera treme por 1 segundo
 jogador:show_text("Você está sendo observado", 60)
 ```
 
 O nome do overlay é conferido na compilação. Ele não bloqueia o jogo: só desenha
 por cima. Abrir de novo o mesmo overlay recomeça o tempo.
 
+Cada PNG pode ter até 512 px de lado. Para uma página cheia de texto, corte a imagem em pedaços
+do mesmo tamanho e liste linha por linha; eles aparecem juntos, como uma imagem só:
+
+```toml
+image = [
+  ["assets/textures/gui/page_a1.png", "assets/textures/gui/page_a2.png"],
+  ["assets/textures/gui/page_b1.png", "assets/textures/gui/page_b2.png"],
+]
+```
+
+`frames` não funciona com pedaços.
+
+## Tremor
+
+`jogador:shake_screen(força, ticks)` treme só a imagem: a mira não muda. Força 0.3 é leve, 1 é
+forte e o máximo é 5. Chamar de novo antes de acabar continua o tremor, então dá para aumentar a
+força aos poucos, por exemplo com a distância de um monstro. Quem baixa a opção "Efeitos de
+distorção" do jogo vê menos, ou nada.
+
 ## Vista de outro ponto
 
 `jogador:view_from(ponto, alvo, ticks?)` leva a vista do jogador para `ponto`,
 olhando para `alvo`, por `ticks` (padrão 100); `jogador:view_reset()` traz de volta.
 Enquanto isso o jogador fica parado (o jogo não move quem não está com a câmera).
+A câmera fica no ponto exato, mesmo num espaço apertado, como embaixo de uma cama.
 Um morcego invisível, sem IA e sem som, serve de olho e some no fim. Serve para
 tripés (o port do Exposure) e cenas.
 

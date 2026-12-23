@@ -162,6 +162,12 @@ EN = {
         'image points to a missing file: {}',
     'image deve ser um PNG em assets/textures/gui/':
         'image must be a PNG in assets/textures/gui/',
+    'image deve ser um PNG ou uma lista de linhas, todas com o mesmo número de pedaços':
+        'image must be a PNG or a list of rows, all with the same number of pieces',
+    'os pedaços de image devem ter todos o mesmo tamanho':
+        'all pieces of image must have the same size',
+    'frames não vale com image em pedaços':
+        'frames cannot be used with an image cut into pieces',
     'layer deve ser inteiro':
         'layer must be an integer',
     'layout deve ser fill, fit ou fixed':
