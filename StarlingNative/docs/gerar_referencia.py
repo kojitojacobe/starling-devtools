@@ -98,6 +98,8 @@ def eventos() -> str:
             + _tabela_eventos(api.EFFECT_EVENTS)
             + "\n## Menu (`behavior/scripts/forms/<nome>.lua`)\n\n"
             + _tabela_eventos(api.FORM_EVENTS)
+            + "\n## Projétil (`behavior/scripts/projectiles/<nome>.lua`)\n\n"
+            + _tabela_eventos(api.PROJECTILE_EVENTS)
             + "\n## Função (o script de um `behavior/func/<nome>.toml`)\n\n"
             + _tabela_eventos(api.func_events(()))
             + "\nOs parâmetros depois de `jogador` são os `args` do comando (veja [gatilhos.md](gatilhos.md)).\n")
@@ -175,7 +177,8 @@ def globais() -> str:
 def indice() -> str:
     leitura = sum(1 for m in api.METHODS.values() if not m.write)
     acao = sum(1 for m in api.METHODS.values() if m.write)
-    ev = len(api.EVENTS) + len(api.ITEM_EVENTS) + len(api.BLOCK_EVENTS) + len(api.EFFECT_EVENTS) + len(api.FORM_EVENTS)
+    ev = len(api.EVENTS) + len(api.ITEM_EVENTS) + len(api.BLOCK_EVENTS) + len(api.EFFECT_EVENTS) + len(api.FORM_EVENTS) \
+        + len(api.PROJECTILE_EVENTS)
     return (AVISO + "# Referência\n\n"
             "Tudo o que um script enxerga, gerado direto do compilador: se está aqui, o\n"
             "compilador aceita.\n\n"
@@ -184,7 +187,7 @@ def indice() -> str:
             f"| [metodos-acao.md](metodos-acao.md) | métodos que mudam o mundo | {acao} |\n"
             f"| [globais.md](globais.md) | funções globais, `vec`, `cooldown`/`age`, `config()` | "
             f"{len(api.GLOBALS_DOC)} entradas |\n"
-            f"| [eventos.md](eventos.md) | eventos de mob, item, bloco, efeito, menu e função | {ev + 1} |\n"
+            f"| [eventos.md](eventos.md) | eventos de mob, item, bloco, efeito, menu, projétil e função | {ev + 1} |\n"
             f"| [gatilhos.md](gatilhos.md) | gatilhos de `behavior/func/` | {len(TRIGGER_DOCS)} |\n")
 
 

@@ -121,6 +121,7 @@ class ScriptResult:
     lib_files: set = field(default_factory=set)  # módulos de behavior/scripts/lib/ que o script usa
     uses_seat: bool = False  # chama :sit()/:is_seated() (precisa de src/sm_bloco.rs)
     uses_form: bool = False  # chama :show_form() (precisa de src/sm_form.rs)
+    uses_projectile: bool = False  # chama :shoot() (precisa de src/sm_projetil.rs)
     uses_ui: bool = False  # chama :show_ui()/:set_ui_value()... (precisa de src/sm_ui.rs)
     uses_anim: bool = False  # chama :play_animation()/:stop_animation() (precisa de src/sm_anim.rs)
     compiler: object = None  # o Compiler, para conferir o contrato (.target) do script

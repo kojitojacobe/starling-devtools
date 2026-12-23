@@ -1,0 +1,8 @@
+type = "shaped"
+pattern = ["I", "S"]
+result = "magia:knife"
+count = 4
+
+[ingredients]
+I = "minecraft:iron_ingot"
+S = "minecraft:stick"

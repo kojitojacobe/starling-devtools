@@ -132,7 +132,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "villager_type", "set_villager_type",
     )),
     "projeteis": ("Projéteis", "Atirar, arremessar e mudar flechas.", (
-        "throw_projectile", "shoot_at", "set_owner", "arrow_damage", "set_arrow_damage", "set_arrow_critical",
+        "throw_projectile", "shoot", "shoot_at", "set_owner", "arrow_damage", "set_arrow_damage", "set_arrow_critical",
         "set_pierce_level", "set_arrow_pickup",
     )),
     "enfeites-e-times": ("Enfeites e times", "Texto, bloco e item flutuantes, e os times do /team.", (
@@ -182,6 +182,7 @@ TIPOS = {
     api.EFFECT: ("string", "id de efeito, escrito direto entre aspas"),
     api.LITERAL: ("string", "escrito direto entre aspas"),
     api.SCREEN: ("string", "nome de uma tela de behavior/screens/, entre aspas"),
+    api.PROJECTILE: ("string", "nome de um projétil de behavior/projectiles/, entre aspas"),
     api.FORM: ("string", "nome de um menu de behavior/forms/, entre aspas"),
     api.FORM_VALUES: ("form_values", "os campos de [[inputs]] (values.id)"),
     api.UI: ("string", "nome de uma interface de behavior/interface/, entre aspas"),
@@ -253,7 +254,7 @@ VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho nã
 }
 VALORES_LITERAIS = {
     api.PARTICLE: '"minecraft:flame"', api.EFFECT: '"minecraft:speed"', api.COLOR: '"#5333C9"',
-    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.UI: '"mana"', api.FORM: '"shop"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
+    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.UI: '"mana"', api.FORM: '"shop"', api.PROJECTILE: '"fire_ball"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
 }
 
 SCRIPTS = (  # (script, título, pasta, eventos)
@@ -262,6 +263,7 @@ SCRIPTS = (  # (script, título, pasta, eventos)
     ("bloco", "Bloco", "behavior/scripts/blocks/<bloco-id>.lua", api.BLOCK_EVENTS),
     ("efeito", "Efeito", "behavior/scripts/effects/<efeito>.lua", api.EFFECT_EVENTS),
     ("menu", "Menu", "behavior/scripts/forms/<nome>.lua", api.FORM_EVENTS),
+    ("projetil", "Projétil", "behavior/scripts/projectiles/<nome>.lua", api.PROJECTILE_EVENTS),
     ("funcao", "Função", "o script de um behavior/func/<nome>.toml", api.func_events(())),
     ("interface", "Interface", "o script de um behavior/interface/<nome>.toml (roda no jogo do jogador)",
      api.INTERFACE_EVENTS),

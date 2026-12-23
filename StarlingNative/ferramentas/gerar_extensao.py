@@ -64,6 +64,7 @@ def dados() -> dict:
                  for n, (a, r, _, d) in api.SCREEN_METHODS.items()},
         "eventos": {"mob": _eventos(api.EVENTS), "items": _eventos(api.ITEM_EVENTS), "blocks": _eventos(api.BLOCK_EVENTS),
                     "effects": _eventos(api.EFFECT_EVENTS), "forms": _eventos(api.FORM_EVENTS),
+                    "projectiles": _eventos(api.PROJECTILE_EVENTS),
                     "interface": _eventos(api.INTERFACE_EVENTS),
                     "func": _eventos(api.func_events([]))},
         "globais": _globais(),

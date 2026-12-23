@@ -8,7 +8,7 @@ compilador aceita.
 | Arquivo | Conteúdo | Quantos |
 | --- | --- | --- |
 | [metodos-leitura.md](metodos-leitura.md) | métodos que leem o mundo | 278 |
-| [metodos-acao.md](metodos-acao.md) | métodos que mudam o mundo | 251 |
+| [metodos-acao.md](metodos-acao.md) | métodos que mudam o mundo | 252 |
 | [globais.md](globais.md) | funções globais, `vec`, `cooldown`/`age`, `config()` | 18 entradas |
-| [eventos.md](eventos.md) | eventos de mob, item, bloco, efeito, menu e função | 173 |
+| [eventos.md](eventos.md) | eventos de mob, item, bloco, efeito, menu, projétil e função | 178 |
 | [gatilhos.md](gatilhos.md) | gatilhos de `behavior/func/` | 211 |

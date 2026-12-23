@@ -1,0 +1,6 @@
+name = "Tiro de teste"
+texture = "assets/textures/item/tiro.png"
+damage = 1
+gravity = false
+lifetime = 3
+trail = "minecraft:end_rod"

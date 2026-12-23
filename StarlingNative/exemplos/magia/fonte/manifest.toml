@@ -1,0 +1,7 @@
+format_version = 1
+id = "magia"
+name = "Magia"
+version = "0.1.0"
+description = "Exemplo de projéteis: um cajado que solta bolas de fogo, uma faca de arremesso e um mago que atira em leque."
+authors = ["StarlingNative"]
+uses_geckolib = false

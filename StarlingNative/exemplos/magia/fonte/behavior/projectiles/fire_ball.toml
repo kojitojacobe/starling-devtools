@@ -1,0 +1,14 @@
+# A bola de fogo do cajado: voa reto e explode sem quebrar blocos.
+name = "Bola de fogo"
+texture = "assets/textures/item/fire_ball.png"
+damage = 6
+speed = 1.4
+gravity = false
+lifetime = 4
+fire_seconds = 3
+trail = "minecraft:flame"
+hit_particles = "minecraft:lava"
+shoot_sound = "minecraft:entity.blaze.shoot"
+
+[explosion]
+power = 1.5

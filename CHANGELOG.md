@@ -39,6 +39,11 @@ StarlingNative
   `upside_down`, `roaring`, `sniffing`, `emerging`, `digging`, `long_jumping` and `spinning`.
 - Armor, trades, food methods and the new animation states compile and pass the tests; not tested
   in the game yet.
+- Projectiles: `behavior/projectiles/*.toml` with your own texture, model or a throwable item, plus
+  damage, speed, gravity, piercing, fire, effects, explosion, trail and sounds. `:shoot("name",
+  target, angle)` fires one from any script, and `behavior/scripts/projectiles/*.lua` has
+  `on_launch`, `on_tick`, `on_hit`, `on_hit_block` and `on_expire`. Example: `magia`. Compiles and
+  passes the tests; not tested in the game yet.
 - `testes/jogo/`: a starmod that checks StarlingNative inside the game (`/sn_test`).
 
 ## DevTools 2.0.0 (2026-12-22)

@@ -20,7 +20,7 @@ def compile_script(path: str, source: str, mod_id: str, mob_id: str,
                    config=None, shaders: dict | None = None,
                    starcfg=None, uis: list | None = None, ui=None,
                    gui_textures: dict | None = None, files: dict | None = None,
-                   forms: list | None = None) -> tuple[ScriptResult | None, list[ScriptError]]:
+                   forms: list | None = None, projectiles: list | None = None) -> tuple[ScriptResult | None, list[ScriptError]]:
     """`kind`: o tipo que o script controla (padrão `mod_id:mob_id`; um mob vanilla passa o id dele).
 
     Script de interface (`script_type="interface"`): `ui` é a core.interface.Interface dele e
@@ -38,7 +38,7 @@ def compile_script(path: str, source: str, mod_id: str, mob_id: str,
     vazias: dict[int, str] = {}
     while True:  # cada passada descobre o tipo de mais algumas `{}` (listas.py); sem novidade, acabou
         compiler = Compiler(path, mod_id, mob_id, chunk, kind, events, script_type, funcs, screens, anims, config,
-                            shaders, starcfg, uis, ui, gui_textures, forms)
+                            shaders, starcfg, uis, ui, gui_textures, forms, projectiles)
         compiler.vazias, compiler.nomes = vazias, ligador.nomes
         result = compiler.compile()
         if not compiler.descobriu:

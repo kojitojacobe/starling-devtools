@@ -20,6 +20,7 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/behaviors/recipes.py` | Validação e geração de receitas de crafting |
 | `core/behaviors/spawn_rules.py` | Validação e geração de modifiers de spawn em biomas |
 | `core/behaviors/worldgen.py` | Validação e geração de minérios no mundo |
+| `core/projectiles/` | Projéteis: validação, o tipo arremessado do Starling e o `src/sm_projetil.rs` (rastro, impacto, `:shoot()`) |
 | `core/forms/` | Menus com botões: validação, o diálogo do jogo e a resposta no servidor |
 | `core/script/lexer.py`, `parser.py` | Lua (subconjunto) -> tokens -> árvore |
 | `core/script/api.py` | O que o script enxerga: tipos, eventos, métodos e padrões |

@@ -1,0 +1,6 @@
+name = "Cajado de fogo"
+template = "minecraft:stick"
+texture = "assets/textures/item/fire_staff.png"
+max_stack_size = 1
+max_damage = 200
+rarity = "rare"

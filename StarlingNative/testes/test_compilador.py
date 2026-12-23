@@ -49,6 +49,7 @@ EXEMPLOS = [
     "exemplos/armario/armario.star",
     "exemplos/armadura_rubi/armadura_rubi.star",
     "exemplos/cozinha/cozinha.star",
+    "exemplos/magia/magia.star",
 ]
 
 # (script, trecho esperado na mensagem de erro)

@@ -28,9 +28,10 @@ from ..script.contrato import check_contracts
 from ..vanilla import compile_vanilla
 from ..func import compile_func
 from ..forms import compile_form, module_source as form_module
+from ..projectiles import check_projectiles, compile_projectile, module_source as projectile_module
 from ..screens import compile_screen, module_source as screen_module
 from ..interface import compile_interface, module_source as ui_module, toast_module
-from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, FORM_EVENTS, INTERFACE_EVENTS, ITEM_EVENTS, func_events
+from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, FORM_EVENTS, INTERFACE_EVENTS, ITEM_EVENTS, PROJECTILE_EVENTS, func_events
 from ..particles import compile_particle
 from ..effects import compile_effect
 from ..damage_types import compile_damage_type
@@ -48,7 +49,7 @@ ALLOWED_ROOT = {"manifest.toml", "starconfig.toml", "assets", "behavior"}
 ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders", "shaderpack"}
 ALLOWED_BEHAVIOR_DIRS = {"mobs", "blocks", "items", "controls", "recipes", "spawn_rules", "scripts", "vanilla",
                          "func", "screens", "interface", "forms", "particles", "effects", "damage_types", "conf", "worldgen",
-                         "trades"}
+                         "trades", "projectiles"}
 AUDIO_EXT = {"ogg", "wav", "mp3", "flac"}
 MAX_TEXTURE = 512
 SUNRISE_PIN = "7a34d592d5da792abe8a003eaab564f2711a83fb"
@@ -129,7 +130,7 @@ def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
                 errors.append(_diag(path, f"formato de áudio não suportado; use {', '.join(sorted(AUDIO_EXT))}"))
         elif parts[0] == "behavior":
             if len(parts) < 3 or parts[1] not in ALLOWED_BEHAVIOR_DIRS:
-                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
+                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
             elif parts[1] == "scripts":
                 if path.endswith(".target"):
                     continue  # check_contracts
@@ -253,6 +254,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     pending_spawn_rules: list[tuple[str, bytes]] = []
     pending_ores: list[tuple[str, bytes]] = []
     pending_trades: list[tuple[str, bytes]] = []
+    pending_projectiles: list[tuple[str, bytes]] = []
     armor_pieces: list = []  # core.behaviors.armor.Piece
     pending_scripts: list[tuple[str, bytes]] = []
     vanilla_mobs: dict[str, object] = {}  # nome do arquivo -> VanillaMob
@@ -390,6 +392,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             pending_spawn_rules.append((path, data))
         elif path.startswith("behavior/trades/") and path.endswith(".toml"):
             pending_trades.append((path, data))
+        elif path.startswith("behavior/projectiles/") and path.endswith(".toml"):
+            pending_projectiles.append((path, data))
         elif path.startswith("behavior/worldgen/") and path.endswith(".toml"):
             pending_ores.append((path, data))
         elif path.startswith("behavior/vanilla/") and path.endswith(".toml"):
@@ -437,6 +441,14 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             pass  # compile_shaders e compile_pack, logo abaixo
         elif path.startswith("assets/"):
             generated[f"assets/{manifest.get('id', 'invalid')}/{path.removeprefix('assets/')}"] = data
+    projectiles = []  # core.projectiles.Projectile, na ordem do índice
+    for path, data in pending_projectiles:
+        projectile = compile_projectile(path, data, manifest.get("id", "invalid"), item_ids,
+                                        item_ids | block_ids | spawn_egg_ids, particle_ids, files, generated,
+                                        effect_lang, errors)
+        if projectile:
+            projectiles.append(projectile)
+    check_projectiles(projectiles, mob_ids, errors)
     _sounds_json(files, manifest.get("id", "invalid"), generated, errors)
     shader_names = compile_shaders(files, manifest.get("id", "invalid"), generated, errors, warnings)
     pack_files = compile_pack(files, manifest.get("id", "invalid"), generated, errors, warnings)
@@ -536,6 +548,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     func_sigs = {name: fn.arg_types for name, fn in funcs.items()}
     screen_names = sorted(screens)
     form_list = [forms[n] for n in sorted(forms)]
+    projectile_names = [p.name for p in projectiles]
+    projectile_scripts: list = []  # [(índice do projétil, ScriptResult)]
     form_scripts: list = []  # [(índice do menu, ScriptResult)]
     ui_list = [uis[n] for n in sorted(uis)]
     ui_scripts: dict[int, str] = {}  # índice da interface -> módulo Rust do on_draw
@@ -559,7 +573,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             return None  # já relatado em _validate_files
         result, script_errors = compile_script(path, source_text, namespace, mob_id, kind,
                                                funcs=func_sigs, screens=screen_names, anims=anim_names,
-                                               config=config, shaders=shader_names, starcfg=config_compilador, uis=ui_list, files=files, forms=form_list, **kw)
+                                               config=config, shaders=shader_names, starcfg=config_compilador, uis=ui_list, files=files, forms=form_list, projectiles=projectile_names,
+                                               **kw)
         for e in script_errors:
             # O erro de um módulo aparece uma vez, no arquivo dele, mesmo que vários scripts o usem.
             erro = _diag(f"{getattr(e.line, 'arquivo', path)}:{e.line}:{e.col}", e.message)
@@ -618,6 +633,16 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             if result:
                 form_scripts.append((form_list.index(forms[stem]), result))
             continue
+        if len(parts) == 4 and parts[2] == "projectiles":
+            if stem not in projectile_names:
+                if f"behavior/projectiles/{stem}.toml" not in files:
+                    errors.append(_diag(path, f"o nome do script deve ser o de um projétil de behavior/projectiles/: "
+                                              f"'{stem}' não existe"))
+                continue
+            result = run_compile(path, data, stem, events=PROJECTILE_EVENTS, script_type="projectile")
+            if result:
+                projectile_scripts.append((projectile_names.index(stem), result))
+            continue
         if len(parts) == 4 and parts[2] == "effects":
             eff = effects.get(stem)
             if eff is None:
@@ -661,7 +686,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         if len(parts) != 3:
             errors.append(_diag(path, "script fora do lugar: mobs em behavior/scripts/, mobs vanilla em "
                                       "scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, "
-                                      "efeitos em scripts/effects/, menus em scripts/forms/, módulos do require em scripts/lib/; outros só se um "
+                                      "efeitos em scripts/effects/, menus em scripts/forms/, projéteis em scripts/projectiles/, módulos do require em scripts/lib/; outros só se um "
                                       "behavior/func/*.toml apontar para ele"))
             continue
         if stem not in mob_ids:
@@ -679,7 +704,11 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     for fn in funcs.values():
         if fn.script not in dict(pending_scripts):
             errors.append(_diag(fn.path, f"o script {fn.script} não está no .star"))
-    all_results = scripts + item_scripts + block_scripts + [r for _, r in func_scripts] + [r for _, r in effect_scripts] + [r for _, r in form_scripts]
+    all_results = scripts + item_scripts + block_scripts + [r for _, r in func_scripts] + [r for _, r in effect_scripts] + [r for _, r in form_scripts] + [r for _, r in projectile_scripts]
+    uses_projectile = any(r.uses_projectile for r in all_results)
+    for p in projectiles:
+        if p.own_item and not uses_projectile:
+            warnings.append(_diag(p.path, "nenhum script chama :shoot(); este projétil não aparece no jogo"))
     uses_form = any(r.uses_form for r in all_results)
     for menu in form_list:
         if menu.buttons and f"behavior/scripts/forms/{menu.name}.lua" not in files:
@@ -737,7 +766,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             command_owner.setdefault(words, fn.path)
     if errors:
         raise CompileError(errors)
-    has_registries = bool(mob_ids or item_ids or block_ids or spawn_rule_ids or ore_ids or effects)
+    has_registries = bool(mob_ids or item_ids or block_ids or spawn_rule_ids or ore_ids or effects or projectiles)
     native = NativeParts(
         mod_id=manifest["id"],
         gecko=gecko_mobs,
@@ -753,6 +782,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         uis=ui_list,
         forms=form_list if form_scripts or uses_form else [],
         form_scripts=form_scripts,
+        projectiles=projectiles if projectile_scripts or uses_projectile or any(p.extras for p in projectiles) else [],
+        projectile_scripts=projectile_scripts,
         ui_scripts=ui_scripts,
         uses_ui=any(r.uses_ui for r in all_results),
         modules=set().union(*(r.modules for r in all_results)),
@@ -798,6 +829,9 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             package["src/sm_pack.rs"] = pack_module(manifest["id"], pack_files, generated).encode()
         if native.forms:
             package["src/sm_form.rs"] = form_module(form_list, manifest["id"]).encode()
+        if native.projectiles:
+            package["src/sm_projetil.rs"] = projectile_module(projectiles, manifest["id"], projectile_scripts,
+                                                               bool(all_results)).encode()
         if any(f.keys for f, _ in native.funcs):
             fonte = (Path(__file__).resolve().parents[1] / "script" / "tecla.rs").read_text(encoding="utf-8")
             lista = ", ".join(f'("{i}", "key.keyboard.{t}", "key.{manifest["id"]}.{i}")' for i, t, _n in teclas)

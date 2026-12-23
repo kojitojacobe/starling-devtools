@@ -21,6 +21,7 @@ meu_mod.star
     ├── recipes/*.toml
     ├── spawn_rules/*.toml
     ├── trades/*.toml              # trocas de aldeão
+    ├── projectiles/<nome>.toml    # projéteis próprios
     ├── worldgen/*.toml            # minérios que nascem no mundo
     ├── vanilla/<nome>.toml        # mobs vanilla modificados
     ├── func/<nome>.toml           # funções (comando, item, timer, eventos do jogador, call)
@@ -37,6 +38,7 @@ meu_mod.star
         ├── items/<item-id>.lua    # script de um item
         ├── blocks/<bloco-id>.lua  # script de um bloco
         ├── effects/<efeito>.lua   # script de um efeito (on_added, on_tick, on_removed)
+        ├── projectiles/<nome>.lua # script de um projétil (on_hit, on_tick...)
         ├── forms/<nome>.lua       # script de um menu (on_submit)
         ├── interface/<nome>.lua   # desenho de uma interface (on_draw; o caminho vem do TOML)
         └── func/<nome>.lua        # script de uma função (o caminho vem do TOML)
@@ -58,6 +60,7 @@ precisam apontar para arquivos que realmente estejam no pacote.
 | `behavior/recipes/` | [receitas.md](../02-conteudo/receitas.md) |
 | `behavior/spawn_rules/` | [regras-de-spawn.md](../02-conteudo/regras-de-spawn.md) |
 | `behavior/trades/` | [trocas.md](../02-conteudo/trocas.md) |
+| `behavior/projectiles/` | [projeteis.md](../02-conteudo/projeteis.md) |
 | `behavior/worldgen/` | [geracao-de-mundo.md](../02-conteudo/geracao-de-mundo.md) |
 | `behavior/effects/` | [efeitos-e-pocoes.md](../02-conteudo/efeitos-e-pocoes.md) |
 | `behavior/particles/` | [particulas.md](../02-conteudo/particulas.md) |

@@ -421,6 +421,7 @@ EFFECT = "id de efeito (texto literal)"
 LITERAL = "texto literal"
 SCREEN = "nome de tela (texto literal)"  # uma tela de behavior/screens/
 UI = "nome de interface (texto literal)"  # uma interface de behavior/interface/
+PROJECTILE = "nome de projétil (texto literal)"  # um projétil de behavior/projectiles/
 FORM = "nome de menu (texto literal)"  # um menu de behavior/forms/
 UI_NUM = "chave de número do [data] (texto literal)"
 UI_TXT = "chave de texto do [data] (texto literal)"
@@ -468,6 +469,18 @@ FORM_EVENTS = {
     "on_submit": Event((SELF, STR, FORM_VALUES), True, None,
                        "o jogador tocou um botão do menu (o id do botão e os campos de [[inputs]], em values.<id>)",
                        names=("player", "button", "values")),
+}
+# Script de projétil (behavior/scripts/projectiles/<nome>.lua): roda no servidor, enquanto ele voa.
+PROJECTILE_EVENTS = {
+    "on_launch": Event((SELF, ENT), True, None, "acabou de sair (quem atirou, ou nil)", names=("projectile", "owner")),
+    "on_tick": Event((SELF,), True, None, "a cada tick no ar", names=("projectile",)),
+    "on_hit": Event((SELF, ENT, ENT), True, BOOL,
+                    "vai acertar uma entidade, antes do dano (ela e quem atirou); devolva false para atravessar",
+                    names=("projectile", "target", "owner")),
+    "on_hit_block": Event((SELF, VEC, STR, ENT), True, BOOL,
+                          "vai acertar um bloco (o centro, o id e quem atirou); devolva false para atravessar",
+                          names=("projectile", "point", "block", "owner")),
+    "on_expire": Event((SELF,), True, None, "vai sumir porque o lifetime acabou", names=("projectile",)),
 }
 # screen:metodo(...) do on_draw: (argumentos, tipo devolvido, Rust com {s} = a tela, doc).
 SCREEN_METHODS = {
@@ -1384,6 +1397,11 @@ METHODS: dict[str, Method] = {
     "shoot_at": _m([Arg("ponto", PT), Arg("tipo", STR, 'String::from("minecraft:arrow")'), Arg("forca", NUM, "1.6_f64")],
                    ENT, "crate::sm_mob::shoot_at(h, {s}, {0}, &{1}, {2})", True,
                    "atira uma flecha (ou outro projétil) na direção do ponto; devolve o projétil (ou nil)"),
+    "shoot": _m([Arg("projetil", PROJECTILE), Arg("alvo", PT, "None::<rt::Pt>"), Arg("angulo", NUM, "0.0_f64")], ENT,
+                "crate::sm_projetil::shoot(h, {s}, {0}, {1}, {2})", True,
+                "atira um projétil de behavior/projectiles/ no alvo (sem alvo: para onde olha); o ângulo, em graus, "
+                "desvia para a direita (negativo: esquerda); devolve o projétil (ou nil)",
+                exemplo='mob:shoot("fire_ball", alvo)'),
     "set_owner": _m([Arg("dono", ENT)], BOOL, "crate::sm_mob::set_owner(h, {s}, {0})", True,
                     "muda quem atirou o projétil (leva o crédito do dano)"),
     "arrow_damage": _m([], NUM, "crate::sm_mob::arrow_damage(h, {s})", doc="dano base da flecha (2 na normal)"),

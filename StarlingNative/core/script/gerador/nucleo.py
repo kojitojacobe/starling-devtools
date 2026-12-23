@@ -25,7 +25,8 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
                  events: dict | None = None, script_type: str = "mob", funcs: dict | None = None,
                  screens: list | None = None, anims: list | None = None, config=None,
                  shaders: dict | None = None, starcfg=None, uis: list | None = None, ui=None,
-                 gui_textures: dict | None = None, forms: list | None = None):
+                 gui_textures: dict | None = None, forms: list | None = None,
+                 projectiles: list | None = None):
         self.config = config  # core.conf.Config (behavior/conf/config.toml) ou None
         self.shaders = shaders or {}  # filtros de tela de assets/shaders/ -> níveis de força
         self.starcfg = starcfg  # core.starconfig.StarConfig ou None
@@ -40,6 +41,8 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.uses_ui = False
         self.forms = forms or []  # core.forms.Form, na ordem do índice
         self.uses_form = False
+        self.projectiles = projectiles or []  # nomes de behavior/projectiles/, na ordem do índice
+        self.uses_projectile = False
         self.uses_boss = False
         self.modules: set[str] = set()  # módulos de core/script/metodos/ que o script usa
         self.uses_seat = False
@@ -251,10 +254,10 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
             return None
         module = {"mob": f"script_{self.mob_id}", "item": f"item_{self.mob_id}", "block": f"block_{self.mob_id}",
                   "func": f"func_{self.mob_id}", "effect": f"effect_{self.mob_id}",
-                  "form": f"form_{self.mob_id}",
+                  "form": f"form_{self.mob_id}", "projectile": f"projectile_{self.mob_id}",
                   "interface": f"ui_{self.mob_id}", "lib": f"lib_{self.mob_id}"}[self.script_type]
         return ScriptResult(module, self.module_source(events), events, self.keys, uses_screen=self.uses_screen,
                             uses_effect_color=self.uses_effect_color, uses_anim=self.uses_anim, kind=self.kind,
                             uses_photo=self.uses_photo, uses_photo_view=self.uses_photo_view,
-                            uses_ui=self.uses_ui, uses_form=self.uses_form, uses_boss=self.uses_boss, modules=self.modules, uses_seat=self.uses_seat,
+                            uses_ui=self.uses_ui, uses_form=self.uses_form, uses_projectile=self.uses_projectile, uses_boss=self.uses_boss, modules=self.modules, uses_seat=self.uses_seat,
                             uses_toast=self.uses_toast, compiler=self)

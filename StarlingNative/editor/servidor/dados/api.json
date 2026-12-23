@@ -4831,6 +4831,27 @@
    "acao": true,
    "doc": "atira uma flecha (ou outro projétil) na direção do ponto; devolve o projétil (ou nil)"
   },
+  "shoot": {
+   "args": [
+    {
+     "nome": "projetil",
+     "tipo": "nome de projétil (texto literal)"
+    },
+    {
+     "nome": "alvo",
+     "tipo": "ponto",
+     "padrao": "None::<rt::Pt>"
+    },
+    {
+     "nome": "angulo",
+     "tipo": "number",
+     "padrao": "0"
+    }
+   ],
+   "devolve": "entity",
+   "acao": true,
+   "doc": "atira um projétil de behavior/projectiles/ no alvo (sem alvo: para onde olha); o ângulo, em graus, desvia para a direita (negativo: esquerda); devolve o projétil (ou nil)"
+  },
   "set_owner": {
    "args": [
     {
@@ -8656,6 +8677,82 @@
     ],
     "devolve": "",
     "doc": "o jogador tocou um botão do menu (o id do botão e os campos de [[inputs]], em values.<id>)"
+   }
+  },
+  "projectiles": {
+   "on_launch": {
+    "params": [
+     [
+      "projectile",
+      "entity"
+     ],
+     [
+      "owner",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "acabou de sair (quem atirou, ou nil)"
+   },
+   "on_tick": {
+    "params": [
+     [
+      "projectile",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "a cada tick no ar"
+   },
+   "on_hit": {
+    "params": [
+     [
+      "projectile",
+      "entity"
+     ],
+     [
+      "target",
+      "entity"
+     ],
+     [
+      "owner",
+      "entity"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "vai acertar uma entidade, antes do dano (ela e quem atirou); devolva false para atravessar"
+   },
+   "on_hit_block": {
+    "params": [
+     [
+      "projectile",
+      "entity"
+     ],
+     [
+      "point",
+      "vec"
+     ],
+     [
+      "block",
+      "string"
+     ],
+     [
+      "owner",
+      "entity"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "vai acertar um bloco (o centro, o id e quem atirou); devolva false para atravessar"
+   },
+   "on_expire": {
+    "params": [
+     [
+      "projectile",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "vai sumir porque o lifetime acabou"
    }
   },
   "interface": {

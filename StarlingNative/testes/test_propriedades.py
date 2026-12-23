@@ -13,7 +13,7 @@ sys.path[:0] = [str(RAIZ), str(RAIZ / "testes")]
 from test_equipamento import png  # noqa: E402
 from test_site import MANIFESTO_SEM_GECKOLIB, compilar_pagina  # noqa: E402
 
-from core import conf, damage_types, effects, forms, func, interface, particles, screens  # noqa: E402
+from core import conf, damage_types, effects, forms, func, interface, particles, projectiles, screens  # noqa: E402
 from core.behaviors import armor, blocks, controls, items, mobs, recipes, trades  # noqa: E402
 
 PAGINAS = RAIZ / "docs/propriedades"
@@ -37,6 +37,7 @@ MODULOS = {
     "13-geracao-de-mundo": ["behaviors/worldgen.py"],
     "14-menus": ["forms/__init__.py"],
     "15-trocas": ["behaviors/trades.py"],
+    "16-projeteis": ["projectiles/__init__.py"],
 }
 # valores fixos e chaves que o código guarda em tabelas
 VALORES = {
@@ -50,6 +51,7 @@ VALORES = {
     "10-telas-e-interface": [screens.LAYOUTS, screens.ANCHORS, interface.ANCHORS, interface.LAYERS, interface.KINDS,
                              *interface.KEYS.values()],
     "14-menus": [forms.FORM_KEYS, forms.BUTTON_KEYS, forms.INPUT_KEYS, *forms.INPUT_KEYS.values(), {"label", "type"}],
+    "16-projeteis": [projectiles.KEYS],
     "15-trocas": [trades.PROFESSIONS, [trades.WANDERING], trades.POOLS],
     "11-opcoes-do-mod": [conf.KINDS, conf.COMMON_KEYS, *conf.KEYS_BY_KIND.values()],
 }

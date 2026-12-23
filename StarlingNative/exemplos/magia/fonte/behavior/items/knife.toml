@@ -1,0 +1,4 @@
+name = "Faca de arremesso"
+template = "minecraft:stick"
+texture = "assets/textures/item/knife.png"
+max_stack_size = 16

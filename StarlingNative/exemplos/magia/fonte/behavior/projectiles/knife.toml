@@ -1,0 +1,6 @@
+# A faca é um item: usar arremessa. Ela atravessa dois alvos e volta a ser item no chão.
+name = "Faca de arremesso"
+item = "knife"
+damage = 5
+pierce = 2
+hit_sound = "minecraft:entity.arrow.hit"

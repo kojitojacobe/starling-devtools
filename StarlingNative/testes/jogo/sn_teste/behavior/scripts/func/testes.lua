@@ -651,6 +651,37 @@ local function cozinha(j)
   ok(j, "set_lit", j:set_lit(p, false) and not j:is_lit(p))
 end
 
+-- Uma vaca parada no ar atira em outra; o tiro.lua anota o que viu nos números do mundo.
+local function atirar(j)
+  j:set_world_number("tiro_voou", 0)
+  j:set_world_number("tiro_alvo", 0)
+  local quem = j:spawn("minecraft:cow", j.vars.base + vec(-3, 8, 0))
+  local alvo = j:spawn("minecraft:cow", j.vars.base + vec(3, 8, 0))
+  if quem == nil or alvo == nil then
+    ok(j, "vacas do teste de tiro", false)
+    return
+  end
+  quem:set_no_ai(true)
+  alvo:set_no_ai(true)
+  ok(j, "shoot", quem:shoot("tiro", alvo) ~= nil)
+  j.vars.vaca = alvo
+  j.vars.zumbi = quem
+end
+
+local function conferir_tiro(j)
+  num(j, "projétil: on_tick", j:world_number("tiro_voou"), 1)
+  num(j, "projétil: on_hit no alvo", j:world_number("tiro_alvo"), 1)
+  local alvo = j.vars.vaca
+  local quem = j.vars.zumbi
+  if alvo ~= nil then
+    num(j, "projétil: dano", alvo:max_health() - alvo:health(), 1)
+    alvo:remove()
+  end
+  if quem ~= nil then
+    quem:remove()
+  end
+end
+
 local function limpar(j)
   local b = j.vars.base
   for x = -6, 6 do
@@ -716,7 +747,9 @@ function run(j, pedido)
   elseif n == 11 then
     comidas(j)
     cozinha(j)
+    atirar(j)
   elseif n == 12 then
+    conferir_tiro(j)
     limpar(j)
   elseif n >= 13 then
     j.vars.passo = 0

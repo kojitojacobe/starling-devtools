@@ -1,0 +1,15 @@
+[entity]
+id = "ice_mage"
+name = "Mago de gelo"
+base = "minecraft:skeleton"
+
+[entity.spawn_egg]
+base_color = "#2E5E8C"
+spot_color = "#BFEFFF"
+
+[attributes]
+"minecraft:max_health" = 40.0
+
+[ai]
+vanilla_goals = false
+vanilla_targets = false

@@ -94,6 +94,8 @@ class NativeParts:
     uis: list = field(default_factory=list)  # [core.interface.Interface] (behavior/interface/)
     forms: list = field(default_factory=list)  # [core.forms.Form] (src/sm_form.rs)
     form_scripts: list = field(default_factory=list)  # [(índice do menu, ScriptResult)]
+    projectiles: list = field(default_factory=list)  # [core.projectiles.Projectile] (src/sm_projetil.rs)
+    projectile_scripts: list = field(default_factory=list)  # [(índice do projétil, ScriptResult)]
     uses_toast: bool = False  # scripts chamam :toast() (src/sm_aviso.rs)
     modules: set = field(default_factory=set)  # de api.METHOD_MODULES que os scripts usam (src/sm_<nome>.rs)
     armor_bonus: bool = False  # algum [armor.set_bonus] (src/sm_armadura.rs)
@@ -132,7 +134,7 @@ class NativeParts:
     @property
     def needed(self) -> bool:
         return bool(self.gecko or self.invulnerable or self.scripts or self.strip_ai or self.items or self.blocks
-                    or self.funcs or self.form_scripts
+                    or self.funcs or self.form_scripts or self.projectiles
                     or self.uses_screen or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
                     or self.armor_bonus or self.uses_photo or self.uses_bloco or self.block_storage
                     or self.spectator_shaders or self.shader_levels or self.uses_pack
@@ -840,6 +842,22 @@ def _forms(parts: "NativeParts", register_commands: list) -> None:
             f"            {s.module}::on_submit(h, e, botao, &v);\n            Ok(1)\n        }}));")
 
 
+def _projectile_impact(methods: list, imports: set) -> None:
+    """Os projéteis do mod no fim do projectile_impact: só depois de os scripts poderem recusar o golpe."""
+    fim = "        Flow::Continue\n    }"
+    if not any("fn projectile_impact(" in m for m in methods):
+        imports |= {"ServerHost", "ProjectileImpactEvent", "Flow"}
+        methods.append("    /// Impacto dos projéteis de behavior/projectiles/.\n"
+                       "    fn projectile_impact(&self, _: &mut dyn ServerHost, event: &mut ProjectileImpactEvent<'_>) -> Flow {\n"
+                       + fim)
+    for i, m in enumerate(methods):
+        if "fn projectile_impact(" in m:
+            if not m.endswith(fim):
+                raise AssertionError("o projectile_impact não termina como _projectile_impact() espera")
+            methods[i] = (m.replace("projectile_impact(&self, _:", "projectile_impact(&self, host:")
+                          .removesuffix(fim) + "        sm_projetil::impact(host, event)\n    }")
+
+
 def _effects(parts: "NativeParts", methods: list, imports: set, register_extra: list, server_tick: list,
              helpers: list) -> None:
     """Scripts de efeito (on_added/on_tick/on_removed) e a partícula dos efeitos."""
@@ -1130,7 +1148,7 @@ def lib_rs(parts: NativeParts) -> str:
 
     immune_lines = _mob_rules(parts, methods, imports)
     immune_done = False
-    all_scripts = scripts + parts.items + parts.blocks + [s for _, s in parts.funcs] + [s for _, s in parts.effect_scripts] + [s for _, s in parts.form_scripts]
+    all_scripts = scripts + parts.items + parts.blocks + [s for _, s in parts.funcs] + [s for _, s in parts.effect_scripts] + [s for _, s in parts.form_scripts] + [s for _, s in parts.projectile_scripts]
     if all_scripts:
         mods.append("mod sm_rt;")
         mods += [f"mod {s.module};" for s in all_scripts]
@@ -1150,8 +1168,19 @@ def lib_rs(parts: NativeParts) -> str:
             + ("        sm_form::reset();\n" if parts.forms else "")
             + ("        sm_boss::reset();\n" if parts.uses_boss else "")
             + ("        sm_evento::reset();\n" if ganchos.usa_evento(parts, scripts) else "")
-            + ("        sm_bloco::reset();\n" if parts.uses_bloco else "") + "    }"
+            + ("        sm_bloco::reset();\n" if parts.uses_bloco else "")
+            + ("        sm_projetil::reset();\n" if parts.projectiles else "") + "    }"
         )
+    elif parts.uses_bloco or parts.projectiles:
+        imports |= {"ServerHost", "ServerStoppedEvent"}
+        methods.append("    /// Servidor parando: esquece os assentos e os projéteis no ar.\n"
+                       "    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {\n"
+                       + ("        sm_bloco::reset();\n" if parts.uses_bloco else "")
+                       + ("        sm_projetil::reset();\n" if parts.projectiles else "") + "    }")
+    if parts.projectiles:
+        mods.append("mod sm_projetil;")
+        register_extra.append("        sm_projetil::register(registrar);")
+        join_hooks.append("        sm_projetil::joined(event.kind, event.subject.id(), event.loaded_from_disk);")
     if ganchos.usa_evento(parts, scripts):
         parts.modules.add("evento")
     if parts.armor_bonus:
@@ -1168,11 +1197,6 @@ def lib_rs(parts: NativeParts) -> str:
         register_extra.append(f"        sm_bloco::register(registrar, {json.dumps(parts.mod_id)}, &[{', '.join(json.dumps(g) for g in girando)}]);")
         if parts.seats or parts.uses_seat:
             join_hooks.append("        sm_bloco::joined(event.kind, event.subject);")
-        if not all_scripts:
-            imports |= {"ServerHost", "ServerStoppedEvent"}
-            methods.append("    /// Servidor parando: esquece os assentos.\n"
-                           "    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {\n"
-                           "        sm_bloco::reset();\n    }")
     com_tecla = [(f, s) for f, s in sorted(parts.funcs, key=lambda p: p[0].name) if f.keys]
     if com_tecla:
         # Mesma ordem de `teclas` no pipeline: por nome de função e, nela, a ordem dos gatilhos.
@@ -1307,6 +1331,8 @@ def lib_rs(parts: NativeParts) -> str:
         server_tick.append("        sm_boss::tick(host);")
     if parts.seats or parts.uses_seat:
         server_tick.append("        sm_bloco::tick(host);")
+    if parts.projectiles:
+        server_tick.append("        sm_projetil::tick(host);")
     if parts.armor_bonus:
         server_tick.append("        sm_armadura::tick(host);")
     _item_extra_110(parts.items, player_extra)
@@ -1320,7 +1346,7 @@ def lib_rs(parts: NativeParts) -> str:
     if ganchos.usados(parts):
         imports |= {"EntityRef", "ServerHost"}
         helpers.append(ganchos.despachante(parts, _defaults))
-    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.armor_bonus or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
+    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.projectiles or parts.armor_bonus or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
         imports |= {"ServerTickEvent", "ServerHost"}
         uses = any("host" in line for line in server_tick)
         head = "        let t = sm_rt::now() as u64;\n" if any("t %" in line for line in server_tick) else ""
@@ -1459,6 +1485,8 @@ def lib_rs(parts: NativeParts) -> str:
     # Por último: estes juntam as linhas deles aos métodos que os outros recursos já escreveram.
     for hook, linhas in ganchos.linhas_dos_hooks(parts, scripts).items():
         ganchos.inserir(methods, imports, hook, linhas)
+    if parts.projectiles:
+        _projectile_impact(methods, imports)
     gecko_names = {"AnimationController", "AnimationState", "GeoEntityRenderer"}
     if any(m.easing for m in parts.gecko):
         gecko_names.add("Easing")

@@ -59,6 +59,7 @@ Uma página por pasta de `behavior/` (e os sons de `assets/`).
 | [Blocos](02-conteudo/blocos.md) | `behavior/blocks/*.toml` |
 | [Receitas](02-conteudo/receitas.md) | `behavior/recipes/*.toml` |
 | [Trocas de aldeão](02-conteudo/trocas.md) | `behavior/trades/*.toml` |
+| [Projéteis](02-conteudo/projeteis.md) | `behavior/projectiles/*.toml` |
 | [Regras de spawn](02-conteudo/regras-de-spawn.md) | `behavior/spawn_rules/*.toml` |
 | [Geração de mundo](02-conteudo/geracao-de-mundo.md) | `behavior/worldgen/*.toml` |
 | [Efeitos e poções](02-conteudo/efeitos-e-pocoes.md) | `behavior/effects/*.toml` e `[potion]` |
@@ -91,6 +92,7 @@ Todas as propriedades de cada arquivo, com explicação, valores e padrão.
 13. [Geração de mundo](propriedades/13-geracao-de-mundo.md)
 14. [Menus](propriedades/14-menus.md)
 15. [Trocas](propriedades/15-trocas.md)
+16. [Projéteis](propriedades/16-projeteis.md)
 
 ## 03. Scripts Lua
 

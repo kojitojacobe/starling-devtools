@@ -75,6 +75,8 @@ class Metodos:
             self.uses_ui = True
         if "sm_form" in m.rust:
             self.uses_form = True
+        if "sm_projetil" in m.rust:
+            self.uses_projectile = True
         if "sm_anim" in m.rust:
             self.uses_anim = True
         if "sm_foto" in m.rust:
@@ -169,6 +171,13 @@ class Metodos:
                 have = ", ".join(nomes) or "nenhum"
                 raise self.err(arg, f"menu '{arg.value}' não existe em behavior/forms/ (menus: {have})")
             return f"{nomes.index(arg.value)}_usize"
+        if spec.kind == api.PROJECTILE:
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do projétil entre aspas")
+            if arg.value not in self.projectiles:
+                have = ", ".join(self.projectiles) or "nenhum"
+                raise self.err(arg, f"projétil '{arg.value}' não existe em behavior/projectiles/ (projéteis: {have})")
+            return f"{self.projectiles.index(arg.value)}_usize"
         if spec.kind in (api.UI_NUM, api.UI_TXT):
             ui = self.ui_atual
             if not isinstance(arg, Str):

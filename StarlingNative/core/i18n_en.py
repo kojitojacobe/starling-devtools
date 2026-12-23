@@ -1601,4 +1601,46 @@ EN = {
         '{} must be a number from 0 to {}',
     '{} obrigatório: o item da troca':
         '{} is required: the item of the trade',
+    "'{}' de :{}() precisa ser o nome do projétil entre aspas":
+        "'{}' of :{}() must be the projectile name in quotes",
+    '[explosion] precisa ser uma tabela com power':
+        '[explosion] must be a table with power',
+    '[explosion].power obrigatório: um número de 0.1 a 16 (creeper 3, TNT 4)':
+        '[explosion].power is required: a number from 0.1 to 16 (creeper 3, TNT 4)',
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ ou scripts/{}':
+        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ or scripts/{}',
+    'effects deve ser uma lista [{ effect = ..., level = ..., seconds = ... }]':
+        'effects must be a list [{ effect = ..., level = ..., seconds = ... }]',
+    'effects[{}].seconds deve ser um número maior que 0':
+        'effects[{}].seconds must be a number greater than 0',
+    'falta a aparência: texture (um PNG) ou item (um item seu)':
+        'the appearance is missing: texture (a PNG) or item (one of your items)',
+    'gravity deve ser true ou false':
+        'gravity must be true or false',
+    'item deve ser o id de um item seu, de behavior/items/; para outro visual, use texture':
+        'item must be the id of one of your items, from behavior/items/; for another look, use texture',
+    "já existe um item ou bloco '{}'; mude o nome do projétil, ou use item":
+        "an item or block '{}' already exists; rename the projectile, or use item",
+    "já existe um mob '{}'; mude o nome de um dos dois":
+        "a mob '{}' already exists; rename one of them",
+    'nenhum script chama :shoot(); este projétil não aparece no jogo':
+        'no script calls :shoot(); this projectile will not appear in the game',
+    "o item '{}' já é do projétil {}; um item só arremessa um projétil":
+        "the item '{}' already belongs to the projectile {}; an item throws only one projectile",
+    "o nome do script deve ser o de um projétil de behavior/projectiles/: '{}' não existe":
+        "the script name must match a projectile in behavior/projectiles/: '{}' does not exist",
+    'pierce deve ser um inteiro de 0 a 100':
+        'pierce must be an integer from 0 to 100',
+    "projétil '{}' não existe em behavior/projectiles/ (projéteis: {})":
+        "projectile '{}' does not exist in behavior/projectiles/ (projectiles: {})",
+    'script fora do lugar: mobs em behavior/scripts/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/, menus em scripts/forms/, projéteis em scripts/projectiles/, módulos do require em scripts/lib/; outros só se um behavior/func/*.toml apontar para ele':
+        'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/, menus in scripts/forms/, projectiles in scripts/projectiles/, require modules in scripts/lib/; others only if a behavior/func/*.toml points to it',
+    'use item ou {}, não os dois: com item, o projétil tem a cara do item':
+        'use item or {}, not both: with item, the projectile looks like the item',
+    "{} '{}' não existe em behavior/particles/":
+        "{} '{}' does not exist in behavior/particles/",
+    '{} deve ser um id, ex.: {}':
+        '{} must be an id, e.g. {}',
+    '{} deve ser um número de {} a {}':
+        '{} must be a number from {} to {}',
 }

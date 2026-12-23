@@ -79,7 +79,7 @@ function chamada(f: Funcao): Sugestao {
 export function tipoDoScript(caminho: string): string {
   const pasta = /behavior[\\/]scripts[\\/](\w+)[\\/]/.exec(caminho)?.[1];
   if (!pasta || pasta === "vanilla") return "mob";
-  return ["items", "blocks", "effects", "interface", "forms"].includes(pasta) ? pasta : "func";
+  return ["items", "blocks", "effects", "interface", "forms", "projectiles"].includes(pasta) ? pasta : "func";
 }
 
 /** O tipo do que está antes de um `:` ou `.`, até onde dá para saber sem compilar. */

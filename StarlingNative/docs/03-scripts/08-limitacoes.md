@@ -14,9 +14,8 @@ mod, confira esta lista.
 
 ## No jogo
 
-- **Tipos novos de projétil** (feitiços com modelo próprio). Dá para atirar os do jogo com
-  `:shoot_at` e `:throw_projectile`, mudar dano, crítico e perfuração da flecha, e reagir aos
-  que acertam um mob com `on_projectile`.
+- **Projétil que aponta para onde voa**, como a flecha: os [seus](../02-conteudo/projeteis.md) ficam sempre
+  de frente para quem vê. Também não dá para mudar o tamanho nem ter gravidade pela metade.
 - **Profissões novas de aldeão.** Dá para pôr [trocas](../02-conteudo/trocas.md) nas que já existem.
 - **Encantamentos no item de uma troca:** a troca entrega o item sem encantamento.
 - **Visual da armadura em filhotes** e modelo 3D de armadura.

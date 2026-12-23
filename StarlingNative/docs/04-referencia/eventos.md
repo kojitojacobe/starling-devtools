@@ -202,6 +202,16 @@ Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config
 | --- | --- | --- | --- |
 | `on_submit(player, button, values)` | sim | — | o jogador tocou um botão do menu (o id do botão e os campos de [[inputs]], em values.<id>) |
 
+## Projétil (`behavior/scripts/projectiles/<nome>.lua`)
+
+| Evento | Acesso ao mundo | Devolve | Quando |
+| --- | --- | --- | --- |
+| `on_launch(projectile, owner)` | sim | — | acabou de sair (quem atirou, ou nil) |
+| `on_tick(projectile)` | sim | — | a cada tick no ar |
+| `on_hit(projectile, target, owner)` | sim | booleano | vai acertar uma entidade, antes do dano (ela e quem atirou); devolva false para atravessar |
+| `on_hit_block(projectile, point, block, owner)` | sim | booleano | vai acertar um bloco (o centro, o id e quem atirou); devolva false para atravessar |
+| `on_expire(projectile)` | sim | — | vai sumir porque o lifetime acabou |
+
 ## Função (o script de um `behavior/func/<nome>.toml`)
 
 | Evento | Acesso ao mundo | Devolve | Quando |

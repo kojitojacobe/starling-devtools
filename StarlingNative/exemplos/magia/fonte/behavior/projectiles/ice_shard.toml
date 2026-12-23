@@ -1,0 +1,10 @@
+# O tiro do mago: fraco, mas deixa lento.
+name = "Lasca de gelo"
+texture = "assets/textures/item/ice_shard.png"
+damage = 3
+speed = 0.9
+gravity = false
+lifetime = 5
+trail = "minecraft:snowflake"
+shoot_sound = "minecraft:block.glass.break"
+effects = [{ effect = "minecraft:slowness", level = 2, seconds = 3 }]
