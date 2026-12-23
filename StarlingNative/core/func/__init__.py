@@ -271,6 +271,7 @@ TRIGGER_DOCS = {
     "command": "um comando: `command`, `permission` (0 a 4) e `args` opcionais",
     "use_item": "clique direito com o item `item` na mão",
     "timer": "para cada jogador online, a cada `every` ticks (`chance` opcional, 0 a 1)",
+    "key": "aperta a tecla `key` (letra, número ou f1 a f12); `name` é o nome em Opções > Controles",
     **PLAYER_TRIGGERS,
     **QUEUED_TRIGGERS,
     **STATE_TRIGGERS,
@@ -281,6 +282,8 @@ TRIGGER_DOCS = {
 TRIGGER_TYPES = tuple(TRIGGER_DOCS)
 # tipo do argumento no comando -> tipo no Lua
 ARG_TYPES = {"word": STR, "string": STR, "text": STR, "integer": NUM, "number": NUM, "boolean": BOOL}
+
+KEY_NAME_RE = re.compile(r"[a-z0-9]|f([1-9]|1[0-2])")
 
 
 @dataclass
@@ -302,6 +305,7 @@ class Func:
     commands: list = field(default_factory=list)
     items: list = field(default_factory=list)
     timers: list = field(default_factory=list)  # [(every, chance)]
+    keys: list = field(default_factory=list)  # [(tecla, nome em Controles)]
     player_triggers: set = field(default_factory=set)  # chaves dos *_TRIGGERS
     arg_types: tuple = ()  # tipos Lua dos argumentos do run
     arg_names: tuple = ()
@@ -391,6 +395,16 @@ def compile_func(path: str, data: bytes, files: dict[str, bytes], errors: list[D
                 errors.append(_diag(where, "chance deve ser um número de 0 a 1"))
                 continue
             fn.timers.append((every, float(chance)))
+        elif kind == "key":
+            _expect_keys(t, {"type", "key", "name"}, where, errors)
+            key, nome = t.get("key"), t.get("name")
+            if not isinstance(key, str) or not KEY_NAME_RE.fullmatch(key):
+                errors.append(_diag(where, 'key deve ser uma letra, um número ou f1 a f12, em minúsculas (ex.: "r")'))
+                continue
+            if not isinstance(nome, str) or not nome.strip():
+                errors.append(_diag(where, "name é obrigatório: o nome da tecla em Opções > Controles"))
+                continue
+            fn.keys.append((key, nome))
         elif kind == "call":
             _expect_keys(t, {"type"}, where, errors)
         elif kind in TRIGGER_DOCS:

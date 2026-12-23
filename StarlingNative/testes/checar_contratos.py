@@ -22,8 +22,9 @@ sys.path.insert(0, str(RAIZ))
 from core.script import compile_script  # noqa: E402
 from core.script.api import ITEM_EVENTS, RUST_TYPE, STR  # noqa: E402
 from core.script.contrato import entradas  # noqa: E402
-from core.script.contrato.avaliador import Avaliador, Pesado  # noqa: E402
+from core.script.contrato.avaliador import Avaliador, Lista, Pesado, copia  # noqa: E402
 from core.script.gerador.comum import Ctx, rust_str  # noqa: E402
+from core.script.gerador.listas import e_lista  # noqa: E402
 from core.starconfig import StarConfig  # noqa: E402
 
 LUA = r'''
@@ -131,6 +132,102 @@ local function faltou(a: number): string
   if a > 0 then return "ok" end
 end
 local function mundo_nao(a: number): number print(a) return a end
+local NUMS: {number} = {3, 1, 2}
+local function l_ler(t: {number}, i: number): string
+  local r: string = tostring(t[i]) .. tostring(t[i] == nil) .. (t[i] or 9) .. #t
+  if t[i] then r = r .. "tem" end
+  if not t[i + 1] then r = r .. "fim" end
+  return r .. tostring(t[1] and i > 1) .. tostring(t)
+end
+local function l_mudar(t: {number}, i: number, v: number): string
+  t[i] = v
+  table.insert(t, i, v + 1)
+  table.insert(t, v)
+  t[#t + 1] = i
+  local r: number = table.remove(t, i)
+  local u: number = table.remove(t)
+  table.remove(t, 2)
+  return table.concat(t, ";") .. "|" .. r .. "|" .. u
+end
+local function l_ordem(t: {number}, s: {string}): string
+  table.sort(t)
+  table.sort(s)
+  return table.concat(t, ",") .. table.concat(s)
+end
+local function l_mesma(t: {number}): string
+  local u: {number} = t
+  local c: {number} = NUMS
+  table.insert(u, 1)
+  table.sort(c)
+  return #t .. tostring(t == u) .. tostring(t == NUMS) .. table.concat(c) .. table.concat(NUMS)
+end
+local function l_andar(t: {number}): number
+  local s: number = 0
+  for i, v in ipairs(t) do
+    if v > 5 then table.remove(t, i) end
+    if i == 4 then break end
+    s = s * 2 + v
+  end
+  while table.remove(t) ~= nil do s = s + 1 end
+  return s + #t
+end
+local function l_bool(t: {boolean}, i: number): string
+  local a: boolean = t[i] or false
+  local b: boolean = t[i] and t[i + 1]
+  return tostring(a) .. tostring(b) .. tostring(t[i] == nil) .. tostring(t[i])
+end
+local function l_dentro(t: {{number}}, i: number): string
+  table.insert(t, {i})
+  local g: {{number}} = {{1, 2}, {}}
+  table.insert(g[2], i)
+  return #t .. t[1][1] .. g[2][1] .. #t[i]
+end
+local function l_objetos(n: number): string
+  local t: {Conta} = {}
+  table.insert(t, Conta.new(n))
+  t[1].saldo = t[1].saldo + 1
+  local m: Conta = t[1]
+  m.saldo = m.saldo * 2
+  return t[1].saldo .. t[2].nome .. tostring(t[1] == m)
+end
+local function dobro(x: number): number return x * 2 end
+local function f_num(t: {number}, k: number): string
+  local d: {number} = t:map(function(x: number, i: number): number return x * k + i end):map(dobro)
+  local p: {number} = d:filter(function(x) return x > k end)
+  local a: number = t:reduce(function(s, x, i) return s * 2 + x * i end, k)
+  local q: {string} = t:map(function(x) return "n" .. x end)
+  return table.concat(d, ",") .. "|" .. table.concat(p, ",") .. "|" .. a .. "|" .. table.concat(q) .. t:sum()
+end
+local function f_achar(t: {number}, k: number): string
+  local a: number = t:find(function(x) return x > k end) or -1
+  local r: string = a .. "|" .. (t:min() or 0) .. "|" .. (t:max() or 0) .. "|" .. t:max()
+  if t:find(function(x) return x == k end) == nil then r = r .. "nada" end
+  if t:min() then r = r .. "tem" end
+  return r .. tostring(t:some(function(x) return x < k end)) .. tostring(t:every(function(x) return x < k end))
+end
+local function f_ordem(t: {number}, i: number, j: number): string
+  local a: {number} = t:sort_by(function(x) return -x end)
+  local b: {number} = t:sort_by(function(x) return x % 3 end)
+  return table.concat(a, ",") .. "|" .. table.concat(b, ",") .. "|" .. table.concat(t:sub(i, j), ",") .. "|" ..
+    table.concat(t:sub(i):reverse(), ",") .. "|" .. t:position(i) .. tostring(t:contains(j)) .. #t:copy() .. #t:shuffle()
+end
+local function f_texto(t: {string}, s: string): string
+  local a: {string} = t:sort_by(function(x) return x:lower() end)
+  return table.concat(a, ",") .. t:position(s) .. tostring(t:contains(s)) .. t:reduce(function(a, x) return a .. #x end, s)
+end
+local function f_fora(t: {number}): number
+  local n: number = 0
+  local m: {boolean} = t:map(function(x)
+    n = n + x
+    if x > 1 then table.insert(t, x) return true end
+    return false
+  end)
+  local g: {{number}} = t:map(function(x) return {x, x + 1} end)
+  return n + #m * 100 + #t + g:reduce(function(s, l) return s + l:sum() end, 0)
+end
+local function f_curto(x: number): boolean
+  return {1, 2, x}:map(function(a) if a > 1 then return a > 2 end end):every(function(b) return b end)
+end
 function on_use(jogador: entity): boolean return true end
 '''
 EXTRAS = {"0x1F", "0x-5", "0xfffffffffffffffff", "--5", "+-3", "1e5", ".5", "5.", ".", "1e", "\u2003 7 \n", "1_0", "ß", "aΣ"}
@@ -139,7 +236,10 @@ EXTRAS = {"0x1F", "0x-5", "0xfffffffffffffffff", "--5", "+-3", "1e5", ".5", "5."
 def puras(runtime: str) -> str:
     """As funções de conta e de texto de runtime.rs, sem as que usam o jogo."""
     nomes = ("s_idx s_sub s_rep s_position s_number s_int fmt_num fmt_vec lua_mod v_add v_sub v_mul v_len v_norm "
-             "obj_new obj_get obj_set").split()
+             "obj_new obj_get obj_set lista lista_len lista_pos lista_opt lista_ler lista_aviso lista_mudar lista_por "
+             "lista_tirar_opt lista_tirar lista_ordenar lista_juntar lista_itens lista_map "
+             "lista_filtrar lista_reduzir lista_achar lista_algum lista_todos lista_por_chave lista_posicao lista_pedaco "
+             "lista_copiar lista_inverter lista_embaralhar lista_soma lista_extremo rand_int").split()
     return "\n".join(re.search(rf"^(pub )?fn {n}\b.*?^}}\n", runtime, re.M | re.S)[0] for n in nomes)
 
 
@@ -156,6 +256,8 @@ def comparavel(v) -> str:
 def rust_valor(v) -> str:
     if isinstance(v, bool):
         return str(v).lower()
+    if isinstance(v, Lista):
+        return "rt::lista(vec![" + ", ".join(map(rust_valor, v)) + "])"
     if isinstance(v, tuple):
         return "[" + ", ".join(map(rust_valor, v)) + "]"
     return f"{v!r}_f64" if isinstance(v, float) else f"String::from({rust_str(v)})"
@@ -183,7 +285,7 @@ def main() -> int:
         for caso in entradas.gerar([t.name for t in f.param_types], achados, 1):
             av.comecar(0)
             try:
-                valores.append((f.name, caso, comparavel(av.chamar(f, list(caso)))))
+                valores.append((f.name, caso, comparavel(av.chamar(f, [copia(v) for v in caso]))))
             except Pesado:
                 continue  # o contrato também desiste destas
             casos.append(caso)
@@ -192,7 +294,7 @@ def main() -> int:
         esperado += valores
         linhas = "".join(f"        ({', '.join(map(rust_valor, x))},),\n" if len(x) == 1 else
                          f"        ({', '.join(map(rust_valor, x))}),\n" for x in casos)
-        assinatura = ", ".join(RUST_TYPE[t] for t in tipos) + ("," if len(tipos) == 1 else "")
+        assinatura = ", ".join(c.rt(t) for t in tipos) + ("," if len(tipos) == 1 else "")
         args = ", ".join(f"x.{i}.clone()" for i in range(len(tipos)))
         chamadas.append(f"    let casos: Vec<({assinatura})> = vec![\n{linhas}    ];\n"
                         f"    for x in casos.iter() {{ println!(\"{{}}\", {nome}(&mut st, {args}).ver()); }}\n")
@@ -200,7 +302,8 @@ def main() -> int:
         print(*(f"{e.line}: {e.message}" for e in c.errors), sep="\n")
         return 1
     runtime = (RAIZ / "core/script/runtime.rs").read_text(encoding="utf-8")
-    consts = "".join(f"const C_{n}: {'&str' if t == STR else RUST_TYPE[t]} = {lit};\n" for n, (t, lit) in c.consts.items())
+    consts = "".join(f"fn c_{n}() -> {c.rt(t)} {{ {lit} }}\n" if e_lista(t) else
+                     f"const C_{n}: {'&str' if t == STR else RUST_TYPE[t]} = {lit};\n" for n, (t, lit) in c.consts.items())
     fonte = f'''#![allow(warnings)]
 mod rt {{
 use std::sync::{{Arc, Mutex}};
@@ -208,7 +311,9 @@ pub type V3 = [f64; 3];
 #[derive(Clone, Copy)] pub struct E; impl E {{ pub fn id(&self) -> u32 {{ 0 }} }}
 pub type Ent = Option<E>;
 pub type Obj<T> = Arc<Mutex<T>>;
+pub type Lista<T> = Obj<Vec<T>>;
 pub fn log(_: &str, _: &str) {{}}
+pub fn rand01() -> f64 {{ 0.5 }}
 {puras(runtime)}
 }}
 const MOD_ID: &str = "m";

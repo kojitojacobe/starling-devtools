@@ -1,0 +1,7 @@
+format_version = 1
+id = "armario"
+name = "Armário"
+version = "0.1.0"
+description = "Exemplo de bloco que guarda itens: um armário de 27 espaços e um cofre de 54 que conta diamantes."
+authors = ["StarlingNative"]
+uses_geckolib = false

@@ -1,0 +1,7 @@
+# /sn_minerio: conta o minério de teste em volta
+[func]
+script = "scripts/func/minerio.lua"
+
+[[trigger]]
+type = "command"
+command = "sn_minerio"

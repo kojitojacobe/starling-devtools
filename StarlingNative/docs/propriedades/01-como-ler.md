@@ -23,6 +23,8 @@ Para aprender com calma, com exemplos de uso, prefira a seção [Conteúdo (TOML
 | `behavior/screens/*.toml`, `behavior/interface/*.toml` | [Telas e interface](10-telas-e-interface.md) |
 | `behavior/conf/config.toml` | [Opções do mod](11-opcoes-do-mod.md) |
 | `assets/shaders/*.toml` | [Filtros de tela](12-filtros-de-tela.md) |
+| `behavior/worldgen/*.toml` | [Geração de mundo](13-geracao-de-mundo.md) |
+| `behavior/forms/*.toml` | [Menus](14-menus.md) |
 
 ## O TOML em um minuto
 

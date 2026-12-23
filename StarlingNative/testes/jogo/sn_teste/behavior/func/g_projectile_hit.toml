@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_projectile_hit.lua"
+
+[[trigger]]
+type = "projectile_hit"

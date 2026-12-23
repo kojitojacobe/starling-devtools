@@ -1,0 +1,4 @@
+name = "Caixa de teste"
+template = "minecraft:crafting_table"
+texture = "assets/textures/block/caixa.png"
+storage = 27

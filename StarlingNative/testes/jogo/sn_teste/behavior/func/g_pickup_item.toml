@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_pickup_item.lua"
+
+[[trigger]]
+type = "pickup_item"

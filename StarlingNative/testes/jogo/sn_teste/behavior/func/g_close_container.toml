@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_close_container.lua"
+
+[[trigger]]
+type = "close_container"

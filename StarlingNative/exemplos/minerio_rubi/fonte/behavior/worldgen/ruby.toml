@@ -1,0 +1,7 @@
+# Só vale para partes do mundo ainda não geradas.
+block = "ruby_ore"
+deepslate_block = "deepslate_ruby_ore"
+biomes = "#minecraft:is_overworld"
+height = [-64, 32]
+vein_size = 6
+per_chunk = 8

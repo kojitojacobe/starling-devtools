@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_run_command.lua"
+
+[[trigger]]
+type = "run_command"

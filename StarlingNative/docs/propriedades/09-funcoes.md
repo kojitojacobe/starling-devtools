@@ -24,6 +24,11 @@ every = 1200                     # a cada quantos ticks: 1200 = 1 minuto
 chance = 0.1                     # chance de rodar em cada vez
 
 [[trigger]]
+type = "key"                     # quando o jogador aperta uma tecla (computador)
+key = "r"                        # a tecla de fábrica
+name = "Ganhar um presente"      # o nome em Opções > Controles
+
+[[trigger]]
 type = "join"                    # quando um jogador entra no mundo
 ```
 
@@ -45,13 +50,15 @@ end
 
 | Propriedade | Vale em | Valores | Sem ela |
 | --- | --- | --- | --- |
-| `type` | todos | `"command"`, `"use_item"`, `"timer"`, `"call"` ou um dos mais de 200 [gatilhos](../04-referencia/gatilhos.md) | erro: é obrigatória |
+| `type` | todos | `"command"`, `"use_item"`, `"timer"`, `"key"`, `"call"` ou um dos mais de 200 [gatilhos](../04-referencia/gatilhos.md) | erro: é obrigatória |
 | `command` | `command` | minúsculas, números e `_`, sem barra | erro: é obrigatória |
 | `permission` | `command` | de 0 a 4 | `0` |
 | `args` | `command` | lista de `{ name = ..., type = ... }` | sem argumentos |
 | `item` | `use_item` | id completo | erro: é obrigatória |
 | `every` | `timer` | inteiro a partir de 1, em ticks | erro: é obrigatória |
 | `chance` | `timer` | de 0 a 1 | `1` |
+| `key` | `key` | uma letra, um número ou `f1` a `f12`, em minúsculas | erro: é obrigatória |
+| `name` | `key` | texto: o nome da tecla em Opções > Controles | erro: é obrigatória |
 
 `"call"` não tem propriedades: diz que a função só roda por `call("presente", jogador)`, de outro script.
 

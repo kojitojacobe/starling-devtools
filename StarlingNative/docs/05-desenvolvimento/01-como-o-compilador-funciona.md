@@ -17,6 +17,8 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/behaviors/blocks.py` | Validação e geração de blocos |
 | `core/behaviors/recipes.py` | Validação e geração de receitas de crafting |
 | `core/behaviors/spawn_rules.py` | Validação e geração de modifiers de spawn em biomas |
+| `core/behaviors/worldgen.py` | Validação e geração de minérios no mundo |
+| `core/forms/` | Menus com botões: validação, o diálogo do jogo e a resposta no servidor |
 | `core/script/lexer.py`, `parser.py` | Lua (subconjunto) -> tokens -> árvore |
 | `core/script/api.py` | O que o script enxerga: tipos, eventos, métodos e padrões |
 | `core/script/gerador/` | Confere tipos e escreve `src/script_<mob>.rs`; um arquivo por assunto (comandos, expressões, chamadas, métodos...), mapa no `README.md` da pasta |

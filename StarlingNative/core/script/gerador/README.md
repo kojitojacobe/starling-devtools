@@ -18,6 +18,7 @@ Toda parte usa `self`, então um método de um arquivo chama o de outro normalme
 | `expressoes.py` | Nomes, campos (`a.b`), índices (`lista[1]`) e operadores (`+ .. == and not #`...) |
 | `chamadas.py` | `print`/`vec`/`chance`/`tostring`/`tonumber`, funções do script, `Classe.new`, `call()`, `config()`, `math.*` |
 | `metodos.py` | `mob:metodo(...)`, conferência dos argumentos (cor, tela, partícula...), `:cooldown()`/`:age()` |
+| `listas.py` | `{1, 2, 3}`, `t[i]`, `table.*`, `ipairs` das listas do script e a descoberta do tipo de `{}` (compila de novo até saber) |
 | `texto.py` | `texto:upper()`, `string.format(...)` e as outras funções de texto |
 | `modulo.py` | Montagem do arquivo `.rs`: struct de estado, funções públicas (`tick`, `spawn`...), structs das classes |
 

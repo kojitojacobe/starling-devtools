@@ -152,18 +152,44 @@ end
 
 `..` junta texto e número. Para outros tipos, converta: `"dia: " .. tostring(mob:is_day())`.
 
-### Tabela fora do `vars`
+### Tabela com chaves fora do `vars`
 
 ```lua title="erro"
 function on_tick(mob)
-  local t = {1,2}
+  local t = {vida = 10}
 end
 ```
 
-> **Mensagem:** `tabelas {...} só valem`
+> **Mensagem:** `só guarda itens em ordem`
 
-O starmod não tem tabelas soltas. Para posições, use `vec(x, y, z)`; para listas de entidades, o
-que `:nearby()` devolve.
+Uma lista é `{1, 2, 3}`, sem nomes. Para juntar campos com nome, use uma classe do
+[Unbreakable](02-lua-unbreakable.md) ou variáveis separadas.
+
+### Lista sem tipo
+
+```lua title="erro"
+function on_tick(mob)
+  local t = {}
+  print(#t)
+end
+```
+
+> **Mensagem:** `não dá para saber o que esta lista guarda`
+
+O tipo de uma `{}` vem do que entra nela, e aqui nada entra. Ponha um item com
+`table.insert(t, valor)`.
+
+### Tipos misturados numa lista
+
+```lua title="erro"
+function on_tick(mob)
+  local t = {1, "a"}
+end
+```
+
+> **Mensagem:** `esta lista é lista de número; não dá para pôr texto`
+
+Uma lista guarda um tipo só. Use duas listas ou converta com `tostring()`.
 
 ### `goto`
 

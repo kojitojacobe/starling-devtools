@@ -23,13 +23,18 @@ every = 24000                       # a cada N ticks (20 = 1 s)
 chance = 0.1                        # opcional
 
 [[trigger]]
+type = "key"                        # aperta uma tecla do mod
+key = "r"                           # letra, número ou f1 a f12
+name = "Chamar a chuva"             # o nome em Opções > Controles
+
+[[trigger]]
 type = "join"                       # um evento do jogador (lista em 04-referencia/gatilhos.md)
 
 [[trigger]]
 type = "call"                       # documenta que outros scripts chamam
 ```
 
-São 210 gatilhos: o que o jogador faz, o que muda nele e o que acontece no mundo. A lista
+São 211 gatilhos: o que o jogador faz, o que muda nele e o que acontece no mundo. A lista
 completa está em [../04-referencia/gatilhos.md](../04-referencia/gatilhos.md).
 
 O script tem `function run(jogador, ...)`. Os parâmetros depois do jogador são os
@@ -46,6 +51,12 @@ só. Só as mesmas palavras em duas funções são recusadas.
 Qualquer script chama uma função com `call("chuva", jogador)` (pode passar os
 argumentos depois). `vars` e `:cooldown()` de uma função são **um só para o mundo
 todo**.
+
+## Teclas do mod
+
+Com `type = "key"`, a função roda quando o jogador aperta a tecla durante o jogo (com uma janela
+aberta, não). O jogador pode trocar a tecla em Opções > Controles. Quem joga no toque não tem
+teclas: dê também um comando ou um item (`use_item`) à mesma função.
 
 ## Onde foi, o quê e quanto
 

@@ -1,0 +1,7 @@
+format_version = 1
+id = "listas"
+name = "Lugares"
+version = "0.1.0"
+description = "Exemplo de listas e require: marque lugares, veja a distância de cada um e esqueça o último."
+authors = ["StarlingNative"]
+uses_geckolib = false

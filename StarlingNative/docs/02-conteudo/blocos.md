@@ -86,8 +86,32 @@ seat = 0.4   # cadeira: 0.4; banco baixo: 0.3
 - O assento é uma entidade invisível do mod; ela some quando a pessoa levanta ou quando o
   bloco é quebrado.
 
+## Guardar itens
+
+`storage` faz o bloco guardar itens, como um baú. Tocar nele abre a tela de baú do jogo.
+
+```toml
+name = "Armário"
+template = "minecraft:crafting_table"
+texture = "assets/textures/block/armario.png"
+storage = 27   # espaços: 9, 18, 27, 36, 45 ou 54
+```
+
+- O jogo salva os itens, põe o nome do bloco no título e solta tudo quando ele é quebrado. Funis
+  também funcionam.
+- `template` precisa ser `minecraft:crafting_table`, `minecraft:cartography_table` ou
+  `minecraft:smithing_table`: são os blocos do jogo que abrem uma tela ao tocar e não têm lados
+  próprios. A aparência continua sendo a de `texture` ou `model`.
+- Não combina com `seat`.
+- Scripts mexem no conteúdo com `:add_container_item`, `:take_container_item`,
+  `:count_container_item`, `:container_item`, `:container_count` e `:container_size`. Eles valem
+  também nos baús, barris e funis do jogo.
+- No script do bloco, `on_open` e `on_close` rodam quando alguém abre e fecha.
+
+O exemplo [`exemplos/armario`](../../exemplos/armario/fonte/) tem um armário e um cofre com script.
+
 > [!NOTE]
-> `rotation` e `seat` geram código Rust: o starmod vira um mod nativo e precisa do **Compilar**
+> `rotation`, `seat` e `storage` geram código Rust: o starmod vira um mod nativo e precisa do **Compilar**
 > do launcher, como um mod com script. `shape` e `collision` sozinhos não geram código.
 
 O exemplo [`exemplos/blocos_avancados`](../../exemplos/blocos_avancados/fonte/) tem uma cadeira

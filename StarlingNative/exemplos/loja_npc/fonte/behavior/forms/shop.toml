@@ -1,0 +1,20 @@
+# O menu da loja. O texto é trocado na hora pelo script (mostra quantas esmeraldas você tem).
+title = "Loja"
+text = "Bem-vindo!"
+exit_text = "Sair"
+
+[[inputs]]
+id = "amount"
+type = "slider"
+label = "Quantidade"
+min = 1
+max = 16
+
+[[buttons]]
+id = "bread"
+text = "Pão (1 esmeralda)"
+
+[[buttons]]
+id = "arrows"
+text = "Flechas (2 esmeraldas)"
+tooltip = "Vêm 4 por compra"

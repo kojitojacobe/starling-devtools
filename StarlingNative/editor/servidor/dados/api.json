@@ -1381,6 +1381,22 @@
    "acao": true,
    "doc": "mostra uma tela de behavior/screens/ para o jogador"
   },
+  "show_form": {
+   "args": [
+    {
+     "nome": "menu",
+     "tipo": "nome de menu (texto literal)"
+    },
+    {
+     "nome": "texto",
+     "tipo": "string",
+     "padrao": "\"\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "abre um menu de behavior/forms/; texto, se dado, troca o text do menu"
+  },
   "play_animation": {
    "args": [
     {
@@ -4102,6 +4118,102 @@
    "acao": false,
    "doc": "o bloco está na tag, ex.: \"minecraft:logs\""
   },
+  "container_size": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos espaços tem o baú (ou outro bloco que guarda itens); 0 se não guarda"
+  },
+  "container_item": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "espaco",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "string",
+   "acao": false,
+   "doc": "item no espaço do baú, a partir de 1 (\"minecraft:air\" se vazio)"
+  },
+  "container_count": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "espaco",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos itens há no espaço do baú, a partir de 1"
+  },
+  "count_container_item": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos desse item há no baú inteiro"
+  },
+  "add_container_item": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "guarda itens no baú; devolve quantos couberam"
+  },
+  "take_container_item": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "tira itens do baú; devolve quantos saíram"
+  },
   "drop_block_loot": {
    "args": [
     {
@@ -5161,6 +5273,76 @@
    "devolve": "vec",
    "acao": false,
    "doc": ""
+  }
+ },
+ "listas": {
+  "map": {
+   "uso": "lista:map(function(item, i) return ... end)",
+   "doc": "lista nova com o que a função devolve para cada item"
+  },
+  "filter": {
+   "uso": "lista:filter(function(item, i) return ... end)",
+   "doc": "lista nova só com os itens em que a função devolve true"
+  },
+  "reduce": {
+   "uso": "lista:reduce(function(total, item, i) return ... end, inicial)",
+   "doc": "junta tudo num valor só: a função recebe o que já juntou e o próximo item, e devolve o novo total"
+  },
+  "find": {
+   "uso": "lista:find(function(item, i) return ... end)",
+   "doc": "o primeiro item em que a função devolve true; nil se nenhum"
+  },
+  "some": {
+   "uso": "lista:some(function(item, i) return ... end)",
+   "doc": "true se a função devolve true para algum item"
+  },
+  "every": {
+   "uso": "lista:every(function(item, i) return ... end)",
+   "doc": "true se a função devolve true para todos os itens"
+  },
+  "sort_by": {
+   "uso": "lista:sort_by(function(item, i) return ... end)",
+   "doc": "lista nova em ordem, do menor ao maior, pelo número ou texto que a função devolve (use -valor para o maior primeiro)"
+  },
+  "contains": {
+   "uso": "lista:contains(valor)",
+   "doc": "true se o valor está na lista"
+  },
+  "position": {
+   "uso": "lista:position(valor)",
+   "doc": "a posição do valor na lista; 0 se não está"
+  },
+  "sub": {
+   "uso": "lista:sub(primeira, ultima?)",
+   "doc": "lista nova com um pedaço, como em texto:sub() (-1 é o último)"
+  },
+  "reverse": {
+   "uso": "lista:reverse()",
+   "doc": "lista nova de trás para a frente"
+  },
+  "shuffle": {
+   "uso": "lista:shuffle()",
+   "doc": "lista nova embaralhada"
+  },
+  "copy": {
+   "uso": "lista:copy()",
+   "doc": "lista nova com os mesmos itens"
+  },
+  "random": {
+   "uso": "lista:random()",
+   "doc": "um item sorteado; nil se a lista está vazia"
+  },
+  "sum": {
+   "uso": "lista:sum()",
+   "doc": "a soma (lista de números)"
+  },
+  "min": {
+   "uso": "lista:min()",
+   "doc": "o menor número; nil se a lista está vazia"
+  },
+  "max": {
+   "uso": "lista:max()",
+   "doc": "o maior número; nil se a lista está vazia"
   }
  },
  "tela": {
@@ -7801,6 +7983,26 @@
     "doc": "a cada tick, se o alvo consegue respirar (nível, resposta normal); devolva a nova resposta"
    }
   },
+  "forms": {
+   "on_submit": {
+    "params": [
+     [
+      "player",
+      "entity"
+     ],
+     [
+      "button",
+      "string"
+     ],
+     [
+      "values",
+      "form_values"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o jogador tocou um botão do menu (o id do botão e os campos de [[inputs]], em values.<id>)"
+   }
+  },
   "interface": {
    "on_draw": {
     "params": [
@@ -7871,6 +8073,31 @@
    "doc": "só em `for i, e in ipairs(lista) do`"
   },
   {
+   "nome": "table",
+   "assinatura": "table.insert(lista, valor) / table.insert(lista, posicao, valor)",
+   "doc": "põe um item no fim ou na posição"
+  },
+  {
+   "nome": "table",
+   "assinatura": "table.remove(lista) / table.remove(lista, posicao)",
+   "doc": "tira e devolve o último item ou o da posição"
+  },
+  {
+   "nome": "table",
+   "assinatura": "table.concat(lista, separador?)",
+   "doc": "junta números ou textos em um texto"
+  },
+  {
+   "nome": "table",
+   "assinatura": "table.sort(lista)",
+   "doc": "ordena números ou textos do menor ao maior"
+  },
+  {
+   "nome": "require",
+   "assinatura": "require(\"lib/nome\")",
+   "doc": "no topo: usa as funções de behavior/scripts/lib/nome.lua"
+  },
+  {
    "nome": "config",
    "assinatura": "config(\"grupo.nome\")",
    "doc": "valor de uma opção de behavior/conf/config.toml (toggle = booleano, range = número, choice = nome da opção, color = \"#RRGGBB\")"
@@ -7916,6 +8143,7 @@
   "damage_source",
   "screen",
   "ui_data",
-  "ui_player"
+  "ui_player",
+  "form_values"
  ]
 }

@@ -1,0 +1,7 @@
+name = "Deepslate Ruby Ore"
+template = "minecraft:deepslate_iron_ore"
+texture = "assets/textures/block/deepslate_ruby_ore.png"
+
+[[drops]]
+item = "minerio_rubi:ruby"
+count = [1, 2]

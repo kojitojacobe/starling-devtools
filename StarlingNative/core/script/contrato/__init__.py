@@ -60,8 +60,9 @@ def check_contracts(files: dict, compilados: dict, starcfg, errors: list, warnin
                 c.conferir()
             except ScriptError as e:
                 c.erros.append(e)
-            errors.extend(_diag(f"{path}:{e.line}:{e.col}", e.message) for e in c.erros)
-            warnings.extend(_diag(f"{path}:{e.line}:{e.col}", e.message) for e in c.avisos)
+            mostrar = resultado.compiler.mostrar
+            errors.extend(_diag(f"{path}:{e.line}:{e.col}", mostrar(e.message)) for e in c.erros)
+            warnings.extend(_diag(f"{path}:{e.line}:{e.col}", mostrar(e.message)) for e in c.avisos)
             conferidos.append(c)
         if len(errors) == antes:
             resumos.append(Resumo(path, len(blocos), sum(c.condicoes for c in conferidos)))

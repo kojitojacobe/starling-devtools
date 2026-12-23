@@ -1,0 +1,8 @@
+# Lista de gatilhos já vistos. /sn_lista mostra os que faltam.
+[func]
+script = "scripts/func/lista.lua"
+
+[[trigger]]
+type = "command"
+command = "sn_marcar"
+args = [{ name = "gatilho", type = "word" }]

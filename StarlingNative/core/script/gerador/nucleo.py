@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from .. import api
-from ..api import BOOL, ENT, ID, LIST, NAMESPACE, NIL, NUM, SELF, STR, UNIT, VEC, EVENTS
+from ..api import BOOL, ENT, FONTE, ID, LIST, NAMESPACE, NIL, NUM, SELF, STR, UNIT, VEC, EVENTS
 from ..lexer import ScriptError
 from ..parser import Chunk, Function
 from .comum import POISON, BUILTINS, RUST_TYPE, TYPE_NAMES, TYPE_WORDS, UI_TYPES, ClassInfo, rust_str, Ctx, ScriptResult
@@ -14,16 +14,18 @@ from .chamadas import Chamadas
 from .metodos import Metodos
 from .texto import Texto
 from .modulo import Modulo
+from .listas import DE, VAZIA, Listas, e_lista
+from .metodos_lista import MetodosLista
 
 
-class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Texto, Modulo):
+class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Texto, Listas, MetodosLista, Modulo):
     """Um script Lua -> um módulo Rust. Cada parte (mixin) fica no seu arquivo; ver README.md desta pasta."""
 
     def __init__(self, path: str, mod_id: str, mob_id: str, chunk: Chunk, kind: str | None = None,
                  events: dict | None = None, script_type: str = "mob", funcs: dict | None = None,
                  screens: list | None = None, anims: list | None = None, config=None,
                  shaders: dict | None = None, starcfg=None, uis: list | None = None, ui=None,
-                 gui_textures: dict | None = None):
+                 gui_textures: dict | None = None, forms: list | None = None):
         self.config = config  # core.conf.Config (behavior/conf/config.toml) ou None
         self.shaders = shaders or {}  # filtros de tela de assets/shaders/ -> níveis de força
         self.starcfg = starcfg  # core.starconfig.StarConfig ou None
@@ -36,11 +38,13 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.uses_screen = False
         self.uis = uis or []  # core.interface.Interface, na ordem do índice
         self.uses_ui = False
+        self.forms = forms or []  # core.forms.Form, na ordem do índice
+        self.uses_form = False
         self.uses_boss = False
         self.modules: set[str] = set()  # módulos de core/script/metodos/ que o script usa
         self.uses_seat = False
         self.uses_toast = False
-        self.ui = ui  # script de interface: a interface dele ([data])
+        self.ui = ui  # script de interface: a interface dele ([data]); de menu: o menu dele
         self.gui_textures = gui_textures or {}  # caminho -> (sprite, largura, altura)
         self.uses_effect_color = False
         self.uses_photo = False
@@ -63,6 +67,13 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.unbreakable = bool(starcfg is not None and getattr(starcfg, "unbreakable", False))
         self.classes: dict[str, ClassInfo] = {}
         self.tipo_logico: dict[int, str] = {}  # id do nó and/or -> valor, entidade ou booleano
+        # Listas (listas.py)
+        self.vazias: dict[int, str] = {}  # id do nó `{}` -> tipo dos itens, descoberto pelo uso
+        self.criadas: dict[int, object] = {}  # id do nó `{}` -> nó
+        self.descobriu = False  # esta passada descobriu o tipo de alguma `{}`: compile de novo
+        self.tipo_item: dict[int, str] = {}  # id do nó `t[i]`/`table.remove` -> tipo do item
+        self.tipo_lambda: dict[int, str] = {}  # id do nó `function(...)` -> tipo que ela devolve
+        self.nomes: dict[str, str] = {}  # nome interno de módulo -> como se escreve (util.dobro)
 
     # ------------------------------------------------------------ utilidades
     def err(self, node, message: str) -> ScriptError:
@@ -72,15 +83,25 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         """Tipo Rust de um tipo do script (classes viram `rt::Obj<K_Nome>`)."""
         if typ in self.classes:
             return f"rt::Obj<K_{typ}>"
+        if e_lista(typ):
+            typ = self.real(typ)
+            return "rt::Lista<?>" if typ.startswith(VAZIA) else f"rt::Lista<{self.item_rust(self.item_de(typ))}>"
         return RUST_TYPE[typ]
 
     def rdefault(self, typ: str) -> str:
         if typ in self.classes:
             return f"rt::obj_new(K_{typ}::default())"
+        if e_lista(typ):
+            return "rt::lista(Vec::new())"
         return api.RUST_DEFAULT[typ]
 
     def type_of(self, tref, what: str, allow=None) -> str:
         """Tipo interno de um `: tipo` escrito no script (Unbreakable)."""
+        if tref.item is not None:
+            item = self.type_of(tref.item, what)
+            if item in (FONTE, LIST) or item in UI_TYPES:
+                raise self.err(tref.item, f"uma lista não guarda {tref.item.name}")
+            return DE + item
         if tref.name in TYPE_NAMES:
             typ = TYPE_NAMES[tref.name]
         elif tref.name in self.classes:
@@ -92,17 +113,18 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
             raise self.err(tref, f"{what} não pode ser do tipo {tref.name}")
         return typ
 
-    @staticmethod
-    def word(typ: str) -> str:
+    def word(self, typ: str) -> str:
         """Nome do tipo como se escreve no Unbreakable (para mensagens)."""
         if typ == ID or typ == SELF:
             return "entity"
+        if e_lista(typ):
+            typ = self.real(typ)
+            return "{}" if typ.startswith(VAZIA) else "{" + self.word(self.item_de(typ)) + "}"
         return TYPE_WORDS.get(typ, typ)
 
-    @staticmethod
-    def fits(declared: str, actual: str) -> bool:
+    def fits(self, declared: str, actual: str) -> bool:
         """O valor `actual` cabe numa variável/parâmetro declarado `declared`?"""
-        if declared == actual:
+        if self.casa(declared, actual):
             return True
         return declared == ENT and actual in (SELF, ID, NIL)
 
@@ -149,6 +171,8 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
             return 'String::from("nil")'
         if typ == LIST:
             return f'format!("lista({{}})", ({code}).len())'
+        if e_lista(typ):
+            return f'format!("lista({{}})", rt::lista_len(&{code}) as i64)'
         if typ in self.classes:
             return f'{{ let _ = {code}; String::from({rust_str(typ)}) }}'
         raise self.err(node, f"não dá para converter {typ} em texto")
@@ -197,6 +221,9 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
                                                  "'function on_draw(screen, data, player)'"))
         if self.script_type == "func" and "run" not in self.functions:
             self.errors.append(ScriptError(1, 1, "o script de uma função precisa de 'function run(jogador)'"))
+        if self.script_type == "form" and "on_submit" not in self.functions:
+            self.errors.append(ScriptError(1, 1, "o script de um menu precisa de "
+                                                 "'function on_submit(player, button, values)'"))
         events = set()
         for name, f in self.functions.items():
             if name not in self.events:
@@ -219,13 +246,15 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
                 events.add(name)
         if self.unbreakable:
             self.check_uncalled()
+        self.conferir_vazias()
         if self.errors:
             return None
         module = {"mob": f"script_{self.mob_id}", "item": f"item_{self.mob_id}", "block": f"block_{self.mob_id}",
                   "func": f"func_{self.mob_id}", "effect": f"effect_{self.mob_id}",
-                  "interface": f"ui_{self.mob_id}"}[self.script_type]
+                  "form": f"form_{self.mob_id}",
+                  "interface": f"ui_{self.mob_id}", "lib": f"lib_{self.mob_id}"}[self.script_type]
         return ScriptResult(module, self.module_source(events), events, self.keys, uses_screen=self.uses_screen,
                             uses_effect_color=self.uses_effect_color, uses_anim=self.uses_anim, kind=self.kind,
                             uses_photo=self.uses_photo, uses_photo_view=self.uses_photo_view,
-                            uses_ui=self.uses_ui, uses_boss=self.uses_boss, modules=self.modules, uses_seat=self.uses_seat,
+                            uses_ui=self.uses_ui, uses_form=self.uses_form, uses_boss=self.uses_boss, modules=self.modules, uses_seat=self.uses_seat,
                             uses_toast=self.uses_toast, compiler=self)

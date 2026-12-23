@@ -1,0 +1,7 @@
+format_version = 1
+id = "minerio_rubi"
+name = "Minério de rubi"
+version = "0.1.0"
+description = "Exemplo de geração de mundo: um minério que nasce nas cavernas, com versão de ardósia, e solta rubis."
+authors = ["StarlingNative"]
+uses_geckolib = false

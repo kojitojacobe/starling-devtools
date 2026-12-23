@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+StarlingNative
+
+- Ores that generate in the world: `behavior/worldgen/*.toml` (`block`, `deepslate_block`,
+  `replaces`, `biomes`, `height`, `vein_size`, `per_chunk`). Example: `minerio_rubi`. Checked
+  by tests against the format Starling reads; not tested in the game yet.
+- Lists in scripts: `{1, 2, 3}`, `t[i]`, `t[i] = v`, `#t`, `ipairs`, `table.insert`,
+  `table.remove`, `table.concat` and `table.sort`, in locals, `vars`, constants, function
+  parameters and class fields. Unbreakable types: `{number}`, `{Mage}`, `{{number}}`.
+  Contracts (`.target`) accept lists of numbers, texts, booleans and `vec`.
+- `require("lib/name")`: scripts can share functions, constants and classes from
+  `behavior/scripts/lib/`. A module can have its own contract.
+- Menus with buttons: `behavior/forms/*.toml` with text, toggle, choice and slider inputs, the
+  `on_submit(player, button, values)` event and `player:show_form("name")`. Uses the game's own
+  dialog window. Example: `loja_npc`.
+- Blocks that store items: `storage` (9 to 54 slots) opens the game's chest screen. New methods
+  read and change any container: `:container_size`, `:container_item`, `:container_count`,
+  `:count_container_item`, `:add_container_item`, `:take_container_item`. Example: `armario`.
+- Mod keys: the `key` trigger runs a function when the player presses a key, which can be changed
+  in Options > Controls.
+- List methods: `map`, `filter`, `reduce`, `find`, `some`, `every`, `sort_by`, `contains`,
+  `position`, `sub`, `reverse`, `shuffle`, `copy`, `random`, `sum`, `min` and `max`, with
+  `function(x) ... end` written in place.
+- Menus, storage, keys and list methods compile and pass the tests; not tested in the game yet.
+- New example: `listas`. Lists were checked against the generated Rust outside the game; not
+  tested in the game yet.
+- `testes/jogo/`: a starmod that checks StarlingNative inside the game (`/sn_test`).
+
 ## DevTools 2.0.0 (2026-12-22)
 
 Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for

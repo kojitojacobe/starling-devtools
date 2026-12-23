@@ -4,7 +4,7 @@
 do jogo (como o jumpscare do Boiled One).
 
 Para algo que fica no HUD o tempo todo (uma barra, um contador), use a
-[interface](interface.md).
+[interface](interface.md); para botões, um [menu](menus.md).
 
 ```toml
 [screen]

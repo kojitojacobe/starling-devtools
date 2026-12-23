@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_break_block.lua"
+
+[[trigger]]
+type = "break_block"

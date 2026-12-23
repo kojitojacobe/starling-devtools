@@ -196,6 +196,12 @@ Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config
 | `on_cleanse(alvo, nivel)` | sim | booleano | o efeito vai ser tirado antes da hora, como pelo leite; devolva false para ele ficar |
 | `on_breathe(alvo, nivel, respira)` | sim | booleano | a cada tick, se o alvo consegue respirar (nível, resposta normal); devolva a nova resposta |
 
+## Menu (`behavior/scripts/forms/<nome>.lua`)
+
+| Evento | Acesso ao mundo | Devolve | Quando |
+| --- | --- | --- | --- |
+| `on_submit(player, button, values)` | sim | — | o jogador tocou um botão do menu (o id do botão e os campos de [[inputs]], em values.<id>) |
+
 ## Função (o script de um `behavior/func/<nome>.toml`)
 
 | Evento | Acesso ao mundo | Devolve | Quando |

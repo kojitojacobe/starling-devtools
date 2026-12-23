@@ -12,7 +12,7 @@ sys.path[:0] = [str(RAIZ), str(RAIZ / "testes")]
 
 from test_site import MANIFESTO_SEM_GECKOLIB, compilar_pagina  # noqa: E402
 
-from core import conf, damage_types, effects, func, interface, particles, screens  # noqa: E402
+from core import conf, damage_types, effects, forms, func, interface, particles, screens  # noqa: E402
 from core.behaviors import blocks, controls, items, mobs, recipes  # noqa: E402
 
 PAGINAS = RAIZ / "docs/propriedades"
@@ -33,6 +33,8 @@ MODULOS = {
     "10-telas-e-interface": ["screens/*.py", "interface/*.py"],
     "11-opcoes-do-mod": ["conf/*.py"],
     "12-filtros-de-tela": ["shaders/filtros.py"],
+    "13-geracao-de-mundo": ["behaviors/worldgen.py"],
+    "14-menus": ["forms/__init__.py"],
 }
 # valores fixos e chaves que o código guarda em tabelas
 VALORES = {
@@ -45,6 +47,7 @@ VALORES = {
     "09-funcoes": [func.ARG_TYPES],
     "10-telas-e-interface": [screens.LAYOUTS, screens.ANCHORS, interface.ANCHORS, interface.LAYERS, interface.KINDS,
                              *interface.KEYS.values()],
+    "14-menus": [forms.FORM_KEYS, forms.BUTTON_KEYS, forms.INPUT_KEYS, *forms.INPUT_KEYS.values(), {"label", "type"}],
     "11-opcoes-do-mod": [conf.KINDS, conf.COMMON_KEYS, *conf.KEYS_BY_KIND.values()],
 }
 

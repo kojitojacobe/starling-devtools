@@ -1,0 +1,7 @@
+format_version = 1
+id = "loja"
+name = "Loja"
+version = "0.1.0"
+description = "Exemplo de menus com botões: uma loja que cobra esmeraldas e um cartão de perfil com campos."
+authors = ["StarlingNative"]
+uses_geckolib = false

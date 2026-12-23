@@ -137,6 +137,8 @@ class Funcoes:
         for cls, f in alvos:
             try:
                 types = self.declared_types(f, cls)
+                if self.script_type == "lib":  # quem usa o módulo pode passar o próprio mob
+                    types = [SELF if t == ENT else t for t in types]
                 if any(k[0] == cls and k[1] == f.name for k in self.helpers):
                     continue
                 if FONTE in types:

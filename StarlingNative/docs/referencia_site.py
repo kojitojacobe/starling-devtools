@@ -87,6 +87,10 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "set_held_lore", "set_held_unbreakable", "swap_hands", "item_has_tag", "ground_item",
         "ground_item_count", "set_pickup_delay",
     )),
+    "baus": ("Baús e armazenamento", "Itens guardados em baús, barris, fornalhas e nos blocos com `storage`.", (
+        "container_size", "container_item", "container_count", "count_container_item", "add_container_item",
+        "take_container_item",
+    )),
     "mundo-e-blocos": ("Mundo e blocos", "Blocos, luz, hora, clima, regras do jogo, explosões e entidades "
                        "novas.", (
         "block_at", "set_block", "break_block", "fill_blocks", "block_property", "block_light", "sky_light",
@@ -131,7 +135,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     )),
     "tela-e-camera": ("Tela e câmera", "O que aparece na tela do jogador: telas, flash, texto, filtros e "
                       "a câmera em outro ponto.", (
-        "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "in_remote_view",
+        "show_form", "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "in_remote_view",
         "add_post_effect", "remove_post_effect", "clear_post_effects",
         "set_post_effect_strength", "post_effect_strength", "has_post_effect",
     )),
@@ -164,6 +168,8 @@ TIPOS = {
     api.EFFECT: ("string", "id de efeito, escrito direto entre aspas"),
     api.LITERAL: ("string", "escrito direto entre aspas"),
     api.SCREEN: ("string", "nome de uma tela de behavior/screens/, entre aspas"),
+    api.FORM: ("string", "nome de um menu de behavior/forms/, entre aspas"),
+    api.FORM_VALUES: ("form_values", "os campos de [[inputs]] (values.id)"),
     api.UI: ("string", "nome de uma interface de behavior/interface/, entre aspas"),
     api.UI_SCREEN: ("screen", "a tela; veja a página Interface (HUD)"),
     api.UI_DATA: ("data", "o [data] da interface (data.chave)"),
@@ -209,7 +215,7 @@ VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho nã
 }
 VALORES_LITERAIS = {
     api.PARTICLE: '"minecraft:flame"', api.EFFECT: '"minecraft:speed"', api.COLOR: '"#5333C9"',
-    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.UI: '"mana"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
+    api.HAND: '"main"', api.SCREEN: '"minha_tela"', api.UI: '"mana"', api.FORM: '"shop"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
 }
 
 SCRIPTS = (  # (script, título, pasta, eventos)
@@ -217,6 +223,7 @@ SCRIPTS = (  # (script, título, pasta, eventos)
     ("item", "Item", "behavior/scripts/items/<item-id>.lua", api.ITEM_EVENTS),
     ("bloco", "Bloco", "behavior/scripts/blocks/<bloco-id>.lua", api.BLOCK_EVENTS),
     ("efeito", "Efeito", "behavior/scripts/effects/<efeito>.lua", api.EFFECT_EVENTS),
+    ("menu", "Menu", "behavior/scripts/forms/<nome>.lua", api.FORM_EVENTS),
     ("funcao", "Função", "o script de um behavior/func/<nome>.toml", api.func_events(())),
     ("interface", "Interface", "o script de um behavior/interface/<nome>.toml (roda no jogo do jogador)",
      api.INTERFACE_EVENTS),
@@ -403,10 +410,12 @@ TIPOS_DOC = (  # (nome no Unbreakable, nome no Lua 5.4 normal, o que é, exemplo
      "ao mundo, só o id está disponível: guarde em `mob.vars` e use no `on_tick`.", "local alvo: entity = nil"),
     ("vec", "vec", "Três números (x, y, z): posições, direções e velocidades. Crie com `vec(x, y, z)`; campos "
      "`.x .y .z`.", "local casa: vec = vec(0, 64, 0)"),
-    ("list", "lista", "Lista de entidades, como a que `:nearby()` devolve. Percorra com `for i, e in ipairs(lista)`; "
+    ("list", "lista", "Lista de entidades só para leitura, como a que `:nearby()` devolve. Percorra com `for i, e in ipairs(lista)`; "
      "`#lista` é o tamanho.", 'local perto: list = mob:nearby("player", 8)'),
     ("damage_source", "fonte", "A causa de um dano, nos eventos `on_hurt` e `on_death`: campos `.damage_type` e "
      "`.attacker`. Não pode ir para variáveis.", "local quem: entity = fonte.attacker"),
+    ("form_values", "valores do menu", "O que o jogador preencheu num menu: um campo por `[[inputs]]`, em `values.<id>`. "
+     "Só existe no `on_submit`.", "local quantos: number = values.amount"),
 )
 
 

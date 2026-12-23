@@ -5,21 +5,24 @@ mod, confira esta lista.
 
 ## Na linguagem (Lua)
 
-- **Listas e tabelas nos scripts:** `{1, 2, 3}`, `#lista` e `for ... in ipairs(...)` não
-  existem. Guarde vários valores em chaves separadas (`dados.slot1`, `dados.slot2`) ou em
-  `vars` com nomes fixos.
-- **Funções que recebem funções** (callbacks) e `require` de outros arquivos.
+- **Tabelas com chaves** (`{ nome = "x", vida = 10 }`) fora de `vars`. Existem
+  [listas](02-linguagem.md) e, no Unbreakable, [classes](../avancado/02-lua-unbreakable.md),
+  que dão conta de quase tudo: uma lista de objetos de uma classe, por exemplo.
+- **Listas com tipos misturados** (`{1, "a"}`).
+- **Funções suas que recebem funções** (callbacks). Só os métodos de lista, como `:map` e `:filter`,
+  recebem.
 
 ## No jogo
 
 - **Tipos novos de projétil** (feitiços com modelo próprio). Dá para atirar os do jogo com
   `:shoot_at` e `:throw_projectile`, mudar dano, crítico e perfuração da flecha, e reagir aos
   que acertam um mob com `on_projectile`.
-- **Teclas do mod:** um gatilho que roda quando o jogador aperta uma tecla.
 - **Blocos que se conectam** (sofá, cerca, balcão que muda de forma com outro igual ao lado).
   Os móveis ficam sempre na forma "sozinho".
-- **Blocos que guardam itens** (armário, gaveta) e **menus com slots** (uma bancada com
-  inventário próprio).
+- **Máquinas e bancadas com tela própria** (entrada, saída e barra de progresso). Já dá para guardar
+  itens num bloco com [`storage`](../02-conteudo/blocos.md), que abre a tela de baú.
+- **Guardar itens num bloco que gira** (`storage` com o `facing` de um baú): o `template` não pode ter
+  lados.
 - **Template com lados próprios junto com `rotation`:** escadas, baús e fornalhas já têm
   `facing`, e o jogo recusa o mod ao carregar. Use um template sem lados.
 - **Mudar uma opção do mod pelo script:** `config()` só lê.

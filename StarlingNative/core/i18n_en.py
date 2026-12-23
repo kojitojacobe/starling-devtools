@@ -538,8 +538,6 @@ EN = {
         'option name: lowercase letters, numbers and underscore (up to 30)',
     'nome de grupo: letras minúsculas, números e underscore (até 30)':
         'group name: lowercase letters, numbers and underscore (up to 30)',
-    'não dá para atribuir a um índice de lista':
-        'cannot assign to a list index',
     'não dá para comparar {}':
         'cannot compare {}',
     'não dá para converter {} em texto':
@@ -682,8 +680,6 @@ EN = {
         'Lua script must be UTF-8: {}',
     'script Lua vazio':
         'empty Lua script',
-    'script fora do lugar: mobs em behavior/scripts/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/; outros só se um behavior/func/*.toml apontar para ele':
-        'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/; others only if a behavior/func/*.toml points to it',
     "sem icon: o efeito aparece com a textura de 'faltando' no HUD":
         "no icon: the effect shows the 'missing' texture in the HUD",
     'show_when deve ser "grupo.opcao == nome", ex.: "spawn.modo == dificil"':
@@ -732,8 +728,6 @@ EN = {
         'you can only assign to local variables, to mob.vars.name and to v.x/v.y/v.z',
     "só dá para chamar funções pelo nome (ou métodos com ':')":
         "functions can only be called by name (or methods with ':')",
-    "tabelas {...} só valem na declaração 'vars'; para posições use vec(x, y, z)":
-        "{...} tables only work in the 'vars' declaration; for positions use vec(x, y, z)",
     "tela '{}' não existe em behavior/screens/ (telas: {})":
         "screen '{}' does not exist in behavior/screens/ (screens: {})",
     'telas declaradas, mas nenhum script chama :show_screen(); elas não aparecem no jogo':
@@ -850,14 +844,12 @@ EN = {
         'lua must be "5.4" or "5.4-unbreakable"',
     '[entity].base deve ser um template vivo aceito pelo Starling: {}':
         '[entity].base must be a living template accepted by Starling: {}',
-    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/ ou scripts/{}':
-        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/ or scripts/{}',
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ ou scripts/{}':
+        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ or scripts/{}',
     'goto não é suportado':
         'goto is not supported',
     'método desconhecido :{}(){}':
         'unknown method :{}(){}',
-    'valor inicial precisa ser um literal: número, texto, true/false{}':
-        'the initial value must be a literal: number, text, true/false{}',
     '[potion] precisa ser uma tabela com color e effects':
         '[potion] must be a table with color and effects',
     '[potion].color deve ser uma cor "#RRGGBB"':
@@ -1361,4 +1353,188 @@ EN = {
         'with accepts name = entity("minecraft:bee"), mob:health() = 5, mob.vars.name = 1 and source.attacker = name',
     '{} é {}, não {}':
         '{} is {}, not {}',
+    'height obrigatório: [mais baixo, mais alto], inteiros entre {} e {}':
+        'height required: [lowest, highest], integers between {} and {}',
+    'id de minério duplicado: {}':
+        'duplicate ore id: {}',
+    'o id ore_{} já é de uma regra de spawn; mude um dos dois':
+        'the id ore_{} already belongs to a spawn rule; change one of them',
+    'replaces deve ser um bloco (minecraft:netherrack), uma tag com # ou uma lista não vazia deles':
+        'replaces must be a block (minecraft:netherrack), a tag with # or a non-empty list of them',
+    'replaces não combina com deepslate_block: use um arquivo para cada bloco':
+        'replaces cannot be used with deepslate_block: use one file for each block',
+    '{} obrigatório: inteiro entre 1 e {}':
+        '{} required: integer between 1 and {}',
+    "{}: o bloco '{}' não existe em behavior/blocks/":
+        "{}: the block '{}' does not exist in behavior/blocks/",
+    '{} obrigatório: o id de um bloco seu ou namespace:caminho':
+        '{} required: the id of one of your blocks or namespace:path',
+    '{} deve ser o id de um bloco seu ou namespace:caminho':
+        '{} must be the id of one of your blocks or namespace:path',
+    "'{}' já é o nome de outro módulo neste arquivo":
+        "'{}' is already the name of another module in this file",
+    "'{}' é o nome de um módulo e de outra coisa neste arquivo; troque um dos dois":
+        "'{}' is the name of a module and of something else in this file; rename one of them",
+    "'{}' é um evento, e um módulo não tem eventos; dê outro nome à função e chame-a no evento do script":
+        "'{}' is an event, and a module has no events; rename the function and call it from the script's event",
+    "'{}' é um módulo, não um valor; use {}.nome":
+        "'{}' is a module, not a value; use {}.name",
+    "'{}' é uma constante; copie antes (local t = {}) e mude a cópia":
+        "'{}' is a constant; copy it first (local t = {}) and change the copy",
+    'a lista de :nearby() e outros métodos é só de leitura; crie uma com {} e use table.insert':
+        'the list from :nearby() and other methods is read-only; create one with {} and use table.insert',
+    'a posição em table.insert precisa ser número':
+        'the position in table.insert must be a number',
+    'a posição em table.remove precisa ser número':
+        'the position in table.remove must be a number',
+    'duas listas só são iguais quando são a mesma; compare os itens (#t == 0 para saber se está vazia)':
+        'two lists are only equal when they are the same one; compare the items (#t == 0 to know if it is empty)',
+    'esta lista é {}; não dá para pôr {}':
+        'this list is {}; cannot put {} in it',
+    'isto precisa ser uma lista, não {}':
+        'this must be a list, not {}',
+    'módulos que se pedem em círculo: {}':
+        'modules that require each other in a circle: {}',
+    'nenhum script pede este módulo com require; ele não faz nada no mod':
+        'no script requires this module; it does nothing in the mod',
+    'nil não entra numa lista; para tirar um item use table.remove(lista, posicao)':
+        'nil cannot go in a list; to remove an item use table.remove(list, position)',
+    'não dá para saber o que esta lista guarda: nada entra nela neste script; ponha um item com table.insert(lista, valor) ou comece com um: {0}':
+        'cannot tell what this list holds: nothing goes into it in this script; add an item with table.insert(list, value) or start with one: {0}',
+    'o item pode faltar na lista; confira antes com if lista[i] ~= nil then':
+        'the item may be missing from the list; check it first with if list[i] ~= nil then',
+    'o módulo {} não existe (módulos: {})':
+        'the module {} does not exist (modules: {})',
+    'o separador de table.concat precisa ser texto':
+        'the table.concat separator must be text',
+    'require só no topo do arquivo: local util = require("lib/util")':
+        'require only at the top of the file: local util = require("lib/util")',
+    'script fora do lugar: mobs em behavior/scripts/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/, módulos do require em scripts/lib/; outros só se um behavior/func/*.toml apontar para ele':
+        'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/, require modules in scripts/lib/; others only if a behavior/func/*.toml points to it',
+    'table.concat precisa de uma lista de números ou de textos':
+        'table.concat needs a list of numbers or texts',
+    'table.concat só junta listas de números ou de textos':
+        'table.concat only joins lists of numbers or texts',
+    'table.sort só ordena listas de números ou de textos':
+        'table.sort only sorts lists of numbers or texts',
+    'table.{} não existe (tem: {})':
+        'table.{} does not exist (available: {})',
+    "tipo desconhecido '{}': '{}' não é um módulo deste arquivo":
+        "unknown type '{}': '{}' is not a module of this file",
+    'um módulo não leva tipo: local util = require("lib/util")':
+        'a module takes no type: local util = require("lib/util")',
+    "um módulo não tem 'vars': cada script guarda as suas; receba o valor como parâmetro e devolva o novo":
+        "a module has no 'vars': each script keeps its own; take the value as a parameter and return the new one",
+    'uma lista não guarda {}':
+        'a list cannot hold {}',
+    'uma lista não pode guardar ela mesma':
+        'a list cannot hold itself',
+    "uma lista {...} só guarda itens em ordem, sem chaves: {1, 2, 3}; para juntar campos com nome use 'class' (Lua 5.4 Unbreakable)":
+        "a {...} list only holds items in order, without keys: {1, 2, 3}; to group named fields use 'class' (Lua 5.4 Unbreakable)",
+    'use require("lib/nome"), com o caminho entre aspas e sem .lua; os módulos ficam em behavior/scripts/lib/ (letras minúsculas, números e _)':
+        'use require("lib/name"), with the path in quotes and without .lua; modules live in behavior/scripts/lib/ (lowercase letters, numbers and _)',
+    'use table.concat(lista) ou table.concat(lista, ", ")':
+        'use table.concat(list) or table.concat(list, ", ")',
+    'use table.insert(lista, valor) ou table.insert(lista, posicao, valor)':
+        'use table.insert(list, value) or table.insert(list, position, value)',
+    'use table.remove(lista) ou table.remove(lista, posicao)':
+        'use table.remove(list) or table.remove(list, position)',
+    'use table.sort(lista): do menor ao maior; função de comparação não é suportada':
+        'use table.sort(list): from smallest to largest; a comparison function is not supported',
+    'valor inicial precisa ser um literal: número, texto, true/false ou uma lista deles{}':
+        'the initial value must be a literal: number, text, true/false or a list of them{}',
+    '{} precisa estar em UTF-8':
+        '{} must be in UTF-8',
+    '{}.{} não existe em {}.lua (tem: {})':
+        '{}.{} does not exist in {}.lua (available: {})',
+    "'{}' de :{}() precisa ser o nome do menu entre aspas":
+        "'{}' of :{}() must be the menu name in quotes",
+    "'{}' recebe {}, não {}":
+        "'{}' takes {}, not {}",
+    ':{}() recebe uma função: function(item) return ... end, ou o nome de uma função do script':
+        ':{}() takes a function: function(item) return ... end, or the name of a function in the script',
+    ':{}() só vale em listas de números':
+        ':{}() only works on lists of numbers',
+    'a função de :map() precisa devolver o item novo (return ...)':
+        'the function of :map() must return the new item (return ...)',
+    'a função de :reduce() precisa devolver {}, como o valor inicial':
+        'the function of :reduce() must return {}, like the initial value',
+    'a função de :sort_by() precisa devolver número ou texto: o valor que decide a ordem (use -valor para o maior primeiro)':
+        'the function of :sort_by() must return a number or text: the value that decides the order (use -value for largest first)',
+    'a função de :{}() precisa devolver true ou false (ex.: return x > 1)':
+        'the function of :{}() must return true or false (e.g. return x > 1)',
+    'a função de :{}() recebe no máximo {} parâmetros':
+        'the function of :{}() takes at most {} parameters',
+    'as posições de :sub() precisam ser números':
+        'the positions of :sub() must be numbers',
+    'columns deve ser inteiro entre 1 e 4 (botões por linha)':
+        'columns must be an integer from 1 to 4 (buttons per row)',
+    'com storage, template precisa ser um destes blocos, que abrem uma tela ao tocar: {} (a aparência vem de texture ou model)':
+        'with storage, template must be one of these blocks, which open a screen when used: {} (the look comes from texture or model)',
+    'function(...) sem nome só vale dentro dos métodos de lista, como lista:map(function(x) return x * 2 end); para o resto, declare a função no topo do arquivo':
+        'an unnamed function(...) only works inside list methods, like list:map(function(x) return x * 2 end); otherwise declare the function at the top of the file',
+    "função desconhecida '{}'":
+        "unknown function '{}'",
+    'funções com nome só no topo do arquivo; aqui use function(x) ... end':
+        'named functions only at the top of the file; here use function(x) ... end',
+    'key deve ser uma letra, um número ou f1 a f12, em minúsculas (ex.: "r")':
+        'key must be a letter, a number or f1 to f12, in lowercase (e.g. "r")',
+    'lista não tem :{}() (tem: {}){}':
+        'a list has no :{}() (it has: {}){}',
+    "menu '{}' não existe em behavior/forms/ (menus: {})":
+        "menu '{}' does not exist in behavior/forms/ (menus: {})",
+    'menus declarados, mas nenhum script chama :show_form(); eles não aparecem no jogo':
+        'menus declared, but no script calls :show_form(); they will not appear in the game',
+    'name é obrigatório: o nome da tecla em Opções > Controles':
+        "name is required: the key's name in Options > Controls",
+    'o contrato não consegue criar os values de um menu; separe a conta numa local function e ponha o contrato nela':
+        "the contract cannot create a menu's values; move the calculation to a local function and put the contract on it",
+    "o menu não tem um [[inputs]] com id '{}' (campos: {})":
+        "the menu has no [[inputs]] with id '{}' (inputs: {})",
+    'o menu tem [[inputs]], mas nenhum [[buttons]] para o jogador enviar':
+        'the menu has [[inputs]], but no [[buttons]] for the player to submit',
+    'o menu tem botões, mas falta o script behavior/scripts/forms/{}.lua com on_submit(player, button, values)':
+        'the menu has buttons, but the script behavior/scripts/forms/{}.lua with on_submit(player, button, values) is missing',
+    'o nome do arquivo do menu usa letras minúsculas, números e underscore, começa com letra e tem até 32 caracteres':
+        'the menu file name uses lowercase letters, numbers and underscore, starts with a letter and has up to 32 characters',
+    "o nome do script deve ser o de um menu de behavior/forms/: '{}' não existe":
+        "the script name must match a menu in behavior/forms/: '{}' does not exist",
+    "o script de um menu precisa de 'function on_submit(player, button, values)'":
+        "a menu script needs 'function on_submit(player, button, values)'",
+    'storage deve ser {} ou {} (quantos espaços; a tela do baú tem 9 por linha)':
+        'storage must be {} or {} (number of slots; the chest screen has 9 per row)',
+    'title é obrigatório (o título do menu)':
+        "title is required (the menu's title)",
+    'um menu aceita até {} [[{}]]':
+        'a menu accepts up to {} [[{}]]',
+    'um mod aceita até 64 gatilhos key':
+        'a mod accepts up to 64 key triggers',
+    'use lista:reduce(function(total, item) return ... end, valor inicial)':
+        'use list:reduce(function(total, item) return ... end, initial value)',
+    'use lista:sub(primeira, ultima)':
+        'use list:sub(first, last)',
+    'use lista:{}(function(item) return ... end)':
+        'use list:{}(function(item) return ... end)',
+    'use lista:{}(valor)':
+        'use list:{}(value)',
+    'use storage ou seat, não os dois: tocar no bloco só pode fazer uma coisa':
+        'use storage or seat, not both: using the block can only do one thing',
+    'use table.sort(lista): do menor ao maior; para outra ordem, use lista:sort_by(function(x) return ... end)':
+        'use table.sort(list): from smallest to largest; for another order, use list:sort_by(function(x) return ... end)',
+    '{} é uma lista: escreva [[{}]] para cada um':
+        '{} is a list: write [[{}]] for each one',
+    "{}campo desconhecido '{}' (use {})":
+        "{}unknown field '{}' (use {})",
+    "{}id repetido: '{}'":
+        "{}repeated id: '{}'",
+    '{}id é obrigatório: letras minúsculas, números e underscore, começando com letra':
+        '{}id is required: lowercase letters, numbers and underscore, starting with a letter',
+    '{}width deve ser inteiro entre 20 e 400':
+        '{}width must be an integer from 20 to 400',
+    '{}{} não aceita caracteres de controle{}':
+        '{}{} does not accept control characters{}',
+    'script fora do lugar: mobs em behavior/scripts/, mobs vanilla em scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, efeitos em scripts/effects/, menus em scripts/forms/, módulos do require em scripts/lib/; outros só se um behavior/func/*.toml apontar para ele':
+        'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/, menus in scripts/forms/, require modules in scripts/lib/; others only if a behavior/func/*.toml points to it',
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ ou scripts/{}':
+        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ or scripts/{}',
 }

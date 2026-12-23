@@ -76,7 +76,7 @@ VALORES = [
     ("texto literal", "literal text"),
     ("número opcional", "optional number"),
     ("número", "number"), ("booleano", "boolean"), ("texto", "text"), ("entidade", "entity"),
-    ("lista", "list"), ("fonte", "source"), ("nada", "nothing"), ("módulo", "module"),
+    ("lista de ", "list of "), ("lista vazia", "empty list"), ("lista", "list"), ("fonte", "source"), ("nada", "nothing"), ("módulo", "module"),
     ("ponto", "point"), ("jogador", "player"), ("mão", "hand"), ("ou", "or"),
 ]
 

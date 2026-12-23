@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from ..api import BOOL, ENT, NUM, STR, VEC
 from ..lexer import ScriptError
-from ..parser import Bool, Call, Field, Name, Nil, Num, Str, UnOp
+from ..parser import Bool, Call, Field, ListCons, Name, Nil, Num, Str, UnOp
+from .listas import e_lista
 from .comum import BUILTINS, TYPE_NAMES, FIELD_TYPES, ClassInfo, rust_str, rust_num
 
 
@@ -25,7 +26,9 @@ class Declaracoes:
             parts = [self.literal(a, False, False) for a in node.args]
             if all(t == NUM for t, _ in parts):
                 return VEC, "[" + ", ".join(c for _, c in parts) + "]"
-        raise self.err(node, "valor inicial precisa ser um literal: número, texto, true/false"
+        if isinstance(node, ListCons):
+            return self.lista_literal(node)
+        raise self.err(node, "valor inicial precisa ser um literal: número, texto, true/false ou uma lista deles"
                              + (", nil (entidade) ou vec(x, y, z)" if allow_nil else ""))
 
     def typed_literal(self, expr, tref, what: str, allow_nil: bool, allow_vec: bool, allow_class: bool):
@@ -49,7 +52,7 @@ class Declaracoes:
         if typ == ENT and isinstance(expr, Nil) and allow_nil:
             return ENT, "None"
         got, code = self.literal(expr, allow_nil and typ == ENT, allow_vec)
-        if got != typ:
+        if not self.casa(typ, got, expr):
             raise self.err(expr, f"{what} foi declarado {tref.name}, mas o valor é {self.word(got)}")
         return typ, code
 

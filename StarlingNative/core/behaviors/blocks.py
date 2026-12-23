@@ -19,12 +19,13 @@ PROP_TYPES = {
 }
 
 
-def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes], out: dict[str, bytes], errors: list[Any], diag: Callable[[str, str], Any], info: dict | None = None) -> str | None:
-    """`info`, se dado, recebe {id: (gira, altura do assento ou None)} para o código nativo."""
+def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes], out: dict[str, bytes], errors: list[Any], diag: Callable[[str, str], Any], info: dict | None = None, storage: dict | None = None) -> str | None:
+    """`info`, se dado, recebe {id: (gira, altura do assento ou None)} para o código nativo;
+    `storage`, {id: quantos espaços} dos blocos que guardam itens."""
     try: block = tomllib.loads(data.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         errors.append(diag(path, f"TOML inválido: {exc}")); return None
-    allowed = {"id", "name", "template", "texture", "item", "hardness", "explosion_resistance", "light", "friction", "map_color", "requires_tool", "random_ticks", "occludes", "destroy_overlay", "replaceable", "ignited_by_lava", "dynamic_light", "vegetation", "spawn_rule", "offset", "max_horizontal_offset", "max_vertical_offset", "instrument", "sounds", "push_reaction", "render_shape", "drops", "drop_rolls", "model", "rotation", "shape", "collision", "seat"}
+    allowed = {"id", "name", "template", "texture", "item", "hardness", "explosion_resistance", "light", "friction", "map_color", "requires_tool", "random_ticks", "occludes", "destroy_overlay", "replaceable", "ignited_by_lava", "dynamic_light", "vegetation", "spawn_rule", "offset", "max_horizontal_offset", "max_vertical_offset", "instrument", "sounds", "push_reaction", "render_shape", "drops", "drop_rolls", "model", "rotation", "shape", "collision", "seat", "storage"}
     for key in sorted(set(block) - allowed): errors.append(diag(path, f"campo desconhecido '{key}'"))
     name = block.get("id", Path(path).stem.lower())
     if not isinstance(name, str) or not ID.fullmatch(name):
@@ -92,6 +93,18 @@ def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes
             errors.append(diag(path, "seat deve ser um número entre 0 e 2 (a altura do assento, em blocos)"))
         elif info is not None:
             info[name] = (girar, float(seat))
+    if "storage" in block:
+        slots = block["storage"]
+        if isinstance(slots, bool) or slots not in STORAGE_SIZES:
+            errors.append(diag(path, f"storage deve ser {', '.join(map(str, STORAGE_SIZES[:-1]))} ou {STORAGE_SIZES[-1]} "
+                                     "(quantos espaços; a tela do baú tem 9 por linha)"))
+        elif template not in STORAGE_TEMPLATES:
+            errors.append(diag(path, "com storage, template precisa ser um destes blocos, que abrem uma tela ao tocar: "
+                                     f"{', '.join(STORAGE_TEMPLATES)} (a aparência vem de texture ou model)"))
+        elif "seat" in block:
+            errors.append(diag(path, "use storage ou seat, não os dois: tocar no bloco só pode fazer uma coisa"))
+        elif storage is not None:
+            storage[name] = slots
     if girar and info is not None and name not in info:
         info[name] = (True, None)
     out[f"data/{namespace}/sunrise/block/{name}.json"] = (json.dumps(declaration, indent=2, ensure_ascii=False) + "\n").encode()
@@ -129,6 +142,11 @@ def compile_block(path: str, data: bytes, namespace: str, files: dict[str, bytes
             out[lang] = (json.dumps(values, indent=2, ensure_ascii=False) + "\n").encode()
     return name
 
+
+# storage: os tamanhos da tela de baú do jogo e os blocos do Minecraft que abrem uma tela ao tocar sem
+# ter estados próprios nem desenho especial (o clique do bloco novo segue o do template).
+STORAGE_SIZES = (9, 18, 27, 36, 45, 54)
+STORAGE_TEMPLATES = ("minecraft:crafting_table", "minecraft:cartography_table", "minecraft:smithing_table")
 
 # Ordem dos lados: o primeiro é o padrão do bloco (vanilla põe o valor padrão primeiro).
 FACINGS = ("north", "south", "east", "west")

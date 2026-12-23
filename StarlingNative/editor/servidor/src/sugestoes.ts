@@ -7,6 +7,7 @@ export interface Metodo { args: Arg[]; devolve: string; acao: boolean; doc: stri
 export interface Evento { params: [string, string][]; devolve: string; doc: string }
 export interface Api {
   metodos: Record<string, Metodo>;
+  listas: Record<string, { uso: string; doc: string }>;
   proprios: Record<string, Metodo>;
   textos: Record<string, Metodo>;
   vetores: Record<string, Metodo>;
@@ -52,6 +53,15 @@ function metodo(nome: string, m: Metodo): Sugestao {
   };
 }
 
+/** `lista:map(function(item, i) return ... end)` vira o esqueleto, com o cursor no que falta escrever. */
+function metodoDeLista(nome: string, uso: string, doc: string): Sugestao {
+  const args = uso.slice(uso.indexOf("("));
+  const dentro = args.includes("function(total")
+    ? "function(total, item) return $1 end, ${2:0}"
+    : args.includes("function(") ? "function(${1:item}) return $2 end" : args === "()" ? "" : "$1";
+  return { nome, especie: "metodo", snippet: `${nome}(${dentro})`, detalhe: args, doc };
+}
+
 const metodos = (lista: Record<string, Metodo>, serve: (m: Metodo) => boolean = () => true) =>
   Object.entries(lista).filter(([, m]) => serve(m)).map(([n, m]) => metodo(n, m));
 
@@ -69,7 +79,7 @@ function chamada(f: Funcao): Sugestao {
 export function tipoDoScript(caminho: string): string {
   const pasta = /behavior[\\/]scripts[\\/](\w+)[\\/]/.exec(caminho)?.[1];
   if (!pasta || pasta === "vanilla") return "mob";
-  return ["items", "blocks", "effects", "interface"].includes(pasta) ? pasta : "func";
+  return ["items", "blocks", "effects", "interface", "forms"].includes(pasta) ? pasta : "func";
 }
 
 /** O tipo do que está antes de um `:` ou `.`, até onde dá para saber sem compilar. */
@@ -121,6 +131,7 @@ function depoisDoPonto(expr: string, tipos: Map<string, string>, api: Api, scrip
 function depoisDosDoisPontos(tipo: string | undefined, api: Api, script: Script): Sugestao[] {
   if (tipo === "string") return metodos(api.textos);
   if (tipo === "vec") return metodos(api.vetores);
+  if (tipo?.startsWith("{")) return Object.entries(api.listas).map(([n, m]) => metodoDeLista(n, m.uso, m.doc));
   if (tipo === "screen") return metodos(api.tela);
   if (tipo && script.classes.has(tipo)) {
     return script.funcoes.filter((f) => f.classe === tipo && f.nome !== "init").map((f) => ({ ...chamada(f), especie: "metodo" }));

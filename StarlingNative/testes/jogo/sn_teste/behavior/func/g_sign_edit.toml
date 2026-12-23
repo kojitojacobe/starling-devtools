@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_sign_edit.lua"
+
+[[trigger]]
+type = "sign_edit"

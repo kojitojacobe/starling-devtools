@@ -1,0 +1,39 @@
+# Um menu com os quatro tipos de campo.
+title = "Seu perfil"
+columns = 2
+
+[[inputs]]
+id = "nickname"
+type = "text"
+label = "Apelido"
+max_length = 16
+
+[[inputs]]
+id = "team"
+type = "choice"
+label = "Time"
+options = ["azul", "verde", "vermelho"]
+
+[[inputs]]
+id = "alerts"
+type = "toggle"
+label = "Receber avisos"
+initial = true
+
+[[inputs]]
+id = "skill"
+type = "slider"
+label = "Nível de experiência em mods"
+min = 0
+max = 10
+initial = 5
+
+[[buttons]]
+id = "save"
+text = "Salvar"
+width = 120
+
+[[buttons]]
+id = "shop"
+text = "Ir para a loja"
+width = 120

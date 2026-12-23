@@ -10,6 +10,7 @@ da função roda. Uma função pode ter vários gatilhos.
 | `command` | um comando: `command`, `permission` (0 a 4) e `args` opcionais |
 | `use_item` | clique direito com o item `item` na mão |
 | `timer` | para cada jogador online, a cada `every` ticks (`chance` opcional, 0 a 1) |
+| `key` | aperta a tecla `key` (letra, número ou f1 a f12); `name` é o nome em Opções > Controles |
 | `call` | só por `call("nome", jogador)` de outros scripts (documenta a intenção) |
 
 ## O que acontece com o jogador

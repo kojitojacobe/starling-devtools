@@ -1,0 +1,7 @@
+# Painel desenhado pelo script on_draw
+[interface]
+visible = false
+script = "scripts/interface/painel.lua"
+
+[data]
+valor = 50

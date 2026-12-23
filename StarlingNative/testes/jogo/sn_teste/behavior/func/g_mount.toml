@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_mount.lua"
+
+[[trigger]]
+type = "mount"

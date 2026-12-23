@@ -421,6 +421,7 @@ EFFECT = "id de efeito (texto literal)"
 LITERAL = "texto literal"
 SCREEN = "nome de tela (texto literal)"  # uma tela de behavior/screens/
 UI = "nome de interface (texto literal)"  # uma interface de behavior/interface/
+FORM = "nome de menu (texto literal)"  # um menu de behavior/forms/
 UI_NUM = "chave de número do [data] (texto literal)"
 UI_TXT = "chave de texto do [data] (texto literal)"
 GUI_TEXTURE = "PNG de assets/textures/gui/ (texto literal)"
@@ -460,6 +461,13 @@ INTERFACE_EVENTS = {
     "on_draw": Event((UI_SCREEN, UI_DATA, UI_PLAYER), False, None,
                      "a cada quadro, no jogo do jogador: desenha na tela (o [data] da interface e o próprio jogador)",
                      names=("screen", "data", "player")),
+}
+# Script de menu (behavior/scripts/forms/<nome>.lua): roda no servidor quando o jogador toca um botão.
+FORM_VALUES = "form_values"
+FORM_EVENTS = {
+    "on_submit": Event((SELF, STR, FORM_VALUES), True, None,
+                       "o jogador tocou um botão do menu (o id do botão e os campos de [[inputs]], em values.<id>)",
+                       names=("player", "button", "values")),
 }
 # screen:metodo(...) do on_draw: (argumentos, tipo devolvido, Rust com {s} = a tela, doc).
 SCREEN_METHODS = {
@@ -507,7 +515,7 @@ LITERAL_CHOICES = {
 }
 
 # Métodos fora do runtime.rs: cada arquivo de core/script/metodos/ só entra no mod que usa um deles.
-METHOD_MODULES = ("entidade", "jogador", "mundo", "mob", "evento")
+METHOD_MODULES = ("entidade", "jogador", "mundo", "mob", "evento", "bau")
 
 
 def used_modules(rust: str) -> set[str]:
@@ -748,6 +756,10 @@ METHODS: dict[str, Method] = {
     "show_screen": _m([Arg("tela", SCREEN), Arg("ticks", NUM, "40.0_f64")], UNIT,
                       "crate::sm_tela::show(h, {s}, {0}, {1})", True,
                       "mostra uma tela de behavior/screens/ para o jogador"),
+    "show_form": _m([Arg("menu", FORM), Arg("texto", STR, "String::new()")], BOOL,
+                    "crate::sm_form::show(h, {s}, {0}, &{1})", True,
+                    "abre um menu de behavior/forms/; texto, se dado, troca o text do menu",
+                    exemplo='jogador:show_form("shop", "Você tem 5 moedas")'),
     "play_animation": _m([Arg("gatilho", ANIM)], UNIT, "crate::sm_anim::play(h, {s}, {0})", True,
                          "toca um gatilho de [triggers] dos controls (todos os jogadores veem)"),
     "stop_animation": _m([], UNIT, "crate::sm_anim::stop(h, {s})", True, "para a animação disparada"),
@@ -1247,6 +1259,24 @@ METHODS: dict[str, Method] = {
     "block_has_tag": _m([Arg("ponto", PT), Arg("tag", STR)], BOOL,
                         "crate::sm_mundo::block_has_tag(&*h, {s}, {0}, &{1})",
                         doc='o bloco está na tag, ex.: "minecraft:logs"'),
+    # baús e blocos com storage (metodos/bau.rs)
+    "container_size": _m([Arg("ponto", PT)], NUM, "crate::sm_bau::container_size(h, {s}, {0})",
+                         doc="quantos espaços tem o baú (ou outro bloco que guarda itens); 0 se não guarda"),
+    "container_item": _m([Arg("ponto", PT), Arg("espaco", NUM)], STR,
+                         "crate::sm_bau::container_item(h, {s}, {0}, {1})",
+                         doc='item no espaço do baú, a partir de 1 ("minecraft:air" se vazio)'),
+    "container_count": _m([Arg("ponto", PT), Arg("espaco", NUM)], NUM,
+                          "crate::sm_bau::container_count(h, {s}, {0}, {1})",
+                          doc="quantos itens há no espaço do baú, a partir de 1"),
+    "count_container_item": _m([Arg("ponto", PT), Arg("item", STR)], NUM,
+                               "crate::sm_bau::count_container_item(h, {s}, {0}, &{1})",
+                               doc="quantos desse item há no baú inteiro"),
+    "add_container_item": _m([Arg("ponto", PT), Arg("item", STR), Arg("quantidade", NUM, "1.0_f64")], NUM,
+                             "crate::sm_bau::add_container_item(h, {s}, {0}, &{1}, {2})", True,
+                             "guarda itens no baú; devolve quantos couberam"),
+    "take_container_item": _m([Arg("ponto", PT), Arg("item", STR), Arg("quantidade", NUM, "1.0_f64")], NUM,
+                              "crate::sm_bau::take_container_item(h, {s}, {0}, &{1}, {2})", True,
+                              "tira itens do baú; devolve quantos saíram"),
     "drop_block_loot": _m([Arg("ponto", PT)], BOOL, "crate::sm_mundo::drop_block_loot(h, {s}, {0})", True,
                           "solta o que o bloco daria com o item da mão, sem quebrar o bloco"),
     "block_state": _m([Arg("ponto", PT)], STR, "crate::sm_mundo::block_state(&*h, {s}, {0})",
@@ -1408,7 +1438,7 @@ METHODS: dict[str, Method] = {
 # Conferidos no código (runtime.rs, foto.rs, core/screens): o script roda sempre no servidor; estes
 # mandam algo para o cliente do jogador (tela, câmera, filtro, animação, quadro da foto).
 CLIENTE = {
-    "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "play_animation",
+    "show_form", "show_screen", "hide_screen", "flash", "show_text", "view_from", "view_reset", "play_animation",
     "stop_animation", "add_post_effect", "remove_post_effect", "clear_post_effects", "set_post_effect_strength",
     "show_photo_list",
     "take_photo", "take_photo_into", "show_ui", "hide_ui", "set_ui_value", "set_ui_text", "show_boss_bar",
@@ -1416,6 +1446,7 @@ CLIENTE = {
 }
 # Conferidos no código: sem jogador, não fazem nada ou devolvem o valor neutro.
 SO_JOGADOR = {
+    "show_form",
     "count_item", "item_cooldown", "gamemode", "food", "xp_level", "selected_slot", "tell", "set_food", "give_xp",
     "give", "action_bar", "set_item_cooldown", "take_item", "set_xp_level", "add_post_effect", "remove_post_effect",
     "clear_post_effects", "set_post_effect_strength", "post_effect_strength", "has_post_effect", "player_text", "set_player_text", "show_title", "set_spawnpoint", "clear_inventory",
@@ -1490,6 +1521,29 @@ MATH_1 = {"floor": "floor", "ceil": "ceil", "abs": "abs", "sqrt": "sqrt", "sin":
           "tan": "tan", "exp": "exp", "log": "ln"}
 MATH_CONST = {"pi": "std::f64::consts::PI", "huge": "f64::INFINITY"}
 
+# Métodos de lista (gerador/metodos_lista.py): nome -> (como se escreve, o que faz).
+LIST_METHODS = {
+    "map": ("lista:map(function(item, i) return ... end)", "lista nova com o que a função devolve para cada item"),
+    "filter": ("lista:filter(function(item, i) return ... end)", "lista nova só com os itens em que a função devolve true"),
+    "reduce": ("lista:reduce(function(total, item, i) return ... end, inicial)", "junta tudo num valor só: a função "
+               "recebe o que já juntou e o próximo item, e devolve o novo total"),
+    "find": ("lista:find(function(item, i) return ... end)", "o primeiro item em que a função devolve true; nil se nenhum"),
+    "some": ("lista:some(function(item, i) return ... end)", "true se a função devolve true para algum item"),
+    "every": ("lista:every(function(item, i) return ... end)", "true se a função devolve true para todos os itens"),
+    "sort_by": ("lista:sort_by(function(item, i) return ... end)", "lista nova em ordem, do menor ao maior, pelo número ou "
+                "texto que a função devolve (use -valor para o maior primeiro)"),
+    "contains": ("lista:contains(valor)", "true se o valor está na lista"),
+    "position": ("lista:position(valor)", "a posição do valor na lista; 0 se não está"),
+    "sub": ("lista:sub(primeira, ultima?)", "lista nova com um pedaço, como em texto:sub() (-1 é o último)"),
+    "reverse": ("lista:reverse()", "lista nova de trás para a frente"),
+    "shuffle": ("lista:shuffle()", "lista nova embaralhada"),
+    "copy": ("lista:copy()", "lista nova com os mesmos itens"),
+    "random": ("lista:random()", "um item sorteado; nil se a lista está vazia"),
+    "sum": ("lista:sum()", "a soma (lista de números)"),
+    "min": ("lista:min()", "o menor número; nil se a lista está vazia"),
+    "max": ("lista:max()", "o maior número; nil se a lista está vazia"),
+}
+
 GLOBALS_DOC = {
     "print(...)": "escreve no log do jogo",
     "tostring(x)": "texto de qualquer valor",
@@ -1500,6 +1554,11 @@ GLOBALS_DOC = {
     'call("funcao", entidade, ...)': "roda o run de uma função de behavior/func/ (só em eventos com acesso ao "
                                      "mundo)",
     "ipairs(lista)": "só em `for i, e in ipairs(lista) do`",
+    "table.insert(lista, valor) / table.insert(lista, posicao, valor)": "põe um item no fim ou na posição",
+    "table.remove(lista) / table.remove(lista, posicao)": "tira e devolve o último item ou o da posição",
+    "table.concat(lista, separador?)": "junta números ou textos em um texto",
+    "table.sort(lista)": "ordena números ou textos do menor ao maior",
+    'require("lib/nome")': "no topo: usa as funções de behavior/scripts/lib/nome.lua",
     'config("grupo.nome")': "valor de uma opção de behavior/conf/config.toml (toggle = booleano, range = número, "
                             "choice = nome da opção, color = \"#RRGGBB\")",
     "math.random() / math.random(n) / math.random(m, n)": "aleatório como no Lua",

@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_item_frame.lua"
+
+[[trigger]]
+type = "item_frame"

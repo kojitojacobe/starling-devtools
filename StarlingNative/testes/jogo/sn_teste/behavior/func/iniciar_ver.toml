@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/iniciar_ver.lua"
+
+[[trigger]]
+type = "command"
+command = "sn_ver"

@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_ring_bell.lua"
+
+[[trigger]]
+type = "ring_bell"

@@ -1926,6 +1926,193 @@ pub fn obj_set<T>(o: &Obj<T>, f: impl FnOnce(&mut T)) {
     f(&mut g)
 }
 
+// ------------------------------------------------------------------ listas
+
+/// Uma lista do script: quem recebe a lista recebe a mesma, como no Lua. As posições começam em 1.
+pub type Lista<T> = Obj<Vec<T>>;
+
+pub fn lista<T>(v: Vec<T>) -> Lista<T> {
+    obj_new(v)
+}
+
+pub fn lista_len<T>(l: &Lista<T>) -> f64 {
+    obj_get(l, |v| v.len() as f64)
+}
+
+/// A posição do Lua (1 é o primeiro) como índice do Vec; None se não é um número inteiro positivo.
+fn lista_pos(i: f64) -> Option<usize> {
+    (i >= 1.0 && i.fract() == 0.0 && i < 1e9).then(|| i as usize - 1)
+}
+
+pub fn lista_opt<T: Clone>(l: &Lista<T>, i: f64) -> Option<T> {
+    let i = lista_pos(i)?;
+    obj_get(l, |v| v.get(i).cloned())
+}
+
+/// `lista[i]` usado como valor: sem o item, o valor padrão do tipo e um aviso no log.
+pub fn lista_ler<T: Clone + Default>(l: &Lista<T>, i: f64, mod_id: &str, onde: &str) -> T {
+    lista_opt(l, i).unwrap_or_else(|| {
+        lista_aviso(mod_id, onde, "a lista não tem este item; veio o valor vazio do tipo");
+        T::default()
+    })
+}
+
+/// Um aviso por linha de script, para não encher o log a cada tick.
+fn lista_aviso(mod_id: &str, onde: &str, texto: &str) {
+    static VISTOS: Mutex<Vec<String>> = Mutex::new(Vec::new()); // devtools: processo (só evita repetir o aviso)
+    if onde.is_empty() {
+        return;
+    }
+    let mut g = VISTOS.lock().unwrap_or_else(|e| e.into_inner());
+    if !g.iter().any(|x| x == onde) {
+        g.push(onde.to_string());
+        log(mod_id, &format!("{onde}: {texto}"));
+    }
+}
+
+/// `lista[i] = valor`: troca um item, ou acrescenta quando `i` é a primeira posição livre.
+pub fn lista_mudar<T>(l: &Lista<T>, i: f64, valor: T, mod_id: &str, onde: &str) {
+    let mut fora = true;
+    if let Some(i) = lista_pos(i) {
+        obj_set(l, |v| {
+            if i < v.len() {
+                v[i] = valor;
+                fora = false;
+            } else if i == v.len() {
+                v.push(valor);
+                fora = false;
+            }
+        });
+    }
+    if fora {
+        lista_aviso(mod_id, onde, "posição fora da lista; nada mudou");
+    }
+}
+
+/// `table.insert`: no fim, ou empurrando os itens a partir da posição.
+pub fn lista_por<T>(l: &Lista<T>, i: Option<f64>, valor: T, mod_id: &str, onde: &str) {
+    let mut fora = false;
+    obj_set(l, |v| match i.map(lista_pos) {
+        None => v.push(valor),
+        Some(Some(i)) if i <= v.len() => v.insert(i, valor),
+        _ => fora = true,
+    });
+    if fora {
+        lista_aviso(mod_id, onde, "posição fora da lista; nada mudou");
+    }
+}
+
+/// `table.remove`: tira o último, ou o da posição, e devolve.
+pub fn lista_tirar_opt<T>(l: &Lista<T>, i: Option<f64>) -> Option<T> {
+    let mut saiu = None;
+    obj_set(l, |v| {
+        saiu = match i.map(lista_pos) {
+            None => v.pop(),
+            Some(Some(i)) if i < v.len() => Some(v.remove(i)),
+            _ => None,
+        }
+    });
+    saiu
+}
+
+pub fn lista_tirar<T: Default>(saiu: Option<T>, mod_id: &str, onde: &str) -> T {
+    saiu.unwrap_or_else(|| {
+        lista_aviso(mod_id, onde, "a lista não tem este item; veio o valor vazio do tipo");
+        T::default()
+    })
+}
+
+pub fn lista_ordenar<T>(l: &Lista<T>, ordem: impl FnMut(&T, &T) -> std::cmp::Ordering) {
+    obj_set(l, |v| v.sort_by(ordem));
+}
+
+pub fn lista_juntar<T>(l: &Lista<T>, sep: &str, texto: impl Fn(&T) -> String) -> String {
+    obj_get(l, |v| v.iter().map(texto).collect::<Vec<_>>().join(sep))
+}
+
+// Métodos com função (`lista:map(f)`...): `f` recebe o item e a posição. Trabalham numa cópia, porque a
+// função pode mexer na própria lista.
+
+fn lista_itens<T: Clone>(l: &Lista<T>) -> impl Iterator<Item = (T, f64)> {
+    obj_get(l, |v| v.clone()).into_iter().zip(1_u32..).map(|(x, i)| (x, f64::from(i)))
+}
+
+pub fn lista_map<T: Clone, R>(l: &Lista<T>, mut f: impl FnMut(T, f64) -> R) -> Lista<R> {
+    lista(lista_itens(l).map(|(x, i)| f(x, i)).collect())
+}
+
+pub fn lista_filtrar<T: Clone>(l: &Lista<T>, mut f: impl FnMut(T, f64) -> bool) -> Lista<T> {
+    lista(lista_itens(l).filter(|(x, i)| f(x.clone(), *i)).map(|(x, _)| x).collect())
+}
+
+pub fn lista_reduzir<T: Clone, A>(l: &Lista<T>, inicial: A, mut f: impl FnMut(A, T, f64) -> A) -> A {
+    lista_itens(l).fold(inicial, |a, (x, i)| f(a, x, i))
+}
+
+pub fn lista_achar<T: Clone>(l: &Lista<T>, mut f: impl FnMut(T, f64) -> bool) -> Option<T> {
+    lista_itens(l).find(|(x, i)| f(x.clone(), *i)).map(|(x, _)| x)
+}
+
+pub fn lista_algum<T: Clone>(l: &Lista<T>, mut f: impl FnMut(T, f64) -> bool) -> bool {
+    lista_itens(l).any(|(x, i)| f(x, i))
+}
+
+pub fn lista_todos<T: Clone>(l: &Lista<T>, mut f: impl FnMut(T, f64) -> bool) -> bool {
+    lista_itens(l).all(|(x, i)| f(x, i))
+}
+
+/// `lista:sort_by(f)`: `f` roda uma vez por item; itens com o mesmo valor ficam na ordem em que estavam.
+pub fn lista_por_chave<T: Clone, K>(
+    l: &Lista<T>,
+    mut f: impl FnMut(T, f64) -> K,
+    ordem: impl Fn(&K, &K) -> std::cmp::Ordering,
+) -> Lista<T> {
+    let mut v: Vec<(K, T)> = lista_itens(l).map(|(x, i)| (f(x.clone(), i), x)).collect();
+    v.sort_by(|a, b| ordem(&a.0, &b.0));
+    lista(v.into_iter().map(|(_, x)| x).collect())
+}
+
+pub fn lista_posicao<T>(l: &Lista<T>, valor: &T, igual: impl Fn(&T, &T) -> bool) -> f64 {
+    obj_get(l, |v| v.iter().position(|x| igual(x, valor)).map_or(0.0, |i| (i + 1) as f64))
+}
+
+/// `lista:sub(i, j)`: as posições valem como em `texto:sub(i, j)`.
+pub fn lista_pedaco<T: Clone>(l: &Lista<T>, i: f64, j: f64) -> Lista<T> {
+    lista(obj_get(l, |v| {
+        let (a, b) = (s_idx(i, v.len(), false).max(1), s_idx(j, v.len(), true));
+        if a > b { Vec::new() } else { v[a - 1..b].to_vec() }
+    }))
+}
+
+pub fn lista_copiar<T: Clone>(l: &Lista<T>) -> Lista<T> {
+    lista(obj_get(l, |v| v.clone()))
+}
+
+pub fn lista_inverter<T: Clone>(l: &Lista<T>) -> Lista<T> {
+    lista(obj_get(l, |v| v.iter().rev().cloned().collect()))
+}
+
+pub fn lista_embaralhar<T: Clone>(l: &Lista<T>) -> Lista<T> {
+    let mut v = obj_get(l, |v| v.clone());
+    for i in (1..v.len()).rev() {
+        v.swap(i, rand_int(0.0, i as f64) as usize);
+    }
+    lista(v)
+}
+
+pub fn lista_sortear<T: Clone>(l: &Lista<T>) -> Option<T> {
+    lista_opt(l, rand_int(1.0, lista_len(l)))
+}
+
+pub fn lista_soma(l: &Lista<f64>) -> f64 {
+    obj_get(l, |v| v.iter().fold(0.0, |a, x| a + x))
+}
+
+/// `lista:min()` e `lista:max()`.
+pub fn lista_extremo(l: &Lista<f64>, qual: fn(f64, f64) -> f64) -> Option<f64> {
+    obj_get(l, |v| v.iter().copied().reduce(qual))
+}
+
 /// Placar lateral só deste jogador (linhas separadas por "\n", até 15).
 pub fn set_sidebar(h: &mut dyn ServerHost, e: Ent, titulo: &str, linhas: &str) {
     let Some(p) = jogador(&*h, e) else { return };

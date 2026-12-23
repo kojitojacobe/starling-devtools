@@ -5,7 +5,7 @@ import random
 from dataclasses import fields, is_dataclass
 
 from ..parser import Field, Method, Name, Node, Num, Str
-from .avaliador import Objeto, texto
+from .avaliador import Lista, Objeto, texto
 from .mundo import Bicho
 
 NUMEROS = [0.0, 1.0, -1.0, 2.0, 0.5, -0.5, 3.0, 10.0, -10.0, 0.1, 100.0, -100.0, 1e6, -1e6, 1e9]
@@ -45,6 +45,8 @@ def gerar(tipos: list[str], achados: set, semente: int):
         return round(sorte.random(), 3)
 
     def valor(tipo: str):
+        if tipo.startswith("{"):
+            return Lista(valor(tipo[1:-1]) for _ in range(sorte.choice((0, 1, 1, 2, 3, 4, 6))))
         if tipo == "number":
             return numero()
         if tipo == "string":
@@ -76,8 +78,8 @@ def custo(caso: tuple) -> float:
     """Quanto o caso é complicado de ler: a mensagem mostra o mais simples que falha."""
     total = 0.0
     for v in caso:
-        if isinstance(v, tuple):
-            total += custo(v)
+        if isinstance(v, (tuple, Lista)):
+            total += len(v) + custo(v)
         elif isinstance(v, bool):
             total += v
         elif isinstance(v, float):
@@ -93,6 +95,8 @@ def escrever(v) -> str:
         return '"' + v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
     if isinstance(v, Bicho):
         return v.nome
+    if isinstance(v, Lista):
+        return "{" + ", ".join(map(escrever, v)) + "}"
     return v.classe if isinstance(v, Objeto) else texto(v)
 
 

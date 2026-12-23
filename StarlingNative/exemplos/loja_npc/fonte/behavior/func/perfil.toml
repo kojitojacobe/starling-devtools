@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/perfil.lua"
+
+[[trigger]]
+type = "command"
+command = "perfil"

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from ..api import ENT, FONTE, ID, LIST, NIL, NUM, SELF, UNIT, VEC
 from ..lexer import ScriptError
-from ..parser import Assign, Break, CallStat, Do, Field, If, IpairsFor, Local, Name, Nil, NumFor, Repeat, Return, While
+from ..parser import Assign, Break, CallStat, Do, Field, If, Index, IpairsFor, Local, Name, Nil, NumFor, Repeat, Return, While
+from .listas import e_lista
 from .comum import POISON, Silent, LOOP_LIMIT, rust_str, Var, Ctx
 
 
@@ -51,6 +52,8 @@ class Comandos:
         if isinstance(s, Assign):
             return self.assign(s, ctx, pad)
         if isinstance(s, CallStat):
+            if self.e_table(s.call, ctx):
+                return f"{pad}{self.table(s.call, ctx, usado=False)[0]};\n"
             code, typ = self.expr(s.call, ctx)
             if typ == SELF:
                 code = code or "()"
@@ -58,19 +61,19 @@ class Comandos:
         if isinstance(s, If):
             out = []
             for i, (cond, body) in enumerate(s.branches):
-                c, t = self.value(cond, ctx)
+                c = self.condicao(cond, ctx)
                 kw = "if" if i == 0 else " else if"
-                out.append(f"{pad if i == 0 else ''}{kw} {self.truthy(c, t)} {{\n{self.block(body, ctx, depth + 1)}{pad}}}")
+                out.append(f"{pad if i == 0 else ''}{kw} {c} {{\n{self.block(body, ctx, depth + 1)}{pad}}}")
             if s.orelse is not None:
                 out.append(f" else {{\n{self.block(s.orelse, ctx, depth + 1)}{pad}}}")
             return "".join(out) + "\n"
         if isinstance(s, While):
-            c, t = self.value(s.cond, ctx)
+            c = self.condicao(s.cond, ctx)
             guard = ctx.fresh("g")
             ctx.loops += 1
             body = self.block(s.body, ctx, depth + 1)
             ctx.loops -= 1
-            return (f"{pad}let mut {guard}: u32 = 0;\n{pad}while {self.truthy(c, t)} {{\n"
+            return (f"{pad}let mut {guard}: u32 = 0;\n{pad}while {c} {{\n"
                     f"{self.guard(guard, s, depth + 1)}{body}{pad}}}\n")
         if isinstance(s, Repeat):
             guard = ctx.fresh("g")
@@ -78,12 +81,12 @@ class Comandos:
             ctx.scopes.append({})
             try:
                 body = "".join(self.safe_statement(x, ctx, depth + 1) for x in s.body)
-                c, t = self.value(s.cond, ctx)
+                c = self.condicao(s.cond, ctx)
             finally:
                 ctx.scopes.pop()
                 ctx.loops -= 1
             return (f"{pad}let mut {guard}: u32 = 0;\n{pad}loop {{\n{self.guard(guard, s, depth + 1)}{body}"
-                    f"{pad}    if {self.truthy(c, t)} {{ break; }}\n{pad}}}\n")
+                    f"{pad}    if {c} {{ break; }}\n{pad}}}\n")
         if isinstance(s, NumFor):
             start, t1 = self.value(s.start, ctx)
             stop, t2 = self.value(s.stop, ctx)
@@ -106,6 +109,8 @@ class Comandos:
                     f"{pad}        let mut l_{s.var}: f64 = {i};\n{pad}        {i} += {inc};\n{body}{pad}    }}\n{pad}}}\n")
         if isinstance(s, IpairsFor):
             code, typ = self.value(s.iterable, ctx)
+            if e_lista(typ):
+                return self.percorrer(s, code, typ, ctx, depth)
             if typ != LIST:
                 raise self.err(s, f"ipairs precisa de uma lista (como mob:nearby(...)), não {typ}")
             k, v = ctx.fresh("k"), ctx.fresh("v")
@@ -158,7 +163,7 @@ class Comandos:
 
     def guard(self, guard: str, node, depth: int) -> str:
         pad = "    " * depth
-        msg = rust_str(f"{self.path}:{node.line}: laço passou de {LOOP_LIMIT} voltas num tick; parado")
+        msg = rust_str(f"{getattr(node.line, 'arquivo', self.path)}:{node.line}: laço passou de {LOOP_LIMIT} voltas num tick; parado")
         return (f"{pad}{guard} += 1;\n{pad}if {guard} > {LOOP_LIMIT} {{ rt::log(MOD_ID, {msg}); break; }}\n")
 
     def ret(self, s: Return, ctx: Ctx, pad: str) -> str:
@@ -187,12 +192,12 @@ class Comandos:
             if ctx.ret_type == UNIT:
                 raise self.err(s, f"a função não declara o tipo de retorno; escreva function nome(...): "
                                   f"{self.word(typ)}")
-            if typ != ctx.ret_type:
+            if not self.casa(ctx.ret_type, typ, s):
                 raise self.err(s, f"a função devolve {self.word(ctx.ret_type)} (declarado), não {self.word(typ)}")
             return f"{pad}return {code};\n"
         if ctx.ret_type is None:
             ctx.ret_type = typ
-        elif ctx.ret_type != typ:
+        elif not self.casa(ctx.ret_type, typ, s):
             raise self.err(s, f"a função já devolve {ctx.ret_type}; aqui devolve {typ}")
         return f"{pad}return {code};\n"
 
@@ -220,7 +225,7 @@ class Comandos:
                 return f"{pad}{var.rust} = {code};\n"
             if typ == NIL and var.type in (ENT, ID):
                 return f"{pad}{var.rust} = None;\n"
-            if typ != var.type:
+            if not self.casa(var.type, typ, s):
                 raise self.err(s, f"'{t.name}' guarda {var.type}; não dá para pôr {typ}")
             return f"{pad}{var.rust} = {code};\n"
         if isinstance(t, Field):
@@ -236,7 +241,7 @@ class Comandos:
                     if typ == ID:
                         return f"{pad}{{ let {tmp} = {code}; st.v_{t.name} = {tmp}; }}\n"
                     raise self.err(s, f"mob.vars.{t.name} guarda entidade, não {typ}")
-                if typ != vtype:
+                if not self.casa(vtype, typ, s):
                     raise self.err(s, f"mob.vars.{t.name} guarda {vtype}, não {typ}")
                 return f"{pad}{{ let {tmp} = {code}; st.v_{t.name} = {tmp}; }}\n"
             if isinstance(t.obj, Name) and t.name in ("x", "y", "z"):
@@ -254,7 +259,7 @@ class Comandos:
                 raise self.err(s, "só dá para atribuir a variáveis locais, a mob.vars.nome, a v.x/v.y/v.z e a "
                                   "campos de objeto (obj.campo)")
             raise self.err(s, "só dá para atribuir a variáveis locais, a mob.vars.nome e a v.x/v.y/v.z")
-        raise self.err(s, "não dá para atribuir a um índice de lista")
+        return self.mudar_item(s, ctx, pad)
 
     def class_field(self, cls: str, name: str, node) -> str:
         info = self.classes[cls]
@@ -277,7 +282,7 @@ class Comandos:
                 val = a
             else:
                 raise self.err(s, f"{cls}.{name} guarda entity, não {self.word(typ)}")
-        elif typ != ftype:
+        elif not self.casa(ftype, typ, s):
             raise self.err(s, f"{cls}.{name} guarda {self.word(ftype)}, não {self.word(typ)}")
         else:
             val = a

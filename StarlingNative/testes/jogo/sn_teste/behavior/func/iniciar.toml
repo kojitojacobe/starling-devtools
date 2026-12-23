@@ -1,0 +1,7 @@
+# /sn_test: começa o teste automático (cerca de 10 segundos)
+[func]
+script = "scripts/func/iniciar.lua"
+
+[[trigger]]
+type = "command"
+command = "sn_test"

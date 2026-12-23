@@ -17,6 +17,7 @@ from ..behaviors.items import compile_item
 from ..behaviors.mobs import _validate_mob
 from ..behaviors.recipes import compile_recipe
 from ..behaviors.spawn_rules import compile_spawn_rule
+from ..behaviors.worldgen import compile_ore
 from ..archive.reader import read_archive as _read_archive
 from ..native import geckolib as _gecko_embed
 from ..native.librs import MobRule, GeckoMob, NativeParts, cargo_toml, lib_rs
@@ -24,9 +25,10 @@ from ..script import compile_script
 from ..script.contrato import check_contracts
 from ..vanilla import compile_vanilla
 from ..func import compile_func
+from ..forms import compile_form, module_source as form_module
 from ..screens import compile_screen, module_source as screen_module
 from ..interface import compile_interface, module_source as ui_module, toast_module
-from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, INTERFACE_EVENTS, ITEM_EVENTS, func_events
+from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, FORM_EVENTS, INTERFACE_EVENTS, ITEM_EVENTS, func_events
 from ..particles import compile_particle
 from ..effects import compile_effect
 from ..damage_types import compile_damage_type
@@ -43,7 +45,7 @@ SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z
 ALLOWED_ROOT = {"manifest.toml", "starconfig.toml", "assets", "behavior"}
 ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders", "shaderpack"}
 ALLOWED_BEHAVIOR_DIRS = {"mobs", "blocks", "items", "controls", "recipes", "spawn_rules", "scripts", "vanilla",
-                         "func", "screens", "interface", "particles", "effects", "damage_types", "conf"}
+                         "func", "screens", "interface", "forms", "particles", "effects", "damage_types", "conf", "worldgen"}
 AUDIO_EXT = {"ogg", "wav", "mp3", "flac"}
 MAX_TEXTURE = 512
 SUNRISE_PIN = "7a34d592d5da792abe8a003eaab564f2711a83fb"
@@ -124,7 +126,7 @@ def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
                 errors.append(_diag(path, f"formato de áudio não suportado; use {', '.join(sorted(AUDIO_EXT))}"))
         elif parts[0] == "behavior":
             if len(parts) < 3 or parts[1] not in ALLOWED_BEHAVIOR_DIRS:
-                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
+                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
             elif parts[1] == "scripts":
                 if path.endswith(".target"):
                     continue  # check_contracts
@@ -240,15 +242,18 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     mob_ids: set[str] = set()
     item_ids: set[str] = set()
     block_ids: set[str] = set()
+    block_storage: dict[str, int] = {}  # id do bloco -> espaços
     block_features: dict[str, tuple] = {}  # id do bloco -> (gira, altura do assento ou None)
     spawn_egg_ids: set[str] = set()
     craftable_ids: set[str] = set()
     pending_recipes: list[tuple[str, bytes]] = []
     pending_spawn_rules: list[tuple[str, bytes]] = []
+    pending_ores: list[tuple[str, bytes]] = []
     pending_scripts: list[tuple[str, bytes]] = []
     vanilla_mobs: dict[str, object] = {}  # nome do arquivo -> VanillaMob
     vanilla_targets: dict[str, str] = {}  # target -> arquivo
     funcs: dict[str, object] = {}  # nome -> Func
+    forms: dict[str, object] = {}  # nome -> Form
     screens: dict[str, object] = {}  # nome -> Screen
     uis: dict[str, object] = {}  # nome -> core.interface.Interface
     particle_ids: set[str] = set()
@@ -258,6 +263,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     config = None  # core.conf.Config
     recipe_ids: set[str] = set()
     spawn_rule_ids: set[str] = set()
+    ore_ids: set[str] = set()
     invulnerable_ids: list[str] = []
     strip_ai: list[tuple[str, bool, bool]] = []
     controls_by_mob: dict[str, ControlSpec] = {}
@@ -364,7 +370,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 item_ids.add(item_id)
                 craftable_ids.add(item_id)
         elif path.startswith("behavior/blocks/") and path.endswith(".toml"):
-            block_id = compile_block(path, data, manifest.get("id", "invalid"), files, generated, errors, _diag, block_features)
+            block_id = compile_block(path, data, manifest.get("id", "invalid"), files, generated, errors, _diag, block_features,
+                                     block_storage)
             if block_id in block_ids: errors.append(_diag(path, f"id de bloco duplicado: {block_id}"))
             elif block_id:
                 block_ids.add(block_id)
@@ -375,6 +382,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             pending_recipes.append((path, data))
         elif path.startswith("behavior/spawn_rules/") and path.endswith(".toml"):
             pending_spawn_rules.append((path, data))
+        elif path.startswith("behavior/worldgen/") and path.endswith(".toml"):
+            pending_ores.append((path, data))
         elif path.startswith("behavior/vanilla/") and path.endswith(".toml"):
             vm = compile_vanilla(path, data, files, generated, errors, warnings)
             if vm:
@@ -406,6 +415,10 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             ui = compile_interface(path, data, manifest.get("id", "invalid"), files, errors)
             if ui:
                 uis[ui.name] = ui
+        elif path.startswith("behavior/forms/") and path.endswith(".toml"):
+            menu = compile_form(path, data, errors)
+            if menu:
+                forms[menu.name] = menu
         elif path.startswith("behavior/screens/") and path.endswith(".toml"):
             sc = compile_screen(path, data, manifest.get("id", "invalid"), files, errors)
             if sc:
@@ -473,6 +486,16 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 if mob_namespace == manifest.get("id") and entity_id not in mob_ids:
                     errors.append(_diag(path, f"mob aponta para entidade StarlingNative inexistente: '{mob_id}'"))
             generated[f"data/{manifest.get('id', 'invalid')}/neoforge/biome_modifier/{rule_id}.json"] = modifier
+    for path, data in pending_ores:
+        ore = compile_ore(path, data, manifest.get("id", "invalid"), block_ids, errors)
+        if ore:
+            ore_id, ore_files = ore
+            if ore_id in ore_ids:
+                errors.append(_diag(path, f"id de minério duplicado: {ore_id}"))
+            elif f"ore_{ore_id}" in spawn_rule_ids:
+                errors.append(_diag(path, f"o id ore_{ore_id} já é de uma regra de spawn; mude um dos dois"))
+            ore_ids.add(ore_id)
+            generated.update(ore_files)
     scripts = []  # mobs (novos e vanilla)
     item_scripts = []
     block_scripts = []
@@ -483,6 +506,10 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         if eff.particle and own and eff.particle not in particle_ids:
             errors.append(_diag(f"behavior/effects/{eff.name}.toml",
                                 f"particle '{eff.particle}' não existe em behavior/particles/"))
+    teclas = [(f"{fn.name}_{i}", tecla, nome) for fn in (funcs[n] for n in sorted(funcs)) for i, (tecla, nome) in enumerate(fn.keys)]
+    if len(teclas) > 64:
+        errors.append(_diag("behavior/func", "um mod aceita até 64 gatilhos key"))
+    config_lang = {**config_lang, **{f"key.{manifest.get('id', 'invalid')}.{i}": nome for i, _t, nome in teclas}}
     if effect_lang or config_lang:
         lang_path = f"assets/{manifest.get('id', 'invalid')}/lang/en_us.json"
         try:
@@ -497,6 +524,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     namespace = manifest.get("id", "invalid")
     func_sigs = {name: fn.arg_types for name, fn in funcs.items()}
     screen_names = sorted(screens)
+    form_list = [forms[n] for n in sorted(forms)]
+    form_scripts: list = []  # [(índice do menu, ScriptResult)]
     ui_list = [uis[n] for n in sorted(uis)]
     ui_scripts: dict[int, str] = {}  # índice da interface -> módulo Rust do on_draw
     gui_textures = {}  # PNGs de assets/textures/gui/ para screen:image()
@@ -509,6 +538,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     for fn in funcs.values():
         by_script.setdefault(fn.script, []).append(fn)
 
+    libs_usadas: set[str] = set()
     compilados: dict[str, object] = {}  # script -> ScriptResult (None se deu erro)
 
     def run_compile(path, data, mob_id, kind=None, **kw):
@@ -518,9 +548,14 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             return None  # já relatado em _validate_files
         result, script_errors = compile_script(path, source_text, namespace, mob_id, kind,
                                                funcs=func_sigs, screens=screen_names, anims=anim_names,
-                                               config=config, shaders=shader_names, starcfg=config_compilador, uis=ui_list, **kw)
+                                               config=config, shaders=shader_names, starcfg=config_compilador, uis=ui_list, files=files, forms=form_list, **kw)
         for e in script_errors:
-            errors.append(_diag(f"{path}:{e.line}:{e.col}", e.message))
+            # O erro de um módulo aparece uma vez, no arquivo dele, mesmo que vários scripts o usem.
+            erro = _diag(f"{getattr(e.line, 'arquivo', path)}:{e.line}:{e.col}", e.message)
+            if erro not in errors:
+                errors.append(erro)
+        if result:
+            libs_usadas.update(result.lib_files)
         compilados.setdefault(path, result)
         return result
 
@@ -534,6 +569,10 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                                      script_type="func")
                 if result:
                     func_scripts.append((fn, result))
+            continue
+        if parts[2] == "lib":
+            # Módulo do require: não vai sozinho para o mod; aqui só se confere (e o contrato usa).
+            run_compile(path, data, stem, events={}, script_type="lib")
             continue
         if len(parts) == 4 and parts[2] == "vanilla":
             vm = vanilla_mobs.get(stem)
@@ -557,6 +596,16 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 if result:
                     ui_scripts[i] = result.module
                     package_ui_scripts.append(result)
+            continue
+        if len(parts) == 4 and parts[2] == "forms":
+            if stem not in forms:
+                if f"behavior/forms/{stem}.toml" not in files:
+                    errors.append(_diag(path, f"o nome do script deve ser o de um menu de behavior/forms/: "
+                                              f"'{stem}' não existe"))
+                continue
+            result = run_compile(path, data, stem, stem, events=FORM_EVENTS, script_type="form", ui=forms[stem])
+            if result:
+                form_scripts.append((form_list.index(forms[stem]), result))
             continue
         if len(parts) == 4 and parts[2] == "effects":
             eff = effects.get(stem)
@@ -601,7 +650,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         if len(parts) != 3:
             errors.append(_diag(path, "script fora do lugar: mobs em behavior/scripts/, mobs vanilla em "
                                       "scripts/vanilla/, itens em scripts/items/, blocos em scripts/blocks/, "
-                                      "efeitos em scripts/effects/; outros só se um "
+                                      "efeitos em scripts/effects/, menus em scripts/forms/, módulos do require em scripts/lib/; outros só se um "
                                       "behavior/func/*.toml apontar para ele"))
             continue
         if stem not in mob_ids:
@@ -610,13 +659,24 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         result = run_compile(path, data, stem)
         if result:
             scripts.append(result)
+    for path, _ in pending_scripts:
+        if PurePosixPath(path).parts[2] == "lib" and path not in libs_usadas and not errors:
+            warnings.append(_diag(path, "nenhum script pede este módulo com require; ele não faz nada no mod"))
     contratos = check_contracts(files, compilados, config_compilador, errors, warnings)
     if info is not None:
         info["contratos"] = contratos
     for fn in funcs.values():
         if fn.script not in dict(pending_scripts):
             errors.append(_diag(fn.path, f"o script {fn.script} não está no .star"))
-    all_results = scripts + item_scripts + block_scripts + [r for _, r in func_scripts] + [r for _, r in effect_scripts]
+    all_results = scripts + item_scripts + block_scripts + [r for _, r in func_scripts] + [r for _, r in effect_scripts] + [r for _, r in form_scripts]
+    uses_form = any(r.uses_form for r in all_results)
+    for menu in form_list:
+        if menu.buttons and f"behavior/scripts/forms/{menu.name}.lua" not in files:
+            errors.append(_diag(menu.path, f"o menu tem botões, mas falta o script "
+                                           f"behavior/scripts/forms/{menu.name}.lua com on_submit(player, button, values)"))
+    if form_list and not uses_form:
+        warnings.append(_diag("behavior/forms", "menus declarados, mas nenhum script chama :show_form(); "
+                                                "eles não aparecem no jogo"))
     uses_screen = any(r.uses_screen for r in all_results)
     if config and not any("crate::sm_conf::" in r.source for r in all_results):
         warnings.append(_diag(CONFIG_PATH, "nenhum script lê config(); as opções aparecem no menu, mas não mudam nada"))
@@ -666,7 +726,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             command_owner.setdefault(words, fn.path)
     if errors:
         raise CompileError(errors)
-    has_registries = bool(mob_ids or item_ids or block_ids or spawn_rule_ids or effects)
+    has_registries = bool(mob_ids or item_ids or block_ids or spawn_rule_ids or ore_ids or effects)
     native = NativeParts(
         mod_id=manifest["id"],
         gecko=gecko_mobs,
@@ -680,11 +740,14 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         screens=[screens[n] for n in screen_names],
         uses_screen=uses_screen,
         uis=ui_list,
+        forms=form_list if form_scripts or uses_form else [],
+        form_scripts=form_scripts,
         ui_scripts=ui_scripts,
         uses_ui=any(r.uses_ui for r in all_results),
         modules=set().union(*(r.modules for r in all_results)),
         uses_boss=any(r.uses_boss for r in all_results),
         block_features=block_features,
+        block_storage=block_storage,
         uses_seat=any(r.uses_seat for r in all_results),
         uses_toast=any(r.uses_toast for r in all_results),
         uses_anim=any(r.uses_anim for r in all_results),
@@ -719,6 +782,12 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 Path(__file__).resolve().parents[1] / "script" / "metodos" / f"{nome}.rs").read_bytes()
         if pack_files:
             package["src/sm_pack.rs"] = pack_module(manifest["id"], pack_files, generated).encode()
+        if native.forms:
+            package["src/sm_form.rs"] = form_module(form_list, manifest["id"]).encode()
+        if any(f.keys for f, _ in native.funcs):
+            fonte = (Path(__file__).resolve().parents[1] / "script" / "tecla.rs").read_text(encoding="utf-8")
+            lista = ", ".join(f'("{i}", "key.keyboard.{t}", "key.{manifest["id"]}.{i}")' for i, t, _n in teclas)
+            package["src/sm_tecla.rs"] = fonte.replace("/*MOD*/", manifest["id"]).replace("/*TECLAS*/", lista).encode()
         if native.uses_boss:
             package["src/sm_boss.rs"] = (Path(__file__).resolve().parents[1] / "script" / "boss.rs").read_bytes()
         if native.uses_bloco:

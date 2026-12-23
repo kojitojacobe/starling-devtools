@@ -5,12 +5,13 @@ import zlib
 from dataclasses import fields, is_dataclass
 
 from .. import api
-from ..api import BOOL, ENT, FONTE, ID, LIST, METHODS, NIL, SELF, STATE_METHODS, UNIT
+from ..api import BOOL, ENT, FONTE, FORM_VALUES, ID, LIST, METHODS, NIL, SELF, STATE_METHODS, UNIT
 from ..gerador.comum import UI_TYPES, Ctx, Var
+from ..gerador.listas import e_lista
 from ..lexer import ScriptError
 from ..parser import Call, Field, Function, Method, Name, Nil, Node, Str
 from . import entradas, trocas
-from .avaliador import Avaliador, Objeto, Pesado, iguais
+from .avaliador import Avaliador, Objeto, Pesado, copia, iguais
 from .leitor import Bloco, Chamou, Exemplo, Regra, When, With
 from .mundo import JOGADOR, Bicho, Mundo, SemValor
 
@@ -67,10 +68,16 @@ class Contrato:
         else:
             tipos = c.declared_types(self.f, b.classe)[1 if b.classe else 0:]
         for nome, tipo in zip(b.params, tipos):
+            if tipo == FORM_VALUES:
+                raise self.err(b, "o contrato não consegue criar os values de um menu; separe a conta numa local "
+                                  "function e ponha o contrato nela")
             if tipo in UI_TYPES:
                 raise self.err(b, "scripts de interface ainda não têm contrato de eventos; separe a conta numa "
                                   "local function e ponha o contrato nela")
-            if tipo == LIST or tipo in c.classes:
+            base = tipo
+            while e_lista(base):
+                base = c.item_de(base)
+            if base == LIST or base in c.classes or base != tipo and base == ENT:
                 raise self.err(b, f"o contrato não consegue criar o parâmetro '{nome}: {c.word(tipo)}'; use "
                                   f"{', '.join(TIPOS_DE_ENTRADA)}, entity ou damage_source")
         self.tipos = dict(zip(b.params, tipos))
@@ -263,7 +270,7 @@ class Contrato:
     def montar(self, com: list, caso: tuple) -> dict:
         """O mundo antes da chamada: nome -> valor de tudo o que as condições enxergam."""
         mundo = self.av.mundo = Mundo()
-        env = dict(zip(self.valores, caso))
+        env = dict(zip(self.valores, map(copia, caso)))
         for nome, tipo in self.tipos.items():
             if tipo == FONTE:
                 env[nome] = Objeto("damage_source", {"damage_type": "minecraft:generic", "attacker": None})

@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/ajuda.lua"
+
+[[trigger]]
+type = "command"
+command = "ajuda"

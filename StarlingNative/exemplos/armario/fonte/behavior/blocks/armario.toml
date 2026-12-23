@@ -1,0 +1,5 @@
+name = "Armário"
+template = "minecraft:crafting_table"   # abre uma tela ao tocar; a aparência é a da texture
+texture = "assets/textures/block/armario.png"
+storage = 27                            # espaços: 9, 18, 27, 36, 45 ou 54
+sounds = "minecraft:oak_planks"

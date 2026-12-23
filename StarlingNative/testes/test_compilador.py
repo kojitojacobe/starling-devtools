@@ -43,6 +43,10 @@ EXEMPLOS = [
     "exemplos/filtros/filtros.star",
     "exemplos/contratos/contratos.star",
     "exemplos/shaderpack_simples/shaderpack_simples.star",
+    "exemplos/minerio_rubi/minerio_rubi.star",
+    "exemplos/listas/listas.star",
+    "exemplos/loja_npc/loja_npc.star",
+    "exemplos/armario/armario.star",
 ]
 
 # (script, trecho esperado na mensagem de erro)
@@ -57,7 +61,7 @@ ERROS = [
     ('function on_tick(mob)\n  local p = "minecraft:smoke"\n  mob:particles(p)\nend', "texto escrito direto"),
     ("local function f(x)\n  return f(x)\nend\nfunction on_tick(mob)\n  local y = f(1)\nend", "recursão"),
     ('function on_tick(mob)\n  print("dia: " .. mob:is_day())\nend', "use tostring()"),
-    ("function on_tick(mob)\n  local t = {1,2}\nend", "tabelas {...} só valem"),
+    ("function on_tick(mob)\n  local t = {a = 1}\nend", "só guarda itens em ordem"),
     ("function on_tick(mob)\n  goto fim\nend", "goto não é suportado"),
     ('function on_tick(mob)\n  mob:add_effect("Speed")\nend', "id inválido"),
 ]

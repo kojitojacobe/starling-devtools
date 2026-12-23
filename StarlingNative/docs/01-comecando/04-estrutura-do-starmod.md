@@ -20,9 +20,11 @@ meu_mod.star
     ├── controls/*.toml
     ├── recipes/*.toml
     ├── spawn_rules/*.toml
+    ├── worldgen/*.toml            # minérios que nascem no mundo
     ├── vanilla/<nome>.toml        # mobs vanilla modificados
     ├── func/<nome>.toml           # funções (comando, item, timer, eventos do jogador, call)
     ├── screens/<nome>.toml        # telas (imagens por cima do jogo)
+    ├── forms/<nome>.toml          # menus com campos e botões
     ├── interface/<nome>.toml      # interface no HUD (barras, textos, ícones)
     ├── particles/<nome>.toml      # partículas próprias
     ├── effects/<nome>.toml        # efeitos próprios (ícone, cor, modificadores)
@@ -34,6 +36,7 @@ meu_mod.star
         ├── items/<item-id>.lua    # script de um item
         ├── blocks/<bloco-id>.lua  # script de um bloco
         ├── effects/<efeito>.lua   # script de um efeito (on_added, on_tick, on_removed)
+        ├── forms/<nome>.lua       # script de um menu (on_submit)
         ├── interface/<nome>.lua   # desenho de uma interface (on_draw; o caminho vem do TOML)
         └── func/<nome>.lua        # script de uma função (o caminho vem do TOML)
 ```
@@ -53,12 +56,15 @@ precisam apontar para arquivos que realmente estejam no pacote.
 | `behavior/blocks/` | [blocos.md](../02-conteudo/blocos.md) |
 | `behavior/recipes/` | [receitas.md](../02-conteudo/receitas.md) |
 | `behavior/spawn_rules/` | [regras-de-spawn.md](../02-conteudo/regras-de-spawn.md) |
+| `behavior/worldgen/` | [geracao-de-mundo.md](../02-conteudo/geracao-de-mundo.md) |
 | `behavior/effects/` | [efeitos-e-pocoes.md](../02-conteudo/efeitos-e-pocoes.md) |
 | `behavior/particles/` | [particulas.md](../02-conteudo/particulas.md) |
 | `behavior/damage_types/` | [tipos-de-dano.md](../02-conteudo/tipos-de-dano.md) |
 | `behavior/screens/` | [telas.md](../02-conteudo/telas.md) |
+| `behavior/forms/` | [menus.md](../02-conteudo/menus.md) |
 | `behavior/interface/` | [interface.md](../02-conteudo/interface.md) |
 | `behavior/conf/` | [opcoes-do-mod.md](../02-conteudo/opcoes-do-mod.md) |
 | `behavior/func/` | [funcoes.md](../03-scripts/07-funcoes.md) |
+| `behavior/scripts/lib/` | [módulos do `require`](../03-scripts/02-linguagem.md): funções usadas por vários scripts |
 | `behavior/scripts/` | [como os scripts funcionam](../03-scripts/01-como-funcionam.md); um `.target` ao lado do `.lua` é o [contrato](../avancado/06-contratos.md) dele |
 | `assets/sounds/`, `assets/sounds.json` | [sons.md](../02-conteudo/sons.md) |

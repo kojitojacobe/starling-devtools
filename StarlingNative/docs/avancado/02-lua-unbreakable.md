@@ -20,9 +20,10 @@ Unbreakable.
 | `boolean` | `true` ou `false` |
 | `entity` | uma entidade, ou `nil` |
 | `vec` | posição ou direção: `vec(x, y, z)` |
-| `list` | lista de entidades (o que `:nearby()` devolve) |
+| `list` | lista de entidades só para leitura (o que `:nearby()` devolve) |
+| `{number}`, `{string}`, `{vec}`... | uma [lista](../03-scripts/02-linguagem.md) sua, com o tipo dos itens entre chaves; vale também `{Mago}` (objetos) e `{{number}}` (lista de listas) |
 | `damage_source` | a fonte de dano dos eventos `on_hurt` e `on_death` |
-| o nome de uma classe | um objeto daquela classe |
+| o nome de uma classe | um objeto daquela classe (`util.Mago`, se ela veio de um `require`) |
 
 Só `entity` aceita `nil`.
 
@@ -51,6 +52,9 @@ end
 - Uma função que devolve valor declara o tipo depois do `)`: `function f(): number`.
   Sem `: tipo`, a função não devolve nada, e `return valor` dá erro.
 - As variáveis do `for` (`for i = 1, 10` e `for i, e in ipairs(lista)`) não levam tipo.
+- Nas funções sem nome dos métodos de lista os tipos são opcionais: `t:map(function(x) return x * 2 end)`
+  e `t:map(function(x: number): number return x * 2 end)` valem.
+- O `values` do `on_submit` de um [menu](../02-conteudo/menus.md) tem o tipo `form_values`.
 - Toda função e todo método são conferidos, mesmo os que nenhum evento chama.
 
 ## Classes
@@ -89,19 +93,19 @@ end
   Leia e mude os campos com `obj.campo`.
 - Um objeto é uma referência, como uma tabela do Lua: depois de `local b: Mago = a`,
   `a` e `b` são o mesmo objeto. `a == b` compara se é o mesmo objeto.
-- Os campos guardam `number`, `string`, `boolean`, `entity` ou `vec`. Entidades ficam
+- Os campos guardam `number`, `string`, `boolean`, `entity`, `vec` ou uma lista. Entidades ficam
   guardadas pelo id, como em `vars`, e voltam `nil` quando a entidade some.
 - Um objeto pode ficar em `vars` para durar entre os ticks:
   `vars = { mago: Mago = Mago.new() }`. Isso só vale para classes sem `init` com
   argumentos. O objeto não é salvo no mundo: para guardar no save, use os
   [dados salvos](03-dados-salvos.md).
-- Classes valem só dentro do script em que foram escritas.
+- Para usar uma classe em vários scripts, ponha-a num módulo de `behavior/scripts/lib/` e
+  use `require`: `local m: util.Mago = util.Mago.new("Ana")`.
 
 ## O que continua igual
 
 Todo o resto da [linguagem](../03-scripts/02-linguagem.md) continua valendo: métodos de entidade,
-funções de texto, `math`, `call()`, `config()`, `cooldown`, sem recursão e sem tabelas
-`{...}` fora de `vars`.
+funções de texto, `math`, `call()`, `config()`, `cooldown`, listas, `require` e sem recursão.
 
 Com o Unbreakable ligado, um script também pode ter um [contrato](06-contratos.md): um arquivo
 `.target` com o que as funções dele precisam cumprir para o mod compilar.

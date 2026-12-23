@@ -199,6 +199,10 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:border_center()` | vec | centro da borda do mundo (y é sempre 0) |
 | `:inside_border(ponto)` | booleano | o ponto está dentro da borda do mundo |
 | `:block_has_tag(ponto, tag)` | booleano | o bloco está na tag, ex.: "minecraft:logs" |
+| `:container_size(ponto)` | número | quantos espaços tem o baú (ou outro bloco que guarda itens); 0 se não guarda |
+| `:container_item(ponto, espaco)` | texto | item no espaço do baú, a partir de 1 ("minecraft:air" se vazio) |
+| `:container_count(ponto, espaco)` | número | quantos itens há no espaço do baú, a partir de 1 |
+| `:count_container_item(ponto, item)` | número | quantos desse item há no baú inteiro |
 | `:block_state(ponto)` | texto | bloco com as propriedades, ex.: "minecraft:oak_log[axis=y]" |
 | `:is_sturdy(ponto)` | booleano | dá para apoiar algo em cima do bloco (tocha, trilho) |
 | `:count_blocks(de, ate, bloco)` | número | quantos blocos desse tipo há na área (até 32768 blocos; maior que isso dá 0) |

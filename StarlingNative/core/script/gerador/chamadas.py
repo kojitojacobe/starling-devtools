@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from ..api import BOOL, ENT, NAMESPACE, NIL, NUM, SELF, STR, UNIT, VEC, METHODS, MATH_1
 from ..parser import Call, Field, Function, Method, Name, Str
+from .listas import e_lista
 from .comum import Ctx
 
 
@@ -22,11 +23,15 @@ class Chamadas:
             if f.name != "new":
                 raise self.err(node, f"{f.obj.name}.{f.name}() não existe; crie objetos com {f.obj.name}.new(...)")
             return self.new_object(f.obj.name, node, ctx)
+        if self.e_table(node, ctx):
+            return self.table(node, ctx)
         if not isinstance(f, Name):
             raise self.err(node, "só dá para chamar funções pelo nome (ou métodos com ':')")
         name = f.name
         if ctx.lookup(name) is not None:
             raise self.err(node, f"'{name}' é uma variável, não uma função")
+        if name == "require":
+            raise self.err(node, 'require só no topo do arquivo: local util = require("lib/util")')
         args = [self.value(a, ctx) for a in node.args]
         if name == "print":
             parts = [self.to_text(c, t, node) for c, t in args]
@@ -102,6 +107,8 @@ class Chamadas:
                 raise self.err(arg_node, f"'{pname}' de '{fn.name}' é {self.word(dtype)}, não {self.word(typ)}")
             if typ == NIL:
                 code, typ = "None", ENT
+            if e_lista(dtype):
+                typ = dtype
             types.append(typ)
             if typ == SELF and code is None:
                 continue

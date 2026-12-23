@@ -1,0 +1,6 @@
+# Bem comum de propósito: /sn_minerio conta os que nasceram perto
+block = "ruby_ore"
+biomes = "#minecraft:is_overworld"
+height = [-60, 60]
+vein_size = 9
+per_chunk = 30

@@ -4,6 +4,7 @@ from __future__ import annotations
 from .. import api
 from ..api import BOOL, ENT, ID, NUM, STR, VEC
 from .comum import rust_str
+from .listas import e_lista
 
 
 class Modulo:
@@ -12,7 +13,7 @@ class Modulo:
     def other_wrappers(self, events: set) -> list[str]:
         """Funções públicas dos scripts de item (estado por jogador) e de função (estado global)."""
         rust_in = {VEC: ("[f64; 3]", "{}"), STR: ("&str", "{}.to_string()"), ENT: ("rt::Ent", "{}"),
-                   NUM: ("f64", "{}"), BOOL: ("bool", "{}")}
+                   NUM: ("f64", "{}"), BOOL: ("bool", "{}"), api.FORM_VALUES: ("&crate::sm_form::Valores", "{}")}
         out = []
         for ev in sorted(events):
             spec = self.events[ev]
@@ -70,6 +71,9 @@ class Modulo:
     def module_source(self, events: set) -> str:
         consts = []
         for name, (typ, lit) in sorted(self.consts.items()):
+            if e_lista(typ):  # cada leitura é uma cópia: o script nunca muda a constante
+                consts.append(f"fn c_{name}() -> {self.rt(typ)} {{ {lit} }}")
+                continue
             rtype = "&str" if typ == STR else api.RUST_TYPE[typ]
             consts.append(f"const C_{name}: {rtype} = {lit};")
         fields = ["    pub age: f64,"]
@@ -166,7 +170,7 @@ class Modulo:
         return "\n".join([
             f"//! Gerado pelo StarlingNative a partir de {self.path}. Edite o script, não este arquivo.",
             "#![allow(unused_mut, unused_variables, unused_assignments, unused_parens, unused_braces, unused_imports,",
-            "         unreachable_code, non_snake_case, non_camel_case_types, dead_code, clippy::all)]",
+            "         unreachable_code, non_snake_case, non_camel_case_types, non_upper_case_globals, dead_code, clippy::all)]",
             "",
             "use crate::sm_rt as rt;",
             "use mod_api::{EntityRef, ServerHost};",
@@ -202,7 +206,7 @@ class Modulo:
             f"//! Gerado pelo StarlingNative a partir de {self.path}. Edite o script, não este arquivo.",
             "//! Roda no jogo do jogador (cliente), a cada quadro: só desenha.",
             "#![allow(unused_mut, unused_variables, unused_assignments, unused_parens, unused_braces, unused_imports,",
-            "         unreachable_code, non_snake_case, non_camel_case_types, dead_code, clippy::all)]",
+            "         unreachable_code, non_snake_case, non_camel_case_types, non_upper_case_globals, dead_code, clippy::all)]",
             "",
             "use std::sync::Mutex;",
             "",

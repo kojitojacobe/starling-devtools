@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/ver_lista.lua"
+
+[[trigger]]
+type = "command"
+command = "sn_lista"

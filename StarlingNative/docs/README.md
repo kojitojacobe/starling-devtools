@@ -58,12 +58,14 @@ Uma página por pasta de `behavior/` (e os sons de `assets/`).
 | [Blocos](02-conteudo/blocos.md) | `behavior/blocks/*.toml` |
 | [Receitas](02-conteudo/receitas.md) | `behavior/recipes/*.toml` |
 | [Regras de spawn](02-conteudo/regras-de-spawn.md) | `behavior/spawn_rules/*.toml` |
+| [Geração de mundo](02-conteudo/geracao-de-mundo.md) | `behavior/worldgen/*.toml` |
 | [Efeitos e poções](02-conteudo/efeitos-e-pocoes.md) | `behavior/effects/*.toml` e `[potion]` |
 | [Partículas](02-conteudo/particulas.md) | `behavior/particles/*.toml` |
 | [Filtros de tela](02-conteudo/filtros-de-tela.md) | `assets/shaders/` |
 | [Shaders do jogo e shaderpacks](02-conteudo/shaders-do-jogo.md) | `assets/shaders/core/` e `assets/shaderpack/` |
 | [Tipos de dano](02-conteudo/tipos-de-dano.md) | `behavior/damage_types/*.toml` |
 | [Telas](02-conteudo/telas.md) | `behavior/screens/*.toml` |
+| [Menus com botões](02-conteudo/menus.md) | `behavior/forms/*.toml` |
 | [Interface (HUD)](02-conteudo/interface.md) | `behavior/interface/*.toml` |
 | [Opções do mod](02-conteudo/opcoes-do-mod.md) | `behavior/conf/config.toml` |
 | [Sons](02-conteudo/sons.md) | `assets/sounds/` e `assets/sounds.json` |
@@ -84,6 +86,8 @@ Todas as propriedades de cada arquivo, com explicação, valores e padrão.
 10. [Telas e interface](propriedades/10-telas-e-interface.md)
 11. [Opções do mod](propriedades/11-opcoes-do-mod.md)
 12. [Filtros de tela](propriedades/12-filtros-de-tela.md)
+13. [Geração de mundo](propriedades/13-geracao-de-mundo.md)
+14. [Menus](propriedades/14-menus.md)
 
 ## 03. Scripts Lua
 

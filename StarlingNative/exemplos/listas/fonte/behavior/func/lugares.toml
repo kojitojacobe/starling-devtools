@@ -1,0 +1,12 @@
+# Os dois comandos usam o mesmo script, então dividem a mesma lista.
+[func]
+script = "scripts/func/lugares.lua"
+
+[[trigger]]
+type = "command"
+command = "lugares"      # mostra todos
+
+[[trigger]]
+type = "command"
+command = "lugar"        # /lugar marcar ou /lugar esquecer
+args = [{ name = "pedido", type = "word" }]

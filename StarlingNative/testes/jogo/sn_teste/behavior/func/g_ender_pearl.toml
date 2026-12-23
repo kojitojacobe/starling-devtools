@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_ender_pearl.lua"
+
+[[trigger]]
+type = "ender_pearl"

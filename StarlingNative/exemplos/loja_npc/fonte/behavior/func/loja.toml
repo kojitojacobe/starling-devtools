@@ -1,0 +1,11 @@
+[func]
+script = "scripts/func/loja.lua"
+
+[[trigger]]
+type = "command"
+command = "loja"
+
+[[trigger]]              # no computador, a tecla L também abre (dá para trocar em Opções > Controles)
+type = "key"
+key = "l"
+name = "Abrir a loja"

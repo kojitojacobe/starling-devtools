@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_toss.lua"
+
+[[trigger]]
+type = "toss"

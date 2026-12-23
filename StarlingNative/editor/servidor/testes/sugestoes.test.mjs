@@ -61,6 +61,14 @@ test("métodos pelo tipo", () => {
   tem(lua("function on_tick(mob)\n  mob:|\nend", undefined, false), "heal");
 });
 
+test("listas e funções sem nome", () => {
+  const f = (linha) => `function on_tick(mob)\n  ${linha}\nend`;
+  tem(lua(f("local t = {1, 2}\n  t:|"), undefined, false), "map", "filter", "reduce");
+  naoTem(lua(f("local t = {1, 2}\n  t:|"), undefined, false), "heal");
+  tem(lua(f("local t: {number} = {1}\n  t:|")), "sum");
+  tem(lua(f("local t = {1}\n  t:map(function(preco) return pre|"), undefined, false), "preco");
+});
+
 test("classes, vars e fonte de dano", () => {
   const f = (linha) => GUARDA.replace("  return dano\n", `  ${linha}\n`);
   assert.deepEqual(nomes(lua(f("mob.vars.|"))), ["raiva", "quem", "n"]);

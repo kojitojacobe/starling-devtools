@@ -11,6 +11,11 @@
 - `chance(p)`: verdadeiro com probabilidade p (0 a 1)
 - `call("funcao", entidade, ...)`: roda o run de uma função de behavior/func/ (só em eventos com acesso ao mundo)
 - `ipairs(lista)`: só em `for i, e in ipairs(lista) do`
+- `table.insert(lista, valor) / table.insert(lista, posicao, valor)`: põe um item no fim ou na posição
+- `table.remove(lista) / table.remove(lista, posicao)`: tira e devolve o último item ou o da posição
+- `table.concat(lista, separador?)`: junta números ou textos em um texto
+- `table.sort(lista)`: ordena números ou textos do menor ao maior
+- `require("lib/nome")`: no topo: usa as funções de behavior/scripts/lib/nome.lua
 - `config("grupo.nome")`: valor de uma opção de behavior/conf/config.toml (toggle = booleano, range = número, choice = nome da opção, color = "#RRGGBB")
 - `math.random() / math.random(n) / math.random(m, n)`: aleatório como no Lua
 - `math.floor/ceil/abs/sqrt/sin/cos/tan/exp/log(x)`
@@ -67,6 +72,30 @@ Para testar ou achar um pedaço, use os extras abaixo.
 | `t:position(parte, de?)` | número | posição de `parte` a partir do caractere `de`; 0 se não achar |
 | `t:trim()` | texto | sem espaços no começo e no fim |
 | `t:is_number()` | booleano | o texto é um número? (para usar antes de tonumber) |
+
+## Lista
+
+Extras do starmod; não mudam a lista original.
+
+| Método | O que devolve |
+| --- | --- |
+| `lista:map(function(item, i) return ... end)` | lista nova com o que a função devolve para cada item |
+| `lista:filter(function(item, i) return ... end)` | lista nova só com os itens em que a função devolve true |
+| `lista:reduce(function(total, item, i) return ... end, inicial)` | junta tudo num valor só: a função recebe o que já juntou e o próximo item, e devolve o novo total |
+| `lista:find(function(item, i) return ... end)` | o primeiro item em que a função devolve true; nil se nenhum |
+| `lista:some(function(item, i) return ... end)` | true se a função devolve true para algum item |
+| `lista:every(function(item, i) return ... end)` | true se a função devolve true para todos os itens |
+| `lista:sort_by(function(item, i) return ... end)` | lista nova em ordem, do menor ao maior, pelo número ou texto que a função devolve (use -valor para o maior primeiro) |
+| `lista:contains(valor)` | true se o valor está na lista |
+| `lista:position(valor)` | a posição do valor na lista; 0 se não está |
+| `lista:sub(primeira, ultima?)` | lista nova com um pedaço, como em texto:sub() (-1 é o último) |
+| `lista:reverse()` | lista nova de trás para a frente |
+| `lista:shuffle()` | lista nova embaralhada |
+| `lista:copy()` | lista nova com os mesmos itens |
+| `lista:random()` | um item sorteado; nil se a lista está vazia |
+| `lista:sum()` | a soma (lista de números) |
+| `lista:min()` | o menor número; nil se a lista está vazia |
+| `lista:max()` | o maior número; nil se a lista está vazia |
 
 ## `config()`
 

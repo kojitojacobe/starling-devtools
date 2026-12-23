@@ -83,9 +83,12 @@ class NativeParts:
     screens: list = field(default_factory=list)  # [core.screens.Screen]
     uses_screen: bool = False
     uis: list = field(default_factory=list)  # [core.interface.Interface] (behavior/interface/)
+    forms: list = field(default_factory=list)  # [core.forms.Form] (src/sm_form.rs)
+    form_scripts: list = field(default_factory=list)  # [(índice do menu, ScriptResult)]
     uses_toast: bool = False  # scripts chamam :toast() (src/sm_aviso.rs)
     modules: set = field(default_factory=set)  # de api.METHOD_MODULES que os scripts usam (src/sm_<nome>.rs)
     uses_boss: bool = False  # scripts chamam :show_boss_bar() (src/sm_boss.rs)
+    block_storage: dict = field(default_factory=dict)  # id do bloco -> espaços (storage)
     block_features: dict = field(default_factory=dict)  # id do bloco -> (gira, altura do assento ou None)
     uses_seat: bool = False  # scripts chamam :sit()/:is_seated() (src/sm_bloco.rs)
     uses_ui: bool = False  # scripts chamam :show_ui()/:set_ui_value()...
@@ -113,9 +116,9 @@ class NativeParts:
     @property
     def needed(self) -> bool:
         return bool(self.gecko or self.invulnerable or self.scripts or self.strip_ai or self.items or self.blocks
-                    or self.funcs
+                    or self.funcs or self.form_scripts
                     or self.uses_screen or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
-                    or self.uses_photo or self.uses_bloco
+                    or self.uses_photo or self.uses_bloco or self.block_storage
                     or self.spectator_shaders or self.shader_levels or self.uses_pack
                     or any(e.particle or e.particle_color is not None for e in self.effects)
                     or any(v.attributes or v.add_drops for v in self.vanilla))
@@ -795,6 +798,19 @@ def _items_and_funcs(parts: "NativeParts", methods: list, imports: set, register
                 f"            {s.module}::run(h, quem(s){call_args});\n            Ok(1)\n        }}));")
 
 
+def _forms(parts: "NativeParts", register_commands: list) -> None:
+    """O comando interno que os botões de cada menu rodam (behavior/forms/)."""
+    from ..forms import usage, values_rust
+    for i, s in parts.form_scripts:
+        f = parts.forms[i]
+        register_commands.append(
+            f"        // menu {f.name}: só quem está com ele aberto pode responder\n"
+            f"        event.commands.push(Command::op({json.dumps(usage(f, parts.mod_id))}, 0).executes(|h, s, c| {{\n"
+            f"            let Some((e, botao)) = sm_form::resposta(quem(s), {i}, arg_num(c, \"button\")) else {{ return Ok(0) }};\n"
+            f"            let v = {values_rust(f)};\n"
+            f"            {s.module}::on_submit(h, e, botao, &v);\n            Ok(1)\n        }}));")
+
+
 def _effects(parts: "NativeParts", methods: list, imports: set, register_extra: list, server_tick: list,
              helpers: list) -> None:
     """Scripts de efeito (on_added/on_tick/on_removed) e a partícula dos efeitos."""
@@ -1081,7 +1097,7 @@ def lib_rs(parts: NativeParts) -> str:
 
     immune_lines = _mob_rules(parts, methods, imports)
     immune_done = False
-    all_scripts = scripts + parts.items + parts.blocks + [s for _, s in parts.funcs] + [s for _, s in parts.effect_scripts]
+    all_scripts = scripts + parts.items + parts.blocks + [s for _, s in parts.funcs] + [s for _, s in parts.effect_scripts] + [s for _, s in parts.form_scripts]
     if all_scripts:
         mods.append("mod sm_rt;")
         mods += [f"mod {s.module};" for s in all_scripts]
@@ -1098,6 +1114,7 @@ def lib_rs(parts: NativeParts) -> str:
             f"{resets}\n        sm_rt::reset();\n" + ("        sm_foto::reset();\n" if parts.uses_photo else "")
             + ("        sm_tela::reset();\n" if parts.uses_screen else "")
             + ("        sm_ui::reset();\n" if parts.uis else "")
+            + ("        sm_form::reset();\n" if parts.forms else "")
             + ("        sm_boss::reset();\n" if parts.uses_boss else "")
             + ("        sm_evento::reset();\n" if ganchos.usa_evento(parts, scripts) else "")
             + ("        sm_bloco::reset();\n" if parts.uses_bloco else "") + "    }"
@@ -1120,6 +1137,33 @@ def lib_rs(parts: NativeParts) -> str:
             methods.append("    /// Servidor parando: esquece os assentos.\n"
                            "    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {\n"
                            "        sm_bloco::reset();\n    }")
+    com_tecla = [(f, s) for f, s in sorted(parts.funcs, key=lambda p: p[0].name) if f.keys]
+    if com_tecla:
+        # Mesma ordem de `teclas` no pipeline: por nome de função e, nela, a ordem dos gatilhos.
+        imports |= {"EntityRef", "ServerHost"}
+        mods.append("mod sm_tecla;")
+        register_extra.append("        sm_tecla::register(registrar, despachar_tecla);")
+        client_tick.append("        sm_tecla::tick(host);")
+        donos = [(f, s) for f, s in com_tecla for _ in f.keys]
+        bracos = "\n".join(f"        {i} => {s.module}::run(host, Some(e){_defaults(f)}),"
+                           for i, (f, s) in enumerate(donos))
+        helpers.append("/// Uma tecla foi apertada no jogo de `e`: roda a função dela.\n"
+                       "fn despachar_tecla(host: &mut dyn ServerHost, e: EntityRef, tecla: usize) {\n"
+                       f"    match tecla {{\n{bracos}\n        _ => {{}}\n    }}\n}}")
+    if parts.block_storage:
+        imports.add("ModContainer")
+        guardam = ", ".join(f"({json.dumps(f'{parts.mod_id}:{i}')}, {n})" for i, n in sorted(parts.block_storage.items()))
+        ids = ", ".join(json.dumps(f"{parts.mod_id}:{i}") for i in sorted(parts.block_storage))
+        # O jogo salva os itens, abre a tela de baú e derruba tudo quando o bloco é quebrado.
+        register_extra.append(
+            f"        // blocos com storage\n        for (id, slots) in [{guardam}] {{\n"
+            "            let chave = registrar.block_key(id);\n"
+            "            let todos: Vec<usize> = (0..slots).collect();\n"
+            "            registrar.block_container(&chave, ModContainer {\n"
+            "                slots,\n                faces: std::array::from_fn(|_| todos.clone()),\n"
+            "                inputs: todos.clone(),\n                outputs: todos,\n                insert_rules: Vec::new(),\n"
+            "                menu: Some(format!(\"minecraft:generic_9x{}\", slots / 9)),\n            });\n        }\n"
+            f"        registrar.block_entity_type(\"storage\").blocks(&[{ids}]).build();")
     if parts.uses_toast:
         mods.append("mod sm_aviso;")
         register_extra.append("        sm_aviso::register(registrar);")
@@ -1231,11 +1275,14 @@ def lib_rs(parts: NativeParts) -> str:
     _item_events_110(parts.items, methods, imports)
     _items_and_funcs(parts, methods, imports, register_commands, server_tick, player_extra)
     _effects(parts, methods, imports, register_extra, server_tick, helpers)
+    if parts.forms:
+        mods.append("mod sm_form;")
+        _forms(parts, register_commands)
     server_tick.extend(ganchos.linhas_do_tick(parts, scripts))
     if ganchos.usados(parts):
         imports |= {"EntityRef", "ServerHost"}
         helpers.append(ganchos.despachante(parts, _defaults))
-    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
+    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
         imports |= {"ServerTickEvent", "ServerHost"}
         uses = any("host" in line for line in server_tick)
         head = "        let t = sm_rt::now() as u64;\n" if any("t %" in line for line in server_tick) else ""

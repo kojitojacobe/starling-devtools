@@ -59,10 +59,12 @@ def dados() -> dict:
                    for n, (args, r, _, d, _) in api.STR_METHODS.items()},
         "vetores": {n: {"args": [], "devolve": tipo(r), "acao": False, "doc": ""}
                     for n, (_, r, _) in api.VEC_METHODS.items()},
+        "listas": {n: {"uso": uso, "doc": d} for n, (uso, d) in api.LIST_METHODS.items()},
         "tela": {n: {"args": _args(a), "devolve": tipo(r), "acao": True, "doc": d}
                  for n, (a, r, _, d) in api.SCREEN_METHODS.items()},
         "eventos": {"mob": _eventos(api.EVENTS), "items": _eventos(api.ITEM_EVENTS), "blocks": _eventos(api.BLOCK_EVENTS),
-                    "effects": _eventos(api.EFFECT_EVENTS), "interface": _eventos(api.INTERFACE_EVENTS),
+                    "effects": _eventos(api.EFFECT_EVENTS), "forms": _eventos(api.FORM_EVENTS),
+                    "interface": _eventos(api.INTERFACE_EVENTS),
                     "func": _eventos(api.func_events([]))},
         "globais": _globais(),
         "math": sorted([*api.MATH_1, "random", "min", "max", "atan"]),

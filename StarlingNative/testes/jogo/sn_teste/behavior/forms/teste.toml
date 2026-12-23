@@ -1,0 +1,41 @@
+title = "Menu de teste"
+text = "ERRO: este texto devia ter sido trocado"
+columns = 2
+
+[[inputs]]
+id = "texto"
+type = "text"
+label = "Texto"
+initial = "olá, você"
+
+[[inputs]]
+id = "marcado"
+type = "toggle"
+label = "Marcado"
+initial = true
+
+[[inputs]]
+id = "cor"
+type = "choice"
+label = "Cor"
+options = ["azul", "verde água"]
+initial = "verde água"
+
+[[inputs]]
+id = "numero"
+type = "slider"
+label = "Número"
+min = 0
+max = 10
+step = 0.5
+initial = 2.5
+
+[[buttons]]
+id = "conferir"
+text = "Conferir"
+width = 120
+
+[[buttons]]
+id = "mostrar"
+text = "Mostrar o que preenchi"
+width = 150

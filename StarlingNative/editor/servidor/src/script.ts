@@ -18,7 +18,7 @@ export interface Script {
   vars: Map<string, string>;
 }
 
-const FUNCAO = /^\s*(?:local\s+)?function\s+(\w+)\s*\(([^)]*)\)\s*(?::\s*(\w+))?/;
+const FUNCAO = /^\s*(?:local\s+)?function\s+(\w+)\s*\(([^)]*)\)\s*(?::\s*([\w.{}]+))?/;
 
 /** Tira comentários e o conteúdo dos textos, mantendo o tamanho de cada linha. */
 export function semTextos(linha: string): string {
@@ -57,7 +57,7 @@ export function lerScript(fonte: string): Script {
       script.funcoes.push({ nome: f[1], classe, params, devolve: f[3] ?? "", linha: n });
       return;
     }
-    const campo = classe && /^\s+(\w+)\s*:\s*(\w+)\s*=/.exec(linha);
+    const campo = classe && /^\s+(\w+)\s*:\s*([\w.{}]+)\s*=/.exec(linha);
     if (campo) script.classes.get(classe!)!.set(campo[1], campo[2]);
   });
   const vars = /^vars\s*=\s*\{([\s\S]*?)\}/m.exec(linhas.join("\n"));
@@ -83,10 +83,16 @@ export function variaveis(fonte: string, n: number): Map<string, string> {
       for (const [nome, tipo] of lerParams(f[2])) tipos.set(nome, nome === "self" && classe ? classe : tipo);
       continue;
     }
-    const local = /^(\s*)local\s+(\w+)\s*(?::\s*(\w+)\s*)?=/.exec(linha);
-    if (local) (local[1] ? tipos : topo).set(local[2], local[3] ?? "");
-    const laco = /\bfor\s+\w+\s*,\s*(\w+)\s+in\s+ipairs/.exec(linha);
-    if (laco) tipos.set(laco[1], "entity");
+    const local = /^(\s*)local\s+(\w+)\s*(?::\s*([\w.{}]+)\s*)?=/.exec(linha);
+    if (local) (local[1] ? tipos : topo).set(local[2], local[3] ?? (/=\s*\{/.test(linha) ? "{}" : ""));
+    // lista:map(function(item, i) ... end): os parâmetros valem dali em diante.
+    for (const f of linha.matchAll(/\bfunction\s*\(([^)]*)\)/g)) for (const [nome, tipo] of lerParams(f[1])) tipos.set(nome, tipo);
+    const laco = /\bfor\s+\w+\s*,\s*(\w+)\s+in\s+ipairs\s*\(\s*(\w+)?(\s*\))?/.exec(linha);
+    if (laco) {
+      // Uma lista declarada `{number}` diz o tipo do item; a do :nearby() é de entidades.
+      const lista = laco[3] ? (tipos.get(laco[2]) ?? topo.get(laco[2]) ?? "") : "";
+      tipos.set(laco[1], /^\{.*\}$/.test(lista) ? lista.slice(1, -1) : "entity");
+    }
   }
   return new Map([...topo, ...tipos]);
 }

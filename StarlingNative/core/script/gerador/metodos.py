@@ -8,6 +8,7 @@ from .. import api
 from ..api import BOOL, ENT, ID, NIL, NUM, SELF, STR, VEC, METHODS, PT, PARTICLE, EFFECT, LITERAL, STATE_METHODS, VEC_METHODS
 from ..parser import Method, Str
 from .comum import KEY_RE, rust_str, Ctx
+from .listas import e_lista
 
 
 class Metodos:
@@ -21,7 +22,7 @@ class Metodos:
             raise self.err(node, f":{node.name}() só vale no próprio mob (o 1º parâmetro do evento)")
         if recv_type == api.UI_SCREEN:
             return self.screen_method(node, recv_code, ctx)
-        if recv_type in (api.UI_DATA, api.UI_PLAYER):
+        if recv_type in (api.UI_DATA, api.UI_PLAYER, api.FORM_VALUES):
             raise self.err(node, "data e player não têm métodos; leia os campos (data.chave, player.health)")
         if recv_type == STR:
             return self.str_method(node.name, node.obj, node.args, node, ctx)
@@ -32,6 +33,8 @@ class Metodos:
             if node.args:
                 raise self.err(node, f":{node.name}() não recebe argumentos")
             return rust.replace("{s}", recv_code), ret
+        if recv_type == api.LIST or e_lista(recv_type):
+            return self.lista_metodo(node, recv_code, recv_type, ctx)
         if recv_type in self.classes:
             return self.class_method(node, recv_type, recv_code, ctx)
         if recv_type not in (SELF, ENT, ID):
@@ -70,6 +73,8 @@ class Metodos:
             self.uses_seat = True
         if "sm_ui" in m.rust:
             self.uses_ui = True
+        if "sm_form" in m.rust:
+            self.uses_form = True
         if "sm_anim" in m.rust:
             self.uses_anim = True
         if "sm_foto" in m.rust:
@@ -155,6 +160,14 @@ class Metodos:
                 have = ", ".join(nomes) or "nenhuma"
                 raise self.err(arg, f"interface '{arg.value}' não existe em behavior/interface/ (interfaces: {have})")
             self.ui_atual = self.uis[nomes.index(arg.value)]
+            return f"{nomes.index(arg.value)}_usize"
+        if spec.kind == api.FORM:
+            nomes = [f.name for f in self.forms]
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do menu entre aspas")
+            if arg.value not in nomes:
+                have = ", ".join(nomes) or "nenhum"
+                raise self.err(arg, f"menu '{arg.value}' não existe em behavior/forms/ (menus: {have})")
             return f"{nomes.index(arg.value)}_usize"
         if spec.kind in (api.UI_NUM, api.UI_TXT):
             ui = self.ui_atual

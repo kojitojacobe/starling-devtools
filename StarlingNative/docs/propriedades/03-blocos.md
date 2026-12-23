@@ -57,6 +57,14 @@ collision = [[2, 0, 2, 14, 10, 14]]  # onde as pessoas esbarram; [] = dá para a
 seat = 0.4                       # altura do assento, em blocos: tocar no bloco senta
 ```
 
+Um armário, que guarda itens:
+
+```toml title="behavior/blocks/armario.toml"
+name = "Armário"
+template = "minecraft:crafting_table"  # um bloco que abre uma tela ao tocar
+storage = 27                     # quantos espaços: a tela de baú, com 9 por linha
+```
+
 Um minério, que sorteia o que solta:
 
 ```toml title="behavior/blocks/minerio_de_rubi.toml"
@@ -156,6 +164,7 @@ um evento Lua para reagir a ele.
 | `shape` | lista de caixas `[x1, y1, z1, x2, y2, z2]`, cada número de -16 a 32 | a forma do template |
 | `collision` | igual a `shape`; `[]` deixa atravessar | a de `shape`; sem as duas, a do template |
 | `seat` | altura de 0 a 2, em blocos | não dá para sentar |
+| `storage` | 9, 18, 27, 36, 45 ou 54 espaços; não combina com `seat`, e `template` precisa ser `minecraft:crafting_table`, `minecraft:cartography_table` ou `minecraft:smithing_table` | não guarda itens |
 
 Os detalhes de cada uma estão em [Blocos](../02-conteudo/blocos.md), e o passo a passo, no tutorial
 do [móvel que gira e senta](../tutoriais/06-movel-que-gira-e-senta.md).

@@ -6,7 +6,7 @@ gerador escreve (`gerador/`) e o que `runtime.rs` faz, inclusive onde isso é di
 `testes/checar_contratos.py` compara os dois lados.
 
 Valores: float, str, bool, tupla de 3 floats (vec), Objeto (classe e fonte de dano), Bicho ou None
-(entity) e list de Bicho. O que as entidades respondem fica em mundo.py.
+(entity), Lista (as do script) e list de Bicho (:nearby). O que as entidades respondem fica em mundo.py.
 """
 from __future__ import annotations
 
@@ -15,8 +15,11 @@ import random
 import re
 from decimal import Decimal
 
+from ..api import ENT
 from ..gerador.comum import LOOP_LIMIT
-from ..parser import (Assign, BinOp, Bool, Break, Call, CallStat, Do, Field, If, Index, IpairsFor, Local, Method, Name,
+from ..gerador.listas import e_lista
+from ..parser import (Assign, BinOp, Bool, Break, Call, CallStat, Do, Field, If, Index, IpairsFor, Lambda, ListCons, Local, Method,
+                      Name,
                       Nil, Num, NumFor, Repeat, Return, Str, UnOp, While)
 from .mundo import Bicho, Mundo
 
@@ -35,6 +38,14 @@ class Objeto:
     def __init__(self, classe: str, campos: dict):
         self.classe = classe
         self.campos = campos
+
+
+class Lista(list):
+    """Uma lista do script: quem recebe a lista recebe a mesma. Só é igual a ela mesma."""
+
+
+def copia(v):
+    return Lista(map(copia, v)) if isinstance(v, Lista) else v
 
 
 # ---------------------------------------------------------------- contas (f64 do Rust)
@@ -228,11 +239,20 @@ def verdade(v) -> bool:
 
 
 def iguais(a, b) -> bool:
-    if isinstance(a, (Objeto, Bicho)) or isinstance(b, (Objeto, Bicho)):
+    if isinstance(a, (Objeto, Bicho, Lista)) or isinstance(b, (Objeto, Bicho, Lista)):
         return a is b
     if type(a) is not type(b):
         return False
     return all(x == y for x, y in zip(a, b)) if isinstance(a, tuple) else a == b
+
+
+def ordem(v):
+    """A chave de ordenação igual ao total_cmp do Rust (NaN no fim, -0 antes de 0)."""
+    return (v != v, v, math.copysign(1.0, v)) if isinstance(v, float) else v
+
+
+def posicao_na_lista(i: float) -> int | None:
+    return int(i) - 1 if 1.0 <= i < 1e9 and i == int(i) else None
 
 
 # ---------------------------------------------------------------- avaliador
@@ -280,6 +300,8 @@ class Avaliador:
         if f.ret_type is None or f.name in self.c.events:
             return None  # um evento que não devolve nada deixa o jogo como estava
         nome = f.ret_type.name
+        if f.ret_type.item is not None:
+            return Lista()
         return self.novo(nome) if nome in self.c.classes else PADRAO[nome]
 
     # comandos: devolvem None (segue), PARAR (break) ou ("return", valor)
@@ -308,7 +330,7 @@ class Avaliador:
             return ("return", self.expr(s.value, env))
         elif isinstance(s, If):
             for cond, corpo in s.branches:
-                if verdade(self.expr(cond, env)):
+                if self.condicao(cond, env):
                     return self.bloco(corpo, env)
             if s.orelse is not None:
                 return self.bloco(s.orelse, env)
@@ -318,7 +340,7 @@ class Avaliador:
             return PARAR
         elif isinstance(s, While):
             voltas = 0
-            while verdade(self.expr(s.cond, env)):
+            while self.condicao(s.cond, env):
                 voltas += 1
                 if voltas > LOOP_LIMIT:
                     break
@@ -337,7 +359,7 @@ class Avaliador:
                         r = self.comando(x, env)
                         if r is not None:
                             break
-                    if r is None and verdade(self.expr(s.cond, env)):
+                    if r is None and self.condicao(s.cond, env):
                         r = PARAR
                 finally:
                     env.pop()
@@ -361,7 +383,11 @@ class Avaliador:
                 if r is not None:
                     return r
         elif isinstance(s, IpairsFor):
-            for k, bicho in enumerate(list(self.expr(s.iterable, env))):
+            itens = self.expr(s.iterable, env)
+            # A lista do script é lida a cada volta (pode mudar no meio); a do :nearby() é fixa.
+            for k, bicho in enumerate(itens if isinstance(itens, Lista) else list(itens)):
+                if k >= LOOP_LIMIT:
+                    break
                 self.passo()
                 r = self.bloco(s.body, env, {s.index: float(k + 1), s.value: bicho})
                 if r is PARAR:
@@ -377,6 +403,14 @@ class Avaliador:
         if isinstance(t, Name):
             valor = self.expr(s.value, env)
             next(e for e in reversed(env) if t.name in e)[t.name] = valor
+            return
+        if isinstance(t, Index):
+            lista, i, valor = self.expr(t.obj, env), self.expr(t.key, env), self.expr(s.value, env)
+            k = posicao_na_lista(i)
+            if k is not None and k < len(lista):
+                lista[k] = valor
+            elif k == len(lista):
+                lista.append(valor)
             return
         if isinstance(t.obj, Name) and isinstance(self.expr(t.obj, env), tuple):
             valor = self.expr(s.value, env)
@@ -405,13 +439,15 @@ class Avaliador:
             for e in reversed(env):
                 if n.name in e:
                     return e[n.name]
-            return self.consts[n.name]
+            return copia(self.consts[n.name])
+        if isinstance(n, ListCons):
+            return Lista(self.expr(x, env) for x in n.items)
         if isinstance(n, BinOp):
             return self.binop(n, env)
         if isinstance(n, UnOp):
-            v = self.expr(n.operand, env)
             if n.op == "not":
-                return not verdade(v)
+                return not self.condicao(n.operand, env)
+            v = self.expr(n.operand, env)
             if n.op == "#":
                 return float(len(v))
             return vezes(v, -1.0) if isinstance(v, tuple) else -v
@@ -424,11 +460,16 @@ class Avaliador:
             return v["xyz".index(n.name)] if isinstance(v, tuple) else v.campos[n.name]
         if isinstance(n, Index):
             lista, i = self.expr(n.obj, env), self.expr(n.key, env)
+            if isinstance(lista, Lista):
+                k = posicao_na_lista(i)
+                return lista[k] if k is not None and k < len(lista) else self.falta(n)
             return lista[int(i) - 1] if 1.0 <= i < len(lista) + 1 else None
         if isinstance(n, Call):
             return self.chamada(n, env)
         if isinstance(n, Method):
             v = self.expr(n.obj, env)
+            if isinstance(v, list):
+                return self.metodo_lista(n, v, [self.funcao(a, env) for a in n.args])
             args = [self.expr(a, env) for a in n.args]
             if isinstance(v, str):
                 return self.metodo_texto(n.name, v, args)
@@ -442,6 +483,113 @@ class Avaliador:
                 return self.mundo.idade(v)
             return self.mundo.chamar(v, n.name, args, n.line)
         raise TypeError(type(n).__name__)
+
+    def funcao(self, n, env: list):
+        """O argumento de um método de lista: uma função vira algo que o Python chama; o resto é um valor."""
+        if isinstance(n, Lambda):
+            pass
+        elif isinstance(n, Name) and n.name in self.c.functions and not any(n.name in e for e in env):
+            f = self.c.functions[n.name]
+            return lambda *args: self.chamar(f, list(args[:len(f.params)]))
+        else:
+            return self.expr(n, env)
+
+        def rodar(*args):
+            self.passo()
+            folga, self.folga = self.folga, None
+            try:
+                r = self.bloco(n.body, env, dict(zip(n.params, args)))
+            finally:
+                self.folga = folga
+            if isinstance(r, tuple) and r[1] is not PARAR:
+                return r[1]
+            return self.vazio_de(self.c.tipo_lambda.get(id(n)))
+        return rodar
+
+    def vazio_de(self, tipo: str | None):
+        """O valor de uma função que acaba sem return, como o Rust."""
+        if tipo is None or tipo == ENT:
+            return None
+        if e_lista(tipo):
+            return Lista()
+        return self.novo(tipo) if tipo in self.c.classes else PADRAO.get(self.c.word(tipo))
+
+    def metodo_lista(self, n: Method, lista: list, a: list):
+        """Os métodos de gerador/metodos_lista.py. Trabalham numa cópia, como o Rust."""
+        nome, itens = n.name, list(lista)
+        com_pos = [(x, float(i + 1)) for i, x in enumerate(itens)]
+        if nome == "map":
+            return Lista(a[0](x, i) for x, i in com_pos)
+        if nome == "filter":
+            return Lista(x for x, i in com_pos if a[0](x, i))
+        if nome == "reduce":
+            total = a[1]
+            for x, i in com_pos:
+                total = a[0](total, x, i)
+            return total
+        if nome == "some":
+            return any(a[0](x, i) for x, i in com_pos)
+        if nome == "every":
+            return all(a[0](x, i) for x, i in com_pos)
+        if nome == "sort_by":
+            chaves = [(a[0](x, i), x) for x, i in com_pos]
+            return Lista(x for _, x in sorted(chaves, key=lambda c: ordem(c[0])))
+        if nome in ("contains", "position"):
+            onde = next((i for x, i in com_pos if iguais(x, a[0])), 0.0)
+            return onde if nome == "position" else onde > 0.0
+        if nome == "sub":
+            de = max(1, _posicao(a[0], len(itens), False))
+            ate = _posicao(a[1] if len(a) == 2 else -1.0, len(itens), True)
+            return Lista(itens[de - 1:ate] if de <= ate else [])
+        if nome == "reverse":
+            return Lista(itens[::-1])
+        if nome == "copy":
+            return Lista(itens)
+        if nome == "shuffle":
+            for i in range(len(itens) - 1, 0, -1):
+                k = int(self.sortear() * (i + 1))
+                itens[i], itens[k] = itens[k], itens[i]
+            return Lista(itens)
+        if nome == "sum":
+            total = 0.0
+            for x in itens:
+                total += x
+            return total
+        if nome == "find":
+            for x, i in com_pos:
+                if a[0](x, i):
+                    return x
+            return self.falta(n)
+        if not itens:
+            return self.falta(n)
+        if nome == "random":
+            return itens[int(self.sortear() * len(itens))]
+        r = itens[0]
+        for x in itens[1:]:
+            r = menor(r, x) if nome == "min" else maior(r, x)
+        return r
+
+    def falta(self, n):
+        """O valor de `t[i]` ou table.remove(t) sem o item: o vazio do tipo, como o Rust."""
+        item = self.c.tipo_item[id(n)]
+        if item == ENT:
+            return None
+        if e_lista(item):
+            return Lista()
+        return self.novo(item) if item in self.c.classes else PADRAO[self.c.word(item)]
+
+    def talvez(self, n, env: list):
+        """O valor, com None no lugar do item que falta na lista (if, not, or, == nil)."""
+        if id(n) not in self.c.tipo_item:
+            return self.expr(n, env)
+        falta, self.falta = self.falta, lambda no: None if no is n else falta(no)
+        try:
+            return self.expr(n, env)
+        finally:
+            self.falta = falta
+
+    def condicao(self, n, env: list) -> bool:
+        return verdade(self.talvez(n, env))
 
     @staticmethod
     def modulo(n, nome: str, env: list) -> bool:
@@ -459,6 +607,8 @@ class Avaliador:
                 return self.math(f.name, args)
             if self.modulo(f.obj, "string", env):
                 return self.metodo_texto(f.name, args[0], args[1:])
+            if self.modulo(f.obj, "table", env):
+                return self.table(n, args)
             obj = self.novo(f.obj.name)  # Classe.new(...)
             init = self.c.classes[f.obj.name].methods.get("init")
             if init is not None:
@@ -480,6 +630,21 @@ class Avaliador:
         if nome in self.c.functions:
             return self.chamar(self.c.functions[nome], args)
         raise TypeError(nome)
+
+    def table(self, n: Call, a: list):
+        nome, lista = n.func.name, a[0]
+        if nome == "concat":
+            return (a[1] if len(a) == 2 else "").join(map(texto, lista))
+        if nome == "sort":
+            lista.sort(key=ordem)
+            return None
+        if nome == "insert":
+            k = posicao_na_lista(a[1]) if len(a) == 3 else len(lista)
+            if k is not None and k <= len(lista):
+                lista.insert(k, a[-1])
+            return None
+        k = posicao_na_lista(a[1]) if len(a) == 2 else len(lista) - 1
+        return lista.pop(k) if k is not None and 0 <= k < len(lista) else self.falta(n)
 
     def config(self, chave: str):
         """O valor padrão da opção (o que vale antes de o jogador mexer no menu)."""
@@ -511,16 +676,21 @@ class Avaliador:
 
     def binop(self, n: BinOp, env: list):
         op = n.op
-        a = self.expr(n.left, env)
+        a = self.talvez(n.left, env)
         if op in ("and", "or"):
             modo = self.c.tipo_logico.get(id(n), "valor")
             if modo == "entidade":
                 return a if a is not None else self.expr(n.right, env)
             sai = verdade(a) == (op == "or")  # não precisa do outro lado
             if modo == "valor":
+                if a is None and id(n.left) in self.c.tipo_item:
+                    a = False  # só acontece entre booleanos: o gerador recusa os outros
                 return a if sai else self.expr(n.right, env)
-            return op == "or" if sai else verdade(self.expr(n.right, env))
-        b = self.expr(n.right, env)
+            return op == "or" if sai else self.condicao(n.right, env)
+        nulo = op in ("==", "~=") and (isinstance(n.left, Nil) or isinstance(n.right, Nil))
+        if a is None and not nulo and id(n.left) in self.c.tipo_item:
+            a = self.falta(n.left)
+        b = self.talvez(n.right, env) if nulo else self.expr(n.right, env)
         if op in ("==", "~="):
             return (iguais(a, b) or self.perto(a, b)) == (op == "==")
         if op == "..":

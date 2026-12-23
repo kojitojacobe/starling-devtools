@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_hotbar.lua"
+
+[[trigger]]
+type = "hotbar"

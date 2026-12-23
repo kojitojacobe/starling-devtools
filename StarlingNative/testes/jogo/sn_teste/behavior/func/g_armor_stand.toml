@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_armor_stand.lua"
+
+[[trigger]]
+type = "armor_stand"

@@ -1,0 +1,12 @@
+# /sn_menu: abre o menu de teste; tocar em Conferir sem mexer em nada diz se os valores chegaram.
+[func]
+script = "scripts/func/menu.lua"
+
+[[trigger]]
+type = "command"
+command = "sn_menu"
+
+[[trigger]]
+type = "key"
+key = "f6"
+name = "Abrir o menu de teste"

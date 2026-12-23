@@ -10,7 +10,8 @@ from ..lexer import ScriptError
 from ..parser import ClassDef
 
 POISON = "?"  # tipo de uma variável cuja declaração deu erro
-BUILTINS = ("vec", "print", "tostring", "chance", "ipairs", "math", "call", "config")
+BUILTINS = ("vec", "print", "tostring", "chance", "ipairs", "math", "call", "config", "table",
+            "require")
 
 
 class Silent(ScriptError):
@@ -25,12 +26,14 @@ RUST_TYPE[FONTE] = "&rt::Fonte"
 RUST_TYPE[api.UI_SCREEN] = "&mut crate::sm_ui::Tela<'_>"
 RUST_TYPE[api.UI_DATA] = "&crate::sm_ui::Estado"
 RUST_TYPE[api.UI_PLAYER] = "&crate::sm_ui::Jogador"
+RUST_TYPE[api.FORM_VALUES] = "&crate::sm_form::Valores"  # values do on_submit (só values.x)
 UI_TYPES = (api.UI_SCREEN, api.UI_DATA, api.UI_PLAYER)
 
 # Lua 5.4 Unbreakable: nome do tipo escrito no script -> tipo interno.
 TYPE_NAMES = {"number": NUM, "string": STR, "boolean": BOOL, "entity": ENT, "vec": VEC, "list": LIST,
               "damage_source": FONTE,
-              "screen": api.UI_SCREEN, "ui_data": api.UI_DATA, "ui_player": api.UI_PLAYER}
+              "screen": api.UI_SCREEN, "ui_data": api.UI_DATA, "ui_player": api.UI_PLAYER,
+              "form_values": api.FORM_VALUES}
 TYPE_WORDS = {v: k for k, v in TYPE_NAMES.items()}
 # Tipos que um campo de classe guarda (entidade fica guardada pelo id, como em vars).
 FIELD_TYPES = (NUM, STR, BOOL, ENT, VEC)
@@ -115,7 +118,9 @@ class ScriptResult:
     uses_toast: bool = False  # chama :toast() (precisa de src/sm_aviso.rs)
     uses_boss: bool = False  # chama :show_boss_bar() (precisa de src/sm_boss.rs)
     modules: set = field(default_factory=set)  # de api.METHOD_MODULES (viram src/sm_<nome>.rs)
+    lib_files: set = field(default_factory=set)  # módulos de behavior/scripts/lib/ que o script usa
     uses_seat: bool = False  # chama :sit()/:is_seated() (precisa de src/sm_bloco.rs)
+    uses_form: bool = False  # chama :show_form() (precisa de src/sm_form.rs)
     uses_ui: bool = False  # chama :show_ui()/:set_ui_value()... (precisa de src/sm_ui.rs)
     uses_anim: bool = False  # chama :play_animation()/:stop_animation() (precisa de src/sm_anim.rs)
     compiler: object = None  # o Compiler, para conferir o contrato (.target) do script

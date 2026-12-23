@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_interact_entity.lua"
+
+[[trigger]]
+type = "interact_entity"

@@ -1,0 +1,5 @@
+[func]
+script = "scripts/func/g_hurt.lua"
+
+[[trigger]]
+type = "hurt"

@@ -7,7 +7,8 @@ Subconjunto de Lua 5.4 aceito:
 - expressões: nil, true, false, números, textos, variáveis, campos (a.b),
   índices (lista[i]), chamadas f(...) e métodos obj:metodo(...),
   operadores aritméticos, comparação, `..`, and/or/not, `#`.
-Tabelas `{...}` só existem na declaração `vars`.
+Tabelas `{...}` são a declaração `vars` ou listas (`{1, 2, 3}`), sem chaves.
+`local util = require("lib/util")` no topo é resolvido por modulos.py antes do gerador.
 
 No Lua 5.4 Unbreakable (`lua = "5.4-unbreakable"` no starconfig.toml) também valem tipos
 (`local x: number = 1`, `function f(a: vec): boolean`, `vars = { n: number = 0 }`) e classes
@@ -32,6 +33,7 @@ class Node:
 @dataclass
 class TypeRef(Node):
     name: str  # number, string, boolean, entity, vec, list, damage_source ou o nome de uma classe
+    item: Optional["TypeRef"] = None  # `{number}`: o tipo dos itens da lista
 
 
 @dataclass
@@ -99,6 +101,20 @@ class UnOp(Node):
 @dataclass
 class TableCons(Node):
     items: list  # [(nome, expr, token, TypeRef ou None)]
+
+
+@dataclass
+class ListCons(Node):
+    items: list  # [expr]
+
+
+@dataclass
+class Lambda(Node):
+    """`function(x) ... end` passada a um método de lista."""
+    params: list
+    body: list
+    param_types: list = field(default_factory=list)
+    ret_type: Optional[TypeRef] = None
 
 
 @dataclass
@@ -261,11 +277,21 @@ class Parser:
         if not self.unbreakable:
             raise self.error("tipo ': ...' só existe no Lua 5.4 Unbreakable: ponha lua = \"5.4-unbreakable\" "
                              "no starconfig.toml", t)
+        return self.type_name()
+
+    def type_name(self) -> TypeRef:
         tt = self.tok
+        if self.accept("symbol", "{"):
+            item = self.type_name()
+            self.expect("symbol", "}", what="'}' fechando o tipo da lista, ex.: {number}")
+            return TypeRef(tt.line, tt.col, "{" + item.name + "}", item)
         if tt.kind == "keyword" and tt.value == "nil":
             raise self.error("'nil' não é um tipo; uma função que não devolve nada fica sem ': tipo'", tt)
-        return TypeRef(tt.line, tt.col, self.expect("name", what="um tipo (number, string, boolean, entity, "
-                                                              "vec, list ou uma classe)").value)
+        nome = self.expect("name", what="um tipo (number, string, boolean, entity, "
+                                        "vec, list, {number} ou uma classe)").value
+        if self.accept("symbol", "."):  # classe de um módulo: util.Mago
+            nome += "." + self.name()
+        return TypeRef(tt.line, tt.col, nome)
 
     # topo do arquivo
     def chunk(self) -> Chunk:
@@ -494,9 +520,11 @@ class Parser:
                 self.pos += 1
                 return Bool(t.line, t.col, t.value == "true")
             if t.value == "function":
-                raise self.error("funções anônimas não são suportadas; declare a função no topo do arquivo")
-        if t.kind == "symbol" and t.value == "{":
-            raise self.error("tabelas {...} só valem na declaração 'vars'; para posições use vec(x, y, z)")
+                self.pos += 1
+                if self.tok.kind == "name":
+                    raise self.error("funções com nome só no topo do arquivo; aqui use function(x) ... end")
+                f = self.funcbody(t, "", is_local=True)
+                return Lambda(t.line, t.col, f.params, f.body, f.param_types, f.ret_type)
         return self.suffixed()
 
     def primary(self) -> Node:
@@ -505,6 +533,8 @@ class Parser:
             e = self.expr()
             self.expect("symbol", ")")
             return e
+        if self.check("symbol", "{"):
+            return self.listcons()
         if t.kind == "name":
             self.pos += 1
             return Name(t.line, t.col, t.value)
@@ -512,6 +542,8 @@ class Parser:
 
     def suffixed(self) -> Node:
         e = self.primary()
+        if isinstance(e, ListCons) and not self.check("symbol", ":"):
+            return e  # {1, 2}:map(...) vale; {1, 2}[1] e {1, 2}(...) não existem
         while True:
             t = self.tok
             if self.accept("symbol", "."):
@@ -541,6 +573,21 @@ class Parser:
                 args.append(self.expr())
         self.expect("symbol", ")")
         return args
+
+    def listcons(self) -> ListCons:
+        t = self.expect("symbol", "{")
+        items = []
+        while not self.check("symbol", "}"):
+            chave = self.check("symbol", "[") or self.tok.kind == "name" and self.peek().value == "=" \
+                and self.peek().kind == "symbol"
+            if chave:
+                raise self.error("uma lista {...} só guarda itens em ordem, sem chaves: {1, 2, 3}; para juntar "
+                                 "campos com nome use 'class' (Lua 5.4 Unbreakable)")
+            items.append(self.expr())
+            if not self.accept("symbol", ",") and not self.accept("symbol", ";"):
+                break
+        self.expect("symbol", "}", what="'}' fechando a lista")
+        return ListCons(t.line, t.col, items)
 
     def table(self) -> TableCons:
         t = self.expect("symbol", "{")
