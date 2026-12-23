@@ -1,0 +1,7 @@
+format_version = 1
+id = "armadura_rubi"
+name = "Armadura de rubi"
+version = "0.1.0"
+description = "Exemplo de equipamento: armadura própria com bônus de conjunto, receitas e trocas de aldeão."
+authors = ["StarlingNative"]
+uses_geckolib = false

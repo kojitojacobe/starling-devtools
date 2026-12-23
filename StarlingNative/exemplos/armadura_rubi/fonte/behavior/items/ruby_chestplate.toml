@@ -1,0 +1,18 @@
+name = "Ruby Chestplate"
+rarity = "rare"
+texture = "assets/textures/item/ruby_chestplate.png"
+max_damage = 460
+
+[armor]
+slot = "chest"
+material = "ruby"          # visual no corpo: assets/textures/armor/ruby.png
+defense = 8
+toughness = 2
+repair_item = "ruby"       # conserta na bigorna
+
+# Em uma peça só: vale quando as quatro estão vestidas.
+[armor.set_bonus]
+effects = [
+  { effect = "minecraft:speed", level = 1 },
+  { effect = "minecraft:fire_resistance" },
+]

@@ -20,6 +20,7 @@ meu_mod.star
     ├── controls/*.toml
     ├── recipes/*.toml
     ├── spawn_rules/*.toml
+    ├── trades/*.toml              # trocas de aldeão
     ├── worldgen/*.toml            # minérios que nascem no mundo
     ├── vanilla/<nome>.toml        # mobs vanilla modificados
     ├── func/<nome>.toml           # funções (comando, item, timer, eventos do jogador, call)
@@ -56,6 +57,7 @@ precisam apontar para arquivos que realmente estejam no pacote.
 | `behavior/blocks/` | [blocos.md](../02-conteudo/blocos.md) |
 | `behavior/recipes/` | [receitas.md](../02-conteudo/receitas.md) |
 | `behavior/spawn_rules/` | [regras-de-spawn.md](../02-conteudo/regras-de-spawn.md) |
+| `behavior/trades/` | [trocas.md](../02-conteudo/trocas.md) |
 | `behavior/worldgen/` | [geracao-de-mundo.md](../02-conteudo/geracao-de-mundo.md) |
 | `behavior/effects/` | [efeitos-e-pocoes.md](../02-conteudo/efeitos-e-pocoes.md) |
 | `behavior/particles/` | [particulas.md](../02-conteudo/particulas.md) |

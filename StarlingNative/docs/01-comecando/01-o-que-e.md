@@ -14,7 +14,7 @@ arquivo, linha e coluna.
 
 | Quero... | Onde |
 | --- | --- |
-| itens, comidas, espadas, armaduras e poções | [Itens](../02-conteudo/itens.md), [Efeitos e poções](../02-conteudo/efeitos-e-pocoes.md) |
+| itens, comidas, espadas, armaduras e poções | [Itens](../02-conteudo/itens.md), [Armaduras](../02-conteudo/armaduras.md), [Efeitos e poções](../02-conteudo/efeitos-e-pocoes.md) |
 | blocos e móveis | [Blocos](../02-conteudo/blocos.md) |
 | mobs novos, ou mudar os do Minecraft | [Mobs](../02-conteudo/mobs.md), [Mobs vanilla](../02-conteudo/mobs-vanilla.md) |
 | receitas e onde os mobs nascem | [Receitas](../02-conteudo/receitas.md), [Regras de spawn](../02-conteudo/regras-de-spawn.md) |

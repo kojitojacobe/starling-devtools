@@ -11,6 +11,7 @@ import json
 from dataclasses import dataclass, field
 
 from . import ganchos
+from ..behaviors.controls import SERVER_STATES, STATE_ORDER
 from ..script.gerador import ScriptResult, rust_str
 
 
@@ -61,9 +62,17 @@ STATE_CONDITIONS = {
     "flying": _POSE.format("FallFlying"),
     "running": "s.limb_swing_amount.abs() > {run}_f32",
     "moving": "s.is_moving()",
+    "looking_up": f"{_LIVING}.is_some_and(|l| l.x_rot < -30.0)",
+    "looking_down": f"{_LIVING}.is_some_and(|l| l.x_rot > 30.0)",
+    "upside_down": f"{_LIVING}.is_some_and(|l| l.is_upside_down)",
+    "roaring": _POSE.format("Roaring"),
+    "sniffing": _POSE.format("Sniffing"),
+    "emerging": _POSE.format("Emerging"),
+    "digging": _POSE.format("Digging"),
+    "long_jumping": _POSE.format("LongJumping"),
+    "spinning": _POSE.format("SpinAttack"),
+    **{nome: f'sm_estado::tem(s.entity_id, "{nome}")' for nome in SERVER_STATES},
 }
-# Ordem de checagem: o primeiro estado verdadeiro escolhe a animação.
-from ..behaviors.controls import STATE_ORDER  # noqa: E402
 _PLAY = {"loop": "loop_anim", "once": "play_once_anim", "hold": "hold_anim"}
 _RAW = {"loop": "RawAnimation::looping({})", "once": "RawAnimation::begin().then_play_once({})",
         "hold": "RawAnimation::begin().then_play_and_hold({})"}
@@ -87,6 +96,7 @@ class NativeParts:
     form_scripts: list = field(default_factory=list)  # [(índice do menu, ScriptResult)]
     uses_toast: bool = False  # scripts chamam :toast() (src/sm_aviso.rs)
     modules: set = field(default_factory=set)  # de api.METHOD_MODULES que os scripts usam (src/sm_<nome>.rs)
+    armor_bonus: bool = False  # algum [armor.set_bonus] (src/sm_armadura.rs)
     uses_boss: bool = False  # scripts chamam :show_boss_bar() (src/sm_boss.rs)
     block_storage: dict = field(default_factory=dict)  # id do bloco -> espaços (storage)
     block_features: dict = field(default_factory=dict)  # id do bloco -> (gira, altura do assento ou None)
@@ -106,6 +116,12 @@ class NativeParts:
     uses_pack: bool = False  # assets/shaderpack/ (src/sm_pack.rs)
 
     @property
+    def server_states(self) -> dict:
+        """Mobs com situações de animação que o servidor calcula: id -> nomes (src/sm_estado.rs)."""
+        usadas = {m.entity_id: [n for n in SERVER_STATES if n in m.states] for m in self.gecko}
+        return {i: nomes for i, nomes in usadas.items() if nomes}
+
+    @property
     def seats(self) -> dict:
         return {i: s for i, (_, s) in self.block_features.items() if s is not None}
 
@@ -118,7 +134,7 @@ class NativeParts:
         return bool(self.gecko or self.invulnerable or self.scripts or self.strip_ai or self.items or self.blocks
                     or self.funcs or self.form_scripts
                     or self.uses_screen or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
-                    or self.uses_photo or self.uses_bloco or self.block_storage
+                    or self.armor_bonus or self.uses_photo or self.uses_bloco or self.block_storage
                     or self.spectator_shaders or self.shader_levels or self.uses_pack
                     or any(e.particle or e.particle_color is not None for e in self.effects)
                     or any(v.attributes or v.add_drops for v in self.vanilla))
@@ -133,6 +149,19 @@ def cargo_toml(mod_id: str, version: str) -> str:
         "[dependencies]\n"
         'sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }\n'
     )
+
+
+def armor_table(sets: list) -> str:
+    """Os conjuntos de armadura (core.behaviors.armor.ArmorSet) como a lista de sm_armadura."""
+    lugar = {"head": "Head", "chest": "Chest", "legs": "Legs", "feet": "Feet"}
+    linhas = []
+    for c in sets:
+        pecas = ", ".join(
+            f"(EquipmentSlot::{r}, &[{', '.join(json.dumps(p.item) for p in c.pieces if p.slot == s)}])"
+            for s, r in lugar.items() if any(p.slot == s for p in c.pieces))
+        bonus = ", ".join(f"({json.dumps(e)}, {n})" for e, n in c.bonus)
+        linhas.append(f"\n    Conjunto {{ material: {json.dumps(c.material)}, pecas: &[{pecas}], bonus: &[{bonus}] }},")
+    return "".join(linhas) + ("\n" if linhas else "")
 
 
 def _controller(m: GeckoMob) -> str:
@@ -1059,6 +1088,10 @@ def lib_rs(parts: NativeParts) -> str:
             "        geckolib::reload(context);\n    }"
         )
         client_tick.insert(0, "        geckolib::client_tick(host);")
+    if parts.server_states:
+        mods.append("mod sm_estado;")
+        register_extra.append("        sm_estado::register(registrar);")
+        client_tick.append("        sm_estado::client_tick(host);")
 
     efeitos = list(parts.spectator_shaders)
     # O Starling compila antes, fora do quadro, os efeitos desta lista. As forças entram com
@@ -1121,6 +1154,9 @@ def lib_rs(parts: NativeParts) -> str:
         )
     if ganchos.usa_evento(parts, scripts):
         parts.modules.add("evento")
+    if parts.armor_bonus:
+        parts.modules.add("armadura")
+        register_extra.append("        sm_armadura::register(registrar);")
     if parts.uses_photo:
         mods.append("mod sm_foto;")
     mods.extend(f"mod sm_{nome};" for nome in sorted(parts.modules))
@@ -1271,6 +1307,8 @@ def lib_rs(parts: NativeParts) -> str:
         server_tick.append("        sm_boss::tick(host);")
     if parts.seats or parts.uses_seat:
         server_tick.append("        sm_bloco::tick(host);")
+    if parts.armor_bonus:
+        server_tick.append("        sm_armadura::tick(host);")
     _item_extra_110(parts.items, player_extra)
     _item_events_110(parts.items, methods, imports)
     _items_and_funcs(parts, methods, imports, register_commands, server_tick, player_extra)
@@ -1282,7 +1320,7 @@ def lib_rs(parts: NativeParts) -> str:
     if ganchos.usados(parts):
         imports |= {"EntityRef", "ServerHost"}
         helpers.append(ganchos.despachante(parts, _defaults))
-    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
+    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.armor_bonus or parts.uses_photo or parts.uses_boss or (parts.uses_screen and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
         imports |= {"ServerTickEvent", "ServerHost"}
         uses = any("host" in line for line in server_tick)
         head = "        let t = sm_rt::now() as u64;\n" if any("t %" in line for line in server_tick) else ""
@@ -1291,23 +1329,23 @@ def lib_rs(parts: NativeParts) -> str:
             f"    fn server_tick(&self, {'host' if uses else '_'}: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {{\n"
             + ("        sm_rt::tick_server();\n" if all_scripts else "") + head + "\n".join(server_tick) + "\n    }")
 
-    if scripts:
-        imports |= {"HostSide", "EntityTickPostEvent", "EntityJoinLevelEvent",
-                    "EntityLeaveLevelEvent", "Flow", "ServerHost"}
-        tick = []
-        for i, s in enumerate(scripts):
-            tick.append(
-                f"        if event.kind == {s.module}::KIND {{\n"
+    if scripts or parts.server_states:
+        imports |= {"HostSide", "EntityTickPostEvent"}
+        tick = [f"        if event.kind == {s.module}::KIND {{\n"
                 f"            sm_rt::know(e.id(), {i});\n"
-                f"            {s.module}::tick(host, e);\n        }}"
-            )
+                f"            {s.module}::tick(host, e);\n        }}" for i, s in enumerate(scripts)]
+        tick += [f"        if event.kind == {json.dumps(kind)} {{\n"
+                 f"            sm_estado::tick(host, e, &[{', '.join(json.dumps(n) for n in nomes)}]);\n        }}"
+                 for kind, nomes in sorted(parts.server_states.items())]
         methods.append(
-            "    /// A IA dos scripts roda no tick da entidade, no servidor.\n"
+            "    /// No servidor, a cada tick do mob: a IA dos scripts e as situações de animação.\n"
             "    fn entity_tick_post(&self, host: HostSide<'_>, event: &mut EntityTickPostEvent<'_>) {\n"
             "        let HostSide::Server(host) = host else { return };\n"
             "        let Some(e) = host.entity(event.entity) else { return };\n"
             + "\n".join(tick) + "\n    }"
         )
+    if scripts:
+        imports |= {"HostSide", "EntityJoinLevelEvent", "EntityLeaveLevelEvent", "Flow", "ServerHost"}
         join = []
         for i, s in enumerate(scripts):
             spawn = ""

@@ -1537,4 +1537,68 @@ EN = {
         'script in the wrong place: mobs in behavior/scripts/, vanilla mobs in scripts/vanilla/, items in scripts/items/, blocks in scripts/blocks/, effects in scripts/effects/, menus in scripts/forms/, require modules in scripts/lib/; others only if a behavior/func/*.toml points to it',
     'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ ou scripts/{}':
         'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ or scripts/{}',
+    '[armor.set_bonus] precisa ser uma tabela com effects':
+        '[armor.set_bonus] must be a table with effects',
+    '[armor] precisa ser uma tabela com slot e material':
+        '[armor] must be a table with slot and material',
+    '[armor]: falta a textura do corpo em {}':
+        '[armor]: the body texture is missing at {}',
+    "a situação de ataque se chama 'attacking'":
+        "the attack state is called 'attacking'",
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/ ou scripts/{}':
+        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/ or scripts/{}',
+    'count deve ser um inteiro de 1 a 64':
+        'count must be an integer from 1 to 64',
+    'declare ao menos uma troca com [[trades]]':
+        'declare at least one trade with [[trades]]',
+    'effects deve ser uma lista [{ effect = ..., level = ... }]':
+        'effects must be a list [{ effect = ..., level = ... }]',
+    'effects[{}] precisa ser uma tabela':
+        'effects[{}] must be a table',
+    'effects[{}].effect deve ser um id, ex.: "minecraft:speed"':
+        'effects[{}].effect must be an id, e.g. "minecraft:speed"',
+    'effects[{}].level deve ser inteiro de 1 a 256 (1 = nível I)':
+        'effects[{}].level must be an integer from 1 to 256 (1 = level I)',
+    'item obrigatório: o id de um item seu ou namespace:caminho':
+        'item is required: the id of one of your items or namespace:path',
+    'level deve ser um inteiro de 1 a 5':
+        'level must be an integer from 1 to 5',
+    "material do jogo desconhecido: '{}'; existem: {}":
+        "unknown game material: '{}'; available: {}",
+    'material obrigatório: um nome seu (a textura em assets/textures/armor/) ou um do jogo, ex.: minecraft:diamond':
+        'material is required: a name of your own (the texture in assets/textures/armor/) or one from the game, e.g. minecraft:diamond',
+    'max_uses deve ser um inteiro de 1 a 10000':
+        'max_uses must be an integer from 1 to 10000',
+    "o bônus do conjunto '{}' já está em {}; escreva em uma peça só":
+        "the bonus of the '{}' set is already in {}; write it in one piece only",
+    'o comerciante ambulante não tem level; use pool':
+        'the wandering trader has no level; use pool',
+    "o conjunto '{}' tem uma peça só; [armor.set_bonus] precisa de duas ou mais":
+        "the '{}' set has only one piece; [armor.set_bonus] needs two or more",
+    "o item '{}' não existe em behavior/items/ nem em behavior/blocks/":
+        "the item '{}' does not exist in behavior/items/ or behavior/blocks/",
+    'o nome do arquivo deve ter letras minúsculas, números ou underscore':
+        'the file name must use lowercase letters, numbers or underscore',
+    'pool deve ser um de: {}':
+        'pool must be one of: {}',
+    'pool é só do comerciante ambulante; use level':
+        'pool is only for the wandering trader; use level',
+    'price_change deve ser um número de 0 a 1':
+        'price_change must be a number from 0 to 1',
+    'profession obrigatório: {}':
+        'profession is required: {}',
+    'repair_item deve ser o id de um item seu, namespace:caminho ou #tag':
+        'repair_item must be the id of one of your items, namespace:path or #tag',
+    'slot obrigatório: {}':
+        'slot is required: {}',
+    'textura de armadura de {}x{}; use 64x32 (ou 128x64, 192x96...)':
+        'armor texture is {}x{}; use 64x32 (or 128x64, 192x96...)',
+    'use o id de um item ou { item = ..., count = ... }':
+        'use an item id or { item = ..., count = ... }',
+    'xp deve ser um inteiro de 0 a 1000':
+        'xp must be an integer from 0 to 1000',
+    '{} deve ser um número de 0 a {}':
+        '{} must be a number from 0 to {}',
+    '{} obrigatório: o item da troca':
+        '{} is required: the item of the trade',
 }

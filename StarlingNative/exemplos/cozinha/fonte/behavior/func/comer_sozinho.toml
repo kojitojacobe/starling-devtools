@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/comer_sozinho.lua"
+
+[[trigger]]
+type = "timer"
+every = 40

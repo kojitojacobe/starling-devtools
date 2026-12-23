@@ -238,5 +238,53 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:ground_item()` | texto | id do item, quando a entidade é um item no chão ("" se não é) |
 | `:ground_item_count()` | número | quantos itens há na pilha do chão |
 | `:team()` | texto | time em que está ("" se nenhum) |
+| `:is_food(item)` | booleano | o item é comida (também as de outros mods) |
+| `:food_value(item)` | número | quantos pontos de fome a comida dá (pão: 5); 0 se não é comida |
+| `:food_saturation(item)` | número | quanta saturação a comida dá (pão: 6) |
+| `:can_always_eat(item)` | booleano | dá para comer mesmo sem fome, como a maçã dourada |
+| `:eat_seconds(item)` | número | quantos segundos leva para comer ou beber o item; 0 se não dá |
+| `:food_remainder(item)` | texto | o que sobra depois de comer, ex.: "minecraft:bowl"; "minecraft:air" se nada |
+| `:food_has_effect(item, efeito)` | booleano | consumir o item pode dar esse efeito |
+| `:is_drink(item)` | booleano | o item é de beber (leite, frasco de mel, poção) |
+| `:is_meat(item)` | booleano | o item é carne (a lista dos lobos: tag minecraft:meat) |
+| `:is_fish(item)` | booleano | o item é peixe (tag minecraft:fishes) |
+| `:is_raw_food(item)` | booleano | o item vira comida quando é assado |
+| `:is_cooked_food(item)` | booleano | o item é uma comida que sai do defumador |
+| `:is_animal_food(item, animal)` | booleano | o animal come esse item |
+| `:eats(item)` | booleano | este mob come o item (para seguir e se reproduzir) |
+| `:cooked_item(item)` | texto | no que a comida crua se transforma; "minecraft:air" se não dá para assar |
+| `:cook_seconds(item)` | número | segundos para assar no defumador (ou na fogueira, se só ela assa) |
+| `:cook_xp(item)` | número | experiência que assar um item dá |
+| `:smelted_item(item)` | texto | no que a fornalha transforma o item; "minecraft:air" se em nada |
+| `:burn_seconds(item)` | número | segundos que o item queima como combustível (carvão: 80); 0 se não queima |
+| `:compost_chance(item)` | número | chance (0 a 1) de o item subir o nível da composteira |
+| `:needs_food()` | booleano | a barra de fome não está cheia |
+| `:can_eat(item)` | booleano | o jogador consegue comer o item agora |
+| `:can_sprint()` | booleano | tem fome suficiente para correr (mais de 6) |
+| `:exhaustion()` | número | cansaço acumulado (0 a 40); a cada 4 o jogo gasta saturação ou fome |
+| `:missing_food()` | número | quantos pontos faltam para encher a fome |
+| `:food_percent()` | número | a fome de 0 a 100, pronta para uma barra |
+| `:is_starving()` | booleano | a fome chegou a 0 (o jogador perde vida) |
+| `:is_hungry()` | booleano | a fome está em 6 ou menos (não corre mais) |
+| `:holds_food(mao?)` | booleano | segura uma comida |
+| `:held_food_value(mao?)` | número | pontos de fome da comida da mão |
+| `:is_eating()` | booleano | está comendo ou bebendo um alimento agora |
+| `:eating_item()` | texto | o alimento que está comendo; "minecraft:air" se nenhum |
+| `:eat_seconds_left()` | número | segundos que faltam para terminar de comer |
+| `:has_food()` | booleano | tem alguma comida no inventário |
+| `:count_food()` | número | quantos itens de comida tem no inventário |
+| `:total_food_value()` | número | pontos de fome de toda a comida do inventário somada |
+| `:best_food()` | texto | a comida do inventário que mais alimenta; "minecraft:air" se não há |
+| `:weakest_food()` | texto | a comida do inventário que menos alimenta; "minecraft:air" se não há |
+| `:crop_age(ponto)` | número | idade da plantação no ponto (trigo: 0 a 7) |
+| `:crop_max_age(ponto)` | número | a última idade dessa plantação; 0 se o bloco não cresce |
+| `:is_crop_mature(ponto)` | booleano | a plantação está pronta para colher |
+| `:cake_slices(ponto)` | número | fatias que sobram no bolo (0 a 7) |
+| `:honey_level(ponto)` | número | mel da colmeia ou do ninho (0 a 5; com 5 dá para colher) |
+| `:compost_level(ponto)` | número | nível da composteira (0 a 8; com 8 tem farinha de osso) |
+| `:cauldron_level(ponto)` | número | nível do caldeirão com água ou neve (0 a 3) |
+| `:is_lit(ponto)` | booleano | a fogueira, a fornalha ou a vela está acesa |
+| `:armor_set()` | texto | o conjunto que veste completo, pelo material do [armor], ex.: "ruby"; "" se nenhum |
+| `:armor_pieces(material)` | número | quantas peças desse material está vestindo (0 a 4) |
 
-`?` = opcional. Padrões: `:nearest` raio = 16; `:nearby` raio = 16; `:looking_at` distancia = 5; `:looking_at_entity` alcance = 5; `:find_biome` raio = 1600; `:find_structure` raio = 50; `:find_block` raio = 8; `:has_space` largura = 0.6, altura = 1.8; `:entities_at` raio = 16.
+`?` = opcional. Padrões: `:nearest` raio = 16; `:nearby` raio = 16; `:looking_at` distancia = 5; `:looking_at_entity` alcance = 5; `:find_biome` raio = 1600; `:find_structure` raio = 50; `:find_block` raio = 8; `:has_space` largura = 0.6, altura = 1.8; `:entities_at` raio = 16; `:holds_food` mao = "main"; `:held_food_value` mao = "main".

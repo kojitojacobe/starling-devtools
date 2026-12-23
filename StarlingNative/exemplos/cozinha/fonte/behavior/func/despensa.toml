@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/despensa.lua"
+
+[[trigger]]
+type = "command"
+command = "despensa"

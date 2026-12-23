@@ -47,6 +47,8 @@ EXEMPLOS = [
     "exemplos/listas/listas.star",
     "exemplos/loja_npc/loja_npc.star",
     "exemplos/armario/armario.star",
+    "exemplos/armadura_rubi/armadura_rubi.star",
+    "exemplos/cozinha/cozinha.star",
 ]
 
 # (script, trecho esperado na mensagem de erro)
@@ -454,7 +456,7 @@ class ControlesDeAnimacao(unittest.TestCase):
                     'voando = "idle"\nattack = "attack"\n[triggers]\nx = "nao_existe"\n[render]\nhead_bone = "rabo"\n')
         msgs = " | ".join(self.erros(controls))
         for trecho in ("easing desconhecido", "speed deve ser", "mode deve ser", "estado desconhecido 'voando'",
-                       "não informa ao GeckoLib quando o mob ataca"):
+                       "se chama 'attacking'"):
             self.assertIn(trecho, msgs)
 
     def test_animacao_e_osso_inexistentes(self):

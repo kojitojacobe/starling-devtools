@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/colher.lua"
+
+[[trigger]]
+type = "command"
+command = "colher"

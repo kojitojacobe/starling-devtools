@@ -5081,6 +5081,661 @@
    "devolve": "boolean",
    "acao": true,
    "doc": "muda a cor de um time que já existe"
+  },
+  "is_food": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o item é comida (também as de outros mods)"
+  },
+  "food_value": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos pontos de fome a comida dá (pão: 5); 0 se não é comida"
+  },
+  "food_saturation": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quanta saturação a comida dá (pão: 6)"
+  },
+  "can_always_eat": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "dá para comer mesmo sem fome, como a maçã dourada"
+  },
+  "eat_seconds": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos segundos leva para comer ou beber o item; 0 se não dá"
+  },
+  "food_remainder": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o que sobra depois de comer, ex.: \"minecraft:bowl\"; \"minecraft:air\" se nada"
+  },
+  "food_has_effect": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "efeito",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "consumir o item pode dar esse efeito"
+  },
+  "is_drink": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o item é de beber (leite, frasco de mel, poção)"
+  },
+  "is_meat": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o item é carne (a lista dos lobos: tag minecraft:meat)"
+  },
+  "is_fish": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o item é peixe (tag minecraft:fishes)"
+  },
+  "is_raw_food": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o item vira comida quando é assado"
+  },
+  "is_cooked_food": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o item é uma comida que sai do defumador"
+  },
+  "is_animal_food": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "animal",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o animal come esse item"
+  },
+  "eats": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "este mob come o item (para seguir e se reproduzir)"
+  },
+  "cooked_item": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "string",
+   "acao": false,
+   "doc": "no que a comida crua se transforma; \"minecraft:air\" se não dá para assar"
+  },
+  "cook_seconds": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "segundos para assar no defumador (ou na fogueira, se só ela assa)"
+  },
+  "cook_xp": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "experiência que assar um item dá"
+  },
+  "smelted_item": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "string",
+   "acao": false,
+   "doc": "no que a fornalha transforma o item; \"minecraft:air\" se em nada"
+  },
+  "burn_seconds": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "segundos que o item queima como combustível (carvão: 80); 0 se não queima"
+  },
+  "compost_chance": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "chance (0 a 1) de o item subir o nível da composteira"
+  },
+  "cook_held": {
+   "args": [
+    {
+     "nome": "mao",
+     "tipo": "mão: \"main\" ou \"off\" (texto literal)",
+     "padrao": "\"main\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "assa na hora a pilha inteira da mão; true se assou"
+  },
+  "cook_inventory": {
+   "args": [],
+   "devolve": "number",
+   "acao": true,
+   "doc": "assa na hora toda a comida crua do inventário; devolve quantos itens"
+  },
+  "needs_food": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a barra de fome não está cheia"
+  },
+  "can_eat": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o jogador consegue comer o item agora"
+  },
+  "can_sprint": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "tem fome suficiente para correr (mais de 6)"
+  },
+  "exhaustion": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "cansaço acumulado (0 a 40); a cada 4 o jogo gasta saturação ou fome"
+  },
+  "set_exhaustion": {
+   "args": [
+    {
+     "nome": "quanto",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "muda o cansaço (0 a 40)"
+  },
+  "add_food": {
+   "args": [
+    {
+     "nome": "quanto",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "soma pontos de fome, até 20"
+  },
+  "remove_food": {
+   "args": [
+    {
+     "nome": "quanto",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "tira pontos de fome, até 0"
+  },
+  "add_saturation": {
+   "args": [
+    {
+     "nome": "quanto",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "soma saturação (nunca passa da fome; negativo tira)"
+  },
+  "fill_food": {
+   "args": [],
+   "devolve": "",
+   "acao": true,
+   "doc": "enche a fome e a saturação e zera o cansaço"
+  },
+  "clear_food": {
+   "args": [],
+   "devolve": "",
+   "acao": true,
+   "doc": "zera a fome e a saturação"
+  },
+  "missing_food": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos pontos faltam para encher a fome"
+  },
+  "food_percent": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a fome de 0 a 100, pronta para uma barra"
+  },
+  "is_starving": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a fome chegou a 0 (o jogador perde vida)"
+  },
+  "is_hungry": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a fome está em 6 ou menos (não corre mais)"
+  },
+  "holds_food": {
+   "args": [
+    {
+     "nome": "mao",
+     "tipo": "mão: \"main\" ou \"off\" (texto literal)",
+     "padrao": "\"main\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "segura uma comida"
+  },
+  "held_food_value": {
+   "args": [
+    {
+     "nome": "mao",
+     "tipo": "mão: \"main\" ou \"off\" (texto literal)",
+     "padrao": "\"main\""
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "pontos de fome da comida da mão"
+  },
+  "is_eating": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "está comendo ou bebendo um alimento agora"
+  },
+  "eating_item": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o alimento que está comendo; \"minecraft:air\" se nenhum"
+  },
+  "eat_seconds_left": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "segundos que faltam para terminar de comer"
+  },
+  "eat": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "alimenta como se comesse o item (fome, saturação, efeitos e som), sem gastar nada"
+  },
+  "eat_held": {
+   "args": [
+    {
+     "nome": "mao",
+     "tipo": "mão: \"main\" ou \"off\" (texto literal)",
+     "padrao": "\"main\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "come na hora um item da mão, se tiver fome; true se comeu"
+  },
+  "has_food": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "tem alguma comida no inventário"
+  },
+  "count_food": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos itens de comida tem no inventário"
+  },
+  "total_food_value": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "pontos de fome de toda a comida do inventário somada"
+  },
+  "best_food": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "a comida do inventário que mais alimenta; \"minecraft:air\" se não há"
+  },
+  "weakest_food": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "a comida do inventário que menos alimenta; \"minecraft:air\" se não há"
+  },
+  "eat_from_inventory": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "come um desses do inventário, se tiver fome; true se comeu"
+  },
+  "auto_eat": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "come a melhor comida do inventário sem desperdiçar; pula as que dão veneno ou fome e as que dá para comer sempre"
+  },
+  "feed_nearby": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "quanto",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "soma fome a todos os jogadores no raio; devolve quantos"
+  },
+  "crop_age": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "idade da plantação no ponto (trigo: 0 a 7)"
+  },
+  "crop_max_age": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a última idade dessa plantação; 0 se o bloco não cresce"
+  },
+  "is_crop_mature": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a plantação está pronta para colher"
+  },
+  "grow_crop": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "idades",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "faz a plantação crescer; true se cresceu"
+  },
+  "harvest_crop": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "colhe a plantação madura e replanta; true se colheu"
+  },
+  "cake_slices": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "fatias que sobram no bolo (0 a 7)"
+  },
+  "eat_cake": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "o jogador come uma fatia do bolo, se tiver fome"
+  },
+  "honey_level": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "mel da colmeia ou do ninho (0 a 5; com 5 dá para colher)"
+  },
+  "set_honey_level": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "nivel",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o mel da colmeia ou do ninho (0 a 5)"
+  },
+  "compost_level": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "nível da composteira (0 a 8; com 8 tem farinha de osso)"
+  },
+  "cauldron_level": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "nível do caldeirão com água ou neve (0 a 3)"
+  },
+  "is_lit": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a fogueira, a fornalha ou a vela está acesa"
+  },
+  "set_lit": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "aceso",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "acende ou apaga a fogueira, a fornalha ou a vela"
+  },
+  "armor_set": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o conjunto que veste completo, pelo material do [armor], ex.: \"ruby\"; \"\" se nenhum"
+  },
+  "armor_pieces": {
+   "args": [
+    {
+     "nome": "material",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantas peças desse material está vestindo (0 a 4)"
   }
  },
  "proprios": {

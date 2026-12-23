@@ -1,0 +1,6 @@
+type = "shaped"
+pattern = ["RRR", "R R", "R R"]
+result = "armadura_rubi:ruby_leggings"
+
+[ingredients]
+R = "armadura_rubi:ruby"

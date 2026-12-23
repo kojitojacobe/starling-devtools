@@ -36,8 +36,8 @@ from ..validation.common import diagnostic, expect_keys, parse_toml
 ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 BONE_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,64}$")
 
-# Estados que o renderer do Starling informa (nada de ataque: o renderer não sabe quando o mob golpeia).
-STATES = {
+# Situações que o próprio desenho informa (condição em core/native/librs.py).
+RENDER_STATES = {
     "idle": "parado (obrigatório)",
     "moving": "andando (obrigatório)",
     "running": "andando rápido (limiar em run_threshold)",
@@ -50,10 +50,45 @@ STATES = {
     "sleeping": "dormindo",
     "sitting": "sentado",
     "flying": "planando (élitro)",
+    "looking_up": "com a cabeça virada para cima (mais de 30 graus)",
+    "looking_down": "com a cabeça virada para baixo (mais de 30 graus)",
+    "upside_down": "de cabeça para baixo (nome Dinnerbone ou Grumm)",
+    "roaring": "na pose de rugido (Warden)",
+    "sniffing": "na pose de farejar (Warden)",
+    "emerging": "saindo do chão (Warden)",
+    "digging": "entrando no chão (Warden)",
+    "long_jumping": "no salto longo (cabra, sapo, Breeze)",
+    "spinning": "no giro do tridente com Correnteza",
 }
-# Ordem padrão: o primeiro estado verdadeiro escolhe a animação; idle quando nenhum é.
-STATE_ORDER = ("dead", "sleeping", "hurt", "flying", "swimming", "in_water", "sitting", "crouching", "baby",
-               "running", "moving")
+# Situações que só o servidor conhece: core/script/estado.rs calcula e manda (até 32, um bit cada).
+SERVER_STATES = {
+    "attacking": "acabou de acertar um golpe (meio segundo)",
+    "has_target": "tem um alvo",
+    "chasing": "tem um alvo e está andando",
+    "on_fire": "pegando fogo",
+    "in_lava": "dentro da lava",
+    "under_water": "com a cabeça debaixo da água",
+    "jumping": "fora do chão, subindo",
+    "falling": "fora do chão, descendo",
+    "climbing": "subindo escada ou trepadeira",
+    "riding": "montado em algo",
+    "ridden": "com alguém montado nele",
+    "low_health": "com 25% da vida ou menos",
+    "frozen": "congelando (neve fofa)",
+    "using_item": "usando um item (arco, comida...)",
+    "blocking": "bloqueando com escudo",
+    "tamed": "domesticado",
+    "holding_item": "com um item na mão principal",
+    "armored": "vestindo alguma armadura",
+}
+STATES = {**RENDER_STATES, **SERVER_STATES}
+# Ordem padrão: o primeiro estado verdadeiro escolhe a animação; idle quando nenhum é. Do mais
+# urgente ao mais calmo: depois de moving, só o que troca a animação de quem está parado.
+STATE_ORDER = (
+    "dead", "emerging", "digging", "roaring", "sniffing", "sleeping", "hurt", "attacking", "spinning", "long_jumping",
+    "flying", "in_lava", "swimming", "under_water", "in_water", "climbing", "riding", "sitting", "jumping", "falling",
+    "blocking", "using_item", "on_fire", "frozen", "upside_down", "crouching", "baby", "chasing", "running", "moving",
+    "ridden", "has_target", "low_health", "holding_item", "armored", "tamed", "looking_up", "looking_down")
 MODES = ("loop", "once", "hold")
 # Padrão de cada estado sem `mode`: morrer para no último quadro, o resto repete.
 DEFAULT_MODE = {"dead": "hold"}
@@ -153,10 +188,9 @@ def parse_control(path: str, data: bytes, errors: list[Diagnostic]) -> ControlSp
     if not isinstance(raw_states, dict):
         errors.append(diagnostic(path, "[when] precisa ser uma tabela TOML"))
         raw_states = {}
-    if set(raw_states) & {"attack", "attacking"}:
-        errors.append(diagnostic(path, "o renderer do Starling não informa ao GeckoLib quando o mob ataca; use um "
-                                       "gatilho ([triggers]) e toque com mob:play_animation() no on_attack"))
-    for state in sorted(set(raw_states) - set(STATES) - {"attack", "attacking"}):
+    if "attack" in raw_states:
+        errors.append(diagnostic(path + " [when]", "a situação de ataque se chama 'attacking'"))
+    for state in sorted(set(raw_states) - set(STATES) - {"attack"}):
         errors.append(diagnostic(path + " [when]", f"estado desconhecido '{state}'; aceitos: {', '.join(STATES)}"))
     states: dict[str, Anim] = {}
     for state in STATES:

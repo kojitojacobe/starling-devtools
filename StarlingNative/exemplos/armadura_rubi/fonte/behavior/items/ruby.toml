@@ -1,0 +1,3 @@
+name = "Ruby"
+template = "minecraft:emerald"
+texture = "assets/textures/item/ruby.png"

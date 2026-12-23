@@ -12,15 +12,17 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from ..behaviors.blocks import compile_block
-from ..behaviors.controls import DEFAULT_MODE, Anim, ControlSpec, parse_control
+from ..behaviors.controls import DEFAULT_MODE, SERVER_STATES, Anim, ControlSpec, parse_control
+from ..behaviors.armor import armor_sets
 from ..behaviors.items import compile_item
+from ..behaviors.trades import compile_trades
 from ..behaviors.mobs import _validate_mob
 from ..behaviors.recipes import compile_recipe
 from ..behaviors.spawn_rules import compile_spawn_rule
 from ..behaviors.worldgen import compile_ore
 from ..archive.reader import read_archive as _read_archive
 from ..native import geckolib as _gecko_embed
-from ..native.librs import MobRule, GeckoMob, NativeParts, cargo_toml, lib_rs
+from ..native.librs import MobRule, GeckoMob, NativeParts, armor_table, cargo_toml, lib_rs
 from ..script import compile_script
 from ..script.contrato import check_contracts
 from ..vanilla import compile_vanilla
@@ -45,7 +47,8 @@ SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z
 ALLOWED_ROOT = {"manifest.toml", "starconfig.toml", "assets", "behavior"}
 ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders", "shaderpack"}
 ALLOWED_BEHAVIOR_DIRS = {"mobs", "blocks", "items", "controls", "recipes", "spawn_rules", "scripts", "vanilla",
-                         "func", "screens", "interface", "forms", "particles", "effects", "damage_types", "conf", "worldgen"}
+                         "func", "screens", "interface", "forms", "particles", "effects", "damage_types", "conf", "worldgen",
+                         "trades"}
 AUDIO_EXT = {"ogg", "wav", "mp3", "flac"}
 MAX_TEXTURE = 512
 SUNRISE_PIN = "7a34d592d5da792abe8a003eaab564f2711a83fb"
@@ -126,7 +129,7 @@ def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
                 errors.append(_diag(path, f"formato de áudio não suportado; use {', '.join(sorted(AUDIO_EXT))}"))
         elif parts[0] == "behavior":
             if len(parts) < 3 or parts[1] not in ALLOWED_BEHAVIOR_DIRS:
-                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
+                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, screens/, interface/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
             elif parts[1] == "scripts":
                 if path.endswith(".target"):
                     continue  # check_contracts
@@ -249,6 +252,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
     pending_recipes: list[tuple[str, bytes]] = []
     pending_spawn_rules: list[tuple[str, bytes]] = []
     pending_ores: list[tuple[str, bytes]] = []
+    pending_trades: list[tuple[str, bytes]] = []
+    armor_pieces: list = []  # core.behaviors.armor.Piece
     pending_scripts: list[tuple[str, bytes]] = []
     vanilla_mobs: dict[str, object] = {}  # nome do arquivo -> VanillaMob
     vanilla_targets: dict[str, str] = {}  # target -> arquivo
@@ -364,7 +369,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                                 **extra,
                             ))
         elif path.startswith("behavior/items/") and path.endswith(".toml"):
-            item_id = compile_item(path, data, manifest.get("id", "invalid"), files, generated, errors, _diag)
+            item_id = compile_item(path, data, manifest.get("id", "invalid"), files, generated, errors, _diag,
+                                   armor_pieces)
             if item_id in item_ids: errors.append(_diag(path, f"id de item duplicado: {item_id}"))
             elif item_id:
                 item_ids.add(item_id)
@@ -382,6 +388,8 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             pending_recipes.append((path, data))
         elif path.startswith("behavior/spawn_rules/") and path.endswith(".toml"):
             pending_spawn_rules.append((path, data))
+        elif path.startswith("behavior/trades/") and path.endswith(".toml"):
+            pending_trades.append((path, data))
         elif path.startswith("behavior/worldgen/") and path.endswith(".toml"):
             pending_ores.append((path, data))
         elif path.startswith("behavior/vanilla/") and path.endswith(".toml"):
@@ -486,6 +494,9 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
                 if mob_namespace == manifest.get("id") and entity_id not in mob_ids:
                     errors.append(_diag(path, f"mob aponta para entidade StarlingNative inexistente: '{mob_id}'"))
             generated[f"data/{manifest.get('id', 'invalid')}/neoforge/biome_modifier/{rule_id}.json"] = modifier
+    for path, data in pending_trades:
+        compile_trades(path, data, manifest.get("id", "invalid"), item_ids | block_ids | spawn_egg_ids, generated, errors)
+    conjuntos = armor_sets(armor_pieces, errors)
     for path, data in pending_ores:
         ore = compile_ore(path, data, manifest.get("id", "invalid"), block_ids, errors)
         if ore:
@@ -745,6 +756,7 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         ui_scripts=ui_scripts,
         uses_ui=any(r.uses_ui for r in all_results),
         modules=set().union(*(r.modules for r in all_results)),
+        armor_bonus=any(c.bonus for c in conjuntos),
         uses_boss=any(r.uses_boss for r in all_results),
         block_features=block_features,
         block_storage=block_storage,
@@ -778,8 +790,10 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
         if native.uses_toast:
             package["src/sm_aviso.rs"] = toast_module(manifest["id"]).encode()
         for nome in sorted(native.modules):
-            package[f"src/sm_{nome}.rs"] = (
-                Path(__file__).resolve().parents[1] / "script" / "metodos" / f"{nome}.rs").read_bytes()
+            fonte = (Path(__file__).resolve().parents[1] / "script" / "metodos" / f"{nome}.rs").read_text(encoding="utf-8")
+            if nome == "armadura":
+                fonte = fonte.replace("/*CONJUNTOS*/", armor_table(conjuntos))
+            package[f"src/sm_{nome}.rs"] = fonte.encode()
         if pack_files:
             package["src/sm_pack.rs"] = pack_module(manifest["id"], pack_files, generated).encode()
         if native.forms:
@@ -788,6 +802,11 @@ def compile_addon(source: str | Path, output: str | Path | None = None,
             fonte = (Path(__file__).resolve().parents[1] / "script" / "tecla.rs").read_text(encoding="utf-8")
             lista = ", ".join(f'("{i}", "key.keyboard.{t}", "key.{manifest["id"]}.{i}")' for i, t, _n in teclas)
             package["src/sm_tecla.rs"] = fonte.replace("/*MOD*/", manifest["id"]).replace("/*TECLAS*/", lista).encode()
+        if native.server_states:
+            fonte = (Path(__file__).resolve().parents[1] / "script" / "estado.rs").read_text(encoding="utf-8")
+            package["src/sm_estado.rs"] = (
+                fonte.replace("/*MOD*/", manifest["id"]).replace("/*QUANTOS*/", str(len(SERVER_STATES)))
+                .replace("/*ESTADOS*/", ", ".join(f'"{n}"' for n in SERVER_STATES))).encode()
         if native.uses_boss:
             package["src/sm_boss.rs"] = (Path(__file__).resolve().parents[1] / "script" / "boss.rs").read_bytes()
         if native.uses_bloco:

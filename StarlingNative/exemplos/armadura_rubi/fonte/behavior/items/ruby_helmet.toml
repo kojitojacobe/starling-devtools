@@ -1,0 +1,11 @@
+name = "Ruby Helmet"
+rarity = "rare"
+texture = "assets/textures/item/ruby_helmet.png"
+max_damage = 320
+
+[armor]
+slot = "head"
+material = "ruby"          # visual no corpo: assets/textures/armor/ruby.png
+defense = 3
+toughness = 2
+repair_item = "ruby"       # conserta na bigorna

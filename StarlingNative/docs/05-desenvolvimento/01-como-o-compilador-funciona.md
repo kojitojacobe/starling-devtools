@@ -14,6 +14,8 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/behaviors/mobs.py` | Validação/geração de mobs (`[entity]`, `[attributes]`, `[visual]`, `[ai]`...) |
 | `core/behaviors/controls.py` | Esquema e validação dos estados de animação |
 | `core/behaviors/items.py` | Validação e geração de itens |
+| `core/behaviors/armor.py` | `[armor]` dos itens: peça, visual no corpo e conjuntos; o bônus roda em `core/script/metodos/armadura.rs` |
+| `core/behaviors/trades.py` | Validação e geração das trocas de aldeão |
 | `core/behaviors/blocks.py` | Validação e geração de blocos |
 | `core/behaviors/recipes.py` | Validação e geração de receitas de crafting |
 | `core/behaviors/spawn_rules.py` | Validação e geração de modifiers de spawn em biomas |
@@ -24,6 +26,7 @@ gera o adapter Rust quando necessário e só empacota se não houver diagnóstic
 | `core/script/gerador/` | Confere tipos e escreve `src/script_<mob>.rs`; um arquivo por assunto (comandos, expressões, chamadas, métodos...), mapa no `README.md` da pasta |
 | `core/script/contrato/` | Os contratos (`.target`): leitor, avaliador das funções em Python, jogo de mentira (`mundo.py`), entradas de teste e trocas de operador. Mudou uma conta em `gerador/` ou `runtime.rs`? Mude também em `avaliador.py` e rode `testes/checar_contratos.py` |
 | `core/script/runtime.rs` | Funções Rust que o código gerado chama (vai para o mod como `src/sm_rt.rs`) |
+| `core/script/estado.rs` | Situações de animação que só o servidor conhece (`SERVER_STATES` de `controls.py`), enviadas a quem vê o mob |
 | `core/native/ganchos.py` | Tabelas gatilho/evento → hook do Starling, e quem junta tudo num método por hook |
 | `core/script/metodos/*.rs` | Mais métodos, por assunto; cada arquivo só vai para o mod que usa um deles (`src/sm_<nome>.rs`) |
 | `core/native/librs.py` | `src/lib.rs` (hooks) e `Cargo.toml` |

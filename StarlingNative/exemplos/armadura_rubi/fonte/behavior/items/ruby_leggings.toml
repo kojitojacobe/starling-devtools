@@ -1,0 +1,11 @@
+name = "Ruby Leggings"
+rarity = "rare"
+texture = "assets/textures/item/ruby_leggings.png"
+max_damage = 430
+
+[armor]
+slot = "legs"
+material = "ruby"          # visual no corpo: assets/textures/armor/ruby_legs.png
+defense = 6
+toughness = 2
+repair_item = "ruby"       # conserta na bigorna

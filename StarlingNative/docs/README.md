@@ -55,8 +55,10 @@ Uma página por pasta de `behavior/` (e os sons de `assets/`).
 | [Mobs vanilla](02-conteudo/mobs-vanilla.md) | `behavior/vanilla/*.toml` |
 | [Controles de animação](02-conteudo/controles-de-animacao.md) | `behavior/controls/*.toml` |
 | [Itens](02-conteudo/itens.md) | `behavior/items/*.toml` |
+| [Armaduras](02-conteudo/armaduras.md) | `[armor]` em `behavior/items/*.toml` |
 | [Blocos](02-conteudo/blocos.md) | `behavior/blocks/*.toml` |
 | [Receitas](02-conteudo/receitas.md) | `behavior/recipes/*.toml` |
+| [Trocas de aldeão](02-conteudo/trocas.md) | `behavior/trades/*.toml` |
 | [Regras de spawn](02-conteudo/regras-de-spawn.md) | `behavior/spawn_rules/*.toml` |
 | [Geração de mundo](02-conteudo/geracao-de-mundo.md) | `behavior/worldgen/*.toml` |
 | [Efeitos e poções](02-conteudo/efeitos-e-pocoes.md) | `behavior/effects/*.toml` e `[potion]` |
@@ -88,6 +90,7 @@ Todas as propriedades de cada arquivo, com explicação, valores e padrão.
 12. [Filtros de tela](propriedades/12-filtros-de-tela.md)
 13. [Geração de mundo](propriedades/13-geracao-de-mundo.md)
 14. [Menus](propriedades/14-menus.md)
+15. [Trocas](propriedades/15-trocas.md)
 
 ## 03. Scripts Lua
 

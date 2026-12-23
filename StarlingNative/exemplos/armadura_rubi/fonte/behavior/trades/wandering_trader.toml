@@ -1,0 +1,8 @@
+# O comerciante ambulante não tem níveis: escolha a lista (buying, common ou uncommon).
+profession = "wandering_trader"
+
+[[trades]]
+pool = "uncommon"
+wants = { item = "minecraft:emerald", count = 6 }
+gives = { item = "ruby", count = 2 }
+max_uses = 4

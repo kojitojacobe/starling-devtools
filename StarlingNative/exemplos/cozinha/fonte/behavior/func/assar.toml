@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/assar.lua"
+
+[[trigger]]
+type = "command"
+command = "assar"

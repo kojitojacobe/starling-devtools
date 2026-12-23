@@ -10,10 +10,11 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "testes")]
 
+from test_equipamento import png  # noqa: E402
 from test_site import MANIFESTO_SEM_GECKOLIB, compilar_pagina  # noqa: E402
 
 from core import conf, damage_types, effects, forms, func, interface, particles, screens  # noqa: E402
-from core.behaviors import blocks, controls, items, mobs, recipes  # noqa: E402
+from core.behaviors import armor, blocks, controls, items, mobs, recipes, trades  # noqa: E402
 
 PAGINAS = RAIZ / "docs/propriedades"
 CUBO = '{"parent": "minecraft:block/cube_all", "textures": {"all": "minecraft:block/oak_planks"}}'
@@ -24,7 +25,7 @@ FILTRO = "void main() { fragColor = %s; }\n"
 MODULOS = {
     "02-manifesto-e-starconfig": ["compiler/pipeline.py"],
     "03-blocos": ["behaviors/blocks.py"],
-    "04-itens": ["behaviors/items.py"],
+    "04-itens": ["behaviors/items.py", "behaviors/armor.py"],
     "05-mobs": ["behaviors/mobs.py", "vanilla/*.py"],
     "06-animacoes": ["behaviors/controls.py"],
     "07-receitas-e-spawn": ["behaviors/recipes.py", "behaviors/spawn_rules.py"],
@@ -35,11 +36,12 @@ MODULOS = {
     "12-filtros-de-tela": ["shaders/filtros.py"],
     "13-geracao-de-mundo": ["behaviors/worldgen.py"],
     "14-menus": ["forms/__init__.py"],
+    "15-trocas": ["behaviors/trades.py"],
 }
 # valores fixos e chaves que o código guarda em tabelas
 VALORES = {
     "03-blocos": [blocks.PROP_TYPES],
-    "04-itens": [[t for t in items.TEMPLATE_ATTACK_SPEED]],
+    "04-itens": [[t for t in items.TEMPLATE_ATTACK_SPEED], armor.SLOTS, armor.NUMBERS],
     "05-mobs": [mobs.ATTRIBUTES, mobs.LIVING_BASES],
     "06-animacoes": [controls.STATES, controls.MODES],
     "07-receitas-e-spawn": [recipes.COOKING_TYPES, recipes.CRAFTING_CATEGORIES],
@@ -48,6 +50,7 @@ VALORES = {
     "10-telas-e-interface": [screens.LAYOUTS, screens.ANCHORS, interface.ANCHORS, interface.LAYERS, interface.KINDS,
                              *interface.KEYS.values()],
     "14-menus": [forms.FORM_KEYS, forms.BUTTON_KEYS, forms.INPUT_KEYS, *forms.INPUT_KEYS.values(), {"label", "type"}],
+    "15-trocas": [trades.PROFESSIONS, [trades.WANDERING], trades.POOLS],
     "11-opcoes-do-mod": [conf.KINDS, conf.COMMON_KEYS, *conf.KEYS_BY_KIND.values()],
 }
 
@@ -97,7 +100,8 @@ class Propriedades(unittest.TestCase):
                 self.assertEqual(faltam, [])
 
     def test_exemplos_compilam(self):
-        extras = {"03-blocos": {"assets/models/block/cadeira.json": CUBO}}
+        extras = {"03-blocos": {"assets/models/block/cadeira.json": CUBO},
+                  "04-itens": {"assets/textures/armor/ruby.png": png(64, 32)}}
         for nome in MODULOS:
             if nome not in ("06-animacoes", "12-filtros-de-tela"):
                 with self.subTest(nome):

@@ -17,6 +17,9 @@ mod, confira esta lista.
 - **Tipos novos de projétil** (feitiços com modelo próprio). Dá para atirar os do jogo com
   `:shoot_at` e `:throw_projectile`, mudar dano, crítico e perfuração da flecha, e reagir aos
   que acertam um mob com `on_projectile`.
+- **Profissões novas de aldeão.** Dá para pôr [trocas](../02-conteudo/trocas.md) nas que já existem.
+- **Encantamentos no item de uma troca:** a troca entrega o item sem encantamento.
+- **Visual da armadura em filhotes** e modelo 3D de armadura.
 - **Blocos que se conectam** (sofá, cerca, balcão que muda de forma com outro igual ao lado).
   Os móveis ficam sempre na forma "sozinho".
 - **Máquinas e bancadas com tela própria** (entrada, saída e barra de progresso). Já dá para guardar

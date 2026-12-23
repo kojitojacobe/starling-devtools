@@ -27,6 +27,18 @@ StarlingNative
 - Menus, storage, keys and list methods compile and pass the tests; not tested in the game yet.
 - New example: `listas`. Lists were checked against the generated Rust outside the game; not
   tested in the game yet.
+- Armor: `[armor]` in an item (`slot`, `material`, `defense`, `toughness`, `knockback_resistance`,
+  `repair_item`), with your own texture on the body or a game material. `[armor.set_bonus]` gives
+  effects while the whole set is worn. New methods: `:armor_set` and `:armor_pieces`.
+- Villager trades: `behavior/trades/*.toml` for the 13 professions and the wandering trader.
+- 64 food methods: what each food gives, hunger, eating, cooking, inventory food, crops, cake,
+  honey, composter, cauldron and campfire. Examples: `armadura_rubi` and `cozinha`.
+- 27 new animation states for `[when]`: `attacking`, `has_target`, `chasing`, `on_fire`, `in_lava`,
+  `under_water`, `jumping`, `falling`, `climbing`, `riding`, `ridden`, `low_health`, `frozen`,
+  `using_item`, `blocking`, `tamed`, `holding_item`, `armored`, `looking_up`, `looking_down`,
+  `upside_down`, `roaring`, `sniffing`, `emerging`, `digging`, `long_jumping` and `spinning`.
+- Armor, trades, food methods and the new animation states compile and pass the tests; not tested
+  in the game yet.
 - `testes/jogo/`: a starmod that checks StarlingNative inside the game (`/sn_test`).
 
 ## DevTools 2.0.0 (2026-12-22)

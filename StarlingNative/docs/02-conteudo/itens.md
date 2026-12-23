@@ -31,6 +31,9 @@ O compilador gera o registro Sunrise e, se houver textura, os modelos e assets
 de item correspondentes. Itens StarlingNative e blocos que geram item entram numa
 aba criativa própria, gerada automaticamente.
 
+Um item também pode ser uma peça de [armadura](armaduras.md), com `[armor]`, e aparecer nas
+[trocas de aldeão](trocas.md).
+
 ## Modelo 3D
 
 `model` aponta para um modelo JSON de item (o formato de modelo do Minecraft,

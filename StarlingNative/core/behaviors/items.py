@@ -8,6 +8,8 @@ import tomllib
 from pathlib import Path
 from typing import Any, Callable
 
+from .armor import compile_armor, default_template
+
 
 # Attack-speed modifiers copied from Starling's supported Netherite item data.
 # Replacing minecraft:attribute_modifiers requires us to state speed alongside
@@ -19,17 +21,19 @@ TEMPLATE_ATTACK_SPEED = {
 }
 
 
-def compile_item(path: str, data: bytes, namespace: str, files: dict[str, bytes], out: dict[str, bytes], errors: list[Any], diag: Callable[[str, str], Any]) -> str | None:
+def compile_item(path: str, data: bytes, namespace: str, files: dict[str, bytes], out: dict[str, bytes], errors: list[Any], diag: Callable[[str, str], Any],
+                 pieces: list | None = None) -> str | None:
+    """Um item -> o id dele. As peças de armadura ([armor]) vão para `pieces`."""
     try:
         item = tomllib.loads(data.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         errors.append(diag(path, f"TOML inválido: {exc}")); return None
-    allowed = {"id", "name", "template", "max_stack_size", "rarity", "max_damage", "attack_damage", "attack_speed", "texture", "model", "components", "potion"}
+    allowed = {"id", "name", "template", "max_stack_size", "rarity", "max_damage", "attack_damage", "attack_speed", "texture", "model", "components", "potion", "armor"}
     for key in sorted(set(item) - allowed): errors.append(diag(path, f"campo desconhecido '{key}'"))
     name = item.get("id", Path(path).stem.lower())
     if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9_]{1,64}", name):
         errors.append(diag(path, "id deve conter letras minúsculas, números ou underscore")); return None
-    template = item.get("template", "minecraft:potion" if "potion" in item else None)
+    template = item.get("template", "minecraft:potion" if "potion" in item else default_template(item))
     if not isinstance(template, str) or not template.startswith("minecraft:") or not re.fullmatch(r"minecraft:[a-z0-9_./-]+", template):
         errors.append(diag(path, "template obrigatório e deve apontar para um item vanilla minecraft:nome")); template = "minecraft:stick"
     record: dict[str, Any] = {"template": template}
@@ -86,6 +90,14 @@ def compile_item(path: str, data: bytes, namespace: str, files: dict[str, bytes]
                 "slot": "mainhand",
             })
         components["minecraft:attribute_modifiers"] = modifiers
+    if "armor" in item:
+        armor = compile_armor(item["armor"], name, path, namespace, files, out, errors)
+        if armor is not None:
+            piece, worn, modifiers = armor
+            components.update(worn)
+            components["minecraft:attribute_modifiers"] = components.get("minecraft:attribute_modifiers", []) + modifiers
+            if pieces is not None:
+                pieces.append(piece)
     potion = item.get("potion")
     if potion is not None:
         contents = _potion(potion, path, errors, diag)

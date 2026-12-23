@@ -1,0 +1,7 @@
+format_version = 1
+id = "cozinha"
+name = "Cozinha"
+version = "0.1.0"
+description = "Exemplo dos métodos de comida: despensa, assar na hora, comer sozinho e colher replantando."
+authors = ["StarlingNative"]
+uses_geckolib = false

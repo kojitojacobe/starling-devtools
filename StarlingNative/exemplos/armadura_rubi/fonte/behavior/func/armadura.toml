@@ -1,0 +1,6 @@
+[func]
+script = "scripts/func/armadura.lua"
+
+[[trigger]]
+type = "command"
+command = "armadura"

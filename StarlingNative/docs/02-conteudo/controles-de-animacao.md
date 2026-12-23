@@ -42,27 +42,56 @@ run = "animation.bicho.run"
 roar = "animation.bicho.roar"
 ```
 
-**Estados** (o renderer do Starling informa cada um):
+**Situações** (`[when]`): a primeira que valer, nesta ordem, escolhe a animação.
 
-| Estado | Quando |
+| Situação | Quando |
 | --- | --- |
-| `idle` | nenhum outro vale (obrigatório) |
-| `moving` | andando (obrigatório) |
-| `running` | as pernas mexem mais que `run_threshold` |
-| `dead` | morrendo (padrão `hold`: para no último quadro) |
-| `hurt` | piscando vermelho depois de levar dano |
-| `in_water` | dentro da água |
-| `swimming` | na pose de nado |
-| `baby` | filhote |
-| `crouching` | agachado |
+| `dead` | morrendo |
+| `emerging` | saindo do chão (Warden) |
+| `digging` | entrando no chão (Warden) |
+| `roaring` | na pose de rugido (Warden) |
+| `sniffing` | na pose de farejar (Warden) |
 | `sleeping` | dormindo |
-| `sitting` | sentado (lobo, gato...) |
-| `flying` | planando de élitro |
+| `hurt` | piscando vermelho depois de levar dano |
+| `attacking` | acabou de acertar um golpe (meio segundo) |
+| `spinning` | no giro do tridente com Correnteza |
+| `long_jumping` | no salto longo (cabra, sapo, Breeze) |
+| `flying` | planando (élitro) |
+| `in_lava` | dentro da lava |
+| `swimming` | na pose de nado |
+| `under_water` | com a cabeça debaixo da água |
+| `in_water` | dentro da água |
+| `climbing` | subindo escada ou trepadeira |
+| `riding` | montado em algo |
+| `sitting` | sentado |
+| `jumping` | fora do chão, subindo |
+| `falling` | fora do chão, descendo |
+| `blocking` | bloqueando com escudo |
+| `using_item` | usando um item (arco, comida...) |
+| `on_fire` | pegando fogo |
+| `frozen` | congelando (neve fofa) |
+| `upside_down` | de cabeça para baixo (nome Dinnerbone ou Grumm) |
+| `crouching` | agachado |
+| `baby` | filhote |
+| `chasing` | tem um alvo e está andando |
+| `running` | andando rápido (limiar em run_threshold) |
+| `moving` | andando (obrigatório) |
+| `ridden` | com alguém montado nele |
+| `has_target` | tem um alvo |
+| `low_health` | com 25% da vida ou menos |
+| `holding_item` | com um item na mão principal |
+| `armored` | vestindo alguma armadura |
+| `tamed` | domesticado |
+| `looking_up` | com a cabeça virada para cima (mais de 30 graus) |
+| `looking_down` | com a cabeça virada para baixo (mais de 30 graus) |
+| `idle` | nenhuma das outras (obrigatória) |
 
-Ordem padrão: `dead`, `sleeping`, `hurt`, `flying`, `swimming`, `in_water`,
-`sitting`, `crouching`, `baby`, `running`, `moving`; o primeiro que valer escolhe a
-animação, e `idle` fica para quando nenhum vale. Com `order`, liste todos os estados
-usados em `[when]` (menos `idle`) na ordem que quiser.
+As que vêm depois de `moving` só trocam a animação de quem está parado: `has_target`, por exemplo, é
+a pose de alerta. Para mudar a prioridade, use `order` com todas as situações de `[when]`, menos
+`idle`, na ordem que quiser.
+
+`attacking`, `has_target`, `chasing`, `on_fire`, `in_lava`, `under_water`, `jumping`, `falling`, `climbing`, `riding`, `ridden`, `low_health`, `frozen`, `using_item`, `blocking`, `tamed`, `holding_item`, `armored` são calculadas no servidor, só para os mobs que as usam, e
+enviadas quando mudam. `jumping` e `falling` também valem para mobs que voam subindo ou descendo.
 
 **Modos**: `loop` repete (padrão), `once` toca uma vez e para, `hold` toca uma vez e
 fica no último quadro.
@@ -82,9 +111,8 @@ mob:stop_animation()           -- para o gatilho (necessário para os de mode = 
 ```
 
 O nome é conferido na compilação. O pedido vai pela sincronização da RustGeckoLib;
-um jogador que chega depois do pedido não vê aquela animação. Ataque não é estado
-(o renderer não sabe quando o mob golpeia): use um gatilho no `on_tick`, marcado
-pelo `on_attack` em `mob.vars` (veja `exemplos/mob_animado`).
+um jogador que chega depois do pedido não vê aquela animação. Para o golpe, use a situação
+`attacking`; o gatilho serve para o que só o seu script sabe (veja `exemplos/mob_animado`).
 
 Sem arquivo de controls, o mob usa `idle`, `walk` e, se declarados em
 `[animations]`, `death`, `hurt`, `water` e `baby`. Controls requer

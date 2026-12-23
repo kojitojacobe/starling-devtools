@@ -10,11 +10,13 @@ idle = "idle"
 moving = "walk"
 running = "run"
 in_water = "swim"
+attacking = "attack"                             # o servidor avisa: acabou de acertar um golpe
+on_fire = "run"
+has_target = "angry"                             # parado, mas de olho em alguém
 dead = { animation = "death", mode = "hold" }
 
 [triggers]
 rugido = "roar"                                  # toca uma vez
-golpe = "attack"
 furioso = { animation = "angry", mode = "loop" } # repete até stop_animation
 
 [render]

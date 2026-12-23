@@ -2,7 +2,7 @@
 
 Arquivo: `behavior/items/<id>.toml`.
 
-Só `template` é obrigatória, e nem ela numa poção. O que falta vem do item do template.
+Só `template` é obrigatória, e nem ela numa poção ou numa armadura. O que falta vem do item do template.
 
 ## O arquivo comentado
 
@@ -54,7 +54,7 @@ show_particles = false           # esconde as partículas em volta de quem bebeu
 | --- | --- | --- |
 | `id` | id | o nome do arquivo |
 | `name` | texto | o jogo mostra a chave de tradução (`item.meumod.rubi`) |
-| `template` | item do Minecraft: `"minecraft:stick"` | erro; com `[potion]`, `"minecraft:potion"` |
+| `template` | item do Minecraft: `"minecraft:stick"` | erro; com `[potion]`, `"minecraft:potion"`; com `[armor]`, a peça de ferro do lugar |
 | `texture` | PNG em `assets/textures/item/` | sem ícone próprio; uma poção usa o frasco do Minecraft |
 | `model` | JSON em `assets/models/item/` | ícone plano da `texture` |
 | `max_stack_size` | inteiro de 1 a 99 | o do template |
@@ -64,6 +64,7 @@ show_particles = false           # esconde as partículas em volta de quem bebeu
 | `attack_speed` | número de -1024 a 1024; só junto com `attack_damage` | veja abaixo |
 | `components` | tabela de componentes do Minecraft | os do template |
 | `potion` | tabela com `color` e `effects` | não é poção |
+| `armor` | tabela com `slot` e `material` | não é armadura |
 
 **Dano e velocidade andam juntos.** Ao escrever `attack_damage`, escreva também `attack_speed`: o par substitui os
 atributos do template. Só `minecraft:netherite_sword`, `minecraft:netherite_axe` e `minecraft:netherite_pickaxe`
@@ -84,6 +85,45 @@ deixe a tabela vazia:
 
 O compilador confere o formato, e o Starling confere o conteúdo ao carregar. `max_damage`, `attack_damage` e `[potion]`
 já geram os componentes deles: não os repita aqui.
+
+## `[armor]`
+
+```toml title="behavior/items/elmo_de_rubi.toml"
+name = "Elmo de Rubi"
+max_damage = 320                 # durabilidade
+
+[armor]
+slot = "head"                    # onde veste
+material = "ruby"                # visual no corpo e nome do conjunto
+defense = 3                      # pontos de armadura
+toughness = 2                    # resistência a golpes fortes
+knockback_resistance = 0.1       # 0.1 = 10% menos empurrão
+repair_item = "minecraft:emerald"  # conserta na bigorna
+```
+
+```toml title="behavior/items/bota_de_rubi.toml"
+name = "Bota de Rubi"
+
+[armor]
+slot = "feet"
+material = "ruby"
+
+[armor.set_bonus]                # em uma peça só do conjunto
+effects = [{ effect = "minecraft:speed", level = 1 }]  # enquanto veste todas
+```
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `slot` | `"head"`, `"chest"`, `"legs"` ou `"feet"` | erro: é obrigatória |
+| `material` | um nome seu, com `assets/textures/armor/<nome>.png` (e `<nome>_legs.png` para a calça), ou um do jogo: `"minecraft:leather"`, `copper`, `chainmail`, `iron`, `gold`, `diamond`, `netherite`, `turtle_scute` | erro: é obrigatória |
+| `defense` | de 0 a 30 | `0` |
+| `toughness` | de 0 a 20 | `0` |
+| `knockback_resistance` | de 0 a 1 | `0` |
+| `repair_item` | item seu, `namespace:id` ou `#tag` | o do template |
+| `set_bonus` | tabela com `effects` | o conjunto não dá bônus |
+
+Cada item de `effects` tem `effect` (id do efeito, obrigatório) e `level` (inteiro de 1 a 256; sem ele, `1`).
+Mais em [Armaduras](../02-conteudo/armaduras.md).
 
 ## `[potion]`
 
