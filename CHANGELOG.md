@@ -18,6 +18,10 @@ StarlingNative
   in sequence), `glow` and `model`. Scripts change it with `mob:set_variant("name")` and read it
   with `mob:variant()`; the look is saved with the mob. `[visual].billboard = true` keeps a flat
   figure facing the viewer. Not tested in the game yet.
+- `:wake_up()` gets a sleeping player out of bed, `:set_sign_text(point, text, color, glowing)`
+  writes on signs, and the `use_block` trigger runs when the player right-clicks or taps a block.
+  `:stop_sound(sound, channel)` can stop a single channel, such as `"music"`.
+  Not tested in the game yet.
 - Ores that generate in the world: `behavior/worldgen/*.toml` (`block`, `deepslate_block`,
   `replaces`, `biomes`, `height`, `vein_size`, `per_chunk`). Example: `minerio_rubi`. Checked
   by tests against the format Starling reads; not tested in the game yet.

@@ -33,7 +33,7 @@ type = "join"                       # um evento do jogador (lista em 04-referenc
 type = "call"                       # documenta que outros scripts chamam
 ```
 
-São 211 gatilhos: o que o jogador faz, o que muda nele e o que acontece no mundo. A lista
+São 212 gatilhos: o que o jogador faz, o que muda nele e o que acontece no mundo. A lista
 completa está em [../04-referencia/gatilhos.md](../04-referencia/gatilhos.md).
 
 O script tem `function run(jogador, ...)`. Os parâmetros depois do jogador são os

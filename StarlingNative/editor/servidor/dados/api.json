@@ -2688,6 +2688,31 @@
    "acao": true,
    "doc": "muda uma propriedade do bloco (ex.: \"open\" para \"true\"); true se mudou"
   },
+  "set_sign_text": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "texto",
+     "tipo": "string"
+    },
+    {
+     "nome": "cor",
+     "tipo": "texto literal",
+     "padrao": "\"black\""
+    },
+    {
+     "nome": "brilha",
+     "tipo": "boolean",
+     "padrao": "false"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "escreve nos dois lados da placa que está no ponto; \"\\n\" troca de linha (até 4) e a cor é a de uma tinta, como \"red\"; true se havia uma placa"
+  },
   "rotate_block": {
    "args": [
     {
@@ -3511,11 +3536,22 @@
      "nome": "som",
      "tipo": "string",
      "padrao": "\"\""
+    },
+    {
+     "nome": "canal",
+     "tipo": "texto literal",
+     "padrao": "\"\""
     }
    ],
    "devolve": "",
    "acao": true,
-   "doc": "para um som no jogo do jogador (\"\" para todos)"
+   "doc": "para um som no jogo do jogador (\"\" para todos); com um canal, só os dele: \"music\", \"ambient\", \"weather\"..."
+  },
+  "wake_up": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "acorda quem está dormindo, que se levanta ao lado da cama; true se dormia"
   },
   "fly_speed": {
    "args": [],

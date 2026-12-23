@@ -134,6 +134,7 @@ ASSINATURAS = {
     "projectile_impact": ("&mut dyn ServerHost", "ProjectileImpactEvent<'_>", "Flow"),
     "raid_spawn_wave": ("&mut dyn ServerHost", "RaidSpawnWaveEvent", ""),
     "raid_state_change": ("&mut dyn ServerHost", "RaidStateChangeEvent<'_>", ""),
+    "right_click_block": ("HostSide", "RightClickBlockEvent<'_>", "Flow"),
     "sculk_bloom": ("&mut dyn ServerHost", "SculkBloomEvent<'_>", ""),
     "sleep_finished_time": ("&mut dyn ServerHost", "SleepFinishedTimeEvent<'_>", "Flow"),
     "spawn_change": ("&mut dyn ServerHost", "SpawnChangeEvent<'_>", ""),

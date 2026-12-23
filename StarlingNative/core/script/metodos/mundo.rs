@@ -4,9 +4,9 @@
 
 use core::ops::ControlFlow;
 
-use mod_api::{BlockState, BlockUpdateFlags, EntityRef, Host, Identifier, LevelRef, ServerHost};
+use mod_api::{BlockState, BlockUpdateFlags, Compound, EntityRef, Host, Identifier, JavaString, LevelRef, ServerHost, Tag};
 
-use crate::sm_rt::{bloco, finite, matches_kind, pilha_na_mao, pt, v_len, v_sub, Ent, Pt, V3};
+use crate::sm_rt::{block_at, bloco, finite, matches_kind, pilha_na_mao, pt, v_len, v_sub, Ent, Pt, V3};
 
 /// Máximo de blocos numa chamada que percorre uma área (o mesmo do comando /fill).
 const LIMITE: i64 = 32768;
@@ -402,4 +402,34 @@ pub fn drop_loot_table(h: &mut dyn ServerHost, e: Ent, p: Pt, tabela: &str) -> f
         n += u32::from(matches!(l.spawn_item(h, v[0], v[1], v[2], item, 10), Ok(Some(_))));
     }
     f64::from(n)
+}
+
+/// As quatro linhas de um lado da placa.
+fn lado_da_placa(texto: &str, cor: &str, brilha: bool) -> Tag {
+    let mut linhas = texto.split('\n');
+    let mensagens = (0..4).map(|_| Tag::String(JavaString::from(linhas.next().unwrap_or("")))).collect();
+    let lado: Compound = [
+        (JavaString::from("messages"), Tag::List(mensagens)),
+        (JavaString::from("color"), Tag::String(JavaString::from(cor))),
+        (JavaString::from("has_glowing_text"), Tag::Byte(i8::from(brilha))),
+    ]
+    .into_iter()
+    .collect();
+    Tag::Compound(lado)
+}
+
+/// Escreve nos dois lados da placa que está no ponto ("\n" troca de linha). true se havia uma placa.
+pub fn set_sign_text(h: &mut dyn ServerHost, e: Ent, p: Pt, texto: &str, cor: &str, brilha: bool) -> bool {
+    let Some((l, b)) = lugar(&*h, e, p) else { return false };
+    if !block_at(&*h, e, p).ends_with("sign") {
+        return false;
+    }
+    let Some(placa) = h.block_entity(l, b) else { return false };
+    let dados: Compound = [
+        (JavaString::from("front_text"), lado_da_placa(texto, cor, brilha)),
+        (JavaString::from("back_text"), lado_da_placa(texto, cor, brilha)),
+    ]
+    .into_iter()
+    .collect();
+    placa.merge_data(h, dados).is_ok()
 }

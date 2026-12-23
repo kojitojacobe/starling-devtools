@@ -144,10 +144,29 @@ pub fn play_private_sound(h: &mut dyn ServerHost, e: Ent, som: &str, volume: f64
     }
 }
 
-pub fn stop_sound(h: &mut dyn ServerHost, e: Ent, som: &str) {
+/// Para o som no jogo do jogador. `som` vazio: qualquer um; `canal` vazio: de qualquer canal do volume.
+pub fn stop_sound(h: &mut dyn ServerHost, e: Ent, som: &str, canal: &str) {
+    use mod_api::SoundSource as S;
+    let canal = match canal {
+        "music" => Some(S::Music),
+        "records" => Some(S::Records),
+        "weather" => Some(S::Weather),
+        "blocks" => Some(S::Blocks),
+        "hostile" => Some(S::Hostile),
+        "neutral" => Some(S::Neutral),
+        "players" => Some(S::Players),
+        "ambient" => Some(S::Ambient),
+        "voice" => Some(S::Voice),
+        _ => None,
+    };
     if let Some(p) = jogador(&*h, e) {
-        let _ = p.stop_sound(h, (!som.is_empty()).then_some(som), None);
+        let _ = p.stop_sound(h, (!som.is_empty()).then_some(som), canal);
     }
+}
+
+/// Quem dorme se levanta ao lado da cama. true se estava dormindo.
+pub fn wake_up(h: &mut dyn ServerHost, e: Ent) -> bool {
+    e.and_then(|e| h.living(e)).is_some_and(|l| l.stop_sleeping(h))
 }
 
 // ---- voo

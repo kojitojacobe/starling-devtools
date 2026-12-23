@@ -111,8 +111,8 @@ class Ganchos(unittest.TestCase):
         return pacote["src/lib.rs"].decode()
 
     def test_quantos_sao(self):
-        """200 ganchos (125 gatilhos e 75 eventos) e depois mais 50 eventos."""
-        self.assertEqual(len(FILA), 125)
+        """200 ganchos (125 gatilhos e 75 eventos), depois mais 50 eventos e o gatilho use_block."""
+        self.assertEqual(len(FILA), 126)
         item = [*ganchos.ITEM, *ganchos.VESTIDO]
         bloco = [*ganchos.BLOCO, *ganchos.PASSOS, ganchos.BLOCO_EXPLOSAO]
         efeito = [*ganchos.EFEITO, *ganchos.EFEITO_LEVE]

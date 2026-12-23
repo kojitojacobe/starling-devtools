@@ -113,6 +113,7 @@ Rodam um tick (0,05 s) depois do acontecimento. Onde a tabela diz `id` e `valor`
 | `critical` | acerta um golpe crítico (id: o tipo do alvo; valor: multiplicador do dano) |
 | `sweep` | acerta um golpe em área com a espada (id: o tipo do alvo) |
 | `hit_block` | clica com o botão esquerdo num bloco (id: o bloco) |
+| `use_block` | clica com o botão direito num bloco, ou toca nele (id: o bloco) |
 | `break_block` | termina de quebrar um bloco (id: o bloco) |
 | `place_block` | coloca um bloco (id: o bloco) |
 | `shoot` | atira com o arco ou a besta (id: a arma; valor: carga em ticks) |

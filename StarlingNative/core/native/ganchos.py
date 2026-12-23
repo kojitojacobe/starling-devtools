@@ -34,6 +34,8 @@ EVENTO = {
     "critical": ("critical_hit", "event.critical", ACTING, "", "s:event.target_kind", "event.damage_multiplier"),
     "sweep": ("sweep_attack", "event.sweeping", ACTING, "", "s:event.target", ""),
     "hit_block": ("left_click_block", "", ACTING, "b:event.pos", "b:event.state", ""),
+    "use_block": ("right_click_block", "event.click.hand == mod_api::Hand::Main", ACTING, "b:event.click.pos",
+                  "s:sm_rt::block_at(&**h, Some(p.entity()), sm_rt::Pt::V(sm_rt::centro(event.click.pos)))", ""),
     "break_block": ("player_destroyed_block", "", ACTING, "b:event.pos", "b:event.state", ""),
     "place_block": ("entity_place", "", "E?:event.placer.map(|e| e.id())", "p:event.pos", "b:event.state", ""),
     "shoot": ("arrow_loose", "", ACTING, "", "i:event.stack", "event.charge"),
