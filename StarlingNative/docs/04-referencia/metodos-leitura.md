@@ -214,6 +214,7 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:fluid_flow(ponto)` | vec | para onde a correnteza empurra |
 | `:clear_line(de, ate)` | booleano | não há bloco sólido entre os dois pontos |
 | `:ray_hit(de, ate)` | vec | onde a linha entre os pontos bate num bloco (o segundo ponto, se não bate) |
+| `:has_path(de, ate)` | booleano | há caminho a pé entre os dois pontos, abrindo portas de madeira |
 | `:has_space(ponto, largura?, altura?)` | booleano | cabe algo desse tamanho no ponto (o padrão é o de um jogador) |
 | `:entities_at(ponto, tipo, raio?)` | lista | entidades do tipo em volta de um ponto, da mais perto à mais longe |
 | `:event_pos()` | vec | onde aconteceu o que disparou a função (a posição da entidade, se o gatilho não diz o lugar) |

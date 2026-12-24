@@ -14,6 +14,7 @@
     frames = 1             # animação: quadros empilhados na vertical
     frame_time = 2         # ticks por quadro
     hide_hud = false       # true: enquanto aberta, some a mira, a hotbar, o resto do HUD e a mão
+    hide_buttons = false   # true: some tudo isso e também os botões de toque, como o F1
 
 No jogo, o script manda (`jogador:show_overlay("jumpscare", 40)`) e o cliente desenha no
 `render_gui_post`, como o jumpscare do Boiled One (testado). O PNG vai para
@@ -55,6 +56,7 @@ class Overlay:
     sound: str = ""
     layer: int = 0
     hide_hud: bool = False
+    hide_buttons: bool = False
 
 
 def _num(value, path, key, errors, lo=0, integer=True):
@@ -100,7 +102,7 @@ def compile_overlay(path: str, data: bytes, namespace: str, files: dict[str, byt
         return None
     sc = _parse_toml(data, path, errors)
     _expect_keys(sc, {"image", "layout", "anchor", "size", "offset", "fade_in", "fade_out", "sound", "layer",
-                      "frames", "frame_time", "hide_hud"}, path, errors)
+                      "frames", "frame_time", "hide_hud", "hide_buttons"}, path, errors)
     pieces = _pieces(sc.get("image"), path, namespace, files, errors)
     if pieces is None:
         return None
@@ -141,11 +143,12 @@ def compile_overlay(path: str, data: bytes, namespace: str, files: dict[str, byt
         errors.append(_diag(path, "layer deve ser inteiro"))
     else:
         s.layer = layer
-    hide = sc.get("hide_hud", False)
-    if not isinstance(hide, bool):
-        errors.append(_diag(path, "hide_hud deve ser true ou false"))
-    else:
-        s.hide_hud = hide
+    for key in ("hide_hud", "hide_buttons"):
+        hide = sc.get(key, False)
+        if not isinstance(hide, bool):
+            errors.append(_diag(path, f"{key} deve ser true ou false"))
+        else:
+            setattr(s, key, hide)
     sound = sc.get("sound", "")
     if sound and (not isinstance(sound, str) or not SOUND_RE.fullmatch(sound)):
         errors.append(_diag(path, "sound deve ser um id namespace:caminho"))
@@ -165,7 +168,7 @@ def module_source(overlays: list[Overlay], namespace: str) -> str:
         f"frame_time: {s.frame_time}, layout: {s.layout}, anchor: [{_f(s.anchor[0])}, {_f(s.anchor[1])}], "
         f"size: [{_f(s.size[0])}, {_f(s.size[1])}], offset: [{_f(s.offset[0])}, {_f(s.offset[1])}], "
         f"fade_in: {s.fade_in}, fade_out: {s.fade_out}, layer: {s.layer}, sound: {rust_str(s.sound)}, "
-        f"hide_hud: {'true' if s.hide_hud else 'false'} }},"
+        f"hide_hud: {'true' if s.hide_hud else 'false'}, hide_buttons: {'true' if s.hide_buttons else 'false'} }},"
         for s in overlays)
     payload = rust_str(f"{namespace}:sm_screen")
     return TEMPLATE.replace("@N@", str(len(overlays))).replace("@DEFS@", defs).replace("@PAYLOAD@", payload)
@@ -178,7 +181,7 @@ TEMPLATE = r'''//! Gerado pelo StarlingNative: overlays de behavior/overlays/, f
 
 use std::sync::{Mutex, RwLock};
 
-use mod_api::{ClientHost, Compound, DrawContext, EntityRef, JavaString, PayloadId, Registrar, ServerHost, Tag, ToClient, Wire};
+use mod_api::{ClientHost, Compound, DrawContext, EntityRef, HudMode, JavaString, PayloadId, Registrar, ServerHost, Tag, ToClient, Wire};
 
 use crate::sm_rt as rt;
 
@@ -219,6 +222,7 @@ struct Def {
     layer: i32,
     sound: &'static str,
     hide_hud: bool,
+    hide_buttons: bool,
 }
 
 const TELAS: [Def; @N@] = [
@@ -414,6 +418,21 @@ fn chegou(t: Tela) {
     v.push(Aberta { op: t.op, id: t.id, total: t.ticks, idade: 0, color: t.color, text: t.text });
 }
 
+/// Como a interface estava antes de uma tela com `hide_buttons`, para voltar a ser igual depois.
+static INTERFACE: Mutex<Option<HudMode>> = Mutex::new(None); // devtools: processo (volta ao normal no logout)
+
+fn mostrar_interface(host: &mut dyn ClientHost, mostrar: bool) {
+    let mut antes = INTERFACE.lock().unwrap_or_else(|p| p.into_inner());
+    if mostrar {
+        if let Some(modo) = antes.take() {
+            host.set_hud_mode(modo);
+        }
+    } else if host.hud_mode() != HudMode::AllHidden {
+        antes.get_or_insert(host.hud_mode());
+        host.set_hud_mode(HudMode::AllHidden);
+    }
+}
+
 /// Um tick do cliente: o tempo das telas abertas passa e a vista segue o olho pedido.
 pub fn tick(host: &mut dyn ClientHost) {
     {
@@ -449,15 +468,18 @@ pub fn tick(host: &mut dyn ClientHost) {
         a.idade += 1;
     }
     v.retain(|a| a.idade < a.total);
+    let limpa = aberta_com(&v, |d| d.hide_buttons);
+    drop(v);
+    mostrar_interface(host, !limpa);
+}
+
+fn aberta_com(abertas: &[Aberta], pede: fn(&Def) -> bool) -> bool {
+    abertas.iter().any(|a| a.op == 0 && TELAS.get(usize::from(a.id)).is_some_and(pede))
 }
 
 /// Alguma tela aberta pede `hide_hud`: o mod esconde o HUD (gui_layer_pre) e a mão (render_hand).
 pub fn esconde_hud() -> bool {
-    ABERTAS
-        .lock()
-        .unwrap_or_else(|p| p.into_inner())
-        .iter()
-        .any(|a| a.op == 0 && TELAS.get(usize::from(a.id)).is_some_and(|d| d.hide_hud))
+    aberta_com(&ABERTAS.lock().unwrap_or_else(|p| p.into_inner()), |d| d.hide_hud)
 }
 
 /// Onde a câmera deve estar neste quadro, se a vista está em outro ponto.
@@ -482,7 +504,8 @@ pub fn tremor(host: &dyn ClientHost, partial: f32) -> Option<[f32; 3]> {
     Some([onda(1.9, 3.1, 0.0) * 1.3 * k, onda(2.3, 3.7, 2.1) * 1.3 * k, onda(1.5, 2.9, 4.2) * 1.8 * k])
 }
 
-pub fn limpar() {
+pub fn limpar(host: &mut dyn ClientHost) {
+    mostrar_interface(host, true);
     *PONTO.lock().unwrap_or_else(|p| p.into_inner()) = None;
     {
         let mut t = TREMOR.lock().unwrap_or_else(|p| p.into_inner());

@@ -156,8 +156,6 @@ EN = {
         '[render].{} must be true or false',
     'anchor deve ser um de: {}':
         'anchor must be one of: {}',
-    'hide_hud deve ser true ou false':
-        'hide_hud must be true or false',
     'image aponta para arquivo inexistente: {}':
         'image points to a missing file: {}',
     'image deve ser um PNG em assets/textures/gui/':

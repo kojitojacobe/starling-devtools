@@ -57,6 +57,15 @@ def compilar(lua: str) -> dict[str, str]:
             return {n: z.read(n).decode() for n in z.namelist() if n.endswith(".rs")}
 
 
+class Sorteio(unittest.TestCase):
+    def test_comeca_do_relogio(self):
+        """Com um número fixo, todo sorteio sairia igual cada vez que o jogo abre."""
+        rust = (RAIZ / "core/script/runtime.rs").read_text(encoding="utf-8")
+        self.assertIn("static RNG: AtomicU64 = AtomicU64::new(0);", rust)
+        self.assertRegex(rust, r"if x == 0 \{\s*x = semente\(\);")
+        self.assertIn("SystemTime::now()", rust)
+
+
 class Metodos(unittest.TestCase):
     def test_todos_compilam_para_rust(self):
         pacote = compilar(script(METODOS))

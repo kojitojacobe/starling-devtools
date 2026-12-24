@@ -18,6 +18,7 @@ layer = 0                        # com dois abertos, o de número maior fica por
 frames = 1                       # quadros de animação, empilhados na vertical da imagem
 frame_time = 2                   # ticks por quadro
 hide_hud = false                 # true: esconde a mira, a barra de itens e a mão
+hide_buttons = false             # true: esconde tudo isso e os botões de toque
 ```
 
 | Propriedade | Valores | Sem ela |
@@ -33,6 +34,7 @@ hide_hud = false                 # true: esconde a mira, a barra de itens e a m�
 | `frames` | inteiro a partir de 1; a altura da imagem precisa dividir certo | `1` |
 | `frame_time` | inteiro a partir de 1 | `2` |
 | `hide_hud` | `true` ou `false` | `false` |
+| `hide_buttons` | `true` ou `false` | `false` |
 
 O script abre com `jogador:show_overlay("aviso", 40)`.
 

@@ -19,10 +19,15 @@ layer = 0              # maior fica por cima
 frames = 2             # animação: quadros empilhados na vertical
 frame_time = 4         # ticks por quadro
 hide_hud = false       # true: enquanto aberta, some a mira, a hotbar, o resto do HUD e a mão
+hide_buttons = false   # true: some tudo isso e também os botões de toque do celular
 ```
 
 `hide_hud = true` serve para visores (câmera, luneta): a tela fica limpa, e uma
 foto tirada com F2 (`on_screenshot`) não pega a mira nem a hotbar.
+
+`hide_buttons = true` serve para telas de leitura, como uma carta ou um jornal: é o mesmo que apertar
+F1. Quando a tela fecha, a interface volta a ser como estava. Não use em visores: o jogador do celular
+precisa dos botões para usar o item.
 
 No script (só funciona em jogadores):
 

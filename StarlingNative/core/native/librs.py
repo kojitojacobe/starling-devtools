@@ -1288,7 +1288,7 @@ def lib_rs(parts: NativeParts) -> str:
         imports |= {"ClientHost", "RenderGuiPostEvent", "ClientPlayerLoggingOutEvent"}
         client_tick.append("        sm_tela::tick(host);")
         gui_post.append("        sm_tela::desenhar(event.draw);")
-        logout.append("        sm_tela::limpar();")
+        logout.append("        sm_tela::limpar(host);")
         imports |= {"CameraPositionEvent", "ComputeCameraAnglesEvent"}
         methods.append(
             "    /// `:shake_screen()`: gira só a imagem; a mira do jogador não muda.\n"
@@ -1328,8 +1328,9 @@ def lib_rs(parts: NativeParts) -> str:
             + "\n".join(gui_post) + "\n    }")
     if logout:
         imports |= {"ClientHost", "ClientPlayerLoggingOutEvent"}
+        host = "host" if any("host" in line for line in logout) else "_"
         methods.append(
-            "    fn client_player_logging_out(&self, _: &mut dyn ClientHost, _: &mut ClientPlayerLoggingOutEvent) {\n"
+            f"    fn client_player_logging_out(&self, {host}: &mut dyn ClientHost, _: &mut ClientPlayerLoggingOutEvent) {{\n"
             + "\n".join(logout) + "\n    }")
     if parts.config:
         mods.append("mod sm_conf;")

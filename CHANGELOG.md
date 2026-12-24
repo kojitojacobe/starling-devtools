@@ -22,10 +22,17 @@ StarlingNative
   writes on signs, and the `use_block` trigger runs when the player right-clicks or taps a block.
   `:stop_sound(sound, channel)` can stop a single channel, such as `"music"`.
   Not tested in the game yet.
+- `:has_path(from, to)` tells whether a mob can walk between two points, opening wooden doors. It is a
+  short search (up to 1000 places), so far or very winding targets answer `false`. Checked on small
+  maps outside the game; not tested in the game yet.
+- Overlays: `hide_buttons = true` also hides the touch buttons while the overlay is open, like F1.
+  Not tested in the game yet.
 - `:shake_screen(strength, ticks)` shakes a player's camera without moving their aim, and follows
   the game's "Distortion Effects" option. Not tested in the game yet.
 - `:view_from()` now puts the camera at the exact point. Before, the view slid down through blocks
   for about half a second when the point was close to the ground. Not tested in the game yet.
+- Fixed: `math.random()` and `chance()` gave the same sequence every time the game opened, so random
+  events always came in the same order. They now start from the clock.
 - Overlays accept a large image cut into equal pieces: `image = [["a1.png", "a2.png"], ["b1.png", "b2.png"]]`.
   Not tested in the game yet.
 - Ores that generate in the world: `behavior/worldgen/*.toml` (`block`, `deepslate_block`,

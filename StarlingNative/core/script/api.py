@@ -533,7 +533,7 @@ LITERAL_CHOICES = {
 }
 
 # Métodos fora do runtime.rs: cada arquivo de core/script/metodos/ só entra no mod que usa um deles.
-METHOD_MODULES = ("entidade", "jogador", "mundo", "mob", "evento", "bau", "comida", "armadura")
+METHOD_MODULES = ("entidade", "jogador", "mundo", "mob", "evento", "bau", "comida", "armadura", "caminho")
 
 
 def used_modules(rust: str) -> set[str]:
@@ -1355,6 +1355,9 @@ METHODS: dict[str, Method] = {
                      doc="não há bloco sólido entre os dois pontos"),
     "ray_hit": _m([Arg("de", PT), Arg("ate", PT)], VEC, "crate::sm_mundo::ray_hit(&*h, {s}, {0}, {1})",
                   doc="onde a linha entre os pontos bate num bloco (o segundo ponto, se não bate)"),
+    "has_path": _m([Arg("de", PT), Arg("ate", PT)], BOOL, "crate::sm_caminho::has_path(&*h, {s}, {0}, {1})",
+                   doc="há caminho a pé entre os dois pontos, abrindo portas de madeira",
+                   exemplo="mob:has_path(mob:pos(), alvo:pos())"),
     "has_space": _m([Arg("ponto", PT), Arg("largura", NUM, "0.6_f64"), Arg("altura", NUM, "1.8_f64")], BOOL,
                     "crate::sm_mundo::has_space(&*h, {s}, {0}, {1}, {2})",
                     doc="cabe algo desse tamanho no ponto (o padrão é o de um jogador)"),

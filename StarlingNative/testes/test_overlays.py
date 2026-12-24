@@ -58,6 +58,14 @@ class Pedacos(unittest.TestCase):
         self.assertEqual(erros, [])
         self.assertIn('sprites: &["joias:gui/a1"], columns: 1, w: 480.0_f32', pacote["src/sm_tela.rs"].decode())
 
+    def test_esconder_os_botoes(self):
+        g = 'image = "assets/textures/gui/a1.png"\n'
+        erros, pacote = self.overlay(g + "hide_buttons = true")
+        self.assertEqual(erros, [])
+        self.assertIn("hide_hud: false, hide_buttons: true }", pacote["src/sm_tela.rs"].decode())
+        self.assertIn("sm_tela::limpar(host)", pacote["src/lib.rs"].decode())    # sair do mundo devolve os botões
+        self.assertIn("hide_buttons deve ser", str(self.overlay(g + "hide_buttons = 1")[0]))
+
     def test_erros(self):
         g = "assets/textures/gui/"
         casos = {

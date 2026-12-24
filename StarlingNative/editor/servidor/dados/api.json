@@ -4531,6 +4531,21 @@
    "acao": false,
    "doc": "onde a linha entre os pontos bate num bloco (o segundo ponto, se não bate)"
   },
+  "has_path": {
+   "args": [
+    {
+     "nome": "de",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "ate",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "há caminho a pé entre os dois pontos, abrindo portas de madeira"
+  },
   "has_space": {
    "args": [
     {

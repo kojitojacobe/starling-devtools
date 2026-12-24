@@ -120,7 +120,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "block_has_tag", "drop_block_loot", "block_state", "is_sturdy", "place_block", "copy_block",
         "random_tick_block", "schedule_tick", "block_break_effect", "crack_block", "count_blocks",
         "replace_blocks", "find_block", "fluid_at", "fluid_amount", "is_fluid_source", "fluid_flow",
-        "clear_line", "ray_hit", "has_space", "entities_at", "players", "player_count", "explode_at",
+        "clear_line", "ray_hit", "has_path", "has_space", "entities_at", "players", "player_count", "explode_at",
         "drop_loot_table",
     )),
     "mobs": ("Mobs e aldeões", "Comportamento do mob, a casa dele, o caminho que ele faz e os aldeões.", (

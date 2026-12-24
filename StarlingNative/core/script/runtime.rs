@@ -154,12 +154,21 @@ pub fn cooldown(slot: &mut f64, age: f64, ticks: f64) -> bool {
 // ------------------------------------------------------------------ números e textos
 
 // devtools: processo (gerador de números aleatórios; não guarda nada do mundo)
-static RNG: AtomicU64 = AtomicU64::new(0x9E37_79B9_7F4A_7C15);
+static RNG: AtomicU64 = AtomicU64::new(0);
+
+/// O relógio, embaralhado: sem isso, todo sorteio sairia igual cada vez que o jogo abre.
+fn semente() -> u64 {
+    let agora = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64);
+    let mut z = agora.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    (z ^ (z >> 31)).max(1)
+}
 
 pub fn rand01() -> f64 {
     let mut x = RNG.load(Ordering::Relaxed);
     if x == 0 {
-        x = 0x9E37_79B9_7F4A_7C15;
+        x = semente();
     }
     x ^= x << 13;
     x ^= x >> 7;
