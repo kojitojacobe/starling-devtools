@@ -10,7 +10,19 @@
 De dia, ele observa você de longe. À noite, ele entra na sua casa. A sua base deixa de ser um lugar
 seguro, e nenhuma porta trancada resolve.
 
-![O primeiro jornal que o mod mostra: "It came out of the woods"](imagens/intruder-newspaper-1.webp)
+![No jogo: à noite, os olhos do Intruder no escuro, do outro lado de uma janela](imagens/intruder-game-window.webp)
+
+*Captura no celular: ele do lado de fora da janela, à noite.*
+
+## Novidades: a próxima atualização
+
+> [!NOTE]
+> Estas duas mudanças já estão prontas e em teste. **Ainda não estão nos arquivos para baixar** desta página.
+
+- **Ele aprendeu a fazer torres.** Subir numa torre de blocos não salva mais: ele ergue outra ao lado, até a sua
+  altura, e pula em você. De longe, faz uma ponte. Os números vieram de um treino numa simulação, em que várias versões
+  dele caçaram jogadores que correm, se escondem, se trancam e fazem torres.
+- **Olhar em volta embaixo da cama.** Arraste o dedo para virar a câmera para qualquer lado enquanto se esconde.
 
 ## Baixar
 
@@ -36,6 +48,10 @@ O mod sorteia um evento a cada 2 a 4 minutos.
 | **Strange** | A neblina fecha, as sombras ficam pretas e surgem placas em russo que ninguém colocou. |
 | **Guilty** | A partir do dia 2, ao sair de uma vila, pode surgir um corpo. Quem estiver por perto encara você, cochicha por 15 segundos e depois ataca por 1 minuto. |
 
+![No jogo: uma placa em russo que ninguém colocou, na chuva, durante o evento Strange](imagens/intruder-game-sign.webp)
+
+*O evento Strange no jogo. A placa diz "vire-se".*
+
 ![As poses do Intruder: em pé, desconfiado, escorado, andando, agachado e caçando](imagens/intruder-poses.webp)
 
 ## À noite
@@ -59,7 +75,13 @@ Ele não sabe onde você está: só usa o que vê, o que ouve e o que lembra.
 - **Mude de esconderijo.** Cada vez que ele olha a mesma cama, a chance aumenta.
 - **Aguente até amanhecer.** Se ele pegar você, vem o susto e você acorda às 6:00, sem perder itens.
 
+![No jogo: a vista embaixo da cama, com o Intruder agachado, de cabeça para baixo, olhando para dentro](imagens/intruder-game-under-bed.webp)
+
+*Embaixo da cama, no jogo: ele se agachou para conferir.*
+
 Três jornais, na primeira vez que você entra no mundo, contam a chegada dele e ensinam essas regras.
+
+![O primeiro jornal que o mod mostra: "It came out of the woods"](imagens/intruder-newspaper-1.webp)
 
 ![O segundo jornal, com as regras da noite: "If it knocks at midnight"](imagens/intruder-newspaper-2.webp)
 
