@@ -14,25 +14,18 @@ seguro, e nenhuma porta trancada resolve.
 
 *Captura no celular: ele do lado de fora da janela, à noite.*
 
-## Novidades: a próxima atualização
-
-> [!NOTE]
-> Estas duas mudanças já estão prontas e em teste. **Ainda não estão nos arquivos para baixar** desta página.
-
-- **Ele aprendeu a fazer torres.** Subir numa torre de blocos não salva mais: ele ergue outra ao lado, até a sua
-  altura, e pula em você. De longe, faz uma ponte. Os números vieram de um treino numa simulação, em que várias versões
-  dele caçaram jogadores que correm, se escondem, se trancam e fazem torres.
-- **Olhar em volta embaixo da cama.** Arraste o dedo para virar a câmera para qualquer lado enquanto se esconde.
-
 ## Baixar
 
 | Arquivo | Para quem |
 | --- | --- |
-| [**IntruderConcept.smod**](https://github.com/kojitojacobe/starling-devtools/releases/download/v2.1.0/IntruderConcept.smod) (5 MB) | Quer **jogar**: importe na aba Mods do launcher e toque em Compilar, se ele pedir |
-| [**IntruderConcept.star**](https://github.com/kojitojacobe/starling-devtools/releases/download/v2.1.0/IntruderConcept.star) (4,7 MB) | Quer **estudar ou mudar**: é a fonte completa, com TOML, Lua, texturas e sons |
+| [**IntruderConcept.smod**](https://github.com/kojitojacobe/Intruder/releases/download/v1.0.0/IntruderConcept.smod) (5 MB) | Quer **jogar**: importe na aba Mods do launcher e toque em Compilar, se ele pedir |
+| [**IntruderConcept.star**](https://github.com/kojitojacobe/Intruder/releases/download/v1.0.0/IntruderConcept.star) (4,7 MB) | Quer **estudar ou mudar**: é a fonte completa, com TOML, Lua, texturas e sons |
 
-O `.star` é um zip: abra com qualquer programa de zip ou veja os mobs em 3D no
+O mod tem [repositório próprio](https://github.com/kojitojacobe/Intruder), com a fonte aberta. O `.star` é um zip: abra com qualquer programa de zip ou veja os mobs em 3D no
 [Native View](../../Native%20View/README.pt-BR.md). Funciona no Starling 0.9.2. Os textos do mod são em inglês.
+
+> [!NOTE]
+> O `.star` usa um recurso posterior à DevTools 2.1.0 e não compila com ela. Para jogar, use o `.smod`.
 
 > [!IMPORTANT]
 > Faça uma cópia do mundo antes de instalar. Ele quebra vidros e paredes da casa, e à noite esconde os animais e
@@ -63,6 +56,8 @@ uns 50 blocos e vem andando até a sua cama.
 2. Porta tapada? **Procura uma janela**, espia pelo vidro, bate e quebra.
 3. Tudo barricado? **Abre um buraco na parede**, bloco por bloco. Pedra demora mais que madeira.
 
+Subir numa torre não salva: ele ergue outra ao lado, até a sua altura, e pula em você. De longe, faz uma ponte.
+
 Ele não sabe onde você está: só usa o que vê, o que ouve e o que lembra.
 
 ![O Intruder na janela: espiando, com as mãos no vidro e dando murros](imagens/intruder-window.webp)
@@ -71,8 +66,9 @@ Ele não sabe onde você está: só usa o que vê, o que ouve e o que lembra.
 
 - **Fique no escuro.** Com luz, ele enxerga você de longe.
 - **Não corra, não pule e não abra baús.** Tudo isso faz barulho, e ele vai conferir.
-- **Entre embaixo da cama:** toque nela para se esconder e agache para sair. Há 30% de chance de ele achar você.
+- **Entre embaixo da cama:** toque nela para se esconder, arraste para olhar em volta e agache para sair. Há 30% de chance de ele achar você.
 - **Mude de esconderijo.** Cada vez que ele olha a mesma cama, a chance aumenta.
+- **Não conte com torres.** Ele faz a dele ao lado. Prefira um lugar escuro.
 - **Aguente até amanhecer.** Se ele pegar você, vem o susto e você acorda às 6:00, sem perder itens.
 
 ![No jogo: a vista embaixo da cama, com o Intruder agachado, de cabeça para baixo, olhando para dentro](imagens/intruder-game-under-bed.webp)
@@ -112,8 +108,8 @@ Precisam de trapaças ligadas. Servem para ver cada parte sem esperar o sorteio.
 
 ## O que já foi testado
 
-O mod foi jogado e aprovado no Starling: a noite, os eventos do dia, as poses e a entrada pela porta, pela janela e
-pela parede. Achou um problema? Conte numa [issue](https://github.com/kojitojacobe/starling-devtools/issues), com o que
+O mod foi jogado e aprovado no Starling: a noite, os eventos do dia, as poses, a entrada pela porta, pela janela e
+pela parede, a torre e a câmera embaixo da cama. Achou um problema? Conte numa [issue](https://github.com/kojitojacobe/Intruder/issues), com o que
 `/intruder status` mostra.
 
 Um limite conhecido: numa base subterrânea, sem nenhuma parede para a rua, ele pode não achar por onde entrar.

@@ -61,7 +61,7 @@ Mods conceito: feitos para mostrar até onde um starmod chega.
 
 | Mod | O que faz no jogo | Baixar |
 | --- | --- | --- |
-| **Intruder** | De dia, ele observa você entre as árvores. À noite, entra na sua casa: esconda-se no escuro ou embaixo da cama até amanhecer. Tem sustos e sangue. [Conheça o mod](02-intruder.md). | [.smod](https://github.com/kojitojacobe/starling-devtools/releases/download/v2.1.0/IntruderConcept.smod) · [.star](https://github.com/kojitojacobe/starling-devtools/releases/download/v2.1.0/IntruderConcept.star) |
+| **Intruder** | De dia, ele observa você entre as árvores. À noite, entra na sua casa: esconda-se no escuro ou embaixo da cama até amanhecer. Tem sustos e sangue. [Conheça o mod](02-intruder.md). | [.smod](https://github.com/kojitojacobe/Intruder/releases/download/v1.0.0/IntruderConcept.smod) · [.star](https://github.com/kojitojacobe/Intruder/releases/download/v1.0.0/IntruderConcept.star) |
 
 O jeito mais rápido de aprender um recurso é abrir a fonte do exemplo que o usa. Os
 [tutoriais](../tutoriais/01-item-com-receita.md) explicam passo a passo os mais comuns.
