@@ -16,8 +16,8 @@ Intruder, a horror concept mod
   house at night. It has scares and blood. Read about it and download it at
   https://kojitojacobe.github.io/starling-devtools/exemplos/intruder/
   - `IntruderConcept.smod` is the mod to play and `IntruderConcept.star` is its full source.
-  - The night, the day events and the poses were played in an earlier version. The window and
-    wall entries and the latest AI changes have not been tested in the game yet.
+  - Tested in the game: the night, the day events, the poses and the entries through the door, the
+    window and the wall.
 
 StarlingNative
 
@@ -40,13 +40,13 @@ StarlingNative
   `:stop_sound(sound, channel)` can stop a single channel, such as `"music"`. Tested in the game.
 - `:has_path(from, to)` tells whether a mob can walk between two points, opening wooden doors. It is a
   short search (up to 1000 places), so far or very winding targets answer `false`. Checked on small
-  maps outside the game; not tested in the game yet.
+  maps outside the game, and in the game with Intruder.
 - Overlays: `hide_buttons = true` also hides the touch buttons while the overlay is open, like F1.
-  Not tested in the game yet.
+  Tested in the game with Intruder.
 - `:shake_screen(strength, ticks)` shakes a player's camera without moving their aim, and follows
-  the game's "Distortion Effects" option. Not tested in the game yet.
+  the game's "Distortion Effects" option. Tested in the game with Intruder.
 - `:view_from()` now puts the camera at the exact point. Before, the view slid down through blocks
-  for about half a second when the point was close to the ground. Not tested in the game yet.
+  for about half a second when the point was close to the ground. Tested in the game with Intruder.
 - Fixed: `math.random()` and `chance()` gave the same sequence every time the game opened, so random
   events always came in the same order. They now start from the clock. The same was fixed in the
   extra drops of vanilla mobs. Photo ids also repeated between sessions, so a new photo could

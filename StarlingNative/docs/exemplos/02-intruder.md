@@ -90,9 +90,8 @@ Precisam de trapaças ligadas. Servem para ver cada parte sem esperar o sorteio.
 
 ## O que já foi testado
 
-A noite, os eventos do dia e as poses foram jogados e aprovados numa versão anterior. A entrada pela janela e pela
-parede, a porta tapada e os últimos ajustes da IA passam em todas as verificações, mas **ainda não foram conferidos no
-jogo**. Achou um problema? Conte numa [issue](https://github.com/kojitojacobe/starling-devtools/issues), com o que
+O mod foi jogado e aprovado no Starling: a noite, os eventos do dia, as poses e a entrada pela porta, pela janela e
+pela parede. Achou um problema? Conte numa [issue](https://github.com/kojitojacobe/starling-devtools/issues), com o que
 `/intruder status` mostra.
 
 Um limite conhecido: numa base subterrânea, sem nenhuma parede para a rua, ele pode não achar por onde entrar.
