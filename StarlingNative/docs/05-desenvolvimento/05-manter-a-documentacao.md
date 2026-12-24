@@ -46,6 +46,8 @@ O site (https://kojitojacobe.github.io/starling-devtools/) é montado a partir d
 - **Seção nova:** uma pasta nova em `docs/`, uma linha em `SECOES` (`site/sincronizar.py`) e uma
   em `sidebar` (`site/astro.config.mjs`).
 - **Avisos:** use os do GitHub (`> [!TIP]`, `> [!NOTE]`, `> [!WARNING]`); no site viram caixas.
+- **Imagens:** ponha em `imagens/`, dentro da pasta da seção, e use como qualquer imagem em Markdown, com
+  uma descrição do que aparece. O sincronizador copia a pasta, e o site otimiza cada imagem.
 - **Arquivos de um tutorial:** cada arquivo do mod num bloco com o caminho
   (```` ```toml title="behavior/items/rubi.toml" ````) e um bloco `title="manifest.toml"`. O teste
   `test_tutoriais_compilam` junta os blocos e compila.

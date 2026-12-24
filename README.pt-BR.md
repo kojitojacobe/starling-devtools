@@ -18,7 +18,8 @@ mods do Starling conseguem fazer, não um produto acabado para jogadores.
 
 | | |
 | --- | --- |
-| **Versão** | 2.0.0 ([changelog](CHANGELOG.md), em inglês) |
+| **Documentação** | **[kojitojacobe.github.io/starling-devtools](https://kojitojacobe.github.io/starling-devtools/)** |
+| **Versão** | 2.1.0 ([changelog](CHANGELOG.md), em inglês) |
 | **Jogo** | Starling 0.9.2 (API da preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requisitos** | Python 3.11 ou mais novo (só a biblioteca padrão). Rust e cargo só para mods nativos |
 | **Licença** | GPL-3.0-only, com manutenção dos créditos e exceção para mods ([NOTICE.md](NOTICE.md)) |
@@ -69,12 +70,14 @@ de pesquisa e desenvolvimento.
 | RustGeckoLib | Usada em mods publicados; segue de perto o comportamento do GeckoLib |
 | Compilador StarlingNative | Experimental: compilador e testes completos, recursos principais testados no jogo; os métodos de script mais novos (dados salvos, mundo, inventário) por enquanto só foram conferidos por compilação |
 | Lua 5.4 Unbreakable | Experimental: modo de linguagem tipada novo, introduzido na 1.0.0 |
-| Native View | Experimental, introduzido na 1.1.0: mostra texturas, itens, blocos, mobs e partículas de um `.star` no navegador; uma prévia que pode ser diferente do jogo |
+| Native View | Experimental, introduzido na 1.1.0: mostra texturas, itens, blocos e mobs em 3D, animações e partículas de um `.star` no navegador; uma prévia que pode ser diferente do jogo |
 | Eventos e gatilhos da 1.1.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | HUD da 1.2.0 | Testado no jogo com o exemplo `interface_mana` (controles do TOML e `:set_hud_value`) |
 | Scripts `on_draw`, barras de chefe, avisos e placar da 1.2.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Rotação, forma e assento de blocos, os 20 métodos e os 10 gatilhos da 1.3.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Os 200 métodos e os 250 gatilhos e eventos da 2.0.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
+| Minérios, listas, `require`, aparências de mob e placas da 2.1.0 | Testados no jogo |
+| Menus, armazenamento, teclas, armaduras, trocas, comida, projéteis e os outros recursos da 2.1.0 | Conferidos por testes e compilação (`cargo check`); ainda não confirmados no jogo |
 
 Na prática: construa com confiança, teste cada mod no jogo antes de publicar e relate o
 que se comportar diferente da documentação.
@@ -104,13 +107,13 @@ chegar ao jogo.
 
 | Área | O que um starmod pode declarar |
 | --- | --- |
-| Conteúdo | Itens, ferramentas, armaduras, blocos (inclusive com modelo 3D), mobs, mudanças em mobs vanilla, receitas, efeitos e poções, partículas, sons, tipos de dano, regras de spawn |
-| Visual | Modelos e animações do Blockbench (via RustGeckoLib), controles de animação, telas, shaders (filtros de tela, céu e shaderpacks) |
-| Comportamento | Scripts Lua em mobs, itens, blocos e efeitos; funções disparadas por comando, timer ou mais de 200 gatilhos do jogador e do mundo (entrar, pular, levar dano, explosão, plantação crescer...) |
-| API de script | 456 métodos: movimento, combate, efeitos, inventário, encantamentos, mundo, blocos, biomas, estruturas, mobs, projéteis, aldeões, texto flutuante, times, sons, partículas, regras do jogo, dados salvos e mais |
+| Conteúdo | Itens, ferramentas, armaduras com bônus de conjunto, blocos (com modelo 3D ou que guardam itens), mobs, mudanças em mobs vanilla, projéteis, trocas de aldeão, minérios que nascem no mundo, receitas, efeitos e poções, partículas, sons, tipos de dano, regras de spawn |
+| Visual | Modelos e animações do Blockbench (via RustGeckoLib), várias aparências por mob, controles de animação, HUD, overlays, menus com botões, shaders (filtros de tela, céu e shaderpacks) |
+| Comportamento | Scripts Lua em mobs, itens, blocos e efeitos; funções disparadas por comando, tecla, timer ou mais de 200 gatilhos do jogador e do mundo (entrar, pular, levar dano, explosão, plantação crescer...) |
+| API de script | 536 métodos: movimento, combate, efeitos, inventário, encantamentos, mundo, blocos, biomas, estruturas, mobs, projéteis, aldeões, texto flutuante, times, sons, partículas, regras do jogo, dados salvos e mais |
 | Dados salvos | Números guardados no mundo, em entidades e em blocos, e textos guardados no jogador, mantidos no save |
 | Opções | Menu de opções do mod no jogo, lido nos scripts com `config("grupo.nome")` |
-| Linguagens | Subconjunto do Lua 5.4, ou **Lua 5.4 Unbreakable**, com tipos obrigatórios, classes e contratos (`.target`) conferidos na compilação |
+| Linguagens | Subconjunto do Lua 5.4, com listas (`map`, `filter`, `reduce`...) e módulos (`require`), ou **Lua 5.4 Unbreakable**, com tipos obrigatórios, classes e contratos (`.target`) conferidos na compilação |
 
 Há [extensões para o Zed e o VS Code](https://kojitojacobe.github.io/starling-devtools/editores/instalar-no-zed/) que
 mostram os erros ao salvar e completam os métodos.
@@ -317,9 +320,15 @@ texturas grandes demais são recusados na compilação, cada um com uma sugestã
 | `docs/04-referencia/` | Referência gerada de todos os métodos, eventos, gatilhos e globais |
 | `docs/05-desenvolvimento/` | Como o compilador funciona e como estendê-lo |
 
-Catorze starmods de exemplo completos estão em
+Há 29 starmods de exemplo completos em
 [`StarlingNative/exemplos/`](StarlingNative/exemplos/), de um item simples a mobs
-animados, poções, menu de opções e dados salvos.
+animados, poções, menus e dados salvos. A [galeria](https://kojitojacobe.github.io/starling-devtools/exemplos/galeria/) mostra os melhores.
+
+### Intruder: um mod conceito de terror
+
+O [Intruder](https://kojitojacobe.github.io/starling-devtools/exemplos/intruder/) é um mod de terror inteiro em starmod: de dia, ele observa
+você entre as árvores; à noite, entra na sua casa. A página explica o mod e tem o `.smod`, para
+jogar, e o `.star`, para estudar.
 
 
 ### Native View (experimental)

@@ -304,5 +304,14 @@ end
                 self.falha(f"on_tick(mob)\n  {item}\n  () calls mob:heal\nend\n", trecho)
 
 
+class Pedaco(unittest.TestCase):
+    def test_comeco_depois_do_fim_nao_devolve_nada(self):
+        """Como no Lua; o runtime.rs faz a mesma conta (testes/checar_contratos.py compara os dois)."""
+        from core.script.contrato.avaliador import pedaco
+        casos = {(5.0, 9.0): "", (4.0, 9.0): "", (3.0, 9.0): "c", (0.0, 2.0): "ab", (-2.0, -1.0): "bc", (-9.0, 1.0): "a"}
+        for (i, j), esperado in casos.items():
+            self.assertEqual(pedaco("abc", i, j), esperado, (i, j))
+
+
 if __name__ == "__main__":
     unittest.main()

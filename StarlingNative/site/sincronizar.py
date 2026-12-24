@@ -6,6 +6,8 @@ Uso, na pasta do StarlingNative (o `npm run build` e o `npm run dev` já chamam)
 Cada pasta de docs/ listada em SECOES vira uma seção do site; cada `NN-nome.md` vira a página
 `/<seção>/nome/`, com o título tirado do `# ` da 1ª linha e a ordem tirada do número. A referência
 (docs/04-referencia/) não é copiada: o site gera a sua, em cartões, com docs/referencia_site.py.
+
+As imagens de uma seção ficam em `imagens/`, dentro da pasta dela, e vão junto com as páginas.
 """
 from __future__ import annotations
 
@@ -39,6 +41,7 @@ REFERENCIA = {
     "eventos.md": "referencia/eventos/", "gatilhos.md": "referencia/gatilhos/", "globais.md": "referencia/globais/",
 }
 AVISOS = {"NOTE": "note", "TIP": "tip", "IMPORTANT": "note", "WARNING": "caution", "CAUTION": "danger"}
+IMAGENS = "imagens"  # a pasta de imagens de cada seção
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 PREFIXO = re.compile(r"^(\d+)-")
 
@@ -69,6 +72,10 @@ def _destino(alvo: str, origem: Path, docs: Path) -> str:
     except ValueError:  # fora de docs/: o arquivo no GitHub
         return f"{GITHUB}/{arquivo.relative_to(RAIZ.resolve()).as_posix()}{ancora}"
     partes = rel.parts
+    if arquivo.parent == (origem.parent / IMAGENS).resolve():
+        if not arquivo.is_file():
+            raise ValueError(f"{origem}: a imagem {alvo} não existe")
+        return f"./{IMAGENS}/{arquivo.name}"  # relativo: quem publica a imagem é o Astro
     if partes and partes[0] == "04-referencia":
         nome = partes[1] if len(partes) > 1 else "README.md"
         return f"{BASE}/{REFERENCIA.get(nome, 'referencia/')}{ancora}"
@@ -134,6 +141,8 @@ def sincronizar(docs: Path, destino: Path) -> None:
         for pagina in sorted(origem.glob("*.md")):
             texto = converter_pagina(pagina.read_text(encoding="utf-8"), pagina, docs)
             (alvo / f"{slug_arquivo(pagina.name)}.md").write_text(texto, encoding="utf-8")
+        if (origem / IMAGENS).is_dir():
+            shutil.copytree(origem / IMAGENS, alvo / IMAGENS)
 
 
 def main() -> int:

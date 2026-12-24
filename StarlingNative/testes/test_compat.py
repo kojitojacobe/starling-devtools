@@ -106,6 +106,15 @@ class FormatoAntigo(unittest.TestCase):
         erros, avisos, _ = compilar(arquivos)
         self.assertEqual((erros, avisos), ([], []))
 
+    def test_funcao_com_o_nome_de_um_metodo_antigo(self):
+        """Uma função comum chamada show_ui não impede a troca do :show_ui() da API."""
+        lua = ("local function show_ui(j)\n  j:show_ui(\"mana\")\nend\n"
+               "function run(jogador)\n  show_ui(jogador)\nend\n")
+        erros, avisos, _ = compilar({**ANTIGO, "behavior/func/f.toml": 'script = "scripts/func/f.lua"\n[[trigger]]\ntype = "join"\n',
+                                     "behavior/scripts/func/f.lua": lua})
+        self.assertEqual(erros, [])
+        self.assertTrue(any("show_hud" in a.message for a in avisos), avisos)
+
     def test_metodo_de_classe_do_mod_nao_muda_de_nome(self):
         lua = ("class Placar\n  n: number = 0\n  function show_ui(self): number\n    return self.n\n  end\nend\n"
                "vars = { p: Placar = Placar.new() }\n"

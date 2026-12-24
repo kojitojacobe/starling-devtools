@@ -55,5 +55,13 @@ Para quem já domina o básico.
 | **Golem rancoroso** | Um golem que guarda raiva de quem o ataca, escrito em [Lua 5.4 Unbreakable](../avancado/02-lua-unbreakable.md) (tipos e classes). | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/lua_unbreakable/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/lua_unbreakable/lua_unbreakable.star) |
 | **Contratos** | Um amuleto de cura com um [contrato](../avancado/06-contratos.md): o mod só compila se as contas estiverem certas. | [código](https://github.com/kojitojacobe/starling-devtools/tree/main/StarlingNative/exemplos/contratos/fonte) · [.star](https://github.com/kojitojacobe/starling-devtools/raw/main/StarlingNative/exemplos/contratos/contratos.star) |
 
+## Terror
+
+Mods conceito: feitos para mostrar até onde um starmod chega.
+
+| Mod | O que faz no jogo | Baixar |
+| --- | --- | --- |
+| **Intruder** | De dia, ele observa você entre as árvores. À noite, entra na sua casa: esconda-se no escuro ou embaixo da cama até amanhecer. Tem sustos e sangue. [Conheça o mod](02-intruder.md). | [.smod](https://github.com/kojitojacobe/starling-devtools/releases/download/v2.1.0/IntruderConcept.smod) · [.star](https://github.com/kojitojacobe/starling-devtools/releases/download/v2.1.0/IntruderConcept.star) |
+
 O jeito mais rápido de aprender um recurso é abrir a fonte do exemplo que o usa. Os
 [tutoriais](../tutoriais/01-item-com-receita.md) explicam passo a passo os mais comuns.

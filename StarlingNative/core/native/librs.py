@@ -336,14 +336,14 @@ def _mob_events_110(scripts: list, methods: list, imports: set) -> None:
     if has("on_projectile"):
         imports |= {"ProjectileImpactEvent", "Flow"}
         body = "\n".join(
-            f"        if event.entity_kind == {s.module}::KIND && {s.module}::projectile(host, e, projetil, event.kind) == Some(false) {{\n"
-            "            return Flow::Cancel;\n        }" for s in has("on_projectile"))
+            f"            if event.entity_kind == {s.module}::KIND && {s.module}::projectile(host, e, projetil, event.kind) == Some(false) {{\n"
+            "                return Flow::Cancel;\n            }" for s in has("on_projectile"))
         methods.append(
             "    /// on_projectile: um projétil vai acertar o mob.\n"
             "    fn projectile_impact(&self, host: &mut dyn ServerHost, event: &mut ProjectileImpactEvent<'_>) -> Flow {\n"
-            "        let Some(e) = event.entity.and_then(|id| host.entity(id)) else { return Flow::Continue };\n"
-            "        let projetil = host.entity(event.projectile);\n"
-            f"{body}\n        Flow::Continue\n    }}")
+            "        if let Some(e) = event.entity.and_then(|id| host.entity(id)) {\n"
+            "            let projetil = host.entity(event.projectile);\n"
+            f"{body}\n        }}\n        Flow::Continue\n    }}")
     if has("on_equip"):
         imports |= {"LivingEquipmentChangeEvent"}
         arms = "\n".join(f"            Some({i}) => {s.module}::equip(host, e, encaixe, &item),"
@@ -1053,7 +1053,8 @@ def lib_rs(parts: NativeParts) -> str:
     if drop_mobs:
         imports |= {"Registrar", "RegistrationContext", "LivingDropsEvent", "ServerHost", "Flow", "ItemDrop",
                     "ItemKey", "ItemStack"}
-        mods.append("use std::sync::OnceLock;\nuse std::sync::atomic::{AtomicU64, Ordering};")
+        mods.append("use std::hash::{BuildHasher, RandomState};\nuse std::sync::OnceLock;\n"
+                    "use std::sync::atomic::{AtomicU64, Ordering};")
         ids = sorted({d.item for v in drop_mobs for d in v.add_drops})
         idx = {i: n for n, i in enumerate(ids)}
         arms = []
@@ -1071,9 +1072,11 @@ def lib_rs(parts: NativeParts) -> str:
             "/// Itens dos drops \"add\", pedidos no `register`.\n"
             "static ITENS: OnceLock<Vec<ItemKey>> = OnceLock::new();\n"
             f"const ITEM_IDS: [&str; {len(ids)}] = [{', '.join(json.dumps(i) for i in ids)}];\n"
-            "static SORTEIO: AtomicU64 = AtomicU64::new(0x9E37_79B9_7F4A_7C15); // devtools: processo\n\n"
+            "static SORTEIO: AtomicU64 = AtomicU64::new(0); // devtools: processo\n\n"
+            "/// De 0 a 1. O começo é sorteado: senão, os drops sairiam iguais toda vez que o jogo abre.\n"
             "fn sorteio() -> f64 {\n"
             "    let mut x = SORTEIO.load(Ordering::Relaxed);\n"
+            "    if x == 0 {\n        x = RandomState::new().hash_one(0_u8) | 1;\n    }\n"
             "    x ^= x << 13;\n    x ^= x >> 7;\n    x ^= x << 17;\n"
             "    SORTEIO.store(x, Ordering::Relaxed);\n"
             "    (x >> 11) as f64 / (1u64 << 53) as f64\n}\n\n"
@@ -1518,6 +1521,10 @@ def lib_rs(parts: NativeParts) -> str:
     # Por último: estes juntam as linhas deles aos métodos que os outros recursos já escreveram.
     for hook, linhas in ganchos.linhas_dos_hooks(parts, scripts).items():
         ganchos.inserir(methods, imports, hook, linhas)
+    if any("attacking" in nomes for nomes in parts.server_states.values()):
+        ganchos.inserir(methods, imports, "living_damage_post", [
+            "        if event.source.direct == event.source.causing {\n"
+            "            sm_estado::golpeou(event.source.causing as u32);\n        }"])
     if parts.projectiles:
         _projectile_impact(methods, imports)
     gecko_names = {"AnimationController", "AnimationState", "GeoEntityRenderer"}

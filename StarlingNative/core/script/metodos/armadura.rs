@@ -73,8 +73,11 @@ pub(crate) fn tick(host: &mut dyn ServerHost) {
         let novo = completo(&*host, l).filter(|i| !CONJUNTOS[*i].bonus.is_empty());
         let velho = antes.get(&p.uuid()).copied();
         if let Some(i) = velho.filter(|_| velho != novo) {
-            for (id, _) in CONJUNTOS[i].bonus {
-                let _ = l.remove_effect(host, efeitos[id]);
+            for (id, nivel) in CONJUNTOS[i].bonus {
+                // Uma poção mais longa ou mais forte não veio do conjunto: fica.
+                if l.effect(&*host, efeitos[id]).is_some_and(|x| x.amplifier == *nivel && (0..=DURA).contains(&x.duration)) {
+                    let _ = l.remove_effect(host, efeitos[id]);
+                }
             }
             antes.remove(&p.uuid());
         }

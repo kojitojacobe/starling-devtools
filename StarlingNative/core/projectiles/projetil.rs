@@ -42,8 +42,8 @@ struct Vivo {
     id: u32,
     qual: usize,
     idade: u32,
-    /// Veio do disco: o on_launch já rodou quando ele foi atirado.
-    do_disco: bool,
+    /// O on_launch já rodou (quem vem do disco foi atirado antes).
+    lancado: bool,
     /// Quem ele já atravessou.
     atingidos: Vec<u32>,
 }
@@ -76,7 +76,7 @@ pub fn joined(tipo: &str, id: u32, do_disco: bool) {
     let Some(qual) = PROJETEIS.iter().position(|p| p.tipo == tipo) else { return };
     let mut v = vivos();
     if !v.iter().any(|x| x.id == id) {
-        v.push(Vivo { id, qual, idade: 0, do_disco, atingidos: Vec::new() });
+        v.push(Vivo { id, qual, idade: 0, lancado: do_disco, atingidos: Vec::new() });
     }
 }
 
@@ -95,16 +95,25 @@ fn dono_de(h: &dyn ServerHost, e: EntityRef) -> Ent {
     h.projectile(e).and_then(|p| p.owner(h))
 }
 
+/// on_launch, uma vez só: no 1º tick ou, à queima-roupa, no impacto que vem antes dele.
+fn lancar(h: &mut dyn ServerHost, qual: usize, e: EntityRef) {
+    let primeira = vivos().iter_mut().find(|v| v.id == e.id()).is_some_and(|v| !std::mem::replace(&mut v.lancado, true));
+    if primeira {
+        let dono = dono_de(&*h, e);
+        on_launch(h, qual, e, dono);
+    }
+}
+
 /// server_tick: idade, rastro e os eventos on_launch, on_tick e on_expire.
 pub fn tick(h: &mut dyn ServerHost) {
-    let agora: Vec<(u32, usize, u32, bool)> = vivos()
+    let agora: Vec<(u32, usize, u32)> = vivos()
         .iter_mut()
         .map(|v| {
             v.idade += 1;
-            (v.id, v.qual, v.idade, v.do_disco)
+            (v.id, v.qual, v.idade)
         })
         .collect();
-    for (id, qual, idade, do_disco) in agora {
+    for (id, qual, idade) in agora {
         let p = &PROJETEIS[qual];
         let Some(e) = h.entity(id).filter(|e| e.is_alive(&*h).unwrap_or(false)) else {
             esquecer(id, qual);
@@ -120,10 +129,7 @@ pub fn tick(h: &mut dyn ServerHost) {
             if !p.gravidade {
                 let _ = e.set_no_gravity(h, true);
             }
-            if !do_disco {
-                let dono = dono_de(&*h, e);
-                on_launch(h, qual, e, dono);
-            }
+            lancar(h, qual, e);
         }
         if let (Some(k), Some(nivel), Some(at)) =
             (PARTICULAS.get().and_then(|m| m.get(p.rastro)), e.level(&*h), e.position(&*h))
@@ -138,6 +144,11 @@ pub fn tick(h: &mut dyn ServerHost) {
 pub fn impact(h: &mut dyn ServerHost, event: &ProjectileImpactEvent<'_>) -> Flow {
     let Some(qual) = PROJETEIS.iter().position(|p| p.tipo == event.kind) else { return Flow::Continue };
     let Some(e) = h.entity(event.projectile) else { return Flow::Continue };
+    lancar(h, qual, e);
+    if !e.is_alive(&*h).unwrap_or(false) {
+        esquecer(e.id(), qual); // o on_launch tirou o projétil
+        return Flow::Continue;
+    }
     let p = &PROJETEIS[qual];
     let dono = if event.owner == 0 { None } else { h.entity(event.owner) };
     let alvo = event.entity.and_then(|id| h.entity(id));
@@ -249,20 +260,7 @@ fn on_hit_block(h: &mut dyn ServerHost, qual: usize, e: EntityRef, centro: [f64;
 
 // ---- Ponte para os scripts
 
-use std::sync::atomic::{AtomicU64, Ordering};
-
-use crate::sm_rt::{Pt, finite, pt};
-
-static SORTEIO: AtomicU64 = AtomicU64::new(0x9E37_79B9_7F4A_7C15); // devtools: processo
-
-fn sorteio() -> f64 {
-    let mut x = SORTEIO.load(Ordering::Relaxed);
-    x ^= x << 13;
-    x ^= x >> 7;
-    x ^= x << 17;
-    SORTEIO.store(x, Ordering::Relaxed);
-    (x >> 11) as f64 / (1u64 << 53) as f64
-}
+use crate::sm_rt::{Pt, finite, pt, rand01};
 
 /// Onde mirar: o meio do corpo e, se o projétil cai, um pouco acima, para compensar a queda.
 fn mira(h: &dyn Host, p: &Projetil, de: [f64; 3], alvo: Pt) -> Option<[f64; 3]> {
@@ -297,7 +295,7 @@ pub fn shoot(h: &mut dyn ServerHost, e: Ent, qual: usize, alvo: impl Into<Option
     let mut d = [(d[0] * c - d[2] * s) / tamanho, d[1] / tamanho, (d[0] * s + d[2] * c) / tamanho];
     let inicio = finite([olhos[0] + d[0] * 0.5, olhos[1] - 0.1 + d[1] * 0.5, olhos[2] + d[2] * 0.5])?;
     for v in &mut d {
-        *v = (*v + (sorteio() - sorteio()) * 0.017_227_5 * p.desvio) * p.velocidade;
+        *v = (*v + (rand01() - rand01()) * 0.017_227_5 * p.desvio) * p.velocidade;
     }
     let mut novo = mod_api::EntitySpawn::new(mod_api::SpawnBody::Thrown { item: pilha(&*h, p.item)? });
     novo.velocity = d;

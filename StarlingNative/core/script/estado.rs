@@ -3,7 +3,8 @@
 //! o desenho as lê com `tem`. Copiado para o mod como `src/sm_estado.rs`.
 
 use std::collections::HashMap;
-use std::sync::{OnceLock, RwLock};
+use std::sync::{Mutex, OnceLock, RwLock};
+use std::time::{Duration, Instant};
 
 use mod_api::{
     AttachmentDescriptor, AttachmentError, AttachmentHolder, AttachmentKey, AttachmentQueries, AttachmentSyncCodec, ClientHost,
@@ -47,6 +48,21 @@ pub fn register(registrar: &mut dyn Registrar) {
 
 // ---- servidor
 
+/// Quem acertou um golpe há pouco. O jogo esquece o alvo assim que ele morre, e o golpe que mata também conta.
+static GOLPES: Mutex<Vec<(u32, Instant)>> = Mutex::new(Vec::new()); // devtools: processo (cada um dura meio segundo)
+
+fn golpes() -> std::sync::MutexGuard<'static, Vec<(u32, Instant)>> {
+    let mut g = GOLPES.lock().unwrap_or_else(|p| p.into_inner());
+    g.retain(|(_, quando)| quando.elapsed() < Duration::from_millis(50 * GOLPE as u64));
+    g
+}
+
+/// living_damage_post: `id` acertou alguém corpo a corpo.
+#[allow(dead_code)]
+pub fn golpeou(id: u32) {
+    golpes().push((id, Instant::now()));
+}
+
 /// Fora do chão por conta própria: não vale na água, montado nem subindo escada.
 fn solto(h: &dyn Host, e: EntityRef, l: LivingRef) -> bool {
     !e.on_ground(h).unwrap_or(true)
@@ -66,10 +82,12 @@ fn tem_alvo(h: &dyn Host, e: EntityRef) -> bool {
 fn vale(h: &dyn Host, e: EntityRef, l: LivingRef, nome: &str) -> bool {
     let sim = |v: Option<bool>| v.unwrap_or(false);
     match nome {
-        "attacking" => l
-            .last_hurt_mob(h)
-            .zip(e.tick_count(h))
-            .is_some_and(|((_, quando), agora)| (0..GOLPE).contains(&agora.wrapping_sub(quando))),
+        "attacking" => {
+            golpes().iter().any(|(id, _)| *id == e.id())
+                || l.last_hurt_mob(h)
+                    .zip(e.tick_count(h))
+                    .is_some_and(|((_, quando), agora)| (0..GOLPE).contains(&agora.wrapping_sub(quando)))
+        }
         "has_target" => tem_alvo(h, e),
         "chasing" => tem_alvo(h, e) && e.delta_movement(h).is_some_and(|v| v[0] * v[0] + v[2] * v[2] > 1.0e-4),
         "on_fire" => sim(e.is_on_fire(h)),

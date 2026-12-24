@@ -1,6 +1,6 @@
 {
   "name": "starlingnative-servidor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Servidor de linguagem dos starmods: sugestões e erros do compilador, para o VS Code e o Zed.",
   "license": "GPL-3.0-only",

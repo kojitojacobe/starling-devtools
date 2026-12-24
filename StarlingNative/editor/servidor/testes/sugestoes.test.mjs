@@ -69,6 +69,11 @@ test("listas e funções sem nome", () => {
   tem(lua(f("local t = {1}\n  t:map(function(preco) return pre|"), undefined, false), "preco");
 });
 
+test("vars com listas: o que vem depois delas continua", () => {
+  const s = leitor.lerScript("vars = { places: {vec} = {}, nomes = {\"a\", \"b\"}, count: number = 0 }\nfunction on_tick(mob)\nend\n");
+  assert.deepEqual([...s.vars], [["places", "{vec}"], ["nomes", ""], ["count", "number"]]);
+});
+
 test("classes, vars e fonte de dano", () => {
   const f = (linha) => GUARDA.replace("  return dano\n", `  ${linha}\n`);
   assert.deepEqual(nomes(lua(f("mob.vars.|"))), ["raiva", "quem", "n"]);

@@ -84,6 +84,8 @@ class Projeteis(unittest.TestCase):
         lib = str(pacote["src/lib.rs"])
         self.assertEqual(lib.count("fn projectile_impact("), 1)
         self.assertLess(lib.index("script_alvo::projectile("), lib.index("sm_projetil::impact(host, event)"))
+        # Num bloco não há mob atingido: o impacto do projétil precisa rodar do mesmo jeito.
+        self.assertNotIn("return Flow::Continue", lib[lib.index("fn projectile_impact("):lib.index("sm_projetil::impact(host, event)")])
 
     def test_atirar(self):
         for chamada in ('j:shoot("bola", j:nearest("*", 8))', 'j:shoot("bola", j:pos(), 15)', 'j:shoot("bola")'):

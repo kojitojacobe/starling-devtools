@@ -1,6 +1,6 @@
 # RustGeckoLib
 
-> Versão 0.4.0 (Starling preview-2026.12.05). O que mudou: [seção 20](#20-histórico-de-versões); as novidades, com exemplos: [seção 26](#26-novidades-da-035).
+> Versão 0.5.0 (Starling preview-2026.12.05). O que mudou: [seção 20](#20-histórico-de-versões); as novidades, com exemplos: [seção 26](#26-novidades-da-035).
 
 **Modelos e animações do Blockbench para mods nativos do Starling.**
 
@@ -1008,6 +1008,12 @@ um mob do vanilla (`GeoReplacedEntityRenderer`), tipo de render, texturas animad
 ---
 
 ## 20. Histórico de versões
+
+- **0.5.0** (2026-12-23, compatível com a 0.4.0): duas novidades no `GeoEntityRenderer`.
+  - `look_for` escolhe modelo, textura e brilho de cada entidade (`Look`), para mobs com várias
+    poses ou variantes;
+  - `billboard(true)` deixa uma figura plana sempre de frente para quem olha. Chame
+    `geckolib::frame(host)` no `render_frame_pre`.
 
 - **0.4.0** (2026-12-05): migração para o Starling preview-2026.12.05 (`sunrise = 7a34d592…`).
   A 0.3.5 não compila na base nova; a 0.4.0 não roda na base antiga. Nenhuma função da

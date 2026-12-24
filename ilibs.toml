@@ -4,7 +4,7 @@
 # (o novo_smod.py recusa gerar o mod se as duas não baterem).
 
 [RustGeckoLib]
-versao = "0.4.0"
+versao = "0.5.0"
 pasta = "lib/RustGeckoLib"
 descricao = "Modelos e animações do Blockbench (.geo.json / .animation.json); adaptação do GeckoLib 4.9.6"
 licenca = "MIT (lib/RustGeckoLib/LICENSE)"

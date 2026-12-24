@@ -200,14 +200,15 @@ pub fn fmt_num(n: f64) -> String {
 fn s_idx(i: f64, n: usize, fim: bool) -> usize {
     let n = n as i64;
     let i = i.floor() as i64;
-    let i = if i < 0 { n + i + 1 } else if i == 0 && !fim { 1 } else { i };
-    i.clamp(0, n) as usize
+    let i = if i < 0 { n + i + 1 } else { i };
+    // O começo pode passar do fim: aí não sobra nada.
+    (if fim { i.clamp(0, n) } else { i.clamp(1, n + 1) }) as usize
 }
 
 /// texto:sub(i, j)
 pub fn s_sub(s: &str, i: f64, j: f64) -> String {
     let n = s.chars().count();
-    let a = s_idx(i, n, false).max(1);
+    let a = s_idx(i, n, false);
     let b = s_idx(j, n, true);
     if a > b {
         return String::new();
@@ -224,7 +225,7 @@ pub fn s_rep(s: &str, n: f64, sep: &str) -> String {
 /// texto:position(parte, de): posição em caracteres, 0 se não achar.
 pub fn s_position(s: &str, parte: &str, de: f64) -> f64 {
     let n = s.chars().count();
-    let a = s_idx(de, n, false).max(1);
+    let a = s_idx(de, n, false);
     let resto: String = s.chars().skip(a - 1).collect();
     match resto.find(parte) {
         Some(b) => (a + resto[..b].chars().count()) as f64,
@@ -2088,7 +2089,7 @@ pub fn lista_posicao<T>(l: &Lista<T>, valor: &T, igual: impl Fn(&T, &T) -> bool)
 /// `lista:sub(i, j)`: as posições valem como em `texto:sub(i, j)`.
 pub fn lista_pedaco<T: Clone>(l: &Lista<T>, i: f64, j: f64) -> Lista<T> {
     lista(obj_get(l, |v| {
-        let (a, b) = (s_idx(i, v.len(), false).max(1), s_idx(j, v.len(), true));
+        let (a, b) = (s_idx(i, v.len(), false), s_idx(j, v.len(), true));
         if a > b { Vec::new() } else { v[a - 1..b].to_vec() }
     }))
 }

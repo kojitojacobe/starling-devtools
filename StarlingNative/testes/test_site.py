@@ -204,6 +204,13 @@ class Sincronizar(unittest.TestCase):
             with self.subTest(link):
                 self.assertIn(esperado, self.conv(f"# T\n\n{link}\n", "02-conteudo/mobs.md"))
 
+    def test_imagens_vao_junto(self):
+        saida = self.conv("# T\n\n![x](imagens/intruder-poses.webp)\n", "exemplos/02-intruder.md")
+        self.assertIn("![x](./imagens/intruder-poses.webp)", saida)
+        with self.assertRaises(ValueError) as ctx:
+            self.conv("# T\n\n![x](imagens/nada.webp)\n", "exemplos/02-intruder.md")
+        self.assertIn("nada.webp", str(ctx.exception))
+
     def test_avisos(self):
         saida = self.conv("# T\n\n> [!WARNING]\n> cuidado\n> muito\n\nfim\n", "02-conteudo/mobs.md")
         self.assertIn(":::caution\ncuidado\nmuito\n:::\n", saida)
@@ -219,6 +226,7 @@ class Sincronizar(unittest.TestCase):
             self.assertTrue((Path(tmp) / "introducao").is_dir())
             self.assertTrue((Path(tmp) / "scripts" / "linguagem.md").is_file())
             self.assertFalse((Path(tmp) / "referencia").exists())
+            self.assertTrue((Path(tmp) / "exemplos" / "imagens" / "intruder-poses.webp").is_file())
 
 
 BLOCO_COM_TITULO = r'```(\w+) title="([^"]+)"\n(.*?)\n```'

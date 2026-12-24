@@ -129,8 +129,9 @@ def _trocar_metodos(files: dict[str, bytes], warnings: list[Diagnostic]) -> None
             texto[path] = files[path].decode("utf-8")
         except UnicodeDecodeError:
             pass  # _validate_files relata
-    # Uma classe do próprio mod pode ter um método com um desses nomes: aí ele não é o da API.
-    proprios = {m for t in texto.values() for m in re.findall(r"function\s+(?:\w+[.:])?(\w+)", t)}
+    # Uma classe do próprio mod pode ter um método com um desses nomes: aí ele não é o da API. Os métodos
+    # têm `self`; uma função comum com o mesmo nome se chama sem os dois pontos e não atrapalha.
+    proprios = {m for t in texto.values() for m in re.findall(r"function\s+(\w+)\s*\(\s*self\b", t)}
     vistos: dict[str, str] = {}
 
     def trocar(m: re.Match, path: str) -> str:

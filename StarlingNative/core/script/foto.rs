@@ -16,7 +16,6 @@
 #![allow(dead_code, clippy::all)]
 
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, RwLock};
 
 use mod_api::{
@@ -85,7 +84,6 @@ struct Trabalho {
 static FILA: Mutex<Vec<Trabalho>> = Mutex::new(Vec::new()); // devtools: reset() no server_stopped
 /// Que fotos (map_id) cada jogador já recebeu nesta dimensão.
 static ENVIADAS: Mutex<Option<HashMap<u128, HashSet<i32>>>> = Mutex::new(None); // devtools: reset()
-static SORTEIO: AtomicU64 = AtomicU64::new(0x2545_F491_4F6C_DD1D); // devtools: processo
 /// O quadro do F2 que chegou agora, só enquanto o on_screenshot roda: (jogador, pixels).
 static QUADRO: Mutex<Option<(u128, Vec<u8>)>> = Mutex::new(None); // devtools: esvaziado no fim do handler
 /// O pacote cliente -> servidor com o quadro (16384 cores de mapa).
@@ -111,12 +109,7 @@ pub fn esquecer(jogador: u128) {
 }
 
 fn novo_id() -> i32 {
-    let mut x = SORTEIO.load(Ordering::Relaxed) ^ (crate::sm_rt::now() as u64).wrapping_mul(0x9E37_79B9);
-    x ^= x << 13;
-    x ^= x >> 7;
-    x ^= x << 17;
-    SORTEIO.store(x, Ordering::Relaxed);
-    BASE_ID + (x % 500_000_000) as i32
+    BASE_ID + (crate::sm_rt::rand01() * 500_000_000.0) as i32
 }
 
 // ------------------------------------------------------------------ vetores

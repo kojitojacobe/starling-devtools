@@ -156,12 +156,12 @@ def texto(v) -> str:
 
 def _posicao(i: float, n: int, fim: bool) -> int:
     k = para_i64(math.floor(i) if math.isfinite(i) else i)
-    k = n + k + 1 if k < 0 else 1 if k == 0 and not fim else k
-    return max(0, min(n, k))
+    k = n + k + 1 if k < 0 else k
+    return max(0, min(n, k)) if fim else max(1, min(n + 1, k))
 
 
 def pedaco(s: str, i: float, j: float) -> str:
-    a, b = max(1, _posicao(i, len(s), False)), _posicao(j, len(s), True)
+    a, b = _posicao(i, len(s), False), _posicao(j, len(s), True)
     return s[a - 1:b] if a <= b else ""
 
 
@@ -171,7 +171,7 @@ def repetir(s: str, n: float, sep: str) -> str:
 
 
 def posicao(s: str, parte: str, de: float) -> float:
-    a = max(1, _posicao(de, len(s), False))
+    a = _posicao(de, len(s), False)
     b = s[a - 1:].find(parte)
     return float(a + b) if b >= 0 else 0.0
 
@@ -538,7 +538,7 @@ class Avaliador:
             onde = next((i for x, i in com_pos if iguais(x, a[0])), 0.0)
             return onde if nome == "position" else onde > 0.0
         if nome == "sub":
-            de = max(1, _posicao(a[0], len(itens), False))
+            de = _posicao(a[0], len(itens), False)
             ate = _posicao(a[1] if len(a) == 2 else -1.0, len(itens), True)
             return Lista(itens[de - 1:ate] if de <= ate else [])
         if nome == "reverse":

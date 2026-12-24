@@ -205,6 +205,7 @@ class MobsVanilla(unittest.TestCase):
         lib = pacote["src/lib.rs"].decode()
         self.assertIn("fn living_drops", lib)
         self.assertIn('set_attribute_base(host, "minecraft:max_health", 40.0)', lib)
+        self.assertIn("RandomState::new()", lib)          # senão os drops saem iguais cada vez que o jogo abre
         self.assertNotIn("data/minecraft/loot_table/entities/zombie.json", pacote)
 
     def test_replace_troca_loot_e_avisa(self):

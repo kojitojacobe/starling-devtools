@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## DevTools 2.1.0 (2026-12-23)
+
+Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
+`.smod`. Starmods made for 2.0.0 keep compiling, with warnings that show the new names; only
+`.wav`, `.mp3` and `.flac` sounds, which Starling never played, are now refused.
+
+Documentation, in Portuguese: https://kojitojacobe.github.io/starling-devtools/
+
+### What is new
+
+Intruder, a horror concept mod
+
+- A whole mod made as a starmod: it watches the player from the trees by day and enters their
+  house at night. It has scares and blood. Read about it and download it at
+  https://kojitojacobe.github.io/starling-devtools/exemplos/intruder/
+  - `IntruderConcept.smod` is the mod to play and `IntruderConcept.star` is its full source.
+  - The night, the day events and the poses were played in an earlier version. The window and
+    wall entries and the latest AI changes have not been tested in the game yet.
 
 StarlingNative
 
@@ -17,11 +34,10 @@ StarlingNative
 - One mob, several looks: `[visual.variants.<name>]` with its own `texture` (or a list that plays
   in sequence), `glow` and `model`. Scripts change it with `mob:set_variant("name")` and read it
   with `mob:variant()`; the look is saved with the mob. `[visual].billboard = true` keeps a flat
-  figure facing the viewer. Not tested in the game yet.
+  figure facing the viewer. Tested in the game.
 - `:wake_up()` gets a sleeping player out of bed, `:set_sign_text(point, text, color, glowing)`
   writes on signs, and the `use_block` trigger runs when the player right-clicks or taps a block.
-  `:stop_sound(sound, channel)` can stop a single channel, such as `"music"`.
-  Not tested in the game yet.
+  `:stop_sound(sound, channel)` can stop a single channel, such as `"music"`. Tested in the game.
 - `:has_path(from, to)` tells whether a mob can walk between two points, opening wooden doors. It is a
   short search (up to 1000 places), so far or very winding targets answer `false`. Checked on small
   maps outside the game; not tested in the game yet.
@@ -32,12 +48,16 @@ StarlingNative
 - `:view_from()` now puts the camera at the exact point. Before, the view slid down through blocks
   for about half a second when the point was close to the ground. Not tested in the game yet.
 - Fixed: `math.random()` and `chance()` gave the same sequence every time the game opened, so random
-  events always came in the same order. They now start from the clock.
+  events always came in the same order. They now start from the clock. The same was fixed in the
+  extra drops of vanilla mobs. Photo ids also repeated between sessions, so a new photo could
+  replace an old one. Mods need to be compiled again to get the fix.
+- Fixed: `text:sub(i, j)` returned the last letter when `i` was past the end; it now returns an empty
+  text, like Lua.
 - Overlays accept a large image cut into equal pieces: `image = [["a1.png", "a2.png"], ["b1.png", "b2.png"]]`.
-  Not tested in the game yet.
+  Tested in the game.
 - Ores that generate in the world: `behavior/worldgen/*.toml` (`block`, `deepslate_block`,
-  `replaces`, `biomes`, `height`, `vein_size`, `per_chunk`). Example: `minerio_rubi`. Checked
-  by tests against the format Starling reads; not tested in the game yet.
+  `replaces`, `biomes`, `height`, `vein_size`, `per_chunk`). Example: `minerio_rubi`. Tested in
+  the game.
 - Lists in scripts: `{1, 2, 3}`, `t[i]`, `t[i] = v`, `#t`, `ipairs`, `table.insert`,
   `table.remove`, `table.concat` and `table.sort`, in locals, `vars`, constants, function
   parameters and class fields. Unbreakable types: `{number}`, `{Mage}`, `{{number}}`.
@@ -56,8 +76,7 @@ StarlingNative
   `position`, `sub`, `reverse`, `shuffle`, `copy`, `random`, `sum`, `min` and `max`, with
   `function(x) ... end` written in place.
 - Menus, storage, keys and list methods compile and pass the tests; not tested in the game yet.
-- New example: `listas`. Lists were checked against the generated Rust outside the game; not
-  tested in the game yet.
+- New example: `listas`. Lists and `require` were tested in the game.
 - Armor: `[armor]` in an item (`slot`, `material`, `defense`, `toughness`, `knockback_resistance`,
   `repair_item`), with your own texture on the body or a game material. `[armor.set_bonus]` gives
   effects while the whole set is worn. New methods: `:armor_set` and `:armor_pieces`.
@@ -75,11 +94,40 @@ StarlingNative
   target, angle)` fires one from any script, and `behavior/scripts/projectiles/*.lua` has
   `on_launch`, `on_tick`, `on_hit`, `on_hit_block` and `on_expire`. Example: `magia`. Compiles and
   passes the tests; not tested in the game yet.
-- Native View: blocks and mobs in 3D, with their texture and geometry (edges, bones, `shape` and
+- The site has an examples gallery with a Terror category, and its pages can have images.
+- 536 script methods, 212 function triggers and 179 script events in total.
+
+Native View
+
+- Blocks and mobs in 3D, with their texture and geometry (edges, bones, `shape` and
   `collision`). Mob geometry was compared with the code that runs in the game on 174 real models.
-- Native View: mob animations, with play, pause, speed and a timeline. Compared with the code that
+- Mob animations, with play, pause, speed and a timeline. Compared with the code that
   runs in the game on 2203 real animations.
+
+RustGeckoLib 0.5.0
+
+- `GeoEntityRenderer` can change texture, glow and model per entity (`look_for`) and keep a flat
+  figure facing the camera (`billboard`). Compatible with 0.4.0.
+
+Editors and tests
+
+- Editor extensions 0.3.0 (Zed and VS Code): they know the new methods, events and names, and suggest
+  the `vars` that come after a list.
 - `testes/jogo/`: a starmod that checks StarlingNative inside the game (`/sn_test`).
+
+### How to use
+
+1. Open an old starmod and compile it: the warnings say which folder, header or method to rename.
+2. To give a mob several looks, add `[visual.variants.<name>]` and call `mob:set_variant("<name>")`.
+3. To share code between scripts, put it in `behavior/scripts/lib/` and use `require("lib/name")`.
+4. Ores only appear in parts of the world that were not generated yet.
+5. Test menus, storage, armor, trades and projectiles in the game before publishing a mod that
+   uses them.
+
+### Credits
+
+Kojito Jacobe, with Claude (Anthropic). The credits of Intruder's photos, voices and sounds are on
+its page.
 
 ## DevTools 2.0.0 (2026-12-22)
 

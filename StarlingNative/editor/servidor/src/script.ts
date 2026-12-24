@@ -38,6 +38,21 @@ function lerParams(texto: string): [string, string][] {
     });
 }
 
+/** As entradas de `vars = { ... }`. Uma lista dentro dela também tem chaves e vírgulas. */
+function entradasDeVars(fonte: string): string[] {
+  const inicio = /^vars\s*=\s*\{/m.exec(fonte);
+  const entradas = [""];
+  if (!inicio) return entradas;
+  let fundo = 0;
+  for (const c of fonte.slice(inicio.index + inicio[0].length)) {
+    if (c === "{") fundo++;
+    else if (c === "}" && fundo-- === 0) break;
+    if (/[,;]/.test(c) && fundo === 0) entradas.push("");
+    else entradas[entradas.length - 1] += c;
+  }
+  return entradas;
+}
+
 export function lerScript(fonte: string): Script {
   const script: Script = { funcoes: [], classes: new Map(), vars: new Map() };
   const linhas = fonte.split(/\r?\n/).map(semTextos);
@@ -60,9 +75,9 @@ export function lerScript(fonte: string): Script {
     const campo = classe && /^\s+(\w+)\s*:\s*([\w.{}]+)\s*=/.exec(linha);
     if (campo) script.classes.get(classe!)!.set(campo[1], campo[2]);
   });
-  const vars = /^vars\s*=\s*\{([\s\S]*?)\}/m.exec(linhas.join("\n"));
-  if (vars) {
-    for (const v of vars[1].matchAll(/(\w+)\s*(?::\s*(\w+)\s*)?=/g)) script.vars.set(v[1], v[2] ?? "");
+  for (const entrada of entradasDeVars(linhas.join("\n"))) {
+    const v = /^\s*(\w+)\s*(?::\s*([\w.{}]+)\s*)?=/.exec(entrada);
+    if (v) script.vars.set(v[1], v[2] ?? "");
   }
   return script;
 }
