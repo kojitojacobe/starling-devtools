@@ -1,0 +1,4 @@
+script = "scripts/func/g_grindstone_use.lua"
+
+[[trigger]]
+type = "grindstone_use"

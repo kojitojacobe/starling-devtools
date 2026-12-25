@@ -1,0 +1,4 @@
+script = "scripts/func/g_idle_stop.lua"
+
+[[trigger]]
+type = "idle_stop"

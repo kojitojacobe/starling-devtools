@@ -313,5 +313,33 @@ class Pedaco(unittest.TestCase):
             self.assertEqual(pedaco("abc", i, j), esperado, (i, j))
 
 
+class Cache(unittest.TestCase):
+    """O cache só pode mudar o tempo: a segunda compilação diz o mesmo que a primeira."""
+
+    LUA = ("local function dobro(n: number): number\n  return n * 2\nend\n"
+           "function on_use(jogador: entity): boolean\n  return dobro(1) > 0\nend\n")
+
+    def compilar_com(self, lua: str, pasta: Path) -> list:
+        from unittest import mock
+        import core.script.contrato as contrato
+        with mock.patch.object(contrato.cache, "PASTA", pasta), mock.patch.object(contrato, "MUITOS", 1), \
+                mock.patch.object(contrato, "_conferir", wraps=contrato._conferir) as conferir, \
+                mock.patch.object(contrato.os, "cpu_count", return_value=1):
+            erros, _, _ = rodar("dobro(n)\n  (2) == 4\nend\n", lua)
+        return [erros, conferir.call_count]
+
+    def test_lembra_e_percebe_mudanca(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pasta = Path(tmp) / "contratos"
+            certo = self.LUA
+            self.assertEqual(self.compilar_com(certo, pasta), [[], 1])
+            self.assertEqual(self.compilar_com(certo, pasta), [[], 0])            # lembrou
+            errado = certo.replace("n * 2", "n * 3")
+            primeira = self.compilar_com(errado, pasta)                           # mudou: roda de novo
+            self.assertEqual(primeira[1], 1)
+            self.assertTrue(primeira[0])
+            self.assertEqual(self.compilar_com(errado, pasta), [primeira[0], 0])  # e o erro também fica
+
+
 if __name__ == "__main__":
     unittest.main()

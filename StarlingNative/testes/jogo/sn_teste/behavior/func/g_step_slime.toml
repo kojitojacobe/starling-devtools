@@ -1,0 +1,4 @@
+script = "scripts/func/g_step_slime.lua"
+
+[[trigger]]
+type = "step_slime"

@@ -1130,6 +1130,65 @@
    "acao": true,
    "doc": "fotografa o que o jogador vê; a foto chega ao inventário em 16 ticks (false se já há uma sendo revelada). `exposicao` e `filtro` como em :take_photo_into()"
   },
+  "take_photo_from": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "alvo",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "preto_e_branco",
+     "tipo": "boolean",
+     "padrao": "false"
+    },
+    {
+     "nome": "exposicao",
+     "tipo": "number",
+     "padrao": "0"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "fotografa o jogador às escondidas, com a câmera em `ponto` apontada para `alvo`; a foto fica guardada nele (salva com o mundo) até :drop_hidden_photo() ou :give_hidden_photo()"
+  },
+  "has_hidden_photo": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o jogador tem uma foto guardada por :take_photo_from()"
+  },
+  "drop_hidden_photo": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "nome",
+     "tipo": "string",
+     "padrao": "\"\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "larga no ponto, como item, a foto guardada por :take_photo_from(); false se não há"
+  },
+  "give_hidden_photo": {
+   "args": [
+    {
+     "nome": "nome",
+     "tipo": "string",
+     "padrao": "\"\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "põe no inventário a foto guardada por :take_photo_from(); false se não há"
+  },
   "photo_list_add": {
    "args": [
     {
@@ -1353,11 +1412,21 @@
      "nome": "ticks",
      "tipo": "number",
      "padrao": "100"
+    },
+    {
+     "nome": "giro",
+     "tipo": "number",
+     "padrao": "0"
+    },
+    {
+     "nome": "inclinacao",
+     "tipo": "number",
+     "padrao": "0"
     }
    ],
    "devolve": "boolean",
    "acao": true,
-   "doc": "a vista do jogador vai para `ponto`, olhando para `alvo`, por `ticks`; ele fica parado enquanto isso (bom para tripés e cenas)"
+   "doc": "a vista do jogador vai para `ponto`, olhando para `alvo`, por `ticks`; ele fica parado enquanto isso (bom para tripés e cenas). `giro` e `inclinacao` dizem até quantos graus ele pode olhar para os lados (180 = a volta toda) e para cima e para baixo; 0 = câmera fixa"
   },
   "view_reset": {
    "args": [],
@@ -1462,6 +1531,39 @@
    "devolve": "",
    "acao": true,
    "doc": "barra de chefe no alto da tela, acompanhando a vida; quem está a até 48 blocos vê"
+  },
+  "set_boss_bar_darkness": {
+   "args": [
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "escurece o céu de quem vê a barra de chefe deste mob"
+  },
+  "set_boss_bar_fog": {
+   "args": [
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "põe neblina para quem vê a barra de chefe deste mob"
+  },
+  "set_boss_bar_music": {
+   "args": [
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "toca a música do dragão para quem vê a barra de chefe deste mob"
   },
   "hide_boss_bar": {
    "args": [],
@@ -5826,6 +5928,3699 @@
    "acao": true,
    "doc": "acende ou apaga a fogueira, a fornalha ou a vela"
   },
+  "is_jumping": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "está no meio de um pulo"
+  },
+  "can_breathe_underwater": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "respira debaixo d'água"
+  },
+  "can_freeze": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "congela na neve fofa (couro no corpo protege)"
+  },
+  "stinger_count": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "ferrões de abelha presos no corpo"
+  },
+  "set_stinger_count": {
+   "args": [
+    {
+     "nome": "n",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda os ferrões de abelha presos no corpo"
+  },
+  "random_teleport": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "8"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "teleporta para um lugar livre sorteado no raio, como a fruta do coro; false se não achou"
+  },
+  "sleep_at": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "deita a entidade na cama que está no ponto"
+  },
+  "sleeping_pos": {
+   "args": [],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o centro da cama onde dorme (vec(0, 0, 0) acordado)"
+  },
+  "is_immune_to_effect": {
+   "args": [
+    {
+     "nome": "efeito",
+     "tipo": "id de efeito (texto literal)"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "não pega esse efeito (ex.: aranha e veneno)"
+  },
+  "effect_count": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos efeitos de poção estão ativos"
+  },
+  "effect_at": {
+   "args": [
+    {
+     "nome": "indice",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o id do efeito ativo na posição (1 é o primeiro; \"\" se não há)"
+  },
+  "is_immune_to_damage": {
+   "args": [
+    {
+     "nome": "dano",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "não sofre esse tipo de dano"
+  },
+  "eye_fluid": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o líquido onde estão os olhos (\"\" fora de líquido)"
+  },
+  "reset_fall_distance": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "zera a queda: não leva dano ao tocar o chão"
+  },
+  "has_collision": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "bate nos blocos (false = atravessa paredes)"
+  },
+  "set_collision": {
+   "args": [
+    {
+     "nome": "ligada",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "liga ou desliga a colisão com os blocos; sem colisão a entidade atravessa paredes e o chão"
+  },
+  "invulnerable_ticks": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "ticks que faltam da proteção que a entidade tem ao nascer"
+  },
+  "set_invulnerable_ticks": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "protege a entidade de dano por alguns ticks"
+  },
+  "up_dir": {
+   "args": [],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "a direção que é \"para cima\" para quem olha pelos olhos dela"
+  },
+  "turned": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos graus o mob girou no último tick (negativo = para a esquerda; 0 em jogadores)"
+  },
+  "watchers": {
+   "args": [],
+   "devolve": "list",
+   "acao": false,
+   "doc": "os jogadores que recebem esta entidade (estão perto o bastante para vê-la)"
+  },
+  "all_passengers": {
+   "args": [],
+   "devolve": "list",
+   "acao": false,
+   "doc": "todos os que estão em cima dela, também os montados em outros passageiros"
+  },
+  "emit_vibration": {
+   "args": [
+    {
+     "nome": "evento",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "faz um barulho que o sculk e o Warden percebem"
+  },
+  "set_locator_color": {
+   "args": [
+    {
+     "nome": "cor",
+     "tipo": "cor \"#RRGGBB\" (texto literal)"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda a cor da entidade na barra localizadora"
+  },
+  "is_host": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "é o dono do mundo (quem abriu o jogo)"
+  },
+  "may_build": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "pode quebrar e pôr blocos (false na aventura e no espectador)"
+  },
+  "can_use_commands": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "tem permissão para comandos e blocos de comando"
+  },
+  "set_xp_total": {
+   "args": [
+    {
+     "nome": "pontos",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o total de pontos de experiência que o jogo conta"
+  },
+  "sleep_ticks": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "há quantos ticks está deitado na cama (100 = sono profundo)"
+  },
+  "set_sleep_ignored": {
+   "args": [
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "não conta este jogador para pular a noite"
+  },
+  "is_sleep_ignored": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "está fora da conta de quem precisa dormir"
+  },
+  "clear_last_death": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "esquece o lugar da última morte (a bússola de recuperação para de apontar)"
+  },
+  "clear_spawnpoint": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "esquece a cama: o jogador volta a renascer no spawn do mundo"
+  },
+  "previous_gamemode": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o modo de jogo de antes (\"\" se nunca mudou)"
+  },
+  "nickname": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o apelido dado por :set_nickname (\"\" sem apelido)"
+  },
+  "recipe_count": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantas receitas o jogador já descobriu"
+  },
+  "use_held": {
+   "args": [
+    {
+     "nome": "mao",
+     "tipo": "mão: \"main\" ou \"off\" (texto literal)",
+     "padrao": "\"main\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "usa o item da mão, como o toque de usar no ar"
+  },
+  "respawn": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "faz o jogador morto renascer sem tocar no botão"
+  },
+  "can_float": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "sabe boiar e nadar"
+  },
+  "can_open_doors": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "abre portas no caminho"
+  },
+  "navigation_speed": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a velocidade do caminho que está fazendo"
+  },
+  "home_radius": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o raio da casa dada por :set_home (0 sem casa)"
+  },
+  "is_ai_paused": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a IA foi pausada por :pause_ai"
+  },
+  "idle_ticks": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "há quantos ticks o mob está sem nada para fazer"
+  },
+  "goal_count": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos comportamentos de IA o mob tem"
+  },
+  "is_goal_running": {
+   "args": [
+    {
+     "nome": "nome",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "esse comportamento de IA está rodando agora"
+  },
+  "bite": {
+   "args": [
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "ataca com a força e os efeitos do próprio mob"
+  },
+  "fly_to": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "velocidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "move direto ao ponto, sem procurar caminho (bom para mobs que voam)"
+  },
+  "in_raid": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "faz parte de uma invasão"
+  },
+  "is_on_rails": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o carrinho está nos trilhos"
+  },
+  "minecart_fuel": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "ticks de combustível do carrinho com fornalha"
+  },
+  "set_minecart_fuel": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o combustível do carrinho com fornalha"
+  },
+  "prime_minecart": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "acende o pavio do carrinho com TNT"
+  },
+  "set_minecart_block": {
+   "args": [
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "mostra um bloco dentro do carrinho"
+  },
+  "orb_value": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "os pontos de um orbe de experiência"
+  },
+  "hooked_entity": {
+   "args": [],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "o que a boia de pesca fisgou (ou nil)"
+  },
+  "is_critical_arrow": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a flecha é crítica (arco puxado até o fim)"
+  },
+  "pierce_level": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantas entidades a flecha ainda atravessa"
+  },
+  "trading_with": {
+   "args": [],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "o jogador que está negociando com este aldeão (ou nil)"
+  },
+  "trade_count": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantas trocas o aldeão oferece"
+  },
+  "remove_trade": {
+   "args": [
+    {
+     "nome": "indice",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "tira uma troca do aldeão (1 é a primeira)"
+  },
+  "dragon_phase": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o que o dragão está fazendo: circling, strafing, landing, breathing, charging..."
+  },
+  "set_dragon_phase": {
+   "args": [
+    {
+     "nome": "fase",
+     "tipo": "texto literal"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "manda o dragão fazer outra coisa: circling, strafing, landing, takeoff, charging ou hovering"
+  },
+  "dragon_crystals": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos cristais do End ainda curam o dragão"
+  },
+  "minecart_max_speed": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a velocidade máxima do carrinho, em blocos por tick"
+  },
+  "minecart_fuse": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos ticks faltam para o carrinho com TNT explodir (-1 se apagado)"
+  },
+  "set_minecart_push": {
+   "args": [
+    {
+     "nome": "direcao",
+     "tipo": "vec"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "para onde o carrinho com fornalha empurra"
+  },
+  "set_minecart_command": {
+   "args": [
+    {
+     "nome": "comando",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o comando do carrinho com bloco de comando"
+  },
+  "is_hopper_enabled": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o carrinho com funil está pegando itens"
+  },
+  "set_hopper_enabled": {
+   "args": [
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "liga ou desliga o carrinho com funil"
+  },
+  "can_pass_doors": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o mob atravessa portas abertas"
+  },
+  "set_can_pass_doors": {
+   "args": [
+    {
+     "nome": "pode",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "deixa ou não o mob passar por portas abertas"
+  },
+  "walking_to": {
+   "args": [],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o ponto para onde o mob está indo agora (a posição dele se está parado)"
+  },
+  "set_idle_ticks": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda há quanto tempo o mob não tem um jogador por perto; 0 adia o sumiço dele"
+  },
+  "set_brain_target": {
+   "args": [
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "dá um alvo aos mobs que pensam por memória, como piglin, Warden e axolote (nil tira)"
+  },
+  "set_jumping": {
+   "args": [
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "segura ou solta o botão de pulo do mob (na água, ele sobe)"
+  },
+  "slime_hop": {
+   "args": [
+    {
+     "nome": "graus",
+     "tipo": "number"
+    },
+    {
+     "nome": "velocidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "vira o slime e o faz pular para esse lado"
+  },
+  "can_use_portal": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "ela pode atravessar portais"
+  },
+  "bed_direction": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "para que lado fica a cabeceira da cama onde ela dorme (texto vazio se não dorme)"
+  },
+  "set_use_ticks": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda quantos ticks faltam para terminar de usar o item (comer, puxar o arco)"
+  },
+  "spin_attack": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number",
+     "padrao": "20"
+    },
+    {
+     "nome": "dano",
+     "tipo": "number",
+     "padrao": "8"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "faz o giro do tridente, que fere quem encostar"
+  },
+  "entity_event": {
+   "args": [
+    {
+     "nome": "numero",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "mostra um efeito pronto do jogo pelo número (ex.: 18 = corações nos animais)"
+  },
+  "pickup_delay": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos ticks faltam para o item caído poder ser pego"
+  },
+  "ride_player": {
+   "args": [
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "sobe nos ombros do jogador"
+  },
+  "set_frame_rotation": {
+   "args": [
+    {
+     "nome": "posicao",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "gira o item da moldura (0 a 7)"
+  },
+  "in_open_water": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a boia da vara está em água aberta, onde vêm tesouros"
+  },
+  "deflect": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "rebate o projétil de volta"
+  },
+  "set_merchant_xp": {
+   "args": [
+    {
+     "nome": "pontos",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda a experiência de comércio do aldeão"
+  },
+  "collect": {
+   "args": [
+    {
+     "nome": "item_caido",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "pega na hora o item caído ou o orbe, como se encostasse nele"
+  },
+  "xp_cooldown": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos ticks faltam para pegar o próximo orbe"
+  },
+  "set_xp_cooldown": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda a espera para pegar o próximo orbe"
+  },
+  "set_warden_cooldown": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "por quantos ticks o sculk não avisa o Warden sobre este jogador"
+  },
+  "mend_with_xp": {
+   "args": [
+    {
+     "nome": "pontos",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "gasta a experiência consertando itens com Remendo; devolve o que sobrou"
+  },
+  "counts_for_sleep": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o jogador já dormiu o bastante para a noite passar"
+  },
+  "set_sleep_ticks": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda há quantos ticks o jogador dorme (com 100 a noite pode passar)"
+  },
+  "set_attack_ticks": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda a carga do golpe; 0 deixa o próximo golpe fraco"
+  },
+  "attack_delay": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos ticks o item da mão leva para carregar o golpe"
+  },
+  "is_fake_player": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "é um jogador criado por um mod, sem ninguém jogando"
+  },
+  "has_infinite_items": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "os itens dele não acabam (modo criativo)"
+  },
+  "has_menu_open": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "está com um baú, bancada ou outra tela do jogo aberta"
+  },
+  "close_menu": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "fecha o baú ou a bancada que ele abriu"
+  },
+  "cursor_item": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o item que ele segura com o cursor numa tela aberta (ar se nenhum)"
+  },
+  "standing_on": {
+   "args": [],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o centro do bloco que segura o jogador (a posição dele se está no ar)"
+  },
+  "client_name": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o nome do programa que o jogador usa para entrar"
+  },
+  "open_container": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "abre para o jogador o baú, a fornalha ou outro bloco com tela, mesmo de longe"
+  },
+  "walking_speed": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a velocidade pedida na última ordem de andar do mob"
+  },
+  "hook_owner": {
+   "args": [],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "quem jogou esta boia de pesca (ou nil)"
+  },
+  "arrow_pickup": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "quem pode pegar a flecha: everyone, creative ou nobody"
+  },
+  "shake_minecart": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number",
+     "padrao": "10"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "balança o carrinho, como quando batem nele"
+  },
+  "play_sound_on": {
+   "args": [
+    {
+     "nome": "som",
+     "tipo": "string"
+    },
+    {
+     "nome": "volume",
+     "tipo": "number",
+     "padrao": "1"
+    },
+    {
+     "nome": "tom",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "toca um som que acompanha a entidade enquanto ela anda"
+  },
+  "set_locator_icon": {
+   "args": [
+    {
+     "nome": "estilo",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o ícone do jogador na barra de localização dos outros (ex.: minecraft:bowtie)"
+  },
+  "attack_ticks": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos ticks a carga do golpe já tem"
+  },
+  "reset_stat": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "texto literal"
+    },
+    {
+     "nome": "id",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "zera uma estatística do jogador"
+  },
+  "add_trade": {
+   "args": [
+    {
+     "nome": "pede",
+     "tipo": "string"
+    },
+    {
+     "nome": "quantos",
+     "tipo": "number"
+    },
+    {
+     "nome": "vende",
+     "tipo": "string"
+    },
+    {
+     "nome": "quantos_vende",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "põe uma troca nova no fim da lista do aldeão ou vendedor ambulante"
+  },
+  "pos_ahead": {
+   "args": [
+    {
+     "nome": "distancia",
+     "tipo": "number",
+     "padrao": "2"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o ponto à frente dela, na altura dos pés"
+  },
+  "pos_behind": {
+   "args": [
+    {
+     "nome": "distancia",
+     "tipo": "number",
+     "padrao": "2"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o ponto atrás dela, na altura dos pés"
+  },
+  "pos_left": {
+   "args": [
+    {
+     "nome": "distancia",
+     "tipo": "number",
+     "padrao": "2"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o ponto à esquerda dela"
+  },
+  "pos_right": {
+   "args": [
+    {
+     "nome": "distancia",
+     "tipo": "number",
+     "padrao": "2"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o ponto à direita dela"
+  },
+  "random_pos": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "8"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "um ponto sorteado em volta, na mesma altura"
+  },
+  "random_ground_pos": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "8"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "um ponto sorteado em volta, em cima do chão e com espaço para ficar em pé (o próprio lugar, se não achou)"
+  },
+  "ground_pos": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o chão firme embaixo do ponto, até 64 blocos (o próprio ponto, se não há)"
+  },
+  "height_above_ground": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "blocos entre os pés e o chão (64 é o máximo)"
+  },
+  "angle_to": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "graus entre a frente dela e o ponto (0 = bem na frente, 180 = atrás)"
+  },
+  "is_facing": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "graus",
+     "tipo": "number",
+     "padrao": "45"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "está virada para o ponto (sem contar para cima ou para baixo)"
+  },
+  "is_behind": {
+   "args": [
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "está nas costas do alvo"
+  },
+  "is_looking_at": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "graus",
+     "tipo": "number",
+     "padrao": "10"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "olha direto para o ponto, contando a altura"
+  },
+  "direction_to": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o lado do ponto: \"north\", \"north_east\", \"east\"..."
+  },
+  "vec_to": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "a direção até o ponto, com tamanho 1"
+  },
+  "flat_distance": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a distância até o ponto sem contar a altura"
+  },
+  "speed": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a velocidade do mob em blocos por segundo (em jogadores conta só empurrões e quedas)"
+  },
+  "moved_distance": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos blocos o mob andou no último tick (0 em jogadores)"
+  },
+  "in_box": {
+   "args": [
+    {
+     "nome": "de",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "ate",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "está dentro da caixa entre os dois pontos"
+  },
+  "is_near_block": {
+   "args": [
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "4"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "há um bloco desse tipo por perto (até 8 blocos)"
+  },
+  "is_underground": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "há pelo menos 4 blocos firmes acima da cabeça (caverna ou base enterrada)"
+  },
+  "is_enclosed": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "há parede ou teto nos quatro lados e em cima, até 8 blocos (dentro de casa ou caverna)"
+  },
+  "count_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantas entidades do tipo há no raio"
+  },
+  "farthest": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "a entidade do tipo mais longe dentro do raio (ou nil)"
+  },
+  "random_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "uma entidade do tipo sorteada no raio (ou nil)"
+  },
+  "weakest_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "a do tipo com menos vida no raio (ou nil)"
+  },
+  "strongest_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "a do tipo com mais vida no raio (ou nil)"
+  },
+  "monsters_near": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "list",
+   "acao": false,
+   "doc": "todos os monstros no raio, do mais perto ao mais longe"
+  },
+  "animals_near": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "list",
+   "acao": false,
+   "doc": "todos os animais no raio, do mais perto ao mais longe"
+  },
+  "items_near": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "8"
+    }
+   ],
+   "devolve": "list",
+   "acao": false,
+   "doc": "os itens caídos no raio, do mais perto ao mais longe"
+  },
+  "visible_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "list",
+   "acao": false,
+   "doc": "as do tipo que ela consegue ver (sem parede no meio)"
+  },
+  "looked_at_by": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "32"
+    }
+   ],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "um jogador que está olhando para ela, sem parede no meio (ou nil)"
+  },
+  "hurt_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "dano",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "machuca todas as do tipo no raio; devolve quantas"
+  },
+  "heal_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "vida",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "cura todas as do tipo no raio; devolve quantas"
+  },
+  "push_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "empurra todas as do tipo para longe; devolve quantas"
+  },
+  "pull_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "puxa todas as do tipo para perto; devolve quantas"
+  },
+  "effect_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "efeito",
+     "tipo": "id de efeito (texto literal)"
+    },
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    },
+    {
+     "nome": "nivel",
+     "tipo": "number",
+     "padrao": "0"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "dá um efeito a todas as do tipo no raio (nivel 0 = I); devolve quantas"
+  },
+  "ignite_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "ticks",
+     "tipo": "number",
+     "padrao": "100"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "põe fogo em todas as do tipo no raio; devolve quantas"
+  },
+  "tell_near": {
+   "args": [
+    {
+     "nome": "mensagem",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "32"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "manda a mensagem no chat dos jogadores no raio (e dela, se for jogador); devolve quantos"
+  },
+  "remove_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "faz sumir todas as do tipo no raio, menos jogadores; devolve quantas"
+  },
+  "alert_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "16"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "faz os mobs do tipo no raio atacarem o alvo; devolve quantos"
+  },
+  "dash": {
+   "args": [
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "arranca para onde está virada"
+  },
+  "step_back": {
+   "args": [
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "0.6"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "salta para trás"
+  },
+  "launch_up": {
+   "args": [
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "joga para o alto"
+  },
+  "leap_to": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "altura",
+     "tipo": "number",
+     "padrao": "0.5"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "salta na direção do ponto"
+  },
+  "pull_to": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "0.5"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "puxa na direção do ponto"
+  },
+  "push_from": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "0.5"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "empurra para longe do ponto"
+  },
+  "swap_with": {
+   "args": [
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "troca de lugar com a outra"
+  },
+  "teleport_near": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "8"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "teleporta para um chão livre sorteado em volta do ponto; false se não achou"
+  },
+  "teleport_behind": {
+   "args": [
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    },
+    {
+     "nome": "distancia",
+     "tipo": "number",
+     "padrao": "2"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "teleporta para trás do alvo; false se não há espaço"
+  },
+  "flee_from": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "distancia",
+     "tipo": "number",
+     "padrao": "10"
+    },
+    {
+     "nome": "velocidade",
+     "tipo": "number",
+     "padrao": "1.2"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "o mob anda para longe do ponto; false se não achou para onde"
+  },
+  "circle_around": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "5"
+    },
+    {
+     "nome": "velocidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "o mob anda em volta do ponto (chame a cada poucos ticks)"
+  },
+  "turn": {
+   "args": [
+    {
+     "nome": "graus",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "gira o corpo e a cabeça (positivo = para a direita)"
+  },
+  "face_away": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "vira de costas para o ponto"
+  },
+  "circle_pos": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "graus",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "um ponto no círculo em volta dela; 0 é a frente, 90 a direita"
+  },
+  "pos_toward": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "distancia",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o ponto a essa distância dela, na direção do outro"
+  },
+  "pos_between": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "parte",
+     "tipo": "number",
+     "padrao": "0.5"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "um ponto no caminho entre ela e o outro (0 é ela, 1 é o outro)"
+  },
+  "height_diff": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos blocos o ponto está acima dela (negativo = abaixo)"
+  },
+  "is_right_of": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o ponto está à direita de para onde ela olha"
+  },
+  "players_near": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "list",
+   "acao": false,
+   "doc": "os outros jogadores em volta, do mais perto ao mais longe"
+  },
+  "nearest_player": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "o outro jogador mais perto (ou nil)"
+  },
+  "villagers_near": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "list",
+   "acao": false,
+   "doc": "os aldeões em volta, do mais perto ao mais longe"
+  },
+  "same_dimension": {
+   "args": [
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "os dois estão na mesma dimensão"
+  },
+  "glow_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "liga ou desliga o contorno brilhante de todos do tipo em volta; devolve quantos"
+  },
+  "freeze_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "congela todos do tipo em volta, como na neve fofa; devolve quantos"
+  },
+  "clear_effects_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "tira os efeitos de poção de todos do tipo em volta; devolve quantos"
+  },
+  "target_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "manda todos do tipo em volta atacarem o alvo; devolve quantos"
+  },
+  "stop_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "faz todos do tipo em volta pararem de andar; devolve quantos"
+  },
+  "gather_near": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "velocidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "chama todos do tipo em volta para perto dela, andando; devolve quantos"
+  },
+  "fill_sphere": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "bola cheia de blocos (raio até 16); devolve quantos mudou"
+  },
+  "hollow_sphere": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "casca de bola, oca por dentro (raio até 16); devolve quantos mudou"
+  },
+  "fill_disk": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "disco deitado, de um bloco de altura (raio até 16); devolve quantos mudou"
+  },
+  "block_ring": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "anel deitado de blocos (raio até 16); devolve quantos mudou"
+  },
+  "block_line": {
+   "args": [
+    {
+     "nome": "de",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "ate",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "linha de blocos entre os dois pontos (até 128); devolve quantos mudou"
+  },
+  "block_column": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "altura",
+     "tipo": "number"
+    },
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "coluna de blocos do ponto para cima (até 128); devolve quantos mudou"
+  },
+  "hollow_box": {
+   "args": [
+    {
+     "nome": "de",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "ate",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "caixa oca: só paredes, chão e teto (até 32 de lado); devolve quantos mudou"
+  },
+  "replace_near": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "velho",
+     "tipo": "string"
+    },
+    {
+     "nome": "novo",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "troca um tipo de bloco por outro em volta dela (raio até 16); devolve quantos trocou"
+  },
+  "block_friction": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o quanto o bloco escorrega (0.6 é o normal, gelo é 0.98)"
+  },
+  "block_light_emission": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a luz que o próprio bloco solta (0 a 15)"
+  },
+  "break_speed": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a velocidade da mão vazia no bloco"
+  },
+  "is_suffocating": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o bloco sufoca quem fica dentro dele"
+  },
+  "floor_height": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a altura do topo do bloco, de 0 a 1 (laje = 0.5; 0 se não há onde pisar)"
+  },
+  "in_world": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o ponto está entre o fundo e o teto do mundo"
+  },
+  "is_ticking": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o jogo move entidades nesse lugar (perto de algum jogador)"
+  },
+  "can_place": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o bloco sobrevive ali (ex.: flor precisa de terra)"
+  },
+  "fluid_height": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a altura do líquido no bloco, de 0 a 1"
+  },
+  "conducts_redstone": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o bloco passa sinal de redstone adiante"
+  },
+  "direct_power": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o sinal de redstone que entra direto no bloco (0 a 15)"
+  },
+  "lightning_target": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "onde um raio cairia perto do ponto (conta o para-raios)"
+  },
+  "can_spawn": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o jogo deixaria esse mob nascer sozinho ali agora (luz, chão e bioma)"
+  },
+  "spawn_group": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number",
+     "padrao": "6"
+    }
+   ],
+   "devolve": "number",
+   "acao": true,
+   "doc": "cria vários mobs no chão em volta do ponto (até 64); devolve quantos nasceram"
+  },
+  "spawn_natural": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    },
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "entity",
+   "acao": true,
+   "doc": "cria o mob como se o jogo o tivesse criado, com armas e variações sorteadas (ou nil)"
+  },
+  "entity_count": {
+   "args": [
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantas entidades do tipo há nas partes carregadas do mundo"
+  },
+  "loaded_chunks": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos pedaços de 16x16 do mundo estão carregados"
+  },
+  "vibration_at": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "evento",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "faz um barulho num ponto, que o sculk e o Warden percebem"
+  },
+  "world_event": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "numero",
+     "tipo": "number"
+    },
+    {
+     "nome": "dado",
+     "tipo": "number",
+     "padrao": "0"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "toca um efeito pronto do jogo pelo número (1000 a 1999 são sons, 2000 a 2999 partículas)"
+  },
+  "moon_phase": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a fase da lua: 0 é cheia, 4 é nova"
+  },
+  "sky_darkness": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o quanto a noite e a chuva escurecem o céu (0 a 11)"
+  },
+  "ticks_until": {
+   "args": [
+    {
+     "nome": "hora",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos ticks faltam para essa hora do dia (0 a 23999)"
+  },
+  "set_rain_level": {
+   "args": [
+    {
+     "nome": "chuva",
+     "tipo": "number"
+    },
+    {
+     "nome": "trovao",
+     "tipo": "number",
+     "padrao": "0"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda a força da chuva e do trovão que se vê, de 0 a 1"
+  },
+  "set_spawning": {
+   "args": [
+    {
+     "nome": "monstros",
+     "tipo": "boolean"
+    },
+    {
+     "nome": "animais",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "deixa ou não monstros e animais nascerem sozinhos no mundo"
+  },
+  "set_border_warning": {
+   "args": [
+    {
+     "nome": "blocos",
+     "tipo": "number"
+    },
+    {
+     "nome": "segundos",
+     "tipo": "number",
+     "padrao": "15"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "a que distância e com quanto tempo a borda do mundo avisa em vermelho"
+  },
+  "raid_wave": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a onda da invasão onde ela está (0 sem invasão)"
+  },
+  "raid_waves": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantas ondas a invasão tem"
+  },
+  "raid_health": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a vida somada dos invasores vivos"
+  },
+  "is_dragon_dead": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o dragão deste End já foi derrotado"
+  },
+  "is_slime_chunk": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "nascem slimes no fundo desse pedaço do mundo"
+  },
+  "is_chunk_forced": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "o pedaço de 16x16 fica sempre carregado"
+  },
+  "force_chunk": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "mantém o pedaço de 16x16 carregado sem ninguém por perto (pesa no jogo; desligue depois)"
+  },
+  "forced_chunks": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos pedaços do mundo ficam sempre carregados"
+  },
+  "enchant_power": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "mesa",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quanto o bloco (uma estante) ajuda a mesa de encantamentos"
+  },
+  "redstone_from": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "lado",
+     "tipo": "texto literal"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o sinal de redstone que o bloco solta para um lado (0 a 15)"
+  },
+  "pop_item": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "solta o item do bloco, como quando ele é quebrado"
+  },
+  "container_viewers": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos jogadores estão com esse baú aberto"
+  },
+  "set_container_loot": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "tabela",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "enche o baú com uma tabela de saque na primeira vez que alguém abrir"
+  },
+  "remove_block": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "tira o bloco sem barulho, partículas nem itens"
+  },
+  "set_day_speed": {
+   "args": [
+    {
+     "nome": "vezes",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "a velocidade do dia e da noite: 1 é o normal, 2 é o dobro"
+  },
+  "pause_time": {
+   "args": [
+    {
+     "nome": "parado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "para ou solta o relógio do mundo"
+  },
+  "tick_rate": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos ticks o jogo tenta fazer por segundo (20 é o normal)"
+  },
+  "world_type": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "como o mundo é gerado: minecraft:noise (normal), minecraft:flat (plano)"
+  },
+  "world_height": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a altura útil do mundo, em blocos (no Nether é 128)"
+  },
+  "save_world": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "pede para o jogo salvar o mundo agora"
+  },
+  "entity_on_line": {
+   "args": [
+    {
+     "nome": "de",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "ate",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "folga",
+     "tipo": "number",
+     "padrao": "0.3"
+    }
+   ],
+   "devolve": "entity",
+   "acao": false,
+   "doc": "a primeira entidade que a linha entre os dois pontos atinge, sem contar a própria (ou nil)"
+  },
+  "xp_near": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "os pontos de experiência em orbes soltos em volta dela"
+  },
+  "mob_limit": {
+   "args": [
+    {
+     "nome": "categoria",
+     "tipo": "texto literal"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o limite de mobs que nascem sozinhos: monsters, animals, water ou bats"
+  },
+  "set_mob_limit": {
+   "args": [
+    {
+     "nome": "categoria",
+     "tipo": "texto literal"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o limite de mobs que nascem sozinhos (monstros: 70 é o normal)"
+  },
+  "monsters_can_spawn": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "monstros podem nascer sozinhos neste mundo"
+  },
+  "raid_omen": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o nível de mau presságio da invasão"
+  },
+  "set_raid_omen": {
+   "args": [
+    {
+     "nome": "nivel",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o nível de mau presságio da invasão (mais ondas e invasores melhores)"
+  },
+  "raid_progress": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o quanto a barra da invasão está cheia, de 0 a 1"
+  },
+  "raid_total_health": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a vida somada da onda quando ela começou"
+  },
+  "raid_status": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "ongoing, victory, loss, stopped ou texto vazio sem invasão"
+  },
+  "raiders": {
+   "args": [],
+   "devolve": "list",
+   "acao": false,
+   "doc": "os invasores vivos da invasão onde ela está"
+  },
+  "respawn_dragon": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "começa a volta do dragão; precisa dos 4 cristais em volta do portal do End"
+  },
+  "reset_crystals": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "tira a proteção dos cristais das torres do End"
+  },
+  "update_fluid": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "faz a água ou a lava do ponto escorrer agora"
+  },
+  "tick_block": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "roda agora o que o bloco faria no próximo tick marcado"
+  },
+  "update_neighbors": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "avisa os blocos vizinhos que este mudou (redstone, areia, tochas)"
+  },
+  "age_copper": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "enferruja o cobre um estágio"
+  },
+  "clean_copper": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "limpa um estágio da ferrugem do cobre"
+  },
+  "wax_block": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "passa cera no cobre, para ele não enferrujar"
+  },
+  "unwax_block": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "tira a cera do cobre"
+  },
+  "is_replaceable": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "dá para pôr outro bloco por cima sem quebrar (ar, água, grama alta)"
+  },
+  "blast_resistance": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o quanto o bloco resiste a explosões (pedra 6, obsidiana 1200)"
+  },
+  "is_unobstructed": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "tipo",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "nenhum mob ou jogador atrapalha pôr esse bloco no ponto"
+  },
+  "fit_block": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "ajusta a forma do bloco aos vizinhos: cercas se ligam, escadas fazem o canto"
+  },
+  "resend_block": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "manda de novo o bloco de verdade aos jogadores (desfaz um :show_fake_block)"
+  },
+  "roll_container_loot": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "sorteia agora o saque que o baú só mostraria ao ser aberto"
+  },
+  "chunk_viewers": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos jogadores estão vendo esse pedaço de 16x16"
+  },
+  "clock_ticks": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o relógio do mundo em ticks, contando todos os dias (0 no Nether)"
+  },
+  "set_clock_ticks": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "acerta o relógio do mundo em ticks, contando os dias (24000 = um dia)"
+  },
+  "place_placed_feature": {
+   "args": [
+    {
+     "nome": "id",
+     "tipo": "string"
+    },
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "gera uma decoração do mundo com as regras dela (ex.: minecraft:oak_checked)"
+  },
+  "raid_bonus_wave": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a invasão tem uma onda extra"
+  },
+  "raid_started": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "a invasão já soltou a primeira onda"
+  },
+  "has_item": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "tem pelo menos essa quantidade no inventário"
+  },
+  "is_inventory_full": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "não há espaço vazio no inventário"
+  },
+  "find_slot": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "o primeiro espaço com o item, de 1 a 36 (0 se não tem)"
+  },
+  "swap_slots": {
+   "args": [
+    {
+     "nome": "a",
+     "tipo": "number"
+    },
+    {
+     "nome": "b",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "troca dois espaços do inventário (1 a 36)"
+  },
+  "drop_slot": {
+   "args": [
+    {
+     "nome": "espaco",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "joga no chão o que está no espaço (1 a 36)"
+  },
+  "drop_inventory": {
+   "args": [],
+   "devolve": "number",
+   "acao": true,
+   "doc": "joga tudo o que está nos 36 espaços no chão; devolve quantas pilhas"
+  },
+  "transfer_item": {
+   "args": [
+    {
+     "nome": "para",
+     "tipo": "entity"
+    },
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "passa itens para outro jogador; false se não tem o bastante"
+  },
+  "random_item": {
+   "args": [],
+   "devolve": "string",
+   "acao": false,
+   "doc": "o id de um item sorteado do inventário (\"minecraft:air\" se vazio)"
+  },
+  "sort_inventory": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "junta e organiza os 27 espaços de cima por item, sem mexer na barra"
+  },
+  "repair_inventory": {
+   "args": [],
+   "devolve": "number",
+   "acao": true,
+   "doc": "conserta tudo o que está gasto nos 36 espaços; devolve quantos"
+  },
+  "held_durability": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "a durabilidade do item da mão, de 0 (quebrando) a 1 (novo); 1 se ele não gasta"
+  },
+  "max_stack": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos desse item cabem numa pilha"
+  },
+  "held_max_stack": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos do item da mão cabem numa pilha"
+  },
+  "item_exists": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "existe um item com esse id (também de outros mods)"
+  },
+  "is_holding": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "tem o item em uma das mãos"
+  },
+  "is_wearing": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "está vestindo o item"
+  },
+  "worn_count": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantas peças de armadura está vestindo (0 a 4)"
+  },
+  "armor_points": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "os pontos de armadura (a barrinha de escudos)"
+  },
+  "unequip": {
+   "args": [
+    {
+     "nome": "encaixe",
+     "tipo": "texto literal"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "tira a peça e devolve ao inventário (ou solta no chão)"
+  },
+  "throw_item_at": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "0.4"
+    }
+   ],
+   "devolve": "entity",
+   "acao": true,
+   "doc": "joga um item no chão voando na direção do ponto; devolve o item caído (ou nil)"
+  },
+  "is_display": {
+   "args": [],
+   "devolve": "boolean",
+   "acao": false,
+   "doc": "é um enfeite (texto, bloco ou item flutuante)"
+  },
+  "set_display_background": {
+   "args": [
+    {
+     "nome": "cor",
+     "tipo": "cor \"#RRGGBB\" (texto literal)"
+    },
+    {
+     "nome": "opacidade",
+     "tipo": "number",
+     "padrao": "0.25"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o fundo do texto flutuante (opacidade de 0 a 1)"
+  },
+  "set_display_alignment": {
+   "args": [
+    {
+     "nome": "modo",
+     "tipo": "texto literal"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "alinha o texto flutuante de várias linhas"
+  },
+  "set_display_light": {
+   "args": [
+    {
+     "nome": "luz",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "ilumina o enfeite sozinho, de 0 a 15, mesmo no escuro"
+  },
+  "set_display_glow_color": {
+   "args": [
+    {
+     "nome": "cor",
+     "tipo": "cor \"#RRGGBB\" (texto literal)"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "a cor do contorno quando o enfeite brilha (:set_glowing)"
+  },
+  "set_display_line_width": {
+   "args": [
+    {
+     "nome": "pixels",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "a largura em que o texto flutuante quebra a linha (200 é o normal)"
+  },
+  "set_display_opacity": {
+   "args": [
+    {
+     "nome": "opacidade",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "a transparência das letras, de 0 a 1"
+  },
+  "set_display_text_shadow": {
+   "args": [
+    {
+     "nome": "ligada",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "sombra atrás das letras"
+  },
+  "set_display_see_through": {
+   "args": [
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "o texto aparece através das paredes"
+  },
+  "set_display_range": {
+   "args": [
+    {
+     "nome": "vezes",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "de que distância o enfeite aparece (1 é o normal)"
+  },
+  "set_display_ground_shadow": {
+   "args": [
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "forca",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "sombra redonda no chão embaixo do enfeite"
+  },
+  "set_display_smooth": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "faz os próximos teleportes do enfeite deslizarem nesse tempo (até 59 ticks)"
+  },
+  "set_display_offset": {
+   "args": [
+    {
+     "nome": "deslocamento",
+     "tipo": "vec"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "desloca o desenho sem mudar a posição do enfeite"
+  },
+  "set_display_tilt": {
+   "args": [
+    {
+     "nome": "graus",
+     "tipo": "vec"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "inclina o desenho: vec(x, y, z) em graus"
+  },
+  "animate_display": {
+   "args": [
+    {
+     "nome": "tamanho",
+     "tipo": "vec"
+    },
+    {
+     "nome": "deslocamento",
+     "tipo": "vec"
+    },
+    {
+     "nome": "ticks",
+     "tipo": "number",
+     "padrao": "20"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "muda o tamanho e o deslocamento aos poucos, sem o script fazer nada a cada tick"
+  },
+  "set_display_block": {
+   "args": [
+    {
+     "nome": "bloco",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "troca o bloco do enfeite"
+  },
+  "set_display_item": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "troca o item do enfeite"
+  },
+  "particle_line": {
+   "args": [
+    {
+     "nome": "particula",
+     "tipo": "id de partícula (texto literal)"
+    },
+    {
+     "nome": "ate",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "20"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "linha de partículas dos olhos dela até o ponto"
+  },
+  "particle_ring": {
+   "args": [
+    {
+     "nome": "particula",
+     "tipo": "id de partícula (texto literal)"
+    },
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "24"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "anel deitado de partículas em volta do ponto"
+  },
+  "particle_sphere": {
+   "args": [
+    {
+     "nome": "particula",
+     "tipo": "id de partícula (texto literal)"
+    },
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "60"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "bola de partículas em volta do ponto"
+  },
+  "particle_spiral": {
+   "args": [
+    {
+     "nome": "particula",
+     "tipo": "id de partícula (texto literal)"
+    },
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "raio",
+     "tipo": "number"
+    },
+    {
+     "nome": "altura",
+     "tipo": "number"
+    },
+    {
+     "nome": "voltas",
+     "tipo": "number",
+     "padrao": "3"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "60"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "espiral de partículas subindo do ponto"
+  },
+  "particle_box": {
+   "args": [
+    {
+     "nome": "particula",
+     "tipo": "id de partícula (texto literal)"
+    },
+    {
+     "nome": "de",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "ate",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "passo",
+     "tipo": "number",
+     "padrao": "0.5"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "as arestas de uma caixa, em partículas"
+  },
+  "particle_burst": {
+   "args": [
+    {
+     "nome": "particula",
+     "tipo": "id de partícula (texto literal)"
+    },
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    },
+    {
+     "nome": "velocidade",
+     "tipo": "number",
+     "padrao": "0.3"
+    },
+    {
+     "nome": "quantidade",
+     "tipo": "number",
+     "padrao": "30"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "estouro de partículas do ponto para todos os lados"
+  },
+  "broadcast_sound": {
+   "args": [
+    {
+     "nome": "som",
+     "tipo": "string"
+    },
+    {
+     "nome": "volume",
+     "tipo": "number",
+     "padrao": "1"
+    },
+    {
+     "nome": "tom",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "toca um som para todos os jogadores, onde quer que estejam"
+  },
+  "sound_behind": {
+   "args": [
+    {
+     "nome": "som",
+     "tipo": "string"
+    },
+    {
+     "nome": "distancia",
+     "tipo": "number",
+     "padrao": "4"
+    },
+    {
+     "nome": "volume",
+     "tipo": "number",
+     "padrao": "1"
+    },
+    {
+     "nome": "tom",
+     "tipo": "number",
+     "padrao": "1"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "toca um som às costas dela (quem está perto também ouve)"
+  },
+  "broadcast_title": {
+   "args": [
+    {
+     "nome": "titulo",
+     "tipo": "string"
+    },
+    {
+     "nome": "subtitulo",
+     "tipo": "string",
+     "padrao": "\"\""
+    },
+    {
+     "nome": "ticks",
+     "tipo": "number",
+     "padrao": "60"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "mostra um título grande para todos os jogadores"
+  },
+  "broadcast_action_bar": {
+   "args": [
+    {
+     "nome": "texto",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "mostra um texto acima da barra de itens de todos os jogadores"
+  },
+  "set_team_prefix": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    },
+    {
+     "nome": "texto",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "o texto antes do nome de quem é do time"
+  },
+  "set_team_suffix": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    },
+    {
+     "nome": "texto",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "o texto depois do nome de quem é do time"
+  },
+  "set_friendly_fire": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    },
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "deixa ou não quem é do mesmo time se machucar"
+  },
+  "set_team_name_tags": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    },
+    {
+     "nome": "quem",
+     "tipo": "texto literal"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "quem vê o nome em cima da cabeça do time"
+  },
+  "set_team_collision": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    },
+    {
+     "nome": "ligada",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "deixa ou não quem é do time empurrar os outros"
+  },
+  "team_size": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quantos membros o time tem"
+  },
+  "set_team_title": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    },
+    {
+     "nome": "texto",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "o nome do time que aparece no placar"
+  },
+  "set_team_see_invisible": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    },
+    {
+     "nome": "ligado",
+     "tipo": "boolean"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "deixa quem é do time ver os colegas invisíveis"
+  },
+  "set_team_death_messages": {
+   "args": [
+    {
+     "nome": "time",
+     "tipo": "string"
+    },
+    {
+     "nome": "quem",
+     "tipo": "texto literal"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "quem vê no chat que alguém do time morreu"
+  },
+  "set_display_size": {
+   "args": [
+    {
+     "nome": "largura",
+     "tipo": "number"
+    },
+    {
+     "nome": "altura",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "o tamanho da área que o jogo desenha; aumente se o enfeite grande some no canto da tela"
+  },
+  "set_display_item_mode": {
+   "args": [
+    {
+     "nome": "modo",
+     "tipo": "texto literal"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "como o item flutuante aparece: ground, gui, head, fixed, first_person ou third_person"
+  },
   "armor_set": {
    "args": [],
    "devolve": "string",
@@ -7542,6 +11337,384 @@
     ],
     "devolve": "",
     "doc": "começou a chover em cima do mob"
+   },
+   "on_leave_lava": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob saiu da lava"
+   },
+   "on_half_health": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "a vida do mob caiu para a metade ou menos"
+   },
+   "on_submerge": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "a cabeça do mob entrou na água"
+   },
+   "on_surface": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "a cabeça do mob saiu da água"
+   },
+   "on_rain_shelter": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob deixou de tomar chuva"
+   },
+   "on_turn_invisible": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob ficou invisível"
+   },
+   "on_turn_visible": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob deixou de estar invisível"
+   },
+   "on_glow_start": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob começou a brilhar com contorno"
+   },
+   "on_glow_stop": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob parou de brilhar"
+   },
+   "on_enter_darkness": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob entrou num lugar escuro (luz 3 ou menos)"
+   },
+   "on_leave_darkness": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob saiu do escuro"
+   },
+   "on_go_outside": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob saiu para o céu aberto"
+   },
+   "on_go_inside": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob ficou embaixo de um teto"
+   },
+   "on_freeze": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob congelou de vez na neve fofa"
+   },
+   "on_thaw": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob descongelou por completo"
+   },
+   "on_enter_village": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob entrou numa vila"
+   },
+   "on_leave_village": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob saiu de uma vila"
+   },
+   "on_leave_ground": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob saiu do chão, por pulo ou queda"
+   },
+   "on_noon": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "deu meio-dia no mundo do mob"
+   },
+   "on_midnight": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "deu meia-noite no mundo do mob"
+   },
+   "on_sunrise": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o sol começou a nascer no mundo do mob"
+   },
+   "on_sunset": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o sol começou a se pôr no mundo do mob"
+   },
+   "on_rain_start": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "começou a chover no mundo do mob"
+   },
+   "on_rain_stop": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "parou de chover no mundo do mob"
+   },
+   "on_thunder_start": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "começou uma tempestade no mundo do mob"
+   },
+   "on_effects_start": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob ganhou o primeiro efeito de poção"
+   },
+   "on_effects_end": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob ficou sem nenhum efeito de poção"
+   },
+   "on_climb": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob começou a subir uma escada ou parede"
+   },
+   "on_low_air": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob ficou com pouco ar"
+   },
+   "on_enter_web": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob entrou numa teia"
+   },
+   "on_enter_powder_snow": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob entrou na neve fofa"
+   },
+   "on_player_near": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "um jogador chegou a 16 blocos do mob"
+   },
+   "on_player_far": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "não há mais nenhum jogador a 16 blocos do mob"
+   },
+   "on_lose_target": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o mob ficou sem alvo"
+   },
+   "on_grow_up": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o filhote virou adulto"
+   },
+   "on_noise": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ],
+     [
+      "barulho",
+      "string"
+     ],
+     [
+      "ponto",
+      "vec"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "o mob fez um barulho que o sculk e o Warden percebem, como um passo (id do barulho, onde); devolva false para ninguém perceber"
+   },
+   "on_death_message": {
+    "params": [
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "o animal domado morreu e o jogo vai avisar o dono no chat; devolva false para não avisar"
    }
   },
   "items": {
@@ -8124,6 +12297,16 @@
     ],
     "devolve": "",
     "doc": "F2 com o item na mão principal: a captura não vira PNG; dentro deste evento :take_photo() e :take_photo_into() usam a imagem da tela em vez dos raios"
+   },
+   "on_try_pickup": {
+    "params": [
+     [
+      "jogador",
+      "entity"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "o jogador encosta no item caído, a cada tick; devolva false para ele não poder pegar"
    }
   },
   "blocks": {
@@ -8424,6 +12607,56 @@
     ],
     "devolve": "boolean",
     "doc": "uma explosão vai destruir o bloco (`jogador` é o mais perto); devolva false para ele resistir"
+   },
+   "on_mob_step": {
+    "params": [
+     [
+      "jogador",
+      "entity"
+     ],
+     [
+      "ponto",
+      "vec"
+     ],
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "um mob deu um passo em cima do bloco (o jogador mais perto, o centro do bloco, o mob)"
+   },
+   "on_mob_land": {
+    "params": [
+     [
+      "jogador",
+      "entity"
+     ],
+     [
+      "ponto",
+      "vec"
+     ],
+     [
+      "mob",
+      "entity"
+     ]
+    ],
+    "devolve": "",
+    "doc": "um mob caiu em cima do bloco (o jogador mais perto, o centro do bloco, o mob)"
+   },
+   "on_gone": {
+    "params": [
+     [
+      "jogador",
+      "entity"
+     ],
+     [
+      "ponto",
+      "vec"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o bloco foi destruído por qualquer motivo que o jogo anuncia, não só por jogador (o jogador mais perto, o centro)"
    }
   },
   "effects": {
@@ -8742,6 +12975,180 @@
     ],
     "devolve": "boolean",
     "doc": "a cada tick, se o alvo consegue respirar (nível, resposta normal); devolva a nova resposta"
+   },
+   "on_damaged": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ],
+     [
+      "dano",
+      "number"
+     ],
+     [
+      "tipo",
+      "string"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o alvo perdeu vida (nível, quanto perdeu, tipo de dano)"
+   },
+   "on_damage_dealt": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ],
+     [
+      "ferido",
+      "entity"
+     ],
+     [
+      "dano",
+      "number"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o alvo tirou vida de alguém (nível, id de quem, quanto)"
+   },
+   "on_shield": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ],
+     [
+      "dano",
+      "number"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "o alvo recebe um golpe com o escudo na mão (nível, dano); devolva true para bloquear, false para o golpe passar"
+   },
+   "on_jump": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ]
+    ],
+    "devolve": "",
+    "doc": "o alvo pulou (nível)"
+   },
+   "on_fly_speed": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ],
+     [
+      "velocidade",
+      "number"
+     ]
+    ],
+    "devolve": "number",
+    "doc": "a velocidade do alvo no ar, a cada tick (nível, velocidade); devolva a nova. Não muda jogadores"
+   },
+   "on_visibility": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ],
+     [
+      "visibilidade",
+      "number"
+     ]
+    ],
+    "devolve": "number",
+    "doc": "um mob procura o alvo (nível, o quanto ele aparece: 1 é o normal); devolva o novo valor"
+   },
+   "on_invulnerable": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ],
+     [
+      "tipo",
+      "string"
+     ],
+     [
+      "imune",
+      "boolean"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "o jogo pergunta se o alvo é imune a um dano (nível, tipo, resposta normal); devolva a nova resposta"
+   },
+   "on_ender_teleport": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ],
+     [
+      "destino",
+      "vec"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "o alvo vai se teleportar como um enderman (nível, destino); devolva false para impedir"
+   },
+   "on_noise": {
+    "params": [
+     [
+      "alvo",
+      "entity"
+     ],
+     [
+      "nivel",
+      "number"
+     ],
+     [
+      "barulho",
+      "string"
+     ],
+     [
+      "ponto",
+      "vec"
+     ]
+    ],
+    "devolve": "boolean",
+    "doc": "o alvo fez um barulho que o sculk e o Warden percebem (nível, id do barulho, onde); devolva false para ninguém perceber"
    }
   },
   "forms": {

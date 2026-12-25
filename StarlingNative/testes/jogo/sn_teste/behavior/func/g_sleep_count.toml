@@ -1,0 +1,4 @@
+script = "scripts/func/g_sleep_count.lua"
+
+[[trigger]]
+type = "sleep_count"

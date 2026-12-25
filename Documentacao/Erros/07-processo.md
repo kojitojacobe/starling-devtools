@@ -162,3 +162,15 @@ Sintoma (12-11, StarlingBedrockShader): "is not a plain assets/ or data/ path ..
 Regra: depois de `assets/` ou `data/`, cada parte do caminho só pode ter `a-z 0-9 _ . -`.
 Arquivos de shaderpack embutidos no mod usam `en_us.lang`/`pt_br.lang` (o leitor de lang do
 Starling ignora maiúsculas). O `empacotar_smod.py` agora recusa esses nomes.
+
+## Cópia de scripts sem seguir os `require`
+
+Sintoma (12-24, TaCZ 1.0.0): seis armas (.22 Model 943, HM50B, Kar98k, M95, AWM, SPAS-12) sem animação
+e com as duas mãos no mesmo ponto.
+
+Causa: o script Lua delas carrega outros scripts com `require`, e a ferramenta de cópia levava só o
+que o display cita. No jogo, a máquina de estados falhava ao abrir e a arma ficava sem animação.
+
+Regra: ao copiar um arquivo que pode carregar outros (Lua com `require`, modelo com `parent`, JSON que
+cita JSON), siga as dependências até o fim (`com_dependencias`, em `tacz_copiar.py`), e tenha um
+teste que abra TODOS os itens e confira que algo se mexe (`toda_arma_tem_animacao`), não só uma amostra.

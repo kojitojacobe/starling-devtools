@@ -1,0 +1,4 @@
+script = "scripts/func/g_facing_change.lua"
+
+[[trigger]]
+type = "facing_change"

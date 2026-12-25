@@ -1,0 +1,4 @@
+script = "scripts/func/g_ore_glow.lua"
+
+[[trigger]]
+type = "ore_glow"

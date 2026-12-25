@@ -33,6 +33,14 @@ class Camera(unittest.TestCase):
         self.assertIn("sm_tela::ponto_da_camera(host)", pacote["src/lib.rs"].decode())
         self.assertNotIn("eye_height", pacote["src/sm_tela.rs"].decode())      # o olho não entra no piso
 
+    def test_olhar_em_volta(self):
+        erros, pacote = compilar("player:view_from(player:pos(), player:pos() + vec(1, 0, 0), 40, 180, 30)")
+        self.assertEqual(erros, [])
+        lib = pacote["src/lib.rs"].decode()
+        self.assertIn("fn player_turn(", lib)
+        self.assertIn("sm_tela::girar(host, event.x, event.y)", lib)
+        self.assertIn("sm_tela::olhar(host)", lib)
+
     def test_mod_sem_tela_nao_mexe_na_camera(self):
         erros, pacote = compilar("player:heal(1)")
         self.assertEqual(erros, [])

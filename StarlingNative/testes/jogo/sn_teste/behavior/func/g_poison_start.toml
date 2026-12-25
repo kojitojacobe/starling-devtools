@@ -1,0 +1,4 @@
+script = "scripts/func/g_poison_start.lua"
+
+[[trigger]]
+type = "poison_start"

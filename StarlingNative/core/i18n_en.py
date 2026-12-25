@@ -98,6 +98,8 @@ EN = {
         '[[drops.items]] must be a list of tables',
     '[ai] precisa ser uma tabela':
         '[ai] must be a table',
+    'always_visible deve ser true ou false':
+        'always_visible must be true or false',
     '[ai].{} deve ser true ou false':
         '[ai].{} must be true or false',
     '[animations] precisa ser uma tabela':

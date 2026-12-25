@@ -1,0 +1,4 @@
+script = "scripts/func/g_save_start.lua"
+
+[[trigger]]
+type = "save_start"

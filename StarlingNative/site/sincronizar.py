@@ -39,6 +39,7 @@ SECOES = {
 REFERENCIA = {
     "README.md": "referencia/", "metodos-leitura.md": "referencia/", "metodos-acao.md": "referencia/",
     "eventos.md": "referencia/eventos/", "gatilhos.md": "referencia/gatilhos/", "globais.md": "referencia/globais/",
+    "hooks-do-starling.md": "referencia/hooks-do-starling/",
 }
 AVISOS = {"NOTE": "note", "TIP": "tip", "IMPORTANT": "note", "WARNING": "caution", "CAUTION": "danger"}
 IMAGENS = "imagens"  # a pasta de imagens de cada seção

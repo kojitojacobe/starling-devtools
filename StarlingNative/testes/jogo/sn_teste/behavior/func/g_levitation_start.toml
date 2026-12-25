@@ -1,0 +1,4 @@
+script = "scripts/func/g_levitation_start.lua"
+
+[[trigger]]
+type = "levitation_start"

@@ -9,7 +9,7 @@
 | `docs/02-conteudo/` | uma página por tipo de arquivo TOML de `behavior/` | à mão |
 | `docs/propriedades/` | todas as propriedades de cada TOML, com valores e padrão | à mão; os blocos com `title="..."` são compilados e nenhuma chave aceita pode faltar (`testes/test_propriedades.py`) |
 | `docs/03-scripts/` | guias dos scripts (como funcionam, linguagem, cada tipo de script) | à mão |
-| `docs/04-referencia/` | métodos, eventos, gatilhos e funções globais | **gerada**: `python3 docs/gerar_referencia.py` |
+| `docs/04-referencia/` | métodos, eventos, gatilhos, hooks do Starling e funções globais | **gerada**: `python3 docs/gerar_referencia.py` |
 | `docs/avancado/` | onde o código roda, Unbreakable, dados salvos, desempenho, erros | à mão; os erros da página de erros são conferidos pelo teste |
 | `docs/editores/` | instalar e usar as extensões do Zed e do VS Code | à mão |
 | `docs/exemplos/` | a galeria dos exemplos | à mão |
@@ -34,6 +34,10 @@
 python3 docs/gerar_referencia.py        # regera docs/04-referencia/
 python3 -m unittest discover -s testes  # test_referencia_em_dia confere se ficou em dia
 ```
+
+O texto de cada gatilho fica em `TRIGGER_DOCS` (`core/func/__init__.py`). O que ele entrega vai no fim, entre
+parênteses: `(id: o bloco; valor: 0 a 7; lugar: o destino)`. O `docs/gatilhos_doc.py` separa essas partes para as
+tabelas e os cartões, e `testes/test_site.py` falha se um gatilho entrega algo que o texto não diz.
 
 ## O site
 

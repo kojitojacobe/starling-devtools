@@ -1,0 +1,4 @@
+script = "scripts/func/g_place_torch.lua"
+
+[[trigger]]
+type = "place_torch"

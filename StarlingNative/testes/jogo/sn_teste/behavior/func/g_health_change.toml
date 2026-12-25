@@ -1,0 +1,4 @@
+script = "scripts/func/g_health_change.lua"
+
+[[trigger]]
+type = "health_change"

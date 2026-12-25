@@ -136,6 +136,25 @@ class ReferenciaDoSite(unittest.TestCase):
         dados = json.loads((self.saida.parents[2] / "data" / "contagens.json").read_text(encoding="utf-8"))
         self.assertEqual(dados["metodos"], len(api.METHODS))
 
+    def test_todo_gatilho_tem_cartao(self):
+        import gatilhos_doc as doc
+        from core.func import TRIGGER_DOCS
+        manuais = {"key", "call", "command", "use_item", "timer"}  # explicados em 07-funcoes.md
+        nomes = [n for _t, _f, grupo in doc.GRUPOS.values() for n in grupo]
+        self.assertEqual(sorted(nomes), sorted(set(TRIGGER_DOCS) - manuais))
+        for slug, (_t, _f, grupo) in doc.GRUPOS.items():
+            texto = next(self.saida.rglob(f"{slug}.mdx")).read_text(encoding="utf-8")
+            faltam = [n for n in grupo if f"\n### {n}\n" not in texto]
+            self.assertEqual(faltam, [], slug)
+
+    def test_gatilho_diz_tudo_o_que_entrega(self):
+        import gatilhos_doc as doc
+        from core.native.ganchos import EVENTO
+        for nome, (_h, _c, _q, _p, id_, valor) in EVENTO.items():
+            g = doc.gatilho(nome)
+            self.assertEqual((bool(g.id), bool(g.valor)), (bool(id_), bool(valor)), nome)
+        self.assertEqual(doc.gatilho("chat_message").id, "o texto escrito")
+
     def test_padrao_em_lua(self):
         import gerar_referencia
         self.assertEqual(gerar_referencia._padrao("String::new()"), '""')

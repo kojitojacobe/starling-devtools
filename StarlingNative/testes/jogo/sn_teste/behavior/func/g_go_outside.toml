@@ -1,0 +1,4 @@
+script = "scripts/func/g_go_outside.lua"
+
+[[trigger]]
+type = "go_outside"

@@ -26,6 +26,10 @@ das funções foram removidos para caber. Os comentários estão em inglês, com
 Total: cerca de 2056 KiB. Nenhum arquivo passa de ~100 KiB, para caber no contexto de um chatBot.
 Cada pasta tem um `.skill` (texto) que diz a uma IA quando e como usar aquela pasta.
 
+> Num starmod não se escreve hook: o que o StarlingNative já liga a cada um está em
+> [`hooks-do-starling.md`](../../StarlingNative/docs/04-referencia/hooks-do-starling.md), e os métodos, eventos e
+> gatilhos estão em [`StarlingNative/docs/04-referencia/`](../../StarlingNative/docs/04-referencia/README.md).
+
 ## Como procurar
 
 ```bash

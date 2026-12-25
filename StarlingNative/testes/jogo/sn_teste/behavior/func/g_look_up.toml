@@ -1,0 +1,4 @@
+script = "scripts/func/g_look_up.lua"
+
+[[trigger]]
+type = "look_up"

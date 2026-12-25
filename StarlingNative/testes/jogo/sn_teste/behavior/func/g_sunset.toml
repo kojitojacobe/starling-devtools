@@ -1,0 +1,4 @@
+script = "scripts/func/g_sunset.lua"
+
+[[trigger]]
+type = "sunset"

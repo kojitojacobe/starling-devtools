@@ -19,7 +19,7 @@ def main() -> int:
     hooks = set(re.findall(r'": \(\s*"([a-z_]+)"', tabela)) | {"explosion_detonate"}
     linhas = []
     for hook in sorted(hooks):
-        m = re.search(rf"fn {hook}\(&self, \w+: (.*?), event: &mut ([\w]+(?:<[^>]*>)?)\)\s*(?:-> (.*?))?\s*\{{ let", fonte)
+        m = re.search(rf"fn {hook}\(&self, \w+: (.*?), event_?: &mut ([\w]+(?:<[^>]*>)?)\)\s*(?:-> (.*?))?\s*\{{ let", fonte)
         if m is None:
             sys.exit(f"o Starling não tem o hook {hook}")
         linhas.append(f'    "{hook}": ("{m[1]}", "{m[2]}", "{(m[3] or "").replace("mod_api :: ", "").strip()}"),')

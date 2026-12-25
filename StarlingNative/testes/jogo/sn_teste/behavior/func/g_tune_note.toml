@@ -1,0 +1,4 @@
+script = "scripts/func/g_tune_note.lua"
+
+[[trigger]]
+type = "tune_note"

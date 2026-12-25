@@ -24,7 +24,7 @@ What a starmod can do: new mobs (with GeckoLib models and animations), vanilla m
 changes, items, blocks, recipes, spawn rules, effects and potions, particles, screen
 filters, damage types, HUD, overlays, mod options, and Lua scripts for mobs, items, blocks,
 effects and functions (commands, timers, player and world
-events) with 536 methods, 212 function triggers and more than 170 script events, including
+events) with 868 methods, 541 function triggers and more than 220 script events, including
 data saved with the world.
 
 Two script languages, chosen in `starconfig.toml`:

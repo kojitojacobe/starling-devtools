@@ -181,6 +181,14 @@ Exemplo: o Lightroom do port do Exposure.
 
 Exemplo de tudo: o port do Exposure (`projetos/Exposure/starmod/`).
 
+### Foto tirada às escondidas
+
+`jogador:take_photo_from(ponto, alvo, preto_e_branco?, exposicao?)` põe a câmera em
+qualquer ponto, e o próprio jogador aparece na foto, de corpo inteiro (com a roupa padrão do
+jogo, não a skin dele). A foto não vai para o inventário: fica guardada no jogador, salva com o
+mundo, e uma nova toma o lugar da anterior. Ela sai com `:drop_hidden_photo(ponto, nome?)`,
+como item no chão, ou com `:give_hidden_photo(nome?)`.
+
 ### Fotos guardadas num item (filme)
 
 `:take_photo_into(mao, preto_e_branco?, alcance?, limite?)` fotografa e guarda a

@@ -1,0 +1,4 @@
+script = "scripts/func/g_break_crop.lua"
+
+[[trigger]]
+type = "break_crop"

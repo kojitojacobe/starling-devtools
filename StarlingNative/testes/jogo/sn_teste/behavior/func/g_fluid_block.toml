@@ -1,0 +1,4 @@
+script = "scripts/func/g_fluid_block.lua"
+
+[[trigger]]
+type = "fluid_block"

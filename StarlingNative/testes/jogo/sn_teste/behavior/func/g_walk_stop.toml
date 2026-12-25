@@ -1,0 +1,4 @@
+script = "scripts/func/g_walk_stop.lua"
+
+[[trigger]]
+type = "walk_stop"

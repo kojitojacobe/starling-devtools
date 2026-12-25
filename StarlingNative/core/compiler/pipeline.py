@@ -34,7 +34,7 @@ from ..projectiles import check_projectiles, compile_projectile, module_source a
 from ..overlays import compile_overlay, module_source as overlay_module
 from ..hud import compile_hud, module_source as hud_module, toast_module
 from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, FORM_EVENTS, HUD_EVENTS, ITEM_EVENTS, PROJECTILE_EVENTS, func_events
-from ..particles import compile_particle
+from ..particles import compile_particle, forced_module
 from ..effects import compile_effect
 from ..damage_types import compile_damage_type
 from ..conf import PATH as CONFIG_PATH, compile_config, module_source as config_module
@@ -277,6 +277,7 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
     overlays: dict[str, object] = {}  # nome -> core.overlays.Overlay
     uis: dict[str, object] = {}  # nome -> core.hud.Hud
     particle_ids: set[str] = set()
+    forced_particles: dict[str, dict] = {}  # as de always_visible
     effects: dict[str, object] = {}  # nome -> Effect
     effect_lang: dict[str, str] = {}
     config_lang: dict[str, str] = {}  # textos do menu de opções (não trocam traduções do starmod)
@@ -430,7 +431,7 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
             if fn:
                 funcs[fn.name] = fn
         elif path.startswith("behavior/particles/") and path.endswith(".toml"):
-            pid = compile_particle(path, data, manifest.get("id", "invalid"), files, generated, errors)
+            pid = compile_particle(path, data, manifest.get("id", "invalid"), files, generated, errors, forced_particles)
             if pid:
                 particle_ids.add(pid)
         elif path.startswith("behavior/damage_types/") and path.endswith(".toml"):
@@ -827,6 +828,7 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
         uses_photo=any(r.uses_photo for r in all_results) or any("on_screenshot" in r.events for r in item_scripts),
         uses_photo_view=any(r.uses_photo_view for r in all_results),
         config=config,
+        forced_particles=bool(forced_particles),
     )
     package = {
         "sunrise-mod.toml": _sunrise_manifest(manifest, has_registries, native.needed, bool(gecko_mobs)),
@@ -839,6 +841,9 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
             package["src/sm_rt.rs"] = (Path(__file__).resolve().parents[1] / "script" / "runtime.rs").read_bytes()
             for script in all_results:
                 package[f"src/{script.module}.rs"] = script.source.encode()
+        if forced_particles:
+            fonte = (Path(__file__).resolve().parents[1] / "script" / "particula.rs").read_text(encoding="utf-8")
+            package["src/sm_particula.rs"] = forced_module(forced_particles, fonte).encode()
         if config:
             package["src/sm_conf.rs"] = config_module(config, manifest["id"]).encode()
         if native.uses_toast:

@@ -1,0 +1,4 @@
+script = "scripts/func/g_crop_ripe.lua"
+
+[[trigger]]
+type = "crop_ripe"

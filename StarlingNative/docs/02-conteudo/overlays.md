@@ -63,10 +63,12 @@ distorção" do jogo vê menos, ou nada.
 
 ## Vista de outro ponto
 
-`jogador:view_from(ponto, alvo, ticks?)` leva a vista do jogador para `ponto`,
+`jogador:view_from(ponto, alvo, ticks?, giro?, inclinação?)` leva a vista do jogador para `ponto`,
 olhando para `alvo`, por `ticks` (padrão 100); `jogador:view_reset()` traz de volta.
 Enquanto isso o jogador fica parado (o jogo não move quem não está com a câmera).
 A câmera fica no ponto exato, mesmo num espaço apertado, como embaixo de uma cama.
+Para o jogador poder olhar em volta, diga até quantos graus: `view_from(p, alvo, 200, 180, 30)`
+deixa girar a volta toda e inclinar 30 graus para cima e para baixo. Sem isso, a câmera é fixa.
 Um morcego invisível, sem IA e sem som, serve de olho e some no fim. Serve para
 tripés (o port do Exposure) e cenas.
 

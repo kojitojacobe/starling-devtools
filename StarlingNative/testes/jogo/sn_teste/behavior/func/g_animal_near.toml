@@ -1,0 +1,4 @@
+script = "scripts/func/g_animal_near.lua"
+
+[[trigger]]
+type = "animal_near"

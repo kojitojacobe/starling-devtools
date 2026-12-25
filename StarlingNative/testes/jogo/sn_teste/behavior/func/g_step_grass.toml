@@ -1,0 +1,4 @@
+script = "scripts/func/g_step_grass.lua"
+
+[[trigger]]
+type = "step_grass"

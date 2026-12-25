@@ -19,7 +19,7 @@ mods do Starling conseguem fazer, não um produto acabado para jogadores.
 | | |
 | --- | --- |
 | **Documentação** | **[kojitojacobe.github.io/starling-devtools](https://kojitojacobe.github.io/starling-devtools/)** |
-| **Versão** | 2.1.0 ([changelog](CHANGELOG.md), em inglês) |
+| **Versão** | 2.2.0 ([changelog](CHANGELOG.md), em inglês) |
 | **Jogo** | Starling 0.9.2 (API da preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requisitos** | Python 3.11 ou mais novo (só a biblioteca padrão). Rust e cargo só para mods nativos |
 | **Licença** | GPL-3.0-only, com manutenção dos créditos e exceção para mods ([NOTICE.md](NOTICE.md)) |
@@ -77,6 +77,8 @@ de pesquisa e desenvolvimento.
 | Rotação, forma e assento de blocos, os 20 métodos e os 10 gatilhos da 1.3.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Os 200 métodos e os 250 gatilhos e eventos da 2.0.0 | Conferidos por compilação (`cargo check`); ainda não testados no jogo |
 | Minérios, listas, `require`, aparências de mob e placas da 2.1.0 | Testados no jogo |
+| Olhar em volta no `:view_from` (2.2.0) | Testado no jogo com o Intruder |
+| Os 328 métodos, 329 gatilhos e 50 eventos novos da 2.2.0 | Conferidos por testes e compilação; o starmod de teste compila e funciona no jogo, mas nem todos foram experimentados um a um. Achou um erro? Abra uma issue |
 | Menus, armazenamento, teclas, armaduras, trocas, comida, projéteis e os outros recursos da 2.1.0 | Conferidos por testes e compilação (`cargo check`); ainda não confirmados no jogo |
 
 Na prática: construa com confiança, teste cada mod no jogo antes de publicar e relate o

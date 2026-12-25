@@ -1,0 +1,4 @@
+script = "scripts/func/g_jukebox_play.lua"
+
+[[trigger]]
+type = "jukebox_play"

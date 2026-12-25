@@ -1,0 +1,4 @@
+script = "scripts/func/g_hold_light.lua"
+
+[[trigger]]
+type = "hold_light"

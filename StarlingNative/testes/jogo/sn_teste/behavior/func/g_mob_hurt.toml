@@ -1,0 +1,4 @@
+script = "scripts/func/g_mob_hurt.lua"
+
+[[trigger]]
+type = "mob_hurt"

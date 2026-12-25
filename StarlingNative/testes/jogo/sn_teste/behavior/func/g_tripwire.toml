@@ -1,0 +1,4 @@
+script = "scripts/func/g_tripwire.lua"
+
+[[trigger]]
+type = "tripwire"

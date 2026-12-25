@@ -1,0 +1,4 @@
+script = "scripts/func/g_drink_potion.lua"
+
+[[trigger]]
+type = "drink_potion"

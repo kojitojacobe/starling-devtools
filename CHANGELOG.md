@@ -1,5 +1,74 @@
 # Changelog
 
+## DevTools 2.2.0 (2026-12-24)
+
+Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
+`.smod`. Starmods made for 2.1.0 keep compiling without changes.
+
+Documentation, in Portuguese: https://kojitojacobe.github.io/starling-devtools/
+
+### What is new
+
+Intruder
+
+- It answers towers. When the player hides on top of a pillar of blocks, it builds another one
+  beside it, up to the same height, and leaps. From farther away, it builds a bridge first. If there
+  is no room for a second tower, it still climbs. The numbers come from training in a simulation.
+- Under the bed, the player can look around: all the way to the sides, and 30 degrees up and down.
+- It remembers a lost player for 8 seconds (it was 5) and searches a slightly larger area.
+- The mod now has its own repository, where it starts at 1.0.0: https://github.com/kojitojacobe/Intruder
+- Tested in the game.
+
+StarlingNative
+
+- `:view_from(point, target, ticks, turn, tilt)`: two new optional values say how many degrees the
+  player may look to the sides (180 = all the way around) and up and down. Works with touch,
+  mouse and controller. Without them the camera stays fixed, as before. Tested in the game with
+  Intruder.
+- `:take_photo_from(point, target)`: photographs the player from any point, in secret, with the
+  player in the picture. The photo is kept with the world until `:drop_hidden_photo(point, name)` or
+  `:give_hidden_photo(name)`. Not tested in the game yet.
+
+- 328 new script methods (868 in total), all in English names:
+  - directions and groups: `:pos_behind`, `:is_facing`, `:is_behind`, `:monsters_near`, `:hurt_near`,
+    `:push_near`, `:dash`, `:leap_to`, `:teleport_behind`, `:flee_from`;
+  - block shapes and terrain: `:fill_sphere`, `:hollow_box`, `:block_line`, `:can_spawn`, `:spawn_group`,
+    `:raid_wave`, `:moon_phase`;
+  - particle shapes: `:particle_line`, `:particle_ring`, `:particle_sphere`, `:particle_spiral`;
+  - floating displays: background, light, tilt, offset, smooth movement and `:animate_display`;
+  - inventory: `:has_item`, `:sort_inventory`, `:transfer_item`, `:repair_inventory`, `:unequip`;
+  - body, player, mob AI, minecarts, arrows, villagers and teams;
+  - copper and wax (`:age_copper`, `:wax_block`), day speed (`:set_day_speed`, `:pause_time`), forced chunks, spawn
+    limits, raids, the dragon and open menus (`:open_container`, `:cursor_item`);
+  - whole groups at once: `:gather_near`, `:glow_near`, `:target_near`, `:stop_near`.
+- 329 new function triggers (541 in total). Some examples: `midnight`, `enter_village`, `monster_near`, `targeted`,
+  `walk_stop`, `held_change`, `health_change`, `fall_damage`, `break_ore`, `mob_death`, `mob_spawn`, `chest_open`,
+  `jukebox_play`, `dragon_win`, `door_open`, `lamp_on`, `wax_on`, `anvil_land`, `kill_monster` and `idle_start`.
+  `block_on` and `block_off` cover levers, buttons and pressure plates.
+- Scripts can read the chat: the `chat_message` trigger gives the text in `:event_id()`.
+- Boss bars can darken the sky, add fog and play the boss music (`:set_boss_bar_darkness`, `:set_boss_bar_fog`,
+  `:set_boss_bar_music`), and `:add_trade` gives a villager a new trade.
+- 50 new script events: 37 for mobs (`on_player_near`, `on_lose_target`, `on_enter_darkness`, `on_noise`...), 9 for
+  effects, 3 for blocks (`on_mob_step`, `on_mob_land`, `on_gone`) and 1 for items (`on_try_pickup`).
+- All of them were checked with the real Rust compiler against the Starling source. The test starmod compiles and runs
+  in the game, but there are too many to try one by one. If one does not do what the documentation says, please open an issue with its name and what
+  happened: https://github.com/kojitojacobe/starling-devtools/issues
+
+Site and editors
+
+- Every function trigger now has its own card on the site: when it runs, who `jogador` is, what `:event_id()`,
+  `:event_value()` and `:event_pos()` give, and an example ready to copy. Methods and events already had one.
+- New page that shows which Starling hook each trigger and event comes from.
+- The reference in `docs/04-referencia/` has an example for every method and the same data for every trigger.
+- The Intruder page has screenshots taken in the game.
+- Editor extensions 0.3.1 (Zed and VS Code): they know the new methods and events, and the new values of
+  `:view_from`.
+
+### Credits
+
+Kojito Jacobe, with Claude (Anthropic). The credits of Intruder's photos, voices and sounds are on
+its page: https://kojitojacobe.github.io/starling-devtools/exemplos/intruder/
+
 ## DevTools 2.1.0 (2026-12-23)
 
 Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for

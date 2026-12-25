@@ -1,0 +1,4 @@
+script = "scripts/func/g_fall_damage.lua"
+
+[[trigger]]
+type = "fall_damage"

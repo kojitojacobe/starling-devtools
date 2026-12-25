@@ -1,0 +1,4 @@
+script = "scripts/func/g_place_bed.lua"
+
+[[trigger]]
+type = "place_bed"

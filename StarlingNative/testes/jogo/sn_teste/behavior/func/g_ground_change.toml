@@ -1,0 +1,4 @@
+script = "scripts/func/g_ground_change.lua"
+
+[[trigger]]
+type = "ground_change"

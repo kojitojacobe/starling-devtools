@@ -319,6 +319,19 @@ class PocoesEfeitosParticulas(unittest.TestCase):
         self.assertEqual(j["sunrise:behaviour"]["frame_ticks"], 2)
         self.assertIn("assets/a/textures/particle/p.png", pacote)
 
+    def test_particula_sempre_visivel(self):
+        from core.spawn_egg import _png
+        toml = ('textures = ["assets/textures/particle/p.png"]\nanimation = "loop"\nframe_ticks = 3\n'
+                'lifetime = 20\nsize = [0.1, 0.0]\nalways_visible = true\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            pacote = compilar({"behavior/particles/p.toml": toml,
+                               "assets/textures/particle/p.png": _png([[(0, 0, 0, 255)]])}, tmp)
+        self.assertNotIn("sunrise:behaviour", json.loads(pacote["assets/a/particles/p.json"]))
+        rust = pacote["src/sm_particula.rs"].decode()
+        self.assertIn('id: "a:p", quadros: Quadros::Repete(3), vida: Some(20_i32)', rust)
+        self.assertIn("sm_particula::providers(event)", pacote["src/lib.rs"].decode())
+        self.assertNotIn("sm_rt::", pacote["src/lib.rs"].decode())        # sem scripts não há sm_rt
+
     def test_particula_invalida(self):
         toml = 'textures = ["assets/textures/particle/x.png"]\nframe_ticks = 3\n'
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(CompileError) as ctx:
@@ -850,6 +863,18 @@ class Fotos(unittest.TestCase):
         for hook in ("player_logged_out", "player_respawned", "player_changed_dimension"):
             self.assertIn(f"fn {hook}(", lib)
         self.assertNotIn("fn player_logged_in(", lib)
+
+    def test_foto_escondida_liga_o_modulo(self):
+        lua = ("function on_use(jogador)\n"
+               "  if jogador:has_hidden_photo() then\n    jogador:give_hidden_photo(\"Foto\")\n"
+               "  elseif jogador:is_crouching() then\n    jogador:drop_hidden_photo(jogador:pos(), \"Foto\")\n"
+               "  else\n    jogador:take_photo_from(vec(1, 66, 1), jogador:eye_pos())\n  end\n  return true\nend\n")
+        pkg = self.compilar_camera(lua)
+        self.assertIn("src/sm_foto.rs", pkg)
+        self.assertIn("sm_foto::tick(host);", pkg["src/lib.rs"].decode())
+        script = "".join(v.decode() for k, v in pkg.items() if k.endswith(".rs"))
+        for chamada in ("take_photo_from", "has_hidden_photo", "drop_hidden_photo", "give_hidden_photo"):
+            self.assertIn(f"crate::sm_foto::{chamada}(", script)
 
     def test_sem_foto_sem_modulo(self):
         pkg = self.compilar_camera("function on_use(jogador)\n  jogador:tell(\"oi\")\n  return true\nend\n")

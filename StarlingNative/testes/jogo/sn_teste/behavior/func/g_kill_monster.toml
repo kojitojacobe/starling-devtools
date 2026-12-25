@@ -1,0 +1,4 @@
+script = "scripts/func/g_kill_monster.lua"
+
+[[trigger]]
+type = "kill_monster"

@@ -1,0 +1,4 @@
+script = "scripts/func/g_gate_open.lua"
+
+[[trigger]]
+type = "gate_open"

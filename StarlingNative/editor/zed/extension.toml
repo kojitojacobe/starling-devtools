@@ -1,6 +1,6 @@
 id = "starlingnative"
 name = "StarlingNative"
-version = "0.3.0"
+version = "0.3.1"
 schema_version = 1
 description = "Ícones, cores, sugestões e erros do compilador para starmods do StarlingNative."
 repository = "https://github.com/kojitojacobe/starling-devtools"

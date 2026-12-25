@@ -155,3 +155,18 @@ pub fn tick(h: &mut dyn ServerHost) {
         }
     }
 }
+
+/// Escurece o céu de quem vê a barra de chefe deste mob.
+pub fn escurecer(h: &mut dyn ServerHost, e: Option<EntityRef>, ligado: bool) -> bool {
+    e.and_then(|e| barra_de(e.id())).is_some_and(|b| b.set_darken_screen(h, ligado))
+}
+
+/// Põe neblina para quem vê a barra de chefe deste mob.
+pub fn neblina(h: &mut dyn ServerHost, e: Option<EntityRef>, ligado: bool) -> bool {
+    e.and_then(|e| barra_de(e.id())).is_some_and(|b| b.set_create_world_fog(h, ligado))
+}
+
+/// Toca a música do dragão para quem vê a barra de chefe deste mob.
+pub fn musica(h: &mut dyn ServerHost, e: Option<EntityRef>, ligado: bool) -> bool {
+    e.and_then(|e| barra_de(e.id())).is_some_and(|b| b.set_play_boss_music(h, ligado))
+}

@@ -1,0 +1,4 @@
+script = "scripts/func/g_trapdoor_open.lua"
+
+[[trigger]]
+type = "trapdoor_open"

@@ -1,0 +1,4 @@
+script = "scripts/func/g_waterlogged.lua"
+
+[[trigger]]
+type = "waterlogged"

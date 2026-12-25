@@ -1,0 +1,4 @@
+script = "scripts/func/g_piston_extend.lua"
+
+[[trigger]]
+type = "piston_extend"

@@ -231,6 +231,13 @@ mixin (fora do índice, ver Erros 7.8). O único caminho hoje seria cancelar o `
 e redesenhar o jogador inteiro. Pedido ao Starling: um hook de pose da mão/item, ou passar a pose
 do `posed_body` pelos ouvintes do `living_model_posed`.
 
+**Atualização (12.05):** `translate_to_hand` (`sunrise_client_lib::mobs::render`) agora tem `#[replaceable]` e
+aceita mixin `RETURN`; o exemplo oficial está em `tools/ci/fn-replace-check/lower`. O StarlingResourceBedrock
+0.10.0 usa isso (`src/mixins/hand.rs`). Ainda sem teste em jogo.
+
+**Também não há:** leitura do progresso do balanço do braço (só `is_swinging`), `player.jem`, nem modelo de pack
+para dragão, suporte de armadura, carrinhos e projéteis.
+
 ## 12. Achadas no SimpleMod 0.2 (lacunas 20 a 22)
 
 - **`living_incoming_damage` não tem mundo:** recebe `&mut dyn HitHost`, que não é `Host` (nem
@@ -263,3 +270,30 @@ do `posed_body` pelos ouvintes do `living_model_posed`.
   no passe. Não ponha em `profile.*` interruptor que liga ou desliga passe ou que o
   `shaders.properties` testa. Achado no fonte preview 12.05 (`sunrise-shaders/src/options.rs`,
   `post.rs fn enabled`; StarlingRayTracingBedrock 1.0.0, tela preta do Upscaling, 2026-12-13).
+- **Opções de um mod são só dele:** `host.setting_*` lê apenas as chaves que o próprio mod
+  registrou, e `setting_changed` traz o `mod_id` do dono. Para um menu valer em vários mods, o dono
+  grava os valores num arquivo em `host.config_dir()` (a pasta `config` do jogo, comum a todos) e os
+  outros o leem (TaCZ 1.1.0, `src/config.rs`). `buscar_api.py` não acha `register_setting` pelo nome:
+  procure por `SettingSpec`.
+- **Literais de comando só em minúsculas** (letras, números, `_` e `-`): um nome como
+  `serverShootCooldownCheck` do original vira `servershootcooldowncheck` (TaCZ 1.1.0, `src/comandos.rs`).
+- **Carrinho de mina próprio:** não há como registrar um tipo de carrinho. O que serve: um
+  `minecraft:minecart` criado com `level.summon` levando uma entidade geral do mod
+  (`declare_general_entity`), que sobe com `start_riding`. O corpo do carrinho aparece (TaCZ 1.1.0,
+  `src/carrinho.rs`; ainda sem teste no jogo).
+- **Tipo de partícula próprio:** `register_particle_type` é recusado em mod com `side = "client"`, e com `side = "both"`
+  o jogador não entra em servidor sem o mod. Num mod só de cliente, simule no `client_tick_post` e desenhe com
+  `event.draw.pipeline_quads` em `submit_custom_geometry` (StarlingResourceBedrock 0.11.0, `src/effects_view.rs`;
+  ainda sem teste no jogo).
+- **Mod com `[[native.mixin]]` no Android é reescrito antes de compilar** (Starling 0.9.2 e 0.9.3,
+  `tools/android_native_sdk.py`, `compat` e `tools/android_compat/autoport.py`): trocas por texto feitas para mods
+  antigos. Ex.: `x.item().id(host)` vira `x.item().id(host).unwrap_or_default()`, um `&str`, e quem esperava `Option`
+  dá E0308 só no celular; o `cargo check` daqui passa. Escreva em dois passos (`let k = x.item(); k.id(host)`) e, em mod
+  com mixin, rode esse adaptador sobre uma cópia do pacote e compile a cópia (StarlingResourceBedrock 0.11.1).
+
+## Partículas que aparecem com a opção em "Mínimas" (12-24)
+
+- `send_particles` e o `/particle ... force` não passam por cima da opção no jogo sozinho (o "force" só vai no
+  pacote de rede). O que funciona é registrar o tipo com `register_particle_type(id, true, ...)` e desenhar
+  com `register_particle_providers`. No StarlingNative: `always_visible = true` em `behavior/particles/`.
+- Um tipo assim não usa o `sunrise:behaviour` do JSON: o mod anima a partícula.

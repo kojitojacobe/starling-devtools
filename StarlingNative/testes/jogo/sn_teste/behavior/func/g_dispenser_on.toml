@@ -1,0 +1,4 @@
+script = "scripts/func/g_dispenser_on.lua"
+
+[[trigger]]
+type = "dispenser_on"

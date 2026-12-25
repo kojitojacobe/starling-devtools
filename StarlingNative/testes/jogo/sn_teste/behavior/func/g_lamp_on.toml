@@ -1,0 +1,4 @@
+script = "scripts/func/g_lamp_on.lua"
+
+[[trigger]]
+type = "lamp_on"

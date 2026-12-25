@@ -1,0 +1,4 @@
+script = "scripts/func/g_block_off.lua"
+
+[[trigger]]
+type = "block_off"

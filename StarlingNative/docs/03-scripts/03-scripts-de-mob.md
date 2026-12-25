@@ -66,7 +66,10 @@ que mais mudam um mob:
 - **Movimento:** `on_jump_power`, `on_walk_speed` e `on_fly_speed` devolvem o novo valor.
 - **Mudou de estado** (rodam uma vez, quando muda): `on_enter_water`, `on_leave_water`,
   `on_enter_lava`, `on_catch_fire`, `on_extinguish`, `on_land`, `on_low_health` (25% da vida),
-  `on_full_health`, `on_day_start`, `on_night_start` e `on_rained_on`.
+  `on_full_health`, `on_day_start`, `on_night_start` e `on_rained_on`. A 2.2.0 trouxe mais 35, como
+  `on_player_near`, `on_lose_target`, `on_enter_darkness`, `on_go_inside`, `on_midnight` e `on_grow_up`:
+  a lista está em [../04-referencia/eventos.md](../04-referencia/eventos.md).
+- **Barulho:** `on_noise` conta cada barulho que o sculk e o Warden percebem; `false` deixa o mob silencioso.
 - **Outros:** `on_stared` (`false` = o enderman não se irrita), `on_try_change_block` (`false` = a ovelha
   não come a grama), `on_looting` (devolve o nível de Pilhagem) e `on_sound` (devolve o volume; só os
   sons presos ao mob, como a tosquia).

@@ -1,0 +1,4 @@
+script = "scripts/func/g_surface.lua"
+
+[[trigger]]
+type = "surface"

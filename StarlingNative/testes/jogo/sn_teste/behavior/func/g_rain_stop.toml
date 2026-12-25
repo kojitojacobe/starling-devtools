@@ -1,0 +1,4 @@
+script = "scripts/func/g_rain_stop.lua"
+
+[[trigger]]
+type = "rain_stop"

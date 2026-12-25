@@ -195,6 +195,264 @@ local function faltam(v)
   if not v:contains(",teleport,") then
     f = f .. "- usar /tp  [teleport]\n"
   end
+  if not v:contains(",walk_start,") then
+    f = f .. "- andar  [walk_start]\n"
+  end
+  if not v:contains(",walk_stop,") then
+    f = f .. "- ficar parado  [walk_stop]\n"
+  end
+  if not v:contains(",leave_ground,") then
+    f = f .. "- sair do chão  [leave_ground]\n"
+  end
+  if not v:contains(",look_up,") then
+    f = f .. "- olhar para cima  [look_up]\n"
+  end
+  if not v:contains(",look_down,") then
+    f = f .. "- olhar para o chão  [look_down]\n"
+  end
+  if not v:contains(",look_mob,") then
+    f = f .. "- olhar para um mob  [look_mob]\n"
+  end
+  if not v:contains(",facing_change,") then
+    f = f .. "- virar para outro lado  [facing_change]\n"
+  end
+  if not v:contains(",held_change,") then
+    f = f .. "- segurar outro item  [held_change]\n"
+  end
+  if not v:contains(",helmet_change,") then
+    f = f .. "- trocar o capacete  [helmet_change]\n"
+  end
+  if not v:contains(",ground_change,") then
+    f = f .. "- pisar em outro bloco  [ground_change]\n"
+  end
+  if not v:contains(",submerge,") then
+    f = f .. "- afundar a cabeça na água  [submerge]\n"
+  end
+  if not v:contains(",surface,") then
+    f = f .. "- tirar a cabeça da água  [surface]\n"
+  end
+  if not v:contains(",go_inside,") then
+    f = f .. "- entrar embaixo de um teto  [go_inside]\n"
+  end
+  if not v:contains(",go_outside,") then
+    f = f .. "- sair para o céu aberto  [go_outside]\n"
+  end
+  if not v:contains(",midnight,") then
+    f = f .. "- /time set 17990 e esperar  [midnight]\n"
+  end
+  if not v:contains(",sunset,") then
+    f = f .. "- /time set 11990 e esperar  [sunset]\n"
+  end
+  if not v:contains(",rain_start,") then
+    f = f .. "- /weather rain  [rain_start]\n"
+  end
+  if not v:contains(",rain_stop,") then
+    f = f .. "- /weather clear  [rain_stop]\n"
+  end
+  if not v:contains(",effects_start,") then
+    f = f .. "- /effect em você, sem ter outro  [effects_start]\n"
+  end
+  if not v:contains(",enter_web,") then
+    f = f .. "- entrar numa teia  [enter_web]\n"
+  end
+  if not v:contains(",step_slime,") then
+    f = f .. "- pisar num bloco de slime  [step_slime]\n"
+  end
+  if not v:contains(",animal_near,") then
+    f = f .. "- chegar perto de uma vaca  [animal_near]\n"
+  end
+  if not v:contains(",ride_boat,") then
+    f = f .. "- entrar num barco (de novo)  [ride_boat]\n"
+  end
+  if not v:contains(",break_log,") then
+    f = f .. "- quebrar um tronco  [break_log]\n"
+  end
+  if not v:contains(",break_glass,") then
+    f = f .. "- quebrar um vidro  [break_glass]\n"
+  end
+  if not v:contains(",block_on,") then
+    f = f .. "- ligar uma alavanca  [block_on]\n"
+  end
+  if not v:contains(",block_off,") then
+    f = f .. "- desligar a alavanca  [block_off]\n"
+  end
+  if not v:contains(",chest_open,") then
+    f = f .. "- abrir um baú (de novo)  [chest_open]\n"
+  end
+  if not v:contains(",jukebox_play,") then
+    f = f .. "- pôr um disco na jukebox  [jukebox_play]\n"
+  end
+  if not v:contains(",mob_death,") then
+    f = f .. "- um mob morrer  [mob_death]\n"
+  end
+  if not v:contains(",mob_hurt,") then
+    f = f .. "- ferir um mob (de novo)  [mob_hurt]\n"
+  end
+  if not v:contains(",egg_spawn,") then
+    f = f .. "- usar um ovo gerador  [egg_spawn]\n"
+  end
+  if not v:contains(",splash,") then
+    f = f .. "- um item cair na água  [splash]\n"
+  end
+  if not v:contains(",item_drop,") then
+    f = f .. "- jogar um item (de novo)  [item_drop]\n"
+  end
+  if not v:contains(",fluid_block,") then
+    f = f .. "- juntar água e lava  [fluid_block]\n"
+  end
+  if not v:contains(",piston_extend,") then
+    f = f .. "- ligar um pistão  [piston_extend]\n"
+  end
+  if not v:contains(",tune_note,") then
+    f = f .. "- afinar um bloco musical  [tune_note]\n"
+  end
+  if not v:contains(",fall_damage,") then
+    f = f .. "- se machucar ao cair (sobrevivência)  [fall_damage]\n"
+  end
+  if not v:contains(",health_change,") then
+    f = f .. "- perder vida (sobrevivência)  [health_change]\n"
+  end
+  if not v:contains(",door_open,") then
+    f = f .. "- abrir uma porta  [door_open]\n"
+  end
+  if not v:contains(",door_close,") then
+    f = f .. "- fechar a porta  [door_close]\n"
+  end
+  if not v:contains(",trapdoor_open,") then
+    f = f .. "- abrir um alçapão  [trapdoor_open]\n"
+  end
+  if not v:contains(",gate_open,") then
+    f = f .. "- abrir um portão de cerca  [gate_open]\n"
+  end
+  if not v:contains(",lamp_on,") then
+    f = f .. "- acender uma lâmpada de redstone  [lamp_on]\n"
+  end
+  if not v:contains(",lamp_off,") then
+    f = f .. "- apagar a lâmpada  [lamp_off]\n"
+  end
+  if not v:contains(",campfire_out,") then
+    f = f .. "- apagar uma fogueira com a pá  [campfire_out]\n"
+  end
+  if not v:contains(",campfire_lit,") then
+    f = f .. "- acender a fogueira de novo  [campfire_lit]\n"
+  end
+  if not v:contains(",candle_lit,") then
+    f = f .. "- acender uma vela  [candle_lit]\n"
+  end
+  if not v:contains(",dispenser_on,") then
+    f = f .. "- dar sinal a um ejetor  [dispenser_on]\n"
+  end
+  if not v:contains(",waterlogged,") then
+    f = f .. "- jogar água numa escada  [waterlogged]\n"
+  end
+  if not v:contains(",tripwire,") then
+    f = f .. "- passar no fio de uma armadilha  [tripwire]\n"
+  end
+  if not v:contains(",anvil_land,") then
+    f = f .. "- derrubar uma bigorna  [anvil_land]\n"
+  end
+  if not v:contains(",lava_fizz,") then
+    f = f .. "- jogar água na lava  [lava_fizz]\n"
+  end
+  if not v:contains(",wax_on,") then
+    f = f .. "- passar favo de mel no cobre  [wax_on]\n"
+  end
+  if not v:contains(",wax_off,") then
+    f = f .. "- tirar a cera com o machado  [wax_off]\n"
+  end
+  if not v:contains(",sleep_count,") then
+    f = f .. "- deitar (de novo)  [sleep_count]\n"
+  end
+  if not v:contains(",save_start,") then
+    f = f .. "- esperar o jogo salvar  [save_start]\n"
+  end
+  if not v:contains(",fish_catch,") then
+    f = f .. "- pescar algo  [fish_catch]\n"
+  end
+  if not v:contains(",kill_animal,") then
+    f = f .. "- matar um animal  [kill_animal]\n"
+  end
+  if not v:contains(",kill_monster,") then
+    f = f .. "- matar um monstro  [kill_monster]\n"
+  end
+  if not v:contains(",drink_milk,") then
+    f = f .. "- beber leite  [drink_milk]\n"
+  end
+  if not v:contains(",drink_potion,") then
+    f = f .. "- beber uma poção  [drink_potion]\n"
+  end
+  if not v:contains(",break_crop,") then
+    f = f .. "- quebrar uma plantação  [break_crop]\n"
+  end
+  if not v:contains(",break_stone,") then
+    f = f .. "- quebrar pedra  [break_stone]\n"
+  end
+  if not v:contains(",place_torch,") then
+    f = f .. "- pôr uma tocha  [place_torch]\n"
+  end
+  if not v:contains(",place_bed,") then
+    f = f .. "- pôr uma cama  [place_bed]\n"
+  end
+  if not v:contains(",place_chest,") then
+    f = f .. "- pôr um baú  [place_chest]\n"
+  end
+  if not v:contains(",ride_pig,") then
+    f = f .. "- montar num porco com sela  [ride_pig]\n"
+  end
+  if not v:contains(",poison_start,") then
+    f = f .. "- /effect give @s poison  [poison_start]\n"
+  end
+  if not v:contains(",levitation_start,") then
+    f = f .. "- /effect give @s levitation  [levitation_start]\n"
+  end
+  if not v:contains(",step_grass,") then
+    f = f .. "- pisar na grama  [step_grass]\n"
+  end
+  if not v:contains(",step_sand,") then
+    f = f .. "- pisar na areia  [step_sand]\n"
+  end
+  if not v:contains(",hold_weapon,") then
+    f = f .. "- segurar uma espada  [hold_weapon]\n"
+  end
+  if not v:contains(",hold_light,") then
+    f = f .. "- segurar uma tocha  [hold_light]\n"
+  end
+  if not v:contains(",creeper_near,") then
+    f = f .. "- chegar perto de um creeper  [creeper_near]\n"
+  end
+  if not v:contains(",villager_near,") then
+    f = f .. "- chegar perto de um aldeão  [villager_near]\n"
+  end
+  if not v:contains(",idle_start,") then
+    f = f .. "- ficar 30 segundos parado  [idle_start]\n"
+  end
+  if not v:contains(",idle_stop,") then
+    f = f .. "- andar depois de 30 segundos parado  [idle_stop]\n"
+  end
+  if not v:contains(",chat_message,") then
+    f = f .. "- escrever no chat (de novo)  [chat_message]\n"
+  end
+  if not v:contains(",crop_ripe,") then
+    f = f .. "- farinha de osso no trigo até crescer tudo  [crop_ripe]\n"
+  end
+  if not v:contains(",rail_on,") then
+    f = f .. "- dar energia a um trilho elétrico  [rail_on]\n"
+  end
+  if not v:contains(",ore_glow,") then
+    f = f .. "- bater num minério de redstone  [ore_glow]\n"
+  end
+  if not v:contains(",bed_occupied,") then
+    f = f .. "- deitar (de novo)  [bed_occupied]\n"
+  end
+  if not v:contains(",grindstone_use,") then
+    f = f .. "- usar o rebolo  [grindstone_use]\n"
+  end
+  if not v:contains(",step_farmland,") then
+    f = f .. "- pisar em terra arada  [step_farmland]\n"
+  end
+  if not v:contains(",night_vision_start,") then
+    f = f .. "- /effect give @s night_vision  [night_vision_start]\n"
+  end
   return f
 end
 
@@ -203,10 +461,10 @@ function run(j, g)
     return
   end
   if g == "?" then
-    j:tell("Gatilhos: " .. j.vars.quantos .. " de 64. Faltam:\n" .. faltam(j.vars.vistos))
+    j:tell("Gatilhos: " .. j.vars.quantos .. " de 150. Faltam:\n" .. faltam(j.vars.vistos))
   elseif not j.vars.vistos:contains("," .. g .. ",") then
     j.vars.vistos = j.vars.vistos .. g .. ","
     j.vars.quantos = j.vars.quantos + 1
-    j:action_bar("Gatilho OK: " .. g .. " (" .. j.vars.quantos .. " de 64)")
+    j:action_bar("Gatilho OK: " .. g .. " (" .. j.vars.quantos .. " de 150)")
   end
 end

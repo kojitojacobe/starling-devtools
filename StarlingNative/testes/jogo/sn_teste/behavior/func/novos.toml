@@ -1,0 +1,7 @@
+# As novidades da 2.2.0 que dá para ver: /sn_novo 1 a 19.
+script = "scripts/func/novos.lua"
+
+[[trigger]]
+type = "command"
+command = "sn_novo"
+args = [{ name = "parte", type = "integer" }]

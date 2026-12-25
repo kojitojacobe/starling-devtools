@@ -1,0 +1,4 @@
+script = "scripts/func/g_wax_off.lua"
+
+[[trigger]]
+type = "wax_off"

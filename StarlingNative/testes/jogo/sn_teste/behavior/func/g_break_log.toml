@@ -1,0 +1,4 @@
+script = "scripts/func/g_break_log.lua"
+
+[[trigger]]
+type = "break_log"

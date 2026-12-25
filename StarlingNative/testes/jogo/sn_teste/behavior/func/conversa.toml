@@ -1,0 +1,5 @@
+# Lê o chat: quem escreve "oi teste" recebe uma resposta.
+script = "scripts/func/conversa.lua"
+
+[[trigger]]
+type = "chat_message"

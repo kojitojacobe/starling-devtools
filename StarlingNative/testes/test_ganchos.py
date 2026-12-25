@@ -111,13 +111,13 @@ class Ganchos(unittest.TestCase):
         return pacote["src/lib.rs"].decode()
 
     def test_quantos_sao(self):
-        """200 ganchos (125 gatilhos e 75 eventos), depois mais 50 eventos e o gatilho use_block."""
-        self.assertEqual(len(FILA), 126)
+        """200 ganchos (125 gatilhos e 75 eventos), mais 50 eventos e o use_block; na 2.2.0, 329 gatilhos e 50 eventos."""
+        self.assertEqual(len(FILA), 126 + 300 + 29)
         item = [*ganchos.ITEM, *ganchos.VESTIDO]
         bloco = [*ganchos.BLOCO, *ganchos.PASSOS, ganchos.BLOCO_EXPLOSAO]
         efeito = [*ganchos.EFEITO, *ganchos.EFEITO_LEVE]
         self.assertEqual([len(api.MOB_HOOK_EVENTS), len(item), len(bloco), len(efeito)],
-                         [50 + 15, 15 + 12, 10 + 8, 15])
+                         [50 + 15 + 37, 15 + 12 + 1, 10 + 8 + 3, 15 + 9])
         for nomes, tabela in ((item, api.ITEM_EVENTS), (bloco, api.BLOCK_EVENTS), (efeito, api.EFFECT_EVENTS)):
             self.assertEqual([n for n in nomes if n not in tabela], [])
         for nome, ev in api.EFFECT_EVENTS.items():

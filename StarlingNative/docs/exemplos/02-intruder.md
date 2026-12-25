@@ -25,7 +25,7 @@ O mod tem [repositório próprio](https://github.com/kojitojacobe/Intruder), com
 [Native View](../../Native%20View/README.pt-BR.md). Funciona no Starling 0.9.2. Os textos do mod são em inglês.
 
 > [!NOTE]
-> O `.star` usa um recurso posterior à DevTools 2.1.0 e não compila com ela. Para jogar, use o `.smod`.
+> O `.star` precisa da DevTools 2.2.0 ou mais nova para compilar. Para jogar, use o `.smod`.
 
 > [!IMPORTANT]
 > Faça uma cópia do mundo antes de instalar. Ele quebra vidros e paredes da casa, e à noite esconde os animais e

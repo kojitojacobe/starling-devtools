@@ -1,0 +1,4 @@
+script = "scripts/func/g_step_sand.lua"
+
+[[trigger]]
+type = "step_sand"

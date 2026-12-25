@@ -114,6 +114,7 @@ class NativeParts:
     uses_photo_view: bool = False  # scripts chamam :show_photo_list() (foto desenhada no HUD)
     uses_anim: bool = False  # scripts chamam :play_animation()/:stop_animation()
     mob_rules: list = field(default_factory=list)  # [MobRule]
+    forced_particles: bool = False  # alguma partícula com always_visible (src/sm_particula.rs)
     config: object = None  # core.conf.Config (behavior/conf/config.toml)
     spectator_shaders: list = field(default_factory=list)  # [(entidade, efeito)] de [entity] spectator_shader
     shader_levels: dict = field(default_factory=dict)  # filtro -> níveis de força
@@ -144,7 +145,7 @@ class NativeParts:
                     or self.funcs or self.form_scripts or self.projectiles
                     or self.uses_overlay or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
                     or self.armor_bonus or self.uses_photo or self.uses_bloco or self.block_storage
-                    or self.spectator_shaders or self.shader_levels or self.uses_pack
+                    or self.spectator_shaders or self.shader_levels or self.uses_pack or self.forced_particles
                     or any(e.particle or e.particle_color is not None for e in self.effects)
                     or any(v.attributes or v.add_drops for v in self.vanilla))
 
@@ -1201,6 +1202,17 @@ def lib_rs(parts: NativeParts) -> str:
                        "    fn server_stopped(&self, _: &mut dyn ServerHost, _: &mut ServerStoppedEvent) {\n"
                        + ("        sm_bloco::reset();\n" if parts.uses_bloco else "")
                        + ("        sm_projetil::reset();\n" if parts.projectiles else "") + "    }")
+    if parts.forced_particles:
+        imports |= {"RegisterParticleProvidersEvent", "RegistrationContext"}
+        mods.append("mod sm_particula;")
+        register_extra.append("        sm_particula::register(registrar);")
+        if all_scripts:                                     # sm_rt só existe com scripts
+            register_extra.append("        sm_rt::set_forced_particles(sm_particula::options);")
+        methods.append(
+            "    /// Partículas que aparecem mesmo com a opção Partículas em \"Mínimas\".\n"
+            "    fn register_particle_providers(&self, _: &RegistrationContext, "
+            "event: &mut RegisterParticleProvidersEvent<'_>) {\n"
+            "        sm_particula::providers(event);\n    }")
     if parts.projectiles:
         mods.append("mod sm_projetil;")
         register_extra.append("        sm_projetil::register(registrar);")
@@ -1292,12 +1304,19 @@ def lib_rs(parts: NativeParts) -> str:
         client_tick.append("        sm_tela::tick(host);")
         gui_post.append("        sm_tela::desenhar(event.draw);")
         logout.append("        sm_tela::limpar(host);")
-        imports |= {"CameraPositionEvent", "ComputeCameraAnglesEvent"}
+        imports |= {"CameraPositionEvent", "ComputeCameraAnglesEvent", "PlayerTurnEvent"}
         methods.append(
-            "    /// `:shake_screen()`: gira só a imagem; a mira do jogador não muda.\n"
+            "    /// `:view_from()`: o jogador olha em volta. `:shake_screen()`: gira só a imagem; a mira não muda.\n"
             "    fn compute_camera_angles(&self, host: &dyn ClientHost, event: &mut ComputeCameraAnglesEvent) {\n"
+            "        if let Some([yaw, pitch]) = sm_tela::olhar(host) {\n"
+            "            event.yaw += yaw;\n            event.pitch = (event.pitch + pitch).clamp(-90.0, 90.0);\n        }\n"
             "        if let Some([yaw, pitch, roll]) = sm_tela::tremor(host, event.partial) {\n"
             "            event.yaw += yaw;\n            event.pitch += pitch;\n            event.roll += roll;\n        }\n    }")
+        methods.append(
+            "    /// `:view_from()`: o giro do dedo, do mouse ou do controle vira a câmera, não o jogador.\n"
+            "    fn player_turn(&self, host: &dyn ClientHost, event: &mut PlayerTurnEvent) {\n"
+            "        if sm_tela::girar(host, event.x, event.y) {\n"
+            "            event.x = 0.0;\n            event.y = 0.0;\n        }\n    }")
         methods.append(
             "    /// `:view_from()`: a câmera fica no ponto exato pedido pelo script.\n"
             "    fn camera_position(&self, host: &dyn ClientHost, event: &mut CameraPositionEvent<'_>) {\n"

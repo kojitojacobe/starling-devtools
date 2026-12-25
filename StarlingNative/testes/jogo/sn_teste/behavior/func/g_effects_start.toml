@@ -1,0 +1,4 @@
+script = "scripts/func/g_effects_start.lua"
+
+[[trigger]]
+type = "effects_start"

@@ -33,7 +33,7 @@ type = "join"                       # um evento do jogador (lista em 04-referenc
 type = "call"                       # documenta que outros scripts chamam
 ```
 
-São 212 gatilhos: o que o jogador faz, o que muda nele e o que acontece no mundo. A lista
+São 541 gatilhos: o que o jogador faz, o que muda nele e o que acontece no mundo. A lista
 completa está em [../04-referencia/gatilhos.md](../04-referencia/gatilhos.md).
 
 O script tem `function run(jogador, ...)`. Os parâmetros depois do jogador são os
@@ -74,6 +74,28 @@ function run(jogador)
 end
 ```
 
+### Ler o que o jogador escreve no chat
+
+No gatilho `chat_message`, o texto da mensagem vem em `:event_id()`:
+
+```toml
+script = "scripts/func/conversa.lua"
+
+[[trigger]]
+type = "chat_message"
+```
+
+```lua
+function run(jogador)
+  local texto = jogador:event_id()
+  if texto:lower():contains("quem é você") then
+    jogador:tell("Eu também queria saber.")
+  end
+end
+```
+
+A mensagem continua aparecendo no chat: o gatilho só lê.
+
 ## Quem é o `jogador`
 
 - **Coisas do jogador** (`attack`, `jump`, `hurt`, `ring_bell`...): quem passou pelo evento.
@@ -88,4 +110,26 @@ end
   por aqui. Para impedir algo, use um evento de script de mob, item ou bloco que devolva `false`.
 - Em cada tick rodam no máximo 1024 acontecimentos; o que passar disso é descartado.
 - `inventory_change`, `stat`, `see_entity`, `equip` e `chunk_generate` disparam muito. Deixe o
-  `run` deles curto.
+  `run` deles curto. O mesmo vale para `block_change`, `mob_step`, `fluid_spread`, `touch_item` e
+  `vehicle_move`.
+- `player_near`, `monster_near`, `animal_near` e `targeted` olham em volta a cada tick. Use só os que precisar.
+
+## Direção, grupos e formas (2.2.0)
+
+Contas que antes davam várias linhas agora são um método:
+
+```lua
+function run(jogador)
+  local alvo = jogador:nearest("minecraft:zombie", 16)
+  if alvo ~= nil and alvo:is_behind(jogador) then
+    jogador:action_bar("Atrás de você!")
+  end
+  jogador:push_near("minecraft:zombie", 6, 1.5)
+  jogador:particle_ring("minecraft:flame", jogador, 6)
+end
+```
+
+- **Pontos:** `:pos_ahead`, `:pos_behind`, `:random_ground_pos`, `:ground_pos`.
+- **Grupos:** `:monsters_near`, `:hurt_near`, `:heal_near`, `:effect_near`, `:count_near`.
+- **Blocos:** `:fill_sphere`, `:block_line`, `:hollow_box`. Vão até 16 blocos de raio, 128 de linha e 32 de caixa.
+- **Partículas:** `:particle_line`, `:particle_ring`, `:particle_sphere`, `:particle_spiral`, no máximo 200 por chamada.

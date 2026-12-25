@@ -1,0 +1,4 @@
+script = "scripts/func/g_campfire_out.lua"
+
+[[trigger]]
+type = "campfire_out"

@@ -1,0 +1,4 @@
+script = "scripts/func/g_chest_open.lua"
+
+[[trigger]]
+type = "chest_open"

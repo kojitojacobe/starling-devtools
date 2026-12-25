@@ -18,6 +18,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "docs"))
 
+import gatilhos_doc  # noqa: E402
 import gerar_referencia  # noqa: E402
 from core.func import TRIGGER_DOCS  # noqa: E402
 from core.script import api  # noqa: E402
@@ -36,6 +37,11 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "run_command",
         "width", "height", "eye_height", "pose", "is_sitting", "max_air", "has_gravity", "custom_name",
         "is_name_visible", "category", "attribute_base", "add_modifier", "remove_modifier", "has_modifier",
+        "can_breathe_underwater", "eye_fluid", "watchers", "emit_vibration", "set_locator_color",
+        "minecart_fuel", "set_minecart_fuel", "prime_minecart", "set_minecart_block", "orb_value",
+        "minecart_max_speed", "minecart_fuse", "set_minecart_push", "set_minecart_command", "is_hopper_enabled",
+        "set_hopper_enabled", "pickup_delay", "set_frame_rotation",
+        "shake_minecart",
     )),
     "vida-e-combate": ("Vida e combate", "Vida, dano, alvo, fogo, frio e quem atacou.", (
         "health", "max_health", "is_alive", "set_health", "heal", "hurt", "attack", "kill", "remove", "absorption",
@@ -44,6 +50,9 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "set_frozen_ticks", "owner", "is_tamed",
         "damage_cooldown", "set_damage_cooldown", "is_invulnerable", "is_fire_immune", "set_fire_immune",
         "last_victim", "kill_credit",
+        "can_freeze", "stinger_count", "set_stinger_count", "is_immune_to_damage", "reset_fall_distance",
+        "invulnerable_ticks", "set_invulnerable_ticks", "bite",
+        "set_use_ticks", "spin_attack",
     )),
     "movimento-e-posicao": ("Movimento e posição", "Onde está, para onde olha, como anda, monta e procura "
                             "outras entidades.", (
@@ -59,6 +68,9 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "root_vehicle", "passengers", "driver", "shares_vehicle", "teleport_dimension", "leash_to",
         "leash_to_fence", "unleash", "leash_holder", "is_leashed", "start_gliding", "stop_gliding",
         "gliding_ticks",
+        "is_jumping", "random_teleport", "sleep_at", "sleeping_pos", "has_collision",
+        "set_collision", "up_dir", "turned", "all_passengers", "is_on_rails",
+        "walking_to", "can_use_portal", "bed_direction", "ride_player",
     )),
     "jogador": ("Jogador", "Chat, fome, experiência, modo de jogo, voo e barra de itens. Quase todos "
                 "valem só para jogadores.", (
@@ -73,6 +85,14 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "give_advancement", "remove_advancement", "knows_recipe", "give_recipe", "remove_recipe", "language",
         "ping", "permission_level", "set_nickname", "set_vanished", "kick", "last_death_pos",
         "last_death_dimension", "respawn_pos",
+        "is_host", "may_build", "can_use_commands", "set_xp_total", "sleep_ticks",
+        "set_sleep_ignored", "is_sleep_ignored", "clear_last_death", "clear_spawnpoint", "previous_gamemode",
+        "nickname", "recipe_count", "use_held", "respawn",
+        "collect", "xp_cooldown", "set_xp_cooldown", "set_warden_cooldown", "mend_with_xp",
+        "counts_for_sleep", "set_sleep_ticks", "set_attack_ticks", "attack_delay", "is_fake_player",
+        "has_infinite_items", "has_menu_open", "close_menu", "cursor_item", "standing_on",
+        "client_name", "open_container",
+        "set_locator_icon", "attack_ticks", "reset_stat",
     )),
     "inventario-e-itens": ("Inventário e itens", "Mãos, inventário, equipamento, itens no chão e dados "
                            "guardados no item.", (
@@ -86,6 +106,10 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "inventory_count", "empty_slots", "throw_item", "held_enchantment", "enchant_held", "held_lore",
         "set_held_lore", "set_held_unbreakable", "armor_set", "armor_pieces", "swap_hands", "item_has_tag", "ground_item",
         "ground_item_count", "set_pickup_delay",
+        "has_item", "is_inventory_full", "find_slot", "swap_slots", "drop_slot",
+        "drop_inventory", "transfer_item", "random_item", "sort_inventory", "repair_inventory",
+        "held_durability", "max_stack", "held_max_stack", "item_exists", "is_holding",
+        "is_wearing", "worn_count", "armor_points", "unequip", "throw_item_at",
     )),
     "comida": ("Comida e fome", "O que cada comida dá, a fome do jogador, comer, cozinhar, plantações e blocos de "
                "cozinha.", (
@@ -123,6 +147,42 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "clear_line", "ray_hit", "has_path", "has_space", "entities_at", "players", "player_count", "explode_at",
         "drop_loot_table",
     )),
+    "direcao-e-grupos": ("Direção e grupos", "Pontos em volta da entidade, para onde está virada, todos os que estão por perto e empurrões.", (
+        "pos_ahead", "pos_behind", "pos_left", "pos_right", "random_pos",
+        "random_ground_pos", "ground_pos", "height_above_ground", "angle_to", "is_facing",
+        "is_behind", "is_looking_at", "direction_to", "vec_to", "flat_distance",
+        "speed", "moved_distance", "in_box", "is_near_block", "is_underground",
+        "is_enclosed", "count_near", "farthest", "random_near", "weakest_near",
+        "strongest_near", "monsters_near", "animals_near", "items_near", "visible_near",
+        "looked_at_by", "hurt_near", "heal_near", "push_near", "pull_near",
+        "effect_near", "ignite_near", "tell_near", "remove_near", "alert_near",
+        "dash", "step_back", "launch_up", "leap_to", "pull_to",
+        "push_from", "swap_with", "teleport_near", "teleport_behind", "flee_from",
+        "circle_around", "turn", "face_away",
+        "circle_pos", "pos_toward", "pos_between", "height_diff", "is_right_of",
+        "players_near", "nearest_player", "villagers_near", "same_dimension", "glow_near",
+        "freeze_near", "clear_effects_near", "target_near", "stop_near", "gather_near",
+    )),
+    "formas-e-terreno": ("Formas e terreno", "Esferas, linhas e caixas de blocos, detalhes de cada bloco, invasões e o céu.", (
+        "fill_sphere", "hollow_sphere", "fill_disk", "block_ring", "block_line",
+        "block_column", "hollow_box", "replace_near", "block_friction", "block_light_emission",
+        "break_speed", "is_suffocating", "floor_height", "in_world", "is_ticking",
+        "can_place", "fluid_height", "conducts_redstone", "direct_power", "lightning_target",
+        "can_spawn", "spawn_group", "spawn_natural", "entity_count", "loaded_chunks",
+        "vibration_at", "world_event", "moon_phase", "sky_darkness", "ticks_until",
+        "set_rain_level", "set_spawning", "set_border_warning", "raid_wave", "raid_waves",
+        "raid_health", "is_dragon_dead",
+        "is_slime_chunk", "is_chunk_forced", "force_chunk", "forced_chunks", "enchant_power",
+        "redstone_from", "pop_item", "container_viewers", "set_container_loot", "remove_block",
+        "set_day_speed", "pause_time", "tick_rate", "world_type", "world_height",
+        "save_world", "entity_on_line", "xp_near", "mob_limit", "set_mob_limit",
+        "monsters_can_spawn", "raid_omen", "set_raid_omen", "raid_progress", "raid_total_health",
+        "raid_status", "raiders", "respawn_dragon", "reset_crystals", "update_fluid",
+        "tick_block", "update_neighbors", "age_copper", "clean_copper", "wax_block",
+        "unwax_block", "is_replaceable", "blast_resistance",
+        "is_unobstructed", "fit_block", "resend_block", "roll_container_loot", "chunk_viewers",
+        "clock_ticks", "set_clock_ticks", "place_placed_feature", "raid_bonus_wave", "raid_started",
+    )),
     "mobs": ("Mobs e aldeões", "Comportamento do mob, a casa dele, o caminho que ele faz e os aldeões.", (
         "is_aggressive", "set_aggressive", "has_ai", "pause_ai", "is_navigating", "set_navigation_speed",
         "set_home", "clear_home", "has_home", "home_pos", "in_home", "can_pick_up_items",
@@ -130,28 +190,49 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "set_can_float", "set_path_cost", "is_persistent", "remove_goal", "equipment_drop_chance",
         "in_melee_range", "profession", "set_profession", "villager_level", "set_villager_level",
         "villager_type", "set_villager_type",
+        "can_float", "can_open_doors", "navigation_speed", "home_radius", "is_ai_paused",
+        "idle_ticks", "goal_count", "is_goal_running", "fly_to", "in_raid",
+        "trading_with", "trade_count", "remove_trade",
+        "dragon_phase", "set_dragon_phase", "dragon_crystals", "can_pass_doors", "set_can_pass_doors",
+        "set_idle_ticks", "set_brain_target", "set_jumping", "slime_hop", "set_merchant_xp",
+        "walking_speed", "hook_owner", "arrow_pickup", "play_sound_on", "add_trade",
+        "set_boss_bar_darkness", "set_boss_bar_fog", "set_boss_bar_music",
     )),
     "projeteis": ("Projéteis", "Atirar, arremessar e mudar flechas.", (
         "throw_projectile", "shoot", "shoot_at", "set_owner", "arrow_damage", "set_arrow_damage", "set_arrow_critical",
         "set_pierce_level", "set_arrow_pickup",
+        "hooked_entity", "is_critical_arrow", "pierce_level",
+        "in_open_water", "deflect",
     )),
     "enfeites-e-times": ("Enfeites e times", "Texto, bloco e item flutuantes, e os times do /team.", (
         "spawn_text", "spawn_block_display", "spawn_item_display", "set_display_text", "set_display_scale",
         "set_display_billboard", "team", "join_team", "leave_team", "set_team_color",
+        "is_display", "set_display_background", "set_display_alignment", "set_display_light", "set_display_glow_color",
+        "set_display_line_width", "set_display_opacity", "set_display_text_shadow", "set_display_see_through", "set_display_range",
+        "set_display_ground_shadow", "set_display_smooth", "set_display_offset", "set_display_tilt", "animate_display",
+        "set_display_block", "set_display_item", "set_team_prefix", "set_team_suffix", "set_friendly_fire",
+        "set_team_name_tags", "set_team_collision", "team_size",
+        "set_team_title", "set_team_see_invisible", "set_team_death_messages", "set_display_size",
+        "set_display_item_mode",
     )),
     "efeitos-e-particulas": ("Efeitos e partículas", "Efeitos de poção e partículas.", (
         "add_effect", "remove_effect", "clear_effects", "has_effect", "effect_level", "effect_time",
         "effect_color", "particles", "particles_at",
+        "is_immune_to_effect", "effect_count", "effect_at", "particle_line", "particle_ring",
+        "particle_sphere", "particle_spiral", "particle_box", "particle_burst",
+        "entity_event",
     )),
     "animacoes-e-sons": ("Animações e sons", "Animações do modelo (GeckoLib), braço e sons.", (
         "play_animation", "stop_animation", "set_variant", "variant", "swing", "play_sound",
         "play_sound_at",
+        "broadcast_sound", "sound_behind",
     )),
     "tela-e-camera": ("Tela e câmera", "O que aparece na tela do jogador: overlays, flash, texto, filtros e "
                       "a câmera em outro ponto.", (
         "show_form", "show_overlay", "hide_overlay", "flash", "shake_screen", "show_text", "view_from", "view_reset", "in_remote_view",
         "add_post_effect", "remove_post_effect", "clear_post_effects",
         "set_post_effect_strength", "post_effect_strength", "has_post_effect",
+        "broadcast_title", "broadcast_action_bar",
     )),
     "hud": ("HUD", "O HUD do mod (behavior/hud/), barra de chefe, avisos no canto da "
                   "tela e placar lateral.", (
@@ -159,7 +240,8 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "set_sidebar", "clear_sidebar",
     )),
     "fotos": ("Fotos", "Câmera fotográfica: tirar, guardar, imprimir, empilhar e pendurar fotos.", (
-        "take_photo", "take_photo_into", "print_photo", "photo_count", "photo_list_count", "photo_generation",
+        "take_photo", "take_photo_from", "has_hidden_photo", "drop_hidden_photo", "give_hidden_photo",
+        "take_photo_into", "print_photo", "photo_count", "photo_list_count", "photo_generation",
         "photo_list_add", "photo_list_take", "show_photo_list", "stack_photo", "unstack_photo",
         "place_photo_frames", "glow_photo_frames", "remove_photo_frames", "add_chromatic_layer", "copy_photo",
         "edit_photo",
@@ -205,6 +287,7 @@ VALORES = {
 }
 # Textos com sentido para cada nome de argumento, para o exemplo do cartão funcionar no jogo.
 VALORES_POR_NOME = {
+    "dano": '"minecraft:fall"', "evento": '"minecraft:step"', "subtitulo": '"Boa sorte"',
     "item": '"minecraft:diamond"', "bloco": '"minecraft:stone"', "tipo": '"minecraft:zombie"',
     "atributo": '"minecraft:movement_speed"', "tag": '"guarda"', "chave": '"visitas"',
     "mensagem": '"Olá!"', "texto": '"Olá!"', "titulo": '"Olá!"', "nome": '"Bob"',
@@ -219,6 +302,18 @@ VALORES_POR_NOME = {
     "efeito": '"minecraft:poison"', "animal": '"minecraft:cow"', "material": '"ruby"',
 }
 VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho não basta
+    ("add_trade", "pede"): '"minecraft:emerald"', ("add_trade", "vende"): '"minecraft:diamond"', ("set_locator_icon", "estilo"): '"minecraft:bowtie"',
+    ("place_placed_feature", "id"): '"minecraft:oak_checked"', ("set_clock_ticks", "ticks"): "6000", ("play_sound_on", "som"): '"minecraft:entity.pig.ambient"',
+    ("reset_stat", "id"): '"minecraft:jump"', ("reset_stat", "tipo"): '"custom"', ("add_trade", "quantos"): "5",
+    ("mob_limit", "categoria"): '"monsters"', ("set_mob_limit", "categoria"): '"monsters"',
+    ("set_dragon_phase", "fase"): '"charging"', ("redstone_from", "lado"): '"up"', ("entity_event", "numero"): "18",
+    ("circle_pos", "graus"): "90", ("slime_hop", "graus"): "90", ("set_day_speed", "vezes"): "2", ("set_team_title", "texto"): '"Time Azul"',
+    ("hurt_near", "dano"): "4", ("is_goal_running", "nome"): '"melee_attack"',
+    ("set_minecart_block", "bloco"): '"minecraft:tnt"', ("can_place", "bloco"): '"minecraft:poppy"',
+    ("set_team_prefix", "texto"): '"[Azul] "', ("set_team_suffix", "texto"): '" *"',
+    ("ticks_until", "hora"): "18000", ("world_event", "numero"): "2001", ("set_display_range", "vezes"): "2",
+    ("set_display_tilt", "graus"): "vec(0, 45, 0)", ("turn", "graus"): "90", ("set_display_light", "luz"): "15",
+    ("animate_display", "tamanho"): "vec(2, 2, 2)", ("animate_display", "deslocamento"): "vec(0, 1, 0)",
     ("set_game_rule", "valor"): '"true"', ("set_player_text", "valor"): '"guerreiro"',
     ("set_item_data", "valor"): '"dono"', ("set_equipment", "item"): '"minecraft:iron_helmet"',
     ("stat", "id"): '"minecraft:jump"', ("add_stat", "id"): '"minecraft:jump"',
@@ -365,6 +460,9 @@ def cartao_evento(nome: str, ev: api.Event, script: str) -> str:
         linhas.append(f"| `{pnome}` | {celula(_tipo_celula(ptipo))} |")
     devolve = f"`{tipo_lua(ev.returns)}` (ou nada, para deixar como está)" if ev.returns else "nada"
     corpo = f"  return {VALORES[tipo_lua(ev.returns)]}" if ev.returns else "  -- seu código aqui"
+    hook = gatilhos_doc.hook_do_evento(script, nome)
+    if hook:
+        linhas += ["", f"**Hook do Starling:** `{hook}`"]
     linhas += ["", f"**Devolve:** {devolve}", "", "```lua", f"function {nome}({', '.join(nomes)})", corpo, "end",
                "```", "</CartaoEvento>", ""]
     return "\n".join(linhas)
@@ -415,7 +513,7 @@ def _sem_cabecalho(md: str) -> str:
 
 def _links_da_referencia(md: str) -> str:
     for arquivo, destino in (("eventos.md", "eventos/"), ("gatilhos.md", "gatilhos/"), ("globais.md", "globais/"),
-                             ("README.md", ""), ("metodos-leitura.md", ""), ("metodos-acao.md", "")):
+                             ("hooks-do-starling.md", "hooks-do-starling/"), ("README.md", ""), ("metodos-leitura.md", ""), ("metodos-acao.md", "")):
         md = md.replace(f"]({arquivo})", f"]({BASE}/referencia/{destino})")
     return md
 
@@ -439,8 +537,43 @@ def pagina_globais(ordem: int) -> str:
 
 
 def pagina_gatilhos(ordem: int) -> str:
-    return (_frente("Gatilhos de função", "Quando o run(jogador, ...) de uma função roda.", ordem) + AVISO_GERADO
-            + _md_seguro(_links_da_referencia(_sem_cabecalho(gerar_referencia.gatilhos()))))
+    """A lista completa em tabela; cada nome leva ao cartão dele."""
+    md = _links_da_referencia(_sem_cabecalho(gerar_referencia.gatilhos()))
+    for slug, (_t, _f, nomes) in gatilhos_doc.GRUPOS.items():
+        for n in nomes:
+            md = md.replace(f"\n| `{n}` | ", f"\n| [`{n}`]({BASE}/referencia/{slug}/#{n}) | ", 1)
+    return _frente("Gatilhos: lista completa", "Quando o run(jogador, ...) de uma função roda.", ordem) + AVISO_GERADO + _md_seguro(md)
+
+
+def cartao_gatilho(nome: str, do_mundo: bool) -> str:
+    g = gatilhos_doc.gatilho(nome)
+    quando = g.quando[:1].upper() + g.quando[1:] if do_mundo else "Quando o jogador " + g.quando
+    linhas = [f'<CartaoMetodo nome="{nome}" assinatura={{{json.dumps("type = " + json.dumps(nome))}}} '
+              f'selos={{{json.dumps(["servidor"])}}}>', "", f"### {nome}", "", esc(quando) + ".", "",
+              "| No script | O que vem |", "| --- | --- |", f"| `jogador` | {celula(g.quem)} |"]
+    for metodo, valor in (("event_id", g.id), ("event_value", g.valor), ("event_pos", g.lugar)):
+        if valor:
+            linhas.append(f"| `jogador:{metodo}()` | {celula(valor)} |")
+    linhas += ["", "**Hook do Starling:** " + (f"`{g.hook}`" if g.hook else "nenhum; o compilador compara o jogador a cada tick"),
+               ""]
+    if nome in gatilhos_doc.FREQUENTES:
+        linhas += ["**Cuidado:** acontece muitas vezes por segundo. Deixe o script curto.", ""]
+    linhas += ["```toml", f'script = "scripts/func/{nome}.lua"', "", "[[trigger]]", f'type = "{nome}"', "```", "",
+               "```lua", gatilhos_doc.exemplo_lua(g), "```", "</CartaoMetodo>", ""]
+    return "\n".join(linhas)
+
+
+def pagina_grupo_de_gatilhos(slug: str, ordem: int) -> str:
+    titulo, frase, nomes = gatilhos_doc.GRUPOS[slug]
+    texto = _frente(titulo, frase, ordem) + IMPORTS + "\n" + AVISO_GERADO + esc(frase) + "\n\n"
+    texto += (f"O `type` vai no `[[trigger]]` de `behavior/func/<nome>.toml` (veja [Funções]({BASE}/scripts/funcoes/)). "
+              f"A [lista completa]({BASE}/referencia/gatilhos/) mostra todos numa página só.\n\n")
+    return texto + "\n".join(cartao_gatilho(n, slug == "gatilhos-do-mundo") for n in nomes)
+
+
+def pagina_hooks(ordem: int) -> str:
+    return (_frente("Hooks do Starling", "De que hook do jogo vem cada gatilho e evento.", ordem) + AVISO_GERADO
+            + _md_seguro(_links_da_referencia(_sem_cabecalho(gerar_referencia.hooks()))))
 
 
 TIPOS_DOC = (  # (nome no Unbreakable, nome no Lua 5.4 normal, o que é, exemplo)
@@ -495,7 +628,9 @@ def pagina_indice(ordem: int, contagens: dict) -> str:
         texto += f"| [{titulo}]({BASE}/referencia/{slug}/) | {len(nomes)} | {celula(frase)} |\n"
     texto += (f"\n## Outras páginas\n\n- [Eventos]({BASE}/referencia/eventos/)\n"
               f"- [Funções globais e texto]({BASE}/referencia/globais/)\n"
-              f"- [Gatilhos de função]({BASE}/referencia/gatilhos/)\n- [Tipos]({BASE}/referencia/tipos/)\n")
+              f"- [Gatilhos: lista completa]({BASE}/referencia/gatilhos/)\n"
+              + "".join(f"- [{t}]({BASE}/referencia/{s}/)\n" for s, (t, _f, _n) in gatilhos_doc.GRUPOS.items())
+              + f"- [Hooks do Starling]({BASE}/referencia/hooks-do-starling/)\n- [Tipos]({BASE}/referencia/tipos/)\n")
     return texto
 
 
@@ -516,7 +651,10 @@ def gerar_site(saida: Path) -> list[Path]:
         paginas[f"{slug}.mdx"] = pagina_categoria(slug, 10 + i)
     paginas["globais.mdx"] = pagina_globais(30)
     paginas["gatilhos.mdx"] = pagina_gatilhos(31)
-    paginas["tipos.mdx"] = pagina_tipos(32)
+    for i, slug in enumerate(gatilhos_doc.GRUPOS):
+        paginas[f"{slug}.mdx"] = pagina_grupo_de_gatilhos(slug, 32 + i)
+    paginas["hooks-do-starling.mdx"] = pagina_hooks(36)
+    paginas["tipos.mdx"] = pagina_tipos(37)
     escritos = []
     for nome, texto in paginas.items():
         alvo = saida / nome

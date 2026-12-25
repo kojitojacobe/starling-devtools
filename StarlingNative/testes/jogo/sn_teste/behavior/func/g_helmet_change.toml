@@ -1,0 +1,4 @@
+script = "scripts/func/g_helmet_change.lua"
+
+[[trigger]]
+type = "helmet_change"

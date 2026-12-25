@@ -1,0 +1,4 @@
+script = "scripts/func/g_go_inside.lua"
+
+[[trigger]]
+type = "go_inside"

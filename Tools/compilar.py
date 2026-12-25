@@ -301,7 +301,8 @@ def usos_mod_api(txt: str):
     out = []
     for m in re.finditer(r"\buse\s+mod_api\s*::\s*", txt):
         fim = txt.find(";", m.end())
-        corpo = re.sub(r"\s+", "", txt[m.end():fim])
+        corpo = re.sub(r"\s+as\s+\w+", "", txt[m.end():fim])  # o apelido não interessa, só o nome real
+        corpo = re.sub(r"\s+", "", corpo)
         out.append((m.start(), expandir(corpo)))
     return out
 
@@ -325,8 +326,7 @@ def checar_imports(rel, txt, ix: Indice, d: Diag, tipos_mod):
         lin, col = linha_col(txt, ini)
         for c in caminhos:
             partes = [p for p in c.split("::") if p]
-            nome = partes[-1].split(" as ")[0] if partes else ""
-            nome = re.sub(r"as\w+$", "", nome) if "as" in nome and nome not in ix.exportados else nome
+            nome = partes[-1] if partes else ""
             if partes and partes[0] == "prelude":
                 tem_prelude = True
                 if len(partes) > 1 and nome not in ("*", "self") and nome not in ix.traits_host:

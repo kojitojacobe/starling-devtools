@@ -48,6 +48,17 @@ function on_land(jogador, ponto)
 end
 ```
 
+Para mobs, use `on_mob_step` (deu um passo) e `on_mob_land` (caiu em cima). O 1º parâmetro continua
+sendo um jogador, o mais perto; o mob é o 3º:
+
+```lua
+function on_mob_step(jogador, ponto, mob)
+  mob:add_effect("minecraft:slowness", 40, 1)
+end
+```
+
+`on_gone(jogador, ponto)` roda quando o bloco é destruído por qualquer motivo, não só por um jogador.
+
 ## Drops
 
 O que o bloco solta vem do TOML (`drops` em [../02-conteudo/blocos.md](../02-conteudo/blocos.md)):

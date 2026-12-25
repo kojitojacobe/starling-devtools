@@ -1,0 +1,4 @@
+script = "scripts/func/g_egg_spawn.lua"
+
+[[trigger]]
+type = "egg_spawn"

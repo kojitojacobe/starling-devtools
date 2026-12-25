@@ -59,6 +59,17 @@ pub struct Keys {
 
 pub static KEYS: OnceLock<Keys> = OnceLock::new();
 
+/// As partículas de `always_visible` (src/sm_particula.rs) têm opções próprias.
+static FORCADAS: OnceLock<fn(&str) -> Option<ParticleOptions>> = OnceLock::new();
+
+pub fn set_forced_particles(f: fn(&str) -> Option<ParticleOptions>) {
+    let _ = FORCADAS.set(f);
+}
+
+fn particle_options(id: &str, key: ParticleKey) -> ParticleOptions {
+    FORCADAS.get().and_then(|f| f(id)).unwrap_or_else(|| ParticleOptions::simple(key))
+}
+
 /// Pede as chaves no `register` (o compilador junta os ids literais do script).
 pub fn register_keys(r: &mut dyn Registrar, particles: &[&'static str], effects: &[&'static str]) {
     let keys = Keys {
@@ -548,7 +559,7 @@ pub fn particles(h: &mut dyn ServerHost, e: Ent, id: &str, count: f64, spread: f
     };
     let center = [p[0], (p[1] + eye[1]) * 0.5, p[2]];
     let s = spread.max(0.0);
-    let _ = level.send_particles(h, &ParticleOptions::simple(key), None, center, [s, s, s], 0.02, count.max(0.0) as i32);
+    let _ = level.send_particles(h, &particle_options(id, key), None, center, [s, s, s], 0.02, count.max(0.0) as i32);
 }
 
 pub fn remove(h: &mut dyn ServerHost, e: Ent) {
@@ -1113,7 +1124,7 @@ pub fn particles_at(h: &mut dyn ServerHost, e: Ent, id: &str, p: Pt, count: f64,
     let (Some(e), Some(spread)) = (e, finite(spread)) else { return };
     let (Some(key), Some(level), Some(at)) = (particle_key(id), e.level(&*h), pt(&*h, p)) else { return };
     let s = [spread[0].abs(), spread[1].abs(), spread[2].abs()];
-    let _ = level.send_particles(h, &ParticleOptions::simple(key), None, at, s, 0.0, count.clamp(0.0, 1000.0) as i32);
+    let _ = level.send_particles(h, &particle_options(id, key), None, at, s, 0.0, count.clamp(0.0, 1000.0) as i32);
 }
 
 /// Tempestade com raios no mundo da entidade.

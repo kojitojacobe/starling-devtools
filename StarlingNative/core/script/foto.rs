@@ -53,6 +53,7 @@ const COLOR_GRAY: u8 = 21;
 const COLOR_LIGHT_GRAY: u8 = 22;
 const COLOR_LIGHT_BLUE: u8 = 17;
 const COLOR_LIGHT_GREEN: u8 = 19;
+const COLOR_CYAN: u8 = 23;
 const COLOR_BLUE: u8 = 25;
 const COLOR_BROWN: u8 = 26;
 const COLOR_GREEN: u8 = 27;
@@ -79,6 +80,16 @@ struct Trabalho {
     /// None: a foto vai pronta para o inventário. Some((mão, item)): vira uma pose guardada no
     /// item daquela mão (um filme), se ele ainda for o mesmo item quando a foto ficar pronta.
     destino: Option<(String, String)>,
+    /// Jogadores à vista, com corpo de verdade: só nas fotos tiradas de outro ponto.
+    pessoas: Vec<Pessoa>,
+    /// Some(id do starmod): a foto fica escondida nos dados do jogador (take_photo_from).
+    escondida: Option<String>,
+}
+
+struct Pessoa {
+    pos: V3,
+    giro: f64,
+    agachada: bool,
 }
 
 static FILA: Mutex<Vec<Trabalho>> = Mutex::new(Vec::new()); // devtools: reset() no server_stopped
@@ -202,8 +213,129 @@ fn comecar(h: &mut dyn ServerHost, e: Ent, modelo: &str, preto_e_branco: bool, n
         pixels: vec![0; LADO * LADO],
         mobs,
         destino,
+        pessoas: Vec::new(),
+        escondida: None,
     });
     true
+}
+
+/// Fotografa às escondidas, com a câmera em `de` apontada para `ate`; o jogador `e` pode aparecer. A foto
+/// não vai para o inventário: fica guardada nele, salva com o mundo, até drop_hidden_photo ou give_hidden_photo.
+/// Uma foto nova toma o lugar da anterior.
+pub fn take_photo_from(h: &mut dyn ServerHost, e: Ent, mod_id: &str, de: crate::sm_rt::Pt, ate: crate::sm_rt::Pt,
+                       preto_e_branco: bool, exposicao: f64) -> bool {
+    let (Some(olho), Some(alvo), Some(eu)) = (crate::sm_rt::pt(&*h, de), crate::sm_rt::pt(&*h, ate), e) else { return false };
+    let Some(jogador) = h.living(eu).and_then(|l| l.player(&*h)).map(|p| p.uuid()) else { return false };
+    if FILA.lock().unwrap_or_else(|p| p.into_inner()).iter().any(|t| t.jogador == jogador) {
+        return false;
+    }
+    let frente = norm(sub(alvo, olho));
+    let mundo_cima = if frente[1].abs() > 0.99 { [0.0, 0.0, -1.0] } else { [0.0, 1.0, 0.0] };
+    let direita = norm(cross(frente, mundo_cima));
+    let mut t = vazio();
+    t.jogador = jogador;
+    t.olho = olho;
+    t.frente = frente;
+    t.direita = direita;
+    t.cima = cross(direita, frente);
+    t.alcance = 64.0;
+    t.preto_e_branco = preto_e_branco;
+    t.exposicao = exposicao;
+    t.pixels = vec![0; LADO * LADO];
+    t.mobs = silhuetas(&*h, eu, olho, 64.0);
+    t.escondida = Some(mod_id.to_string());
+    if let Some(pos) = eu.position(&*h) {
+        t.pessoas.push(Pessoa {
+            pos,
+            giro: crate::sm_entidade::body_yaw(&*h, e),
+            agachada: crate::sm_rt::is_crouching(&*h, e),
+        });
+    }
+    FILA.lock().unwrap_or_else(|p| p.into_inner()).push(t);
+    true
+}
+
+fn chave_escondida(mod_id: &str) -> JavaString {
+    JavaString::from(format!("starlingnative_photo.{mod_id}").as_str())
+}
+
+fn foto_escondida(h: &dyn Host, e: Ent, mod_id: &str) -> Option<Vec<u8>> {
+    let p = h.living(e?)?.player(h)?;
+    match p.persistent_data(h)?.get(&chave_escondida(mod_id)) {
+        Some(Tag::ByteArray(b)) if b.len() == LADO * LADO => Some(b.clone()),
+        _ => None,
+    }
+}
+
+pub fn has_hidden_photo(h: &dyn Host, e: Ent, mod_id: &str) -> bool {
+    foto_escondida(h, e, mod_id).is_some()
+}
+
+fn esvaziar_escondida(h: &mut dyn ServerHost, e: Ent, mod_id: &str) {
+    if let Some(p) = e.and_then(|e| h.living(e)).and_then(|l| l.player(&*h)) {
+        let _ = p.set_persistent_data_key(h, &chave_escondida(mod_id), None);
+    }
+}
+
+/// Larga a foto escondida no ponto, como item no chão.
+pub fn drop_hidden_photo(h: &mut dyn ServerHost, e: Ent, mod_id: &str, onde: crate::sm_rt::Pt, nome: &str) -> bool {
+    let (Some(pixels), Some(v)) = (foto_escondida(&*h, e, mod_id), crate::sm_rt::pt(&*h, onde)) else { return false };
+    let Some(level) = e.and_then(|e| e.level(&*h)) else { return false };
+    let Some((stack, _)) = montar_foto(&*h, &pixels, "", nome, 0) else { return false };
+    let _ = level.spawn_item(h, v[0], v[1], v[2], stack, 10);
+    esvaziar_escondida(h, e, mod_id);
+    true
+}
+
+/// Põe a foto escondida no inventário do jogador.
+pub fn give_hidden_photo(h: &mut dyn ServerHost, e: Ent, mod_id: &str, nome: &str) -> bool {
+    let Some(pixels) = foto_escondida(&*h, e, mod_id) else { return false };
+    let Some(jogador) = e.and_then(|e| h.living(e)).and_then(|l| l.player(&*h)).map(|p| p.uuid()) else { return false };
+    if !dar_foto(h, jogador, &pixels, "", nome, 0) {
+        return false;
+    }
+    esvaziar_escondida(h, e, mod_id);
+    true
+}
+
+/// O corpo de um jogador (medidas do modelo do jogo, roupa padrão): distância e cor já com o tom da face.
+fn cruza_pessoa(origem: V3, dir: V3, p: &Pessoa) -> Option<(f64, u8)> {
+    const PIXEL: f64 = 0.9375 / 16.0;
+    let (s, c) = p.giro.to_radians().sin_cos();
+    let altura = if p.agachada { 0.84 } else { 1.0 };
+    // Para o espaço do corpo: x para a esquerda dele, z para a frente, em pixels do modelo.
+    let local = |v: V3| [(v[0] * c + v[2] * s) / PIXEL, v[1] / PIXEL / altura, (v[2] * c - v[0] * s) / PIXEL];
+    let (o, d) = (local(sub(origem, p.pos)), local(dir));
+    // cabeça, tronco, braços, pernas: (caixa, parte)
+    const CORPO: [([[f64; 3]; 2], u8); 6] = [
+        ([[-4.0, 24.0, -4.0], [4.0, 32.0, 4.0]], 0),
+        ([[-4.0, 12.0, -2.0], [4.0, 24.0, 2.0]], 1),
+        ([[-8.0, 12.0, -2.0], [-4.0, 24.0, 2.0]], 2),
+        ([[4.0, 12.0, -2.0], [8.0, 24.0, 2.0]], 2),
+        ([[-4.0, 0.0, -2.0], [0.0, 12.0, 2.0]], 3),
+        ([[0.0, 0.0, -2.0], [4.0, 12.0, 2.0]], 3),
+    ];
+    let (t, parte, caixa) = CORPO
+        .iter()
+        .filter_map(|(caixa, parte)| cruza_caixa(o, d, caixa).map(|t| (t, *parte, caixa)))
+        .min_by(|a, b| a.0.total_cmp(&b.0))?;
+    let q = add(o, mul(d, t));
+    let na = |i: usize, lado: usize| (q[i] - caixa[lado][i]).abs() < 1e-6;
+    let rosto = na(2, 1);
+    let cor = match parte {
+        0 if rosto && (27.0..29.0).contains(&q[1]) && (1.0..3.0).contains(&q[0].abs()) => {
+            if q[0].abs() < 2.0 { COLOR_BLUE } else { WOOL }
+        }
+        0 if na(1, 1) || q[1] >= if rosto { 30.0 } else if q[2] > 1.0 { 28.0 } else { 25.0 } => COLOR_BROWN,
+        0 => TERRACOTTA_WHITE,
+        1 => COLOR_CYAN,
+        2 if q[1] < 20.0 => TERRACOTTA_WHITE,
+        2 => COLOR_CYAN,
+        _ if q[1] < 2.0 => COLOR_GRAY,
+        _ => COLOR_BLUE,
+    };
+    let claridade = if na(1, 1) { 3 } else if na(2, 0) || na(2, 1) { 2 } else { 1 };
+    Some((t, empacotar(cor, claridade)))
 }
 
 /// Cor de mapa de cada tipo de ser vivo (silhueta).
@@ -285,7 +417,10 @@ fn pixel(h: &dyn Host, level: LevelRef, t: &Trabalho, dir: V3, dia: bool, dim: &
     let mob = t
         .mobs
         .iter()
-        .filter_map(|(caixa, cor)| cruza_caixa(t.olho, dir, caixa).map(|d| (d, *cor)))
+        .filter_map(|(caixa, cor)| {
+            cruza_caixa(t.olho, dir, caixa).map(|d| (d, empacotar(*cor, 2 - (d / t.alcance * 2.5) as i32)))
+        })
+        .chain(t.pessoas.iter().filter_map(|p| cruza_pessoa(t.olho, dir, p)))
         .min_by(|a, b| a.0.total_cmp(&b.0));
     // Blocos sem cor de mapa (vidro, ar...) deixam o raio passar: até 4 vezes.
     for _ in 0..4 {
@@ -297,7 +432,7 @@ fn pixel(h: &dyn Host, level: LevelRef, t: &Trabalho, dir: V3, dia: bool, dim: &
         if let Some((d, cor)) = mob
             && d < dist
         {
-            return empacotar(cor, 2 - (d / t.alcance * 2.5) as i32);
+            return cor;
         }
         let cor = level
             .block_state(h, hit.block)
@@ -335,7 +470,7 @@ fn pixel(h: &dyn Host, level: LevelRef, t: &Trabalho, dir: V3, dia: bool, dim: &
         return empacotar(cor, claridade);
     }
     if let Some((_, cor)) = mob {
-        return empacotar(cor, 1);
+        return cor;
     }
     ceu(dim, dir, dia)
 }
@@ -402,6 +537,12 @@ pub fn tick(h: &mut dyn ServerHost) {
         if t.preto_e_branco {
             preto_e_branco(&*h, &mut t.pixels);
         }
+        if let Some(mod_id) = t.escondida.take() {
+            if let Some(p) = h.player(t.jogador) {
+                let _ = p.set_persistent_data_key(h, &chave_escondida(&mod_id), Some(&Tag::ByteArray(t.pixels)));
+            }
+            continue;
+        }
         match t.destino.take() {
             None => entregar(h, t),
             Some((m, item)) => guardar_pose(h, t.jogador, &m, &item, &t.pixels),
@@ -429,6 +570,8 @@ fn vazio() -> Trabalho {
         pixels: Vec::new(),
         mobs: Vec::new(),
         destino: None,
+        pessoas: Vec::new(),
+        escondida: None,
     }
 }
 

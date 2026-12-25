@@ -1,0 +1,4 @@
+script = "scripts/func/g_anvil_land.lua"
+
+[[trigger]]
+type = "anvil_land"

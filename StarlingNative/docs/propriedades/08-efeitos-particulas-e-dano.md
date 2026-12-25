@@ -50,6 +50,7 @@ size = [0.1, 0.0]                # tamanho no começo e no fim da vida
 alpha = [1.0, 0.0]               # opacidade no começo e no fim: some aos poucos
 velocity = [0.0, 0.1, 0.0]       # velocidade inicial em x, y e z
 velocity_jitter = [0.02, 0.0, 0.02]  # quanto a velocidade varia de uma para outra
+always_visible = false           # aparece mesmo com Partículas em "Mínimas"
 ```
 
 | Propriedade | Valores |
@@ -64,6 +65,7 @@ velocity_jitter = [0.02, 0.0, 0.02]  # quanto a velocidade varia de uma para out
 | `alpha` | `[começo, fim]`, de 0 a 1 |
 | `velocity` | `[x, y, z]`, de -16 a 16 |
 | `velocity_jitter` | `[x, y, z]`, de 0 a 16 |
+| `always_visible` | `true` ou `false`: ignora a opção Partículas do jogador |
 
 Fora `textures`, todas são opcionais; o que faltar usa o padrão do Starling.
 

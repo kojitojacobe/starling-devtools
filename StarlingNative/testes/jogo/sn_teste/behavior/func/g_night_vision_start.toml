@@ -1,0 +1,4 @@
+script = "scripts/func/g_night_vision_start.lua"
+
+[[trigger]]
+type = "night_vision_start"

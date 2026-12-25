@@ -17,7 +17,7 @@ mods can do, not a finished product for players.
 | | |
 | --- | --- |
 | **Documentation** | **[kojitojacobe.github.io/starling-devtools](https://kojitojacobe.github.io/starling-devtools/)** (in Portuguese) |
-| **Version** | 2.1.0 ([changelog](CHANGELOG.md)) |
+| **Version** | 2.2.0 ([changelog](CHANGELOG.md)) |
 | **Game** | Starling 0.9.2 (API of preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requirements** | Python 3.11 or newer (standard library only). Rust and cargo only for native mods |
 | **License** | GPL-3.0-only, with author attribution and a mod exception ([NOTICE.md](NOTICE.md)) |
@@ -80,6 +80,8 @@ tools first.
 | Block rotation, shapes, seats, the 20 methods and the 10 triggers of 1.3.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 | The 200 methods and the 250 triggers and events of 2.0.0 | Verified by compilation (`cargo check`); not yet tested in the game |
 | Ores, lists, `require`, mob looks and signs of 2.1.0 | Tested in the game |
+| Looking around in `:view_from` (2.2.0) | Tested in the game with Intruder |
+| The 328 new methods, 329 triggers and 50 events of 2.2.0 | Verified by tests and compilation; the test starmod compiles and runs in the game, but not every item was tried one by one. Found a problem? Open an issue |
 | Menus, storage, keys, armor, trades, food, projectiles and the other features of 2.1.0 | Verified by tests and compilation (`cargo check`); not yet confirmed in the game |
 
 In practice: build with confidence, test every mod in the game before publishing it, and

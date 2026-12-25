@@ -16,6 +16,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
+sys.path.insert(0, str(RAIZ / "docs"))
 
 from core.conf import LUA_TYPE  # noqa: E402
 from core.func import (ARG_TYPES, GLOBAL_TRIGGERS, PLAYER_TRIGGERS, QUEUED_TRIGGERS, STATE_TRIGGERS,  # noqa: E402
@@ -44,18 +45,27 @@ def _padrao(rust: str) -> str:
 
 
 def _metodos(escrita: bool) -> str:
-    linhas = ["| Método | Devolve | O que faz |", "| --- | --- | --- |"]
-    padroes = []
+    import referencia_site
+    linhas = ["| Método | Devolve | O que faz | Exemplo |", "| --- | --- | --- | --- |"]
+    padroes, tipos = [], []
     for nome, m in api.METHODS.items():
         if m.write != escrita:
             continue
-        linhas.append(f"| {_assinatura(nome, m)} | {m.returns} | {m.doc} |")
+        exemplo = referencia_site.exemplo_auto(nome, m).removeprefix("local r = ")
+        linhas.append(f"| {_assinatura(nome, m)} | {m.returns} | {m.doc} | "
+                      + ("veja o guia" if "\n" in exemplo else "`" + exemplo.replace("|", "\\|") + "`") + " |")
+        escolhas = [f"{a.name} = " + ", ".join(f'"{v}"' for v in api.LITERAL_CHOICES[(nome, a.name)])
+                    for a in m.args if (nome, a.name) in api.LITERAL_CHOICES]
+        if escolhas:
+            tipos.append(f"- `:{nome}`: " + "; ".join(escolhas))
         opcionais = [f"{a.name} = {_padrao(a.default)}" for a in m.args if a.default]
         if opcionais:
             padroes.append(f"`:{nome}` {', '.join(opcionais)}")
     texto = "\n".join(linhas) + "\n"
     if padroes:
         texto += "\n`?` = opcional. Padrões: " + "; ".join(padroes) + ".\n"
+    if tipos:
+        texto += "\n## Valores aceitos\n\n" + "\n".join(tipos) + "\n"
     return texto
 
 
@@ -106,25 +116,37 @@ def eventos() -> str:
 
 
 def gatilhos() -> str:
-    def tabela(nomes, quando: str) -> str:
-        linhas = [f"| `type` | {quando} |", "| --- | --- |"]
-        return "\n".join(linhas + [f"| `{n}` | {TRIGGER_DOCS[n]} |" for n in nomes]) + "\n\n"
+    import gatilhos_doc as doc
 
-    eventos_do_jogador = {**PLAYER_TRIGGERS, **QUEUED_TRIGGERS}
-    do_mundo = {**STATE_TRIGGERS, **WORLD_TRIGGERS, **GLOBAL_TRIGGERS}
-    basicos = [n for n in TRIGGER_DOCS if n not in eventos_do_jogador and n not in do_mundo]
+    def tabela(nomes, quando: str) -> str:
+        linhas = [f"| `type` | {quando} | `event_id()` | `event_value()` | Hook do Starling |",
+                  "| --- | --- | --- | --- | --- |"]
+        for g in map(doc.gatilho, nomes):
+            texto = g.quando + (f" (lugar: {g.lugar})" if g.lugar and g.lugar != "onde aconteceu" else "")
+            linhas.append(f"| `{g.nome}` | {texto} | {g.id or '—'} | {g.valor or '—'} | "
+                          + (f"`{g.hook}`" if g.hook else "a cada tick") + " |")
+        return "\n".join(linhas) + "\n\n"
+
+    basicos = [n for n in TRIGGER_DOCS if not any(n in nomes for _t, _f, nomes in doc.GRUPOS.values())]
     tipos = ["| `type` do argumento | No Lua |", "| --- | --- |"]
     for nome, lua in ARG_TYPES.items():
         tipos.append(f"| `{nome}` | {lua} |")
     return (AVISO + "# Gatilhos de função\n\n"
             "Cada `[[trigger]]` de `behavior/func/<nome>.toml` diz quando o `run(jogador, ...)`\n"
             "da função roda. Uma função pode ter vários gatilhos.\n\n"
-            + tabela(basicos, "Quando a função roda")
-            + "## O que acontece com o jogador\n\nO `jogador` é quem passou pelo evento.\n\n"
+            "| `type` | Quando a função roda |\n| --- | --- |\n"
+            + "\n".join(f"| `{n}` | {TRIGGER_DOCS[n]} |" for n in basicos)
+            + "\n\n## O que cada gatilho conta\n\n"
+            "- `jogador:event_id()` e `jogador:event_value()` devolvem o que as colunas dizem; com `—`, vêm `\"\"` e 0.\n"
+            "- `jogador:event_pos()` é onde aconteceu; se o gatilho não tem lugar, é a posição do jogador.\n"
+            "- Hook do Starling é o ponto do jogo que avisa o compilador. Os de \"a cada tick\" comparam o jogador\n"
+            "  de agora com o de antes. O caminho contrário está em [hooks-do-starling.md](hooks-do-starling.md).\n"
+            "- Acontecem muitas vezes por segundo, então o script precisa ser curto: "
+            + ", ".join(f"`{n}`" for n in sorted(doc.FREQUENTES)) + ".\n\n"
+            "## O que acontece com o jogador\n\nO `jogador` é quem passou pelo evento.\n\n"
             + tabela(PLAYER_TRIGGERS, "Quando o jogador")
             + "## O que acontece com o jogador, com dados\n\n"
-            "Rodam um tick (0,05 s) depois do acontecimento. Onde a tabela diz `id` e `valor`, leia com\n"
-            "`jogador:event_id()` e `jogador:event_value()`; `jogador:event_pos()` é o lugar.\n\n"
+            "Rodam um tick (0,05 s) depois do acontecimento.\n\n"
             + tabela(QUEUED_TRIGGERS, "Quando o jogador")
             + "## Mudanças de estado do jogador\n\n"
             "Comparados a cada tick; rodam uma vez, quando o estado muda.\n\n"
@@ -137,6 +159,22 @@ def gatilhos() -> str:
             + tabela(GLOBAL_TRIGGERS, "Quando") +
             "## Argumentos de comando\n\n" + "\n".join(tipos) + "\n\n"
             "`text` pega o resto da linha e precisa ser o último argumento.\n")
+
+
+def hooks() -> str:
+    import gatilhos_doc as doc
+    mapa = doc.mapa_de_hooks()
+    linhas = ["| Hook do Starling | Gatilhos de função | Eventos de script |", "| --- | --- | --- |"]
+    for hook, usos in mapa.items():
+        linhas.append(f"| `{hook}` | " + (", ".join(f"`{n}`" for n in usos["gatilhos"]) or "—") + " | "
+                      + (", ".join(f"`{n.split()[0]}` {n.split()[1]}" for n in usos["eventos"]) or "—") + " |")
+    return (AVISO + "# Hooks do Starling\n\n"
+            "Um **hook** é um ponto do jogo em que o Starling avisa os mods. Num starmod você não escreve hooks:\n"
+            "usa os [gatilhos](gatilhos.md) e os [eventos](eventos.md), e o compilador liga cada um ao hook certo.\n"
+            "Esta página mostra a ligação, para quem quer saber de onde vem um aviso ou mexe no compilador.\n\n"
+            f"São {len(mapa)} hooks ligados a gatilhos e eventos. Um hook pode servir a vários: o `block_changed`, por\n"
+            "exemplo, avisa de portas, lâmpadas e trilhos. Os gatilhos de estado e alguns eventos antigos (`on_tick`,\n"
+            "`on_spawn`) não aparecem, porque não saem de um hook só deles.\n\n" + "\n".join(linhas) + "\n")
 
 
 def globais() -> str:
@@ -175,6 +213,7 @@ def globais() -> str:
 
 
 def indice() -> str:
+    import gatilhos_doc
     leitura = sum(1 for m in api.METHODS.values() if not m.write)
     acao = sum(1 for m in api.METHODS.values() if m.write)
     ev = len(api.EVENTS) + len(api.ITEM_EVENTS) + len(api.BLOCK_EVENTS) + len(api.EFFECT_EVENTS) + len(api.FORM_EVENTS) \
@@ -188,7 +227,9 @@ def indice() -> str:
             f"| [globais.md](globais.md) | funções globais, `vec`, `cooldown`/`age`, `config()` | "
             f"{len(api.GLOBALS_DOC)} entradas |\n"
             f"| [eventos.md](eventos.md) | eventos de mob, item, bloco, efeito, menu, projétil e função | {ev + 1} |\n"
-            f"| [gatilhos.md](gatilhos.md) | gatilhos de `behavior/func/` | {len(TRIGGER_DOCS)} |\n")
+            f"| [gatilhos.md](gatilhos.md) | gatilhos de `behavior/func/` | {len(TRIGGER_DOCS)} |\n"
+            f"| [hooks-do-starling.md](hooks-do-starling.md) | de que hook do jogo vem cada gatilho e evento | "
+            f"{len(gatilhos_doc.mapa_de_hooks())} |\n")
 
 
 ARQUIVOS = {
@@ -198,6 +239,7 @@ ARQUIVOS = {
     "globais.md": globais,
     "eventos.md": eventos,
     "gatilhos.md": gatilhos,
+    "hooks-do-starling.md": hooks,
 }
 
 

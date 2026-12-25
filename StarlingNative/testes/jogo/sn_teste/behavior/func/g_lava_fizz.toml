@@ -1,0 +1,4 @@
+script = "scripts/func/g_lava_fizz.lua"
+
+[[trigger]]
+type = "lava_fizz"

@@ -1,0 +1,4 @@
+script = "scripts/func/g_look_down.lua"
+
+[[trigger]]
+type = "look_down"

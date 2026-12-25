@@ -1,0 +1,4 @@
+script = "scripts/func/g_rail_on.lua"
+
+[[trigger]]
+type = "rail_on"

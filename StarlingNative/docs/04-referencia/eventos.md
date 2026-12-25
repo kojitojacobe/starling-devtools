@@ -97,6 +97,43 @@ Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config
 | `on_day_start(mob)` | sim | — | amanheceu no mundo do mob |
 | `on_night_start(mob)` | sim | — | anoiteceu no mundo do mob |
 | `on_rained_on(mob)` | sim | — | começou a chover em cima do mob |
+| `on_leave_lava(mob)` | sim | — | o mob saiu da lava |
+| `on_half_health(mob)` | sim | — | a vida do mob caiu para a metade ou menos |
+| `on_submerge(mob)` | sim | — | a cabeça do mob entrou na água |
+| `on_surface(mob)` | sim | — | a cabeça do mob saiu da água |
+| `on_rain_shelter(mob)` | sim | — | o mob deixou de tomar chuva |
+| `on_turn_invisible(mob)` | sim | — | o mob ficou invisível |
+| `on_turn_visible(mob)` | sim | — | o mob deixou de estar invisível |
+| `on_glow_start(mob)` | sim | — | o mob começou a brilhar com contorno |
+| `on_glow_stop(mob)` | sim | — | o mob parou de brilhar |
+| `on_enter_darkness(mob)` | sim | — | o mob entrou num lugar escuro (luz 3 ou menos) |
+| `on_leave_darkness(mob)` | sim | — | o mob saiu do escuro |
+| `on_go_outside(mob)` | sim | — | o mob saiu para o céu aberto |
+| `on_go_inside(mob)` | sim | — | o mob ficou embaixo de um teto |
+| `on_freeze(mob)` | sim | — | o mob congelou de vez na neve fofa |
+| `on_thaw(mob)` | sim | — | o mob descongelou por completo |
+| `on_enter_village(mob)` | sim | — | o mob entrou numa vila |
+| `on_leave_village(mob)` | sim | — | o mob saiu de uma vila |
+| `on_leave_ground(mob)` | sim | — | o mob saiu do chão, por pulo ou queda |
+| `on_noon(mob)` | sim | — | deu meio-dia no mundo do mob |
+| `on_midnight(mob)` | sim | — | deu meia-noite no mundo do mob |
+| `on_sunrise(mob)` | sim | — | o sol começou a nascer no mundo do mob |
+| `on_sunset(mob)` | sim | — | o sol começou a se pôr no mundo do mob |
+| `on_rain_start(mob)` | sim | — | começou a chover no mundo do mob |
+| `on_rain_stop(mob)` | sim | — | parou de chover no mundo do mob |
+| `on_thunder_start(mob)` | sim | — | começou uma tempestade no mundo do mob |
+| `on_effects_start(mob)` | sim | — | o mob ganhou o primeiro efeito de poção |
+| `on_effects_end(mob)` | sim | — | o mob ficou sem nenhum efeito de poção |
+| `on_climb(mob)` | sim | — | o mob começou a subir uma escada ou parede |
+| `on_low_air(mob)` | sim | — | o mob ficou com pouco ar |
+| `on_enter_web(mob)` | sim | — | o mob entrou numa teia |
+| `on_enter_powder_snow(mob)` | sim | — | o mob entrou na neve fofa |
+| `on_player_near(mob)` | sim | — | um jogador chegou a 16 blocos do mob |
+| `on_player_far(mob)` | sim | — | não há mais nenhum jogador a 16 blocos do mob |
+| `on_lose_target(mob)` | sim | — | o mob ficou sem alvo |
+| `on_grow_up(mob)` | sim | — | o filhote virou adulto |
+| `on_noise(mob, barulho, ponto)` | sim | booleano | o mob fez um barulho que o sculk e o Warden percebem, como um passo (id do barulho, onde); devolva false para ninguém perceber |
+| `on_death_message(mob)` | sim | booleano | o animal domado morreu e o jogo vai avisar o dono no chat; devolva false para não avisar |
 
 ## Item (`behavior/scripts/items/<item-id>.lua`)
 
@@ -146,6 +183,7 @@ Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config
 | `on_riptide(jogador)` | sim | — | foi lançado pelo tridente com Correnteza |
 | `on_shot_hit(jogador, alvo, tipo)` | sim | booleano | um projétil do jogador acertou algo enquanto ele segura o item (alvo, ou nil se foi um bloco; tipo do projétil); devolva false para não acertar |
 | `on_screenshot(jogador)` | sim | — | F2 com o item na mão principal: a captura não vira PNG; dentro deste evento :take_photo() e :take_photo_into() usam a imagem da tela em vez dos raios |
+| `on_try_pickup(jogador)` | sim | booleano | o jogador encosta no item caído, a cada tick; devolva false para ele não poder pegar |
 
 ## Bloco (`behavior/scripts/blocks/<bloco-id>.lua`)
 
@@ -172,6 +210,9 @@ Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config
 | `on_close(jogador, ponto)` | sim | — | o jogador fechou o menu do bloco |
 | `on_shot(jogador, ponto, tipo)` | sim | booleano | um projétil de um jogador acertou o bloco (tipo do projétil); devolva false para não acertar |
 | `on_explode(jogador, ponto)` | sim | booleano | uma explosão vai destruir o bloco (`jogador` é o mais perto); devolva false para ele resistir |
+| `on_mob_step(jogador, ponto, mob)` | sim | — | um mob deu um passo em cima do bloco (o jogador mais perto, o centro do bloco, o mob) |
+| `on_mob_land(jogador, ponto, mob)` | sim | — | um mob caiu em cima do bloco (o jogador mais perto, o centro do bloco, o mob) |
+| `on_gone(jogador, ponto)` | sim | — | o bloco foi destruído por qualquer motivo que o jogo anuncia, não só por jogador (o jogador mais perto, o centro) |
 
 ## Efeito (`behavior/scripts/effects/<efeito>.lua`)
 
@@ -195,6 +236,15 @@ Sem acesso ao mundo, valem só contas, `vars`, `:cooldown()`, `:age()` e `config
 | `on_effect_check(alvo, nivel, efeito)` | sim | booleano | outro efeito vai entrar no alvo (nível deste, id do outro); devolva false para ele ser imune |
 | `on_cleanse(alvo, nivel)` | sim | booleano | o efeito vai ser tirado antes da hora, como pelo leite; devolva false para ele ficar |
 | `on_breathe(alvo, nivel, respira)` | sim | booleano | a cada tick, se o alvo consegue respirar (nível, resposta normal); devolva a nova resposta |
+| `on_damaged(alvo, nivel, dano, tipo)` | não | — | o alvo perdeu vida (nível, quanto perdeu, tipo de dano) |
+| `on_damage_dealt(alvo, nivel, ferido, dano)` | não | — | o alvo tirou vida de alguém (nível, id de quem, quanto) |
+| `on_shield(alvo, nivel, dano)` | não | booleano | o alvo recebe um golpe com o escudo na mão (nível, dano); devolva true para bloquear, false para o golpe passar |
+| `on_jump(alvo, nivel)` | não | — | o alvo pulou (nível) |
+| `on_fly_speed(alvo, nivel, velocidade)` | não | número | a velocidade do alvo no ar, a cada tick (nível, velocidade); devolva a nova. Não muda jogadores |
+| `on_visibility(alvo, nivel, visibilidade)` | não | número | um mob procura o alvo (nível, o quanto ele aparece: 1 é o normal); devolva o novo valor |
+| `on_invulnerable(alvo, nivel, tipo, imune)` | não | booleano | o jogo pergunta se o alvo é imune a um dano (nível, tipo, resposta normal); devolva a nova resposta |
+| `on_ender_teleport(alvo, nivel, destino)` | não | booleano | o alvo vai se teleportar como um enderman (nível, destino); devolva false para impedir |
+| `on_noise(alvo, nivel, barulho, ponto)` | sim | booleano | o alvo fez um barulho que o sculk e o Warden percebem (nível, id do barulho, onde); devolva false para ninguém perceber |
 
 ## Menu (`behavior/scripts/forms/<nome>.lua`)
 

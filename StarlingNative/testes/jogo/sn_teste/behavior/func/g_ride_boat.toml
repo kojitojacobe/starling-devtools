@@ -1,0 +1,4 @@
+script = "scripts/func/g_ride_boat.lua"
+
+[[trigger]]
+type = "ride_boat"

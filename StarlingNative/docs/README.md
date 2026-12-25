@@ -130,6 +130,7 @@ Gerada do compilador com `python3 docs/gerar_referencia.py`: não edite à mão.
 - [Funções globais, `vec`, `cooldown`/`age`, `config()`](04-referencia/globais.md)
 - [Eventos](04-referencia/eventos.md)
 - [Gatilhos de função](04-referencia/gatilhos.md)
+- [Hooks do Starling: de onde vem cada gatilho e evento](04-referencia/hooks-do-starling.md)
 
 ## Exemplos
 

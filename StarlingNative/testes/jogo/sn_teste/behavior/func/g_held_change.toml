@@ -1,0 +1,4 @@
+script = "scripts/func/g_held_change.lua"
+
+[[trigger]]
+type = "held_change"

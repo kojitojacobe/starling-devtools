@@ -1,0 +1,4 @@
+script = "scripts/func/g_fish_catch.lua"
+
+[[trigger]]
+type = "fish_catch"

@@ -1,0 +1,4 @@
+script = "scripts/func/g_leave_ground.lua"
+
+[[trigger]]
+type = "leave_ground"

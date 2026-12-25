@@ -1,0 +1,4 @@
+script = "scripts/func/g_door_close.lua"
+
+[[trigger]]
+type = "door_close"

@@ -1,0 +1,4 @@
+script = "scripts/func/g_villager_near.lua"
+
+[[trigger]]
+type = "villager_near"

@@ -1,0 +1,4 @@
+script = "scripts/func/g_enter_web.lua"
+
+[[trigger]]
+type = "enter_web"

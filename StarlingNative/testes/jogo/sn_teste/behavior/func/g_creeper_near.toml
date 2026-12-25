@@ -1,0 +1,4 @@
+script = "scripts/func/g_creeper_near.lua"
+
+[[trigger]]
+type = "creeper_near"

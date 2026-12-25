@@ -1,0 +1,4 @@
+script = "scripts/func/g_break_glass.lua"
+
+[[trigger]]
+type = "break_glass"

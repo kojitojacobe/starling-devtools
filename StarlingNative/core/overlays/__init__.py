@@ -188,7 +188,7 @@ use crate::sm_rt as rt;
 #[derive(Wire)]
 pub struct Tela {
     /// 0 abre tela, 1 fecha tela, 2 flash, 3 texto, 4 vista de outro ponto (id do olho em `color`,
-    /// lugar em `x`, `y`, `z`), 5 vista de volta ao jogador, 6 tremor (força em `x`).
+    /// lugar em `x`, `y`, `z`, quantos graus dá para girar em `ticks` e inclinar em `id`), 5 vista de volta ao jogador, 6 tremor (força em `x`).
     pub op: u8,
     pub id: u16,
     pub ticks: u32,
@@ -302,9 +302,10 @@ fn fechar_vista(h: &mut dyn ServerHost, jogador: u128) {
 }
 
 /// A vista do jogador vai para `ponto`, olhando para `alvo`, por `ticks`. O jogador fica parado
-/// enquanto isso (o jogo não move quem não está com a câmera). Um morcego invisível, sem IA e sem
+/// enquanto isso (o jogo não move quem não está com a câmera), mas pode olhar em volta: até `giro`
+/// graus para cada lado e `inclina` para cima e para baixo (0 = câmera fixa). Um morcego invisível, sem IA e sem
 /// som, serve de olho; ele some quando a vista acaba.
-pub fn view_from(h: &mut dyn ServerHost, e: rt::Ent, ponto: rt::V3, alvo: rt::V3, t: f64) -> bool {
+pub fn view_from(h: &mut dyn ServerHost, e: rt::Ent, ponto: rt::V3, alvo: rt::V3, t: f64, giro: f64, inclina: f64) -> bool {
     let Some(p) = e.and_then(|e| h.living(e)).and_then(|l| l.player(&*h)) else { return false };
     fechar_vista(h, p.uuid());
     let Some(olho) = rt::spawn(h, e, "minecraft:bat", rt::Pt::V(ponto)) else { return false };
@@ -327,7 +328,8 @@ pub fn view_from(h: &mut dyn ServerHost, e: rt::Ent, ponto: rt::V3, alvo: rt::V3
     let _ = olho.set_rotation(h, yaw, pitch);
     let _ = olho.set_head_yaw(h, yaw);
     VISTAS.lock().unwrap_or_else(|p| p.into_inner()).push((p.uuid(), olho, rt::now() + ticks(t) as f64, p.entity().id()));
-    enviar(h, e, Tela { color: olho.id(), x: ponto[0], y: ponto[1], z: ponto[2], ..Tela::nova(4) });
+    let (giro, inclina) = (giro.clamp(0.0, 180.0) as u32, inclina.clamp(0.0, 89.0) as u16);
+    enviar(h, e, Tela { color: olho.id(), ticks: giro, id: inclina, x: ponto[0], y: ponto[1], z: ponto[2], ..Tela::nova(4) });
     true
 }
 
@@ -370,6 +372,17 @@ static CAMERA: Mutex<(u32, u32, bool)> = Mutex::new((0, 0, false)); // devtools:
 /// poucos até a do olho novo, e a vista passa por dentro dos blocos no caminho.
 static PONTO: Mutex<Option<(u32, [f64; 3])>> = Mutex::new(None); // devtools: processo (limpo no logout)
 
+/// Cliente: o quanto o jogador já virou a câmera de `view_from` com o dedo, o mouse ou o controle.
+struct Olhar {
+    yaw: f32,
+    pitch: f32,
+    /// Até onde vai, em graus: 0 = câmera fixa, 180 = dá a volta toda.
+    giro: f32,
+    inclina: f32,
+}
+
+static OLHAR: Mutex<Olhar> = Mutex::new(Olhar { yaw: 0.0, pitch: 0.0, giro: 0.0, inclina: 0.0 }); // devtools: processo (limpo no logout)
+
 struct Tremor {
     alvo: f32,
     resta: u32,
@@ -400,6 +413,8 @@ fn chegou(t: Tela) {
         return;
     }
     if t.op == 4 || t.op == 5 {
+        let (giro, inclina) = if t.op == 4 { (t.ticks as f32, f32::from(t.id)) } else { (0.0, 0.0) };
+        *OLHAR.lock().unwrap_or_else(|p| p.into_inner()) = Olhar { yaw: 0.0, pitch: 0.0, giro, inclina };
         *PONTO.lock().unwrap_or_else(|p| p.into_inner()) = (t.op == 4).then_some((t.color, [t.x, t.y, t.z]));
         let mut c = CAMERA.lock().unwrap_or_else(|p| p.into_inner());
         *c = if t.op == 4 { (t.color, 40, false) } else { (0, 0, true) };
@@ -488,6 +503,26 @@ pub fn ponto_da_camera(host: &dyn ClientHost) -> Option<[f64; 3]> {
     (host.camera_entity()?.id() == olho).then_some(p)
 }
 
+/// O jogador girou o olhar (unidades do jogo: 1 = 0,15 grau). Com a vista em outro ponto, quem gira é
+/// a câmera, e o jogador continua virado para onde estava. true = o giro já foi usado.
+pub fn girar(host: &dyn ClientHost, x: f64, y: f64) -> bool {
+    if ponto_da_camera(host).is_none() {
+        return false;
+    }
+    let mut o = OLHAR.lock().unwrap_or_else(|p| p.into_inner());
+    let yaw = o.yaw + x as f32 * 0.15;
+    o.yaw = if o.giro >= 180.0 { yaw % 360.0 } else { yaw.clamp(-o.giro, o.giro) };
+    o.pitch = (o.pitch + y as f32 * 0.15).clamp(-o.inclina, o.inclina);
+    true
+}
+
+/// O quanto a câmera de `view_from` está virada em relação ao alvo: [yaw, pitch] em graus.
+pub fn olhar(host: &dyn ClientHost) -> Option<[f32; 2]> {
+    ponto_da_camera(host)?;
+    let o = OLHAR.lock().unwrap_or_else(|p| p.into_inner());
+    Some([o.yaw, o.pitch])
+}
+
 /// Quanto girar a câmera neste quadro: [yaw, pitch, roll] em graus. Respeita a opção de
 /// acessibilidade "Efeitos de distorção".
 pub fn tremor(host: &dyn ClientHost, partial: f32) -> Option<[f32; 3]> {
@@ -506,6 +541,7 @@ pub fn tremor(host: &dyn ClientHost, partial: f32) -> Option<[f32; 3]> {
 
 pub fn limpar(host: &mut dyn ClientHost) {
     mostrar_interface(host, true);
+    *OLHAR.lock().unwrap_or_else(|p| p.into_inner()) = Olhar { yaw: 0.0, pitch: 0.0, giro: 0.0, inclina: 0.0 };
     *PONTO.lock().unwrap_or_else(|p| p.into_inner()) = None;
     {
         let mut t = TREMOR.lock().unwrap_or_else(|p| p.into_inner());

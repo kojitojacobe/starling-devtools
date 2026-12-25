@@ -1,0 +1,4 @@
+script = "scripts/func/g_chat_message.lua"
+
+[[trigger]]
+type = "chat_message"

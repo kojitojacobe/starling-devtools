@@ -70,6 +70,7 @@ pub(crate) fn reset() {
     *ANTES.lock().unwrap_or_else(|p| p.into_inner()) = None;
     *ANTES_MOB.lock().unwrap_or_else(|p| p.into_inner()) = None;
     *PISANDO.lock().unwrap_or_else(|p| p.into_inner()) = None;
+    *PARADO.lock().unwrap_or_else(|p| p.into_inner()) = None;
 }
 
 /// Anota um acontecimento; a função roda no próximo tick do servidor.
@@ -178,10 +179,21 @@ pub fn event_value(h: &dyn Host, e: Ent) -> f64 {
 enum Leitura {
     Vale(bool),
     Lugar(String),
+    Numero(f64),
 }
 
 fn ler(h: &dyn Host, e: Ent, estado: &str) -> Leitura {
     let vida = || rt::health(h, e);
+    let y = || rt::pos(h, e)[1];
+    let hora = || rt::time_of_day(h, e);
+    let lua = || rt::day(h, e).rem_euclid(8.0).floor();
+    let luz = || rt::light_level(h, e, rt::Pt::E(e));
+    let ceu = || rt::can_see_sky(h, e, rt::Pt::V(rt::eye_pos(h, e)));
+    let dentro = || rt::block_at(h, e, rt::Pt::E(e));
+    let embaixo = || {
+        let p = rt::pos(h, e);
+        rt::block_at(h, e, rt::Pt::V([p[0], p[1] - 0.01, p[2]]))
+    };
     Leitura::Vale(match estado {
         "sneak" => rt::is_crouching(h, e),
         "unsneak" => !rt::is_crouching(h, e),
@@ -211,12 +223,283 @@ fn ler(h: &dyn Host, e: Ent, estado: &str) -> Leitura {
             let b = rt::bloco(rt::pos(h, e));
             return Leitura::Lugar(format!("{},{}", b[0] >> 4, b[2] >> 4));
         }
+        // 2.2.0
+        "haste_start" => rt::has_effect(h, e, "minecraft:haste"),
+        "jump_boost_start" => rt::has_effect(h, e, "minecraft:jump_boost"),
+        "hunger_start" => rt::has_effect(h, e, "minecraft:hunger"),
+        "water_breathing_start" => rt::has_effect(h, e, "minecraft:water_breathing"),
+        "night_vision_start" => rt::has_effect(h, e, "minecraft:night_vision"),
+        "mining_fatigue_start" => rt::has_effect(h, e, "minecraft:mining_fatigue"),
+        "enter_river" => rt::biome(h, e).ends_with("river"),
+        "enter_mountain" => rt::biome(h, e).ends_with("_peaks"),
+        "enter_mushroom" => rt::biome(h, e).ends_with("mushroom_fields"),
+        "enter_lush_cave" => rt::biome(h, e).ends_with("lush_caves"),
+        "enter_cherry" => rt::biome(h, e).ends_with("cherry_grove"),
+        "enter_badlands" => rt::biome(h, e).ends_with("badlands"),
+        "step_farmland" => embaixo() == "minecraft:farmland",
+        "poison_start" => rt::has_effect(h, e, "minecraft:poison"),
+        "wither_start" => rt::has_effect(h, e, "minecraft:wither"),
+        "regeneration_start" => rt::has_effect(h, e, "minecraft:regeneration"),
+        "slowness_start" => rt::has_effect(h, e, "minecraft:slowness"),
+        "blindness_start" => rt::has_effect(h, e, "minecraft:blindness"),
+        "darkness_start" => rt::has_effect(h, e, "minecraft:darkness"),
+        "nausea_start" => rt::has_effect(h, e, "minecraft:nausea"),
+        "levitation_start" => rt::has_effect(h, e, "minecraft:levitation"),
+        "strength_start" => rt::has_effect(h, e, "minecraft:strength"),
+        "weakness_start" => rt::has_effect(h, e, "minecraft:weakness"),
+        "slow_falling_start" => rt::has_effect(h, e, "minecraft:slow_falling"),
+        "fire_resistance_start" => rt::has_effect(h, e, "minecraft:fire_resistance"),
+        "bad_omen_start" => rt::has_effect(h, e, "minecraft:bad_omen"),
+        "village_hero_start" => rt::has_effect(h, e, "minecraft:hero_of_the_village"),
+        "enter_ocean" => rt::biome(h, e).ends_with("ocean"),
+        "enter_forest" => rt::biome(h, e).ends_with("forest"),
+        "enter_jungle" => rt::biome(h, e).ends_with("jungle"),
+        "enter_swamp" => rt::biome(h, e).ends_with("swamp"),
+        "enter_deep_dark" => rt::biome(h, e).ends_with("deep_dark"),
+        "step_grass" => embaixo() == "minecraft:grass_block",
+        "step_sand" => embaixo().ends_with(":sand") || embaixo().ends_with(":red_sand"),
+        "step_snow" => embaixo().contains("snow"),
+        "step_honey" => embaixo() == "minecraft:honey_block",
+        "hold_weapon" => arma(&rt::held_item(h, e)),
+        "hold_light" => luminoso(&rt::held_item(h, e)),
+        "creeper_near" => rt::nearest(h, e, "minecraft:creeper", 8.0).is_some(),
+        "villager_near" => rt::nearest(h, e, "minecraft:villager", 12.0).is_some(),
+        "idle_start" => parado(h, e) >= 600,
+        "idle_stop" => parado(h, e) < 600,
+        "submerge" => rt::under_water(h, e),
+        "surface" => !rt::under_water(h, e),
+        "low_air" => rt::air(h, e) <= 100.0,
+        "no_air" => rt::air(h, e) <= 0.0,
+        "half_health" => vida() > 0.0 && vida() <= rt::max_health(h, e) * 0.5,
+        "one_heart" => vida() > 0.0 && vida() <= 2.0,
+        "well_fed" => rt::food(h, e) >= 20.0,
+        "starving" => rt::food(h, e) <= 0.0,
+        "leave_ground" => !rt::on_ground(h, e),
+        "climb_stop" => !rt::is_climbing(h, e),
+        "lower_shield" => !rt::is_blocking(h, e),
+        "rain_shelter" => !rt::is_raining_here(h, e),
+        "walk_start" => andando(h, e),
+        "walk_stop" => !andando(h, e),
+        "freeze" => rt::frozen_ticks(h, e) >= 140.0,
+        "thaw" => rt::frozen_ticks(h, e) <= 0.0,
+        "turn_invisible" => rt::is_invisible(h, e),
+        "turn_visible" => !rt::is_invisible(h, e),
+        "glow_start" => rt::is_glowing(h, e),
+        "glow_stop" => !rt::is_glowing(h, e),
+        "absorption_start" => rt::absorption(h, e) > 0.0,
+        "absorption_end" => rt::absorption(h, e) <= 0.0,
+        "enter_darkness" => luz() <= 3.0,
+        "leave_darkness" => luz() > 3.0,
+        "go_outside" => ceu(),
+        "go_inside" => !ceu(),
+        "rain_start" => rt::is_raining(h, e),
+        "rain_stop" => !rt::is_raining(h, e),
+        "thunder_start" => rt::is_thundering(h, e),
+        "thunder_stop" => !rt::is_thundering(h, e),
+        "noon" => hora() >= 6000.0 && hora() < 12000.0,
+        "sunset" => hora() >= 12000.0,
+        "midnight" => hora() >= 18000.0,
+        "sunrise" => hora() >= 23000.0,
+        "full_moon" => !rt::is_day(h, e) && lua() == 0.0,
+        "new_moon" => !rt::is_day(h, e) && lua() == 4.0,
+        "enter_village" => vila(h, e),
+        "leave_village" => !vila(h, e),
+        "enter_raid" => invasao(h, e),
+        "leave_raid" => !invasao(h, e),
+        "enter_nether" => rt::dimension(h, e) == "minecraft:the_nether",
+        "leave_nether" => rt::dimension(h, e) != "minecraft:the_nether",
+        "enter_end" => rt::dimension(h, e) == "minecraft:the_end",
+        "leave_end" => rt::dimension(h, e) != "minecraft:the_end",
+        "enter_deep" => y() < 0.0,
+        "leave_deep" => y() >= 0.0,
+        "high_place" => y() >= 200.0,
+        "fall_void" => y() < fundo(h, e),
+        "long_fall" => rt::fall_distance(h, e) >= 10.0,
+        "hands_empty" => vazio(&rt::held_item(h, e)) && vazio(&rt::offhand_item(h, e)),
+        "tool_worn" => rt::held_max_damage(h, e) > 0.0 && rt::held_damage(h, e) >= rt::held_max_damage(h, e) * 0.9,
+        "inventory_full" => espacos_livres(h, e) == 0,
+        "inventory_space" => espacos_livres(h, e) > 0,
+        "armor_full" => pecas(h, e) == 4,
+        "armor_none" => pecas(h, e) == 0,
+        "player_near" => !rt::nearby(h, e, "player", 16.0).is_empty(),
+        "player_far" => rt::nearby(h, e, "player", 16.0).is_empty(),
+        "monster_near" => monstro(h, e, 12.0),
+        "monster_gone" => !monstro(h, e, 12.0),
+        "targeted" => na_mira(h, e),
+        "untargeted" => !na_mira(h, e),
+        "effects_start" => tem_efeito(h, e),
+        "effects_end" => !tem_efeito(h, e),
+        "enter_powder_snow" => dentro() == "minecraft:powder_snow",
+        "enter_web" => dentro() == "minecraft:cobweb",
+        "leave_web" => dentro() != "minecraft:cobweb",
+        "enter_portal" => dentro() == "minecraft:nether_portal",
+        "leave_portal" => dentro() != "minecraft:nether_portal",
+        "step_ice" => embaixo().ends_with("ice"),
+        "step_magma" => embaixo() == "minecraft:magma_block",
+        "step_soul_sand" => embaixo() == "minecraft:soul_sand",
+        "step_slime" => embaixo() == "minecraft:slime_block",
+        "look_mob" => rt::looking_at_entity(h, e, 16.0).is_some(),
+        "look_away" => rt::looking_at_entity(h, e, 16.0).is_none(),
+        "look_up" => rt::pitch(h, e) <= -60.0,
+        "look_down" => rt::pitch(h, e) >= 60.0,
+        "held_change" => return Leitura::Lugar(rt::held_item(h, e)),
+        "offhand_change" => return Leitura::Lugar(rt::offhand_item(h, e)),
+        "helmet_change" => return Leitura::Lugar(rt::equipment(h, e, "head")),
+        "chestplate_change" => return Leitura::Lugar(rt::equipment(h, e, "chest")),
+        "leggings_change" => return Leitura::Lugar(rt::equipment(h, e, "legs")),
+        "boots_change" => return Leitura::Lugar(rt::equipment(h, e, "feet")),
+        "ground_change" => return Leitura::Lugar(embaixo()),
+        "look_block" => return Leitura::Lugar(rt::block_at(h, e, rt::Pt::V(rt::looking_at(h, e, 5.0)))),
+        "facing_change" => return Leitura::Lugar(rt::facing(h, e)),
+        "pose_change" => return Leitura::Lugar(e.and_then(|x| x.pose(h)).unwrap_or("").to_string()),
+        "health_change" => return Leitura::Numero(vida()),
+        "armor_change" => return Leitura::Numero(rt::attribute(h, e, "minecraft:armor")),
+        "max_health_change" => return Leitura::Numero(rt::max_health(h, e)),
+        "air_change" => return Leitura::Numero(rt::air(h, e)),
+        "light_change" => return Leitura::Numero(luz()),
+        "altitude_change" => return Leitura::Numero(y().floor()),
+        "hour_change" => return Leitura::Numero(((hora() / 1000.0).floor() + 6.0) % 24.0),
+        "new_day" => return Leitura::Numero(rt::day(h, e)),
+        "enter_cold" => temperatura(h, e) < 0.15,
+        "enter_hot" => temperatura(h, e) >= 1.5,
+        "border_near" => perto_da_borda(h, e),
+        "animal_near" => animal(h, e, 12.0),
+        "no_saturation" => rt::saturation(h, e) <= 0.0,
+        "xp_change" => return Leitura::Numero(rt::xp_total(h, e)),
+        "speed_change" => return Leitura::Numero(rt::attribute(h, e, "minecraft:movement_speed")),
         _ => false,
     })
 }
 
+// ---- leituras que mais de um estado usa
+
+/// Onde cada jogador estava e há quantos ticks não sai do lugar (o jogo não guarda a posição anterior dele).
+static PARADO: Mutex<Option<HashMap<u32, (V3, u32)>>> = Mutex::new(None); // devtools: processo (limpo em reset)
+
+fn ver_parados(h: &dyn ServerHost) {
+    let mut g = PARADO.lock().unwrap_or_else(|p| p.into_inner());
+    let antes = g.take().unwrap_or_default();
+    *g = Some(h.players().server_players().into_iter().map(|p| {
+        let e = p.entity();
+        let aqui = rt::pos(h, Some(e));
+        let ticks = match antes.get(&e.id()) {
+            Some((la, n)) if (la[0] - aqui[0]).abs() + (la[2] - aqui[2]).abs() < 0.003 => n.saturating_add(1),
+            Some(_) => 0,
+            None => 10,
+        };
+        (e.id(), (aqui, ticks))
+    }).collect());
+}
+
+fn andando(h: &dyn Host, e: Ent) -> bool {
+    let g = PARADO.lock().unwrap_or_else(|p| p.into_inner());
+    match e.and_then(|e| g.as_ref()?.get(&e.id())) {
+        Some((_, ticks)) => *ticks < 10,
+        None => rt::is_moving(h, e),
+    }
+}
+
+/// Há quantos ticks o jogador não sai do lugar.
+fn parado(_h: &dyn Host, e: Ent) -> u32 {
+    let g = PARADO.lock().unwrap_or_else(|p| p.into_inner());
+    e.and_then(|e| g.as_ref()?.get(&e.id())).map_or(0, |(_, ticks)| *ticks)
+}
+
+fn arma(id: &str) -> bool {
+    id.ends_with("_sword") || id.ends_with("_axe") || id.ends_with("_spear")
+        || matches!(id, "minecraft:bow" | "minecraft:crossbow" | "minecraft:trident" | "minecraft:mace")
+}
+
+fn luminoso(id: &str) -> bool {
+    id.ends_with("torch") || id.ends_with("lantern") || matches!(id, "minecraft:glowstone" | "minecraft:lava_bucket")
+}
+
+/// O mesmo bloco mudou a propriedade para `valor`? `fins`: como o id termina (vazio = qualquer bloco).
+pub(crate) fn virou(l: &dyn mod_api::LevelHost, antes: mod_api::BlockState, agora: mod_api::BlockState, prop: &str,
+                    valor: &str, fins: &[&str]) -> bool {
+    if antes == agora || antes.block() != agora.block() {
+        return false;
+    }
+    let Some(m) = l.block_states().metadata() else { return false };
+    let serve = fins.is_empty() || m.name(agora.block()).is_ok_and(|id| fins.iter().any(|f| id.ends_with(f)));
+    serve && m.property(agora, prop) == Ok(Some(valor)) && m.property(antes, prop) != Ok(Some(valor))
+}
+
+fn aqui(h: &dyn Host, e: Ent) -> Option<(LevelRef, [i32; 3])> {
+    Some((e?.level(h)?, rt::bloco(rt::pos(h, e))))
+}
+
+fn vila(h: &dyn Host, e: Ent) -> bool {
+    aqui(h, e).is_some_and(|(l, b)| l.is_village(h, b).unwrap_or(false))
+}
+
+fn invasao(h: &dyn Host, e: Ent) -> bool {
+    aqui(h, e).and_then(|(l, b)| l.raid_at(h, b)).is_some_and(|r| r.is_active(h))
+}
+
+fn fundo(h: &dyn Host, e: Ent) -> f64 {
+    aqui(h, e).and_then(|(l, _)| l.height(h)).map_or(f64::MIN, |(min, _)| f64::from(min))
+}
+
+fn temperatura(h: &dyn Host, e: Ent) -> f64 {
+    let bioma = aqui(h, e).and_then(|(l, b)| Some((l, l.biome_at(h, b)?)));
+    bioma.and_then(|(l, b)| l.biome_properties(h, &b)).map_or(0.8, |c| f64::from(c.temperature))
+}
+
+fn perto_da_borda(h: &dyn Host, e: Ent) -> bool {
+    let p = rt::pos(h, e);
+    aqui(h, e).and_then(|(l, _)| l.world_border(h)).is_some_and(|b| {
+        (p[0] - b[0]).min(p[2] - b[1]).min(b[2] - p[0]).min(b[3] - p[2]) <= 10.0
+    })
+}
+
+fn vazio(id: &str) -> bool {
+    id.is_empty() || id == "minecraft:air"
+}
+
+fn espacos_livres(h: &dyn Host, e: Ent) -> usize {
+    rt::jogador(h, e)
+        .and_then(|p| p.with_inventory(h, |v| 36 - v.iter().take_while(|(i, _)| *i < 36).count()))
+        .unwrap_or(1)
+}
+
+fn pecas(h: &dyn Host, e: Ent) -> usize {
+    ["head", "chest", "legs", "feet"].iter().filter(|x| !vazio(&rt::equipment(h, e, x))).count()
+}
+
+fn da_categoria(h: &dyn Host, e: Ent, raio: f64, c: mod_api::MobCategory) -> bool {
+    rt::nearby(h, e, "*", raio).iter().any(|x| x.classification(h) == Some(c))
+}
+
+fn monstro(h: &dyn Host, e: Ent, raio: f64) -> bool {
+    da_categoria(h, e, raio, mod_api::MobCategory::Monster)
+}
+
+fn animal(h: &dyn Host, e: Ent, raio: f64) -> bool {
+    da_categoria(h, e, raio, mod_api::MobCategory::Creature)
+}
+
+/// Algum mob a 32 blocos tem a entidade como alvo?
+fn na_mira(h: &dyn Host, e: Ent) -> bool {
+    e.is_some_and(|eu| rt::nearby(h, e, "*", 32.0).iter().any(|x| rt::target(h, Some(*x)).is_some_and(|t| t.id() == eu.id())))
+}
+
+fn tem_efeito(h: &dyn Host, e: Ent) -> bool {
+    let mut tem = false;
+    if let Some(l) = e.and_then(|e| h.living(e)) {
+        let _ = l.visit_effects(h, &mut |_| {
+            tem = true;
+            core::ops::ControlFlow::Break(())
+        });
+    }
+    tem
+}
+
 /// Anota os estados que mudaram neste tick. A 1ª leitura de cada jogador só serve de base.
 pub(crate) fn estados(h: &dyn ServerHost, lista: &[(usize, &str)]) {
+    if lista.iter().any(|(_, estado)| estado.starts_with("walk_") || estado.starts_with("idle_")) {
+        ver_parados(h);
+    }
     let jogadores = h.players().server_players();
     let mut g = ANTES.lock().unwrap_or_else(|p| p.into_inner());
     let antes = g.get_or_insert_with(HashMap::new);
@@ -229,11 +512,12 @@ pub(crate) fn estados(h: &dyn ServerHost, lista: &[(usize, &str)]) {
             if velha.is_none_or(|v| v == agora) || agora == Leitura::Vale(false) {
                 continue;
             }
-            let nome = match agora {
-                Leitura::Lugar(l) => Nome::Texto(l),
-                Leitura::Vale(_) => Nome::Vazio,
+            let (nome, valor) = match agora {
+                Leitura::Lugar(l) => (Nome::Texto(l), 0.0),
+                Leitura::Vale(_) => (Nome::Vazio, 0.0),
+                Leitura::Numero(n) => (Nome::Vazio, n),
             };
-            anotar(*gatilho, Quem::Jogador(p.uuid()), None, nome, 0.0);
+            anotar(*gatilho, Quem::Jogador(p.uuid()), None, nome, valor);
         }
     }
 }
@@ -244,6 +528,8 @@ fn ler_mob(h: &dyn Host, e: Ent, estado: &str) -> bool {
     let vida = rt::health(h, e);
     match estado {
         "low_health" => vida > 0.0 && vida <= rt::max_health(h, e) * 0.25,
+        "lose_target" => rt::target(h, e).is_none(),
+        "grow_up" => !rt::is_baby(h, e),
         _ => ler(h, e, estado) == Leitura::Vale(true),
     }
 }

@@ -1,0 +1,4 @@
+script = "scripts/func/g_place_chest.lua"
+
+[[trigger]]
+type = "place_chest"
