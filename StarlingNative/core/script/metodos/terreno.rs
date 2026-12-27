@@ -4,7 +4,7 @@
 
 use core::ops::ControlFlow;
 
-use mod_api::{BlockUpdateFlags, EntityRef, Host, HostBlockStates, LevelRef, RaidRef, ServerHost};
+use mod_api::{BlockUpdateFlags, Compound, EntityRef, Host, HostBlockStates, JavaString, LevelRef, RaidRef, ServerHost, Tag};
 
 use crate::sm_rt::*;
 
@@ -144,6 +144,11 @@ pub fn replace_near(h: &mut dyn ServerHost, e: Ent, raio: f64, velho: &str, novo
 pub fn block_friction(h: &dyn Host, e: Ent, ponto: Pt) -> f64 {
     let Some((l, b)) = lugar(h, e, ponto) else { return 0.0 };
     l.block_state(h, b).and_then(|s| l.friction(h, b, s, None).ok().flatten()).map_or(0.0, f64::from)
+}
+
+pub fn block_hardness(h: &dyn Host, e: Ent, ponto: Pt) -> f64 {
+    let Some((l, b)) = lugar(h, e, ponto) else { return -1.0 };
+    l.block_state(h, b).and_then(|s| h.block_states().destroy_speed(s)).map_or(-1.0, f64::from)
 }
 
 pub fn block_light_emission(h: &dyn Host, e: Ent, ponto: Pt) -> f64 {
@@ -351,8 +356,21 @@ pub fn container_viewers(h: &dyn Host, e: Ent, ponto: Pt) -> f64 {
 
 pub fn set_container_loot(h: &mut dyn ServerHost, e: Ent, ponto: Pt, tabela: &str) -> bool {
     let Some((l, b)) = lugar(&*h, e, ponto) else { return false };
-    let sorte = (rand01() * 1.0e15) as i64;
-    h.block_entity(l, b).is_some_and(|x| x.set_loot_table(h, tabela, sorte).unwrap_or(false))
+    let sorte = (rand01() * 1.0e15) as i64 + 1;
+    let Some(bau) = h.block_entity(l, b) else { return false };
+    // `set_loot_table` só aceita bloco de mod: num baú do jogo ele devolve false e o baú fica vazio.
+    // Aí a tabela entra nos dados do bloco, como faz `/data merge block`.
+    if bau.set_loot_table(h, tabela, sorte).unwrap_or(false) {
+        return true;
+    }
+    let tabela = if tabela.contains(':') { tabela.to_string() } else { format!("minecraft:{tabela}") };
+    let dados: Compound = [
+        (JavaString::from("LootTable"), Tag::String(JavaString::from(tabela.as_str()))),
+        (JavaString::from("LootTableSeed"), Tag::Long(sorte)),
+    ]
+    .into_iter()
+    .collect();
+    bau.merge_data(h, dados).unwrap_or(false)
 }
 
 pub fn remove_block(h: &mut dyn ServerHost, e: Ent, ponto: Pt) -> bool {
@@ -567,6 +585,11 @@ pub fn chunk_viewers(h: &dyn Host, e: Ent, ponto: Pt) -> f64 {
 pub fn clock_ticks(h: &dyn Host, e: Ent) -> f64 {
     let Some(l) = e.and_then(|e| e.level(h)) else { return 0.0 };
     l.clock_time(h).map_or(0.0, |x| x as f64)
+}
+
+/// Milissegundos do relógio de verdade; com game_time dá para medir quantos ticks o jogo faz por segundo.
+pub fn real_ms() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64)
 }
 
 pub fn set_clock_ticks(h: &mut dyn ServerHost, e: Ent, ticks: f64) -> bool {

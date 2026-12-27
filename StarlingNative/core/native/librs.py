@@ -30,13 +30,18 @@ class GeckoMob:
     order: tuple = ()  # vazio = STATE_ORDER
     triggers: dict = field(default_factory=dict)  # nome -> (animação, modo)
     trigger_transition: int = 2
+    trigger_bones: dict = field(default_factory=dict)  # nome do gatilho -> só estes ossos
+    render: str = ""  # as chamadas de [render] que core/behaviors/render.py monta
     head_bone: str | None = None
     death_rotation: float | None = None
     keyframe_sounds: bool = True
     hurt_tint: bool = True
     glow: str | None = None  # sprite da camada que brilha ([visual].glow)
     billboard: bool = False  # sempre de frente para quem olha ([visual].billboard)
+    translucent: bool = False  # mistura com o que está atrás, como vidro ([visual].translucent)
+    held_items: list = field(default_factory=list)  # [(secundária, osso, lugar, giro, escala, desenho)]
     variants: list = field(default_factory=list)  # [core.behaviors.variants.Variant], com ids de asset
+    layer_options: list = field(default_factory=list)  # [(camada, opção, sprite, brilha, região)]
 
 
 @dataclass
@@ -84,6 +89,12 @@ _RAW = {"loop": "RawAnimation::looping({})", "once": "RawAnimation::begin().then
 class NativeParts:
     mod_id: str
     gecko: list = field(default_factory=list)  # [GeckoMob]
+    gecko_armor: list = field(default_factory=list)  # [(modelo, sprite, [itens])] de [armor] model
+    hitboxes: dict = field(default_factory=dict)  # mob -> [(lado, altura, frente, tamanho, dano)] (src/sm_parte.rs)
+    block_sounds: dict = field(default_factory=dict)  # id do bloco -> os sons próprios (quebrar, pisar, pôr, bater, cair)
+    block_xp: dict = field(default_factory=dict)  # id do bloco -> (mínimo, máximo) de experiência
+    block_reverts: dict = field(default_factory=dict)  # id do bloco -> (bloco a que volta, 1 chance em N)
+    damage_bonus: list = field(default_factory=list)  # [(item, alvo ou #tag, quanto)]
     invulnerable: list = field(default_factory=list)  # ["namespace:id"]
     scripts: list = field(default_factory=list)  # [ScriptResult]
     strip_ai: list = field(default_factory=list)  # [(namespace:id, tira goals, tira alvos)]
@@ -93,9 +104,12 @@ class NativeParts:
     funcs: list = field(default_factory=list)  # [(core.func.Func, ScriptResult)]
     overlays: list = field(default_factory=list)  # [core.overlays.Overlay]
     uses_overlay: bool = False
+    title: bool = False  # behavior/title/ (src/sm_titulo.rs)
     uis: list = field(default_factory=list)  # [core.hud.Hud] (behavior/hud/)
     forms: list = field(default_factory=list)  # [core.forms.Form] (src/sm_form.rs)
     form_scripts: list = field(default_factory=list)  # [(índice do menu, ScriptResult)]
+    professions: list = field(default_factory=list)  # [core.behaviors.professions.Profession]
+    loot_extras: list = field(default_factory=list)  # [(saque do jogo, grupo)] (core.behaviors.loot)
     projectiles: list = field(default_factory=list)  # [core.projectiles.Projectile] (src/sm_projetil.rs)
     projectile_scripts: list = field(default_factory=list)  # [(índice do projétil, ScriptResult)]
     uses_toast: bool = False  # scripts chamam :toast() (src/sm_aviso.rs)
@@ -129,7 +143,7 @@ class NativeParts:
     @property
     def variants(self) -> bool:
         """Algum mob tem outras aparências (src/sm_variante.rs)."""
-        return any(m.variants for m in self.gecko)
+        return any(m.variants or m.layer_options for m in self.gecko)
 
     @property
     def seats(self) -> dict:
@@ -141,9 +155,9 @@ class NativeParts:
 
     @property
     def needed(self) -> bool:
-        return bool(self.gecko or self.invulnerable or self.scripts or self.strip_ai or self.items or self.blocks
-                    or self.funcs or self.form_scripts or self.projectiles
-                    or self.uses_overlay or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
+        return bool(self.gecko or self.gecko_armor or self.hitboxes or self.damage_bonus or self.block_xp or self.block_sounds or self.block_reverts or self.invulnerable or self.scripts or self.strip_ai or self.items or self.blocks
+                    or self.funcs or self.form_scripts or self.professions or self.projectiles
+                    or self.uses_overlay or self.title or self.uis or self.effect_scripts or self.config or self.uses_effect_color or self.mob_rules
                     or self.armor_bonus or self.uses_photo or self.uses_bloco or self.block_storage
                     or self.spectator_shaders or self.shader_levels or self.uses_pack or self.forced_particles
                     or any(e.particle or e.particle_color is not None for e in self.effects)
@@ -194,18 +208,29 @@ def _controller(m: GeckoMob) -> str:
 
 
 def _renderer_extras(m: GeckoMob) -> str:
-    """Gatilhos (controlador "acoes") e opções do [render] dos controls."""
+    """Gatilhos e opções do [render] dos controls. Os gatilhos ficam no controlador "acoes", um de cada
+    vez; os que têm `bones` ganham um controlador só deles, por cima, e tocam junto com os outros."""
     out = ""
-    if m.triggers:
+    groups = [("acoes", (), {n: t for n, t in m.triggers.items() if n not in m.trigger_bones})]
+    groups += [(f"acoes_{n}", bones, {n: m.triggers[n]}) for n, bones in m.trigger_bones.items() if n in m.triggers]
+    for name, bones, triggers in groups:
+        if not triggers:
+            continue
+        only = f"\n                    .only_bones(&[{', '.join(json.dumps(b) for b in bones)}])" if bones else ""
+        fade = f"\n                    .fade_out({m.trigger_transition})" if m.trigger_transition else ""
         trig = "".join(f"\n                    .triggerable({json.dumps(n)}, {_RAW[mode].format(json.dumps(a))})"
-                       for n, (a, mode) in sorted(m.triggers.items()))
-        out += (f"\n                .controller(AnimationController::triggers_only(\"acoes\", {m.trigger_transition})"
-                f"{trig})")
+                       for n, (a, mode) in sorted(triggers.items()))
+        out += (f"\n                .controller(AnimationController::triggers_only({json.dumps(name)}, {m.trigger_transition})"
+                f"{only}{fade}{trig})")
     if m.glow:
         out += f"\n                .glow_layer({json.dumps(m.glow)})"
     if m.billboard:
         out += "\n                .billboard(true)"
-    if m.variants:
+    for off, bone, place, turn, scale, mode in m.held_items:
+        out += (f"\n                .at_bone({json.dumps(bone)}, |e, draw| sm_mao::desenhar(e, draw, &sm_mao::Ajuste {{ "
+                f"secundaria: {str(off).lower()}, lugar: {[float(n) for n in place]}, giro: {[float(n) for n in turn]}, "
+                f"escala: {float(scale)!r}, modo: mod_api::ItemDisplayContext::{mode} }}))")
+    if m.variants or m.layer_options:
         out += f"\n                .look_for(|e| sm_variante::aparencia({json.dumps(m.entity_id)}, e))"
     if m.head_bone:
         out += f"\n                .head_bone({json.dumps(m.head_bone)})"
@@ -215,7 +240,7 @@ def _renderer_extras(m: GeckoMob) -> str:
         out += "\n                .auto_sounds(false)"
     if not m.hurt_tint:
         out += "\n                .hurt_tint(false)"
-    return out
+    return out + m.render
 
 
 def _dispatch(scripts: list, event: str, id_expr: str, call: str, indent: str = "        ") -> str:
@@ -225,7 +250,7 @@ def _dispatch(scripts: list, event: str, id_expr: str, call: str, indent: str = 
     return f"{indent}match sm_rt::kind_of({id_expr}) {{\n{arms}\n{indent}    _ => None,\n{indent}}}"
 
 
-def _more_events(scripts: list, methods: list, imports: set) -> None:
+def _more_events(scripts: list, methods: list, imports: set, hitboxes: bool = False) -> None:
     """Hooks dos eventos on_lightning, on_interact, on_heal, on_fall e on_target."""
     has = lambda ev: any(ev in s.events for s in scripts)  # noqa: E731
     if has("on_lightning"):
@@ -239,7 +264,7 @@ def _more_events(scripts: list, methods: list, imports: set) -> None:
     if has("on_interact"):
         imports |= {"EntityInteractEvent", "Hand", "InteractionResult"}
         arms = "\n".join(
-            f"        if event.kind == {s.module}::KIND && {s.module}::interact(host, e, &item, jogador) == Some(true) {{\n"
+            f"        if {'tipo' if hitboxes else 'event.kind'} == {s.module}::KIND && {s.module}::interact(host, e, &item, jogador) == Some(true) {{\n"
             "            return Some(InteractionResult::Success);\n        }"
             for s in scripts if "on_interact" in s.events)
         methods.append(
@@ -247,7 +272,14 @@ def _more_events(scripts: list, methods: list, imports: set) -> None:
             "    fn entity_interact(&self, host: HostSide<'_>, event: &mut EntityInteractEvent<'_>) -> Option<InteractionResult> {\n"
             "        let HostSide::Server(host) = host else { return None };\n"
             "        if event.hand != Hand::Main {\n            return None;\n        }\n"
-            "        let e = host.entity(event.entity as u32)?;\n"
+            + ("        // Clicar numa parte do corpo vale como clicar no mob.\n"
+               "        let e = sm_parte::dono(&*host, event.entity as u32).or_else(|| host.entity(event.entity as u32))?;\n"
+               "        let tipo = sm_rt::type_of(&*host, Some(e));\n"
+               "        // Quem está montado mira por entre as partes: o clique segue para o item na mão.\n"
+               "        if e.id() != event.entity as u32\n"
+               "            && sm_rt::quem_clicou(&*host, e).and_then(|j| j.vehicle(&*host)).is_some_and(|v| v.id() == e.id())\n"
+               "        {\n            return None;\n        }\n" if hitboxes else
+               "        let e = host.entity(event.entity as u32)?;\n") +
             "        let item = event\n            .stack\n            .and_then(|s| s.item().id(&*host).map(str::to_string))\n"
             "            .unwrap_or_else(|| \"minecraft:air\".to_string());\n"
             "        let jogador = sm_rt::quem_clicou(&*host, e);\n"
@@ -854,6 +886,19 @@ def _forms(parts: "NativeParts", register_commands: list) -> None:
             f"            {s.module}::on_submit(h, e, botao, &v);\n            Ok(1)\n        }}));")
 
 
+def _form_screens(parts: "NativeParts") -> str:
+    """Os toques nas telas próprias dos menus ([screen]), respondidos no tick."""
+    casos = "".join(
+        f"                Some({i}) => {{\n                    if let Some((e, botao)) = sm_form::resposta(e, {i}, f64::from(botao)) {{\n"
+        f"                        {s.module}::on_submit(host, e, botao, &sm_form::Valores {{ nums: vec![], txts: vec![], flags: vec![] }});\n"
+        "                    }\n                }\n" for i, s in parts.form_scripts if parts.forms[i].screen)
+    return ("        for (uuid, botao) in sm_form_tela::toques() {\n"
+            "            let Some(e) = host.player(uuid).map(|p| p.entity()) else { continue };\n            let e = Some(e);\n"
+            "            match sm_form::aberto(e) {\n" + casos + "                _ => continue,\n            }\n"
+            "            // a tela fecha, a não ser que o script tenha aberto outra\n"
+            "            if sm_form::aberto(e).is_none() {\n                sm_form_tela::fechar(host, uuid);\n            }\n        }")
+
+
 def _projectile_impact(methods: list, imports: set) -> None:
     """Os projéteis do mod no fim do projectile_impact: só depois de os scripts poderem recusar o golpe."""
     fim = "        Flow::Continue\n    }"
@@ -943,6 +988,117 @@ def _effects(parts: "NativeParts", methods: list, imports: set, register_extra: 
         "        let alvo = event.entity.entity();\n" + "\n".join(added) + "\n    }")
 
 
+# A experiência que um bloco dá ao ser quebrado (xp do bloco); o Toque Suave a zera depois, como no jogo.
+BLOCK_XP = """mod sm_xp {
+    use mod_api::{BlockPart, ExpDropEvent, LevelHost};
+    use std::hash::{BuildHasher, Hasher};
+
+    pub struct Xp(pub i32, pub i32);
+
+    #[mod_api::sunrise_part]
+    impl BlockPart for Xp {
+        fn exp_drop(&self, _: &dyn LevelHost, _: &mut ExpDropEvent<'_>) -> Option<i32> {
+            let sorte = std::collections::hash_map::RandomState::new().build_hasher().finish();
+            Some(self.0 + (sorte % (self.1 - self.0 + 1) as u64) as i32)
+        }
+    }
+}"""
+
+
+# Os sons próprios de um bloco (sounds = { step = ... }): trocam só os nomes; volume e tom são os do bloco de like.
+BLOCK_SOUNDS = """mod sm_som {
+    use mod_api::{BlockPart, LevelSide, SoundEventKey, SoundTypeEvent};
+
+    /// quebrar, pisar, pôr, bater (o sniffer cavando) e cair em cima
+    pub struct Sons([Option<SoundEventKey>; 5]);
+
+    impl Sons {
+        pub fn new(nomes: [Option<&str>; 5]) -> Self {
+            Self(nomes.map(|n| n.and_then(SoundEventKey::parse)))
+        }
+    }
+
+    #[mod_api::sunrise_part]
+    impl BlockPart for Sons {
+        fn sound_type(&self, _: LevelSide, event: &mut SoundTypeEvent<'_>) {
+            let s = &mut *event.sound;
+            for (lugar, som) in [&mut s.break_sound, &mut s.step, &mut s.place, &mut s.hit, &mut s.fall].into_iter().zip(&self.0) {
+                if let Some(som) = som {
+                    *lugar = som.clone();
+                }
+            }
+        }
+    }
+}"""
+
+
+# O bloco posto com reverting=true volta a ser outro, num tick aleatório (revert do bloco).
+BLOCK_REVERT = """mod sm_volta {
+    use mod_api::{BlockPart, BlockUpdateFlags, Flow, LevelWriteHost, RandomTickEvent};
+    use std::hash::{BuildHasher, Hasher};
+
+    /// (bloco a que volta, 1 chance em quantas)
+    pub struct Volta(pub &'static str, pub u64);
+
+    #[mod_api::sunrise_part]
+    impl BlockPart for Volta {
+        fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
+            let sorte = std::collections::hash_map::RandomState::new().build_hasher().finish();
+            if sorte % self.1 == 0
+                && let Some(antes) = level.block_state_id(self.0)
+            {
+                let p = event.pos;
+                level.set_block([p.x, p.y, p.z], antes, BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS);
+            }
+            Flow::Cancel // o bloco do template não age por conta própria
+        }
+    }
+}"""
+
+
+# [[damage_bonus]]: no golpe o jogo não deixa ler tags, então a lista de alvos de cada arma é montada no tick do
+# servidor (e refeita de tempos em tempos, porque /reload pode trocar as tags).
+DAMAGE_BONUS = """mod sm_dano {
+    use mod_api::{EntityTypeKey, Identifier, ItemKey, ServerHost, TagMembers};
+    use std::sync::Mutex;
+
+    /// (arma, mob ou #tag, quanto)
+    const BONUS: &[(&str, &str, f32)] = &[/*BONUS*/];
+
+    // devtools: processo (refeito no primeiro tick de cada mundo)
+    static PRONTOS: Mutex<(u32, Vec<(ItemKey, Vec<String>, f32)>)> = Mutex::new((0, Vec::new()));
+
+    fn alvos(h: &dyn ServerHost, alvo: &str) -> Vec<String> {
+        let Some(tag) = alvo.strip_prefix('#') else { return vec![alvo.to_string()] };
+        let Some(chave) = Identifier::parse(tag).ok().and_then(|id| h.tags().key(&id)) else { return Vec::new() };
+        match h.tags().entity_types(chave.typed::<EntityTypeKey>()) {
+            TagMembers::Members(todos) => todos.into_iter().filter_map(|k| k.id(h).map(|n| n.to_string())).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    pub fn tick(h: &dyn ServerHost) {
+        let mut g = PRONTOS.lock().unwrap_or_else(|p| p.into_inner());
+        if g.0 % 200 == 0 {
+            g.1 = BONUS
+                .iter()
+                .filter_map(|(arma, alvo, quanto)| Some((h.item_key(&Identifier::parse(arma).ok()?)?, alvos(h, alvo), *quanto)))
+                .collect();
+        }
+        g.0 = g.0.wrapping_add(1);
+    }
+
+    pub fn a_mais(arma: ItemKey, tipo: &str) -> f32 {
+        let g = PRONTOS.lock().unwrap_or_else(|p| p.into_inner());
+        g.1.iter().filter(|(a, alvos, _)| *a == arma && alvos.iter().any(|t| t == tipo)).map(|b| b.2).sum()
+    }
+
+    pub fn reset() {
+        *PRONTOS.lock().unwrap_or_else(|p| p.into_inner()) = (0, Vec::new());
+    }
+}"""
+
+
 def _mob_rules(parts: "NativeParts", methods: list, imports: set) -> list[str]:
     """[entity] size, persistent e convert viram hooks; devolve as linhas do immune (living_incoming_damage)."""
     rules = parts.mob_rules
@@ -983,7 +1139,7 @@ def _mob_rules(parts: "NativeParts", methods: list, imports: set) -> list[str]:
 
 
 ANIM_MODULE = """/// :play_animation() e :stop_animation(): os gatilhos ([triggers] dos controls) vão a todos os
-/// jogadores pela sincronização da RustGeckoLib, no controlador "acoes".
+/// jogadores pela sincronização da RustGeckoLib. :render_stat() lê os contadores dela.
 mod sm_anim {
     use crate::geckolib::{Target, sync};
     use mod_api::ServerHost;
@@ -991,14 +1147,29 @@ mod sm_anim {
     #[allow(dead_code)]
     pub fn play(h: &mut dyn ServerHost, e: crate::sm_rt::Ent, nome: &str) {
         if let Some(e) = e {
-            let _ = sync::trigger(h, Target::Entity(e.id()), Some("acoes"), nome);
+            let _ = sync::trigger(h, Target::Entity(e.id()), None, nome);
         }
     }
 
     #[allow(dead_code)]
-    pub fn stop(h: &mut dyn ServerHost, e: crate::sm_rt::Ent) {
+    pub fn stop(h: &mut dyn ServerHost, e: crate::sm_rt::Ent, nome: &str) {
         if let Some(e) = e {
-            let _ = sync::stop(h, Target::Entity(e.id()), Some("acoes"));
+            let alvo = Target::Entity(e.id());
+            let _ = if nome.is_empty() { sync::stop(h, alvo, None) } else { sync::stop_animation(h, alvo, nome) };
+        }
+    }
+
+    /// Os números do último segundo. O desenho é do cliente: num servidor dedicado, tudo é 0.
+    #[allow(dead_code)]
+    pub fn stat(nome: &str) -> f64 {
+        let s = crate::geckolib::stats::snapshot();
+        match nome {
+            "models" => s.models as f64,
+            "faces" => s.quads as f64,
+            "animations" => s.animation_updates as f64,
+            "skipped" => s.lod_skipped_updates as f64,
+            "hidden" => s.lod_culled as f64,
+            _ => s.animation_ms,
         }
     }
 }"""
@@ -1095,12 +1266,16 @@ def lib_rs(parts: NativeParts) -> str:
         register_extra.append(
             "        let _ = ITENS.set(ITEM_IDS.iter().map(|id| registrar.item_key(id)).collect());")
 
-    if parts.gecko:
+    if parts.gecko or parts.gecko_armor:
         mods.append("#[allow(dead_code, unused_imports)] // a biblioteca inteira vem junto; o mod usa só uma parte\nmod geckolib;")
         imports |= {"RegisterEntityRenderersEvent", "RegistrationContext", "ClientSetupContext", "ClientSetupEvent",
                     "ClientReloadHost", "ClientResourcesReloadedEvent", "ClientHost", "ClientTickPostEvent"}
         regs = []
         for m in parts.gecko:
+            if m.translucent:
+                skins = [m.texture, m.glow, *(t for v in m.variants for t in (*v.textures, *v.glows))]
+                regs += [f"        geckolib::texture::set_render_type({json.dumps(t)}, geckolib::RenderType::Translucent);"
+                         for t in dict.fromkeys(skins) if t]
             regs.append(
                 f"        geckolib::register_entity(\n"
                 f"            event,\n            {json.dumps(m.entity_id)},\n"
@@ -1108,8 +1283,11 @@ def lib_rs(parts: NativeParts) -> str:
                 f"                .animations({json.dumps(m.animation)})\n"
                 f"                .controller({_controller(m)}){_renderer_extras(m)},\n        );"
             )
+        for model, sprite, items in parts.gecko_armor:
+            regs.append(f"        geckolib::armor::register_armor(geckolib::armor::GeoArmorRenderer::new({json.dumps(model)}, "
+                        f"{json.dumps(sprite)}).items(&[{', '.join(json.dumps(i) for i in items)}]));")
         methods.append(
-            "    fn register_entity_renderers(&self, _: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>) {\n"
+            f"    fn register_entity_renderers(&self, _: &RegistrationContext, {'event' if parts.gecko else '_'}: &mut RegisterEntityRenderersEvent<'_>) {{\n"
             + "\n".join(regs) + "\n    }"
         )
         methods.append(
@@ -1121,12 +1299,21 @@ def lib_rs(parts: NativeParts) -> str:
             "        geckolib::reload(context);\n    }"
         )
         client_tick.insert(0, "        geckolib::client_tick(host);")
+        if parts.gecko_armor:
+            imports.add("RegisterEntityLayersEvent")
+            register_extra.append(f"        geckolib::armor::register(registrar, {json.dumps(parts.mod_id)});")
+            methods.append("    /// A camada das armaduras com modelo 3D, sobre os jogadores.\n"
+                           "    fn register_entity_layers(&self, _: &RegistrationContext, event: &mut RegisterEntityLayersEvent<'_>) {\n"
+                           "        geckolib::armor::register_layers(event);\n    }")
         if any(m.billboard for m in parts.gecko):
             imports.add("RenderFramePreEvent")
             methods.append(
                 "    /// De onde a câmera olha, para os mobs que ficam sempre de frente.\n"
                 "    fn render_frame_pre(&self, host: &mut dyn ClientHost, _: &mut RenderFramePreEvent) {\n"
                 "        geckolib::frame(&*host);\n    }")
+    if any(m.held_items for m in parts.gecko):
+        mods.append("mod sm_mao;")
+        client_tick.append("        sm_mao::client_tick(host);")
     if parts.variants:
         mods.append("mod sm_variante;")
         register_extra.append("        sm_variante::register(registrar);")
@@ -1194,6 +1381,9 @@ def lib_rs(parts: NativeParts) -> str:
             + ("        sm_boss::reset();\n" if parts.uses_boss else "")
             + ("        sm_evento::reset();\n" if ganchos.usa_evento(parts, scripts) else "")
             + ("        sm_bloco::reset();\n" if parts.uses_bloco else "")
+            + ("        sm_guarda::reset();\n" if "guarda" in parts.modules else "")
+            + ("        sm_form_tela::reset();\n" if any(f.screen for f in parts.forms) else "")
+            + ("        sm_controle::reset();\n" if "controle" in parts.modules else "")
             + ("        sm_projetil::reset();\n" if parts.projectiles else "") + "    }"
         )
     elif parts.uses_bloco or parts.projectiles:
@@ -1222,6 +1412,36 @@ def lib_rs(parts: NativeParts) -> str:
     if parts.armor_bonus:
         parts.modules.add("armadura")
         register_extra.append("        sm_armadura::register(registrar);")
+    if "guarda" in parts.modules:
+        register_extra.append("        sm_guarda::register(registrar);")
+    if "livro" in parts.modules:
+        register_extra.append("        sm_livro::register(registrar);")
+    if any(f.screen for f in parts.forms):
+        register_extra.append("        sm_form_tela::register(registrar);")
+    if "controle" in parts.modules:
+        imports |= {"ClientHost", "MovementInputUpdateEvent"}
+        register_extra.append(f"        sm_controle::register(registrar, {json.dumps(parts.mod_id)});")
+        client_tick.append("        sm_controle::tick(host);")
+        methods.append(
+            "    /// O jogador andou, pulou ou soltou (:move_input).\n"
+            "    fn movement_input_update(&self, _: &dyn ClientHost, event: &mut MovementInputUpdateEvent<'_>) {\n"
+            "        sm_controle::ler(event.input);\n    }")
+    if parts.block_xp:
+        mods.append(BLOCK_XP)
+        for bloco, (least, most) in sorted(parts.block_xp.items()):
+            register_extra.append(f"        let bloco = registrar.block_key({json.dumps(parts.mod_id + ':' + bloco)});\n"
+                                  f"        registrar.block_part(bloco, sm_xp::Xp({least}, {most}));")
+    if parts.block_sounds:
+        mods.append(BLOCK_SOUNDS)
+        for bloco, nomes in sorted(parts.block_sounds.items()):
+            lista = ", ".join(f"Some({json.dumps(n)})" if n else "None" for n in nomes)
+            register_extra.append(f"        let bloco = registrar.block_key({json.dumps(parts.mod_id + ':' + bloco)});\n"
+                                  f"        registrar.block_part(bloco, sm_som::Sons::new([{lista}]));")
+    if parts.block_reverts:
+        mods.append(BLOCK_REVERT)
+        for bloco, (volta, chance) in sorted(parts.block_reverts.items()):
+            register_extra.append(f"        let bloco = registrar.block_key({json.dumps(parts.mod_id + ':' + bloco)});\n"
+                                  f"        registrar.block_part(bloco, sm_volta::Volta({json.dumps(volta)}, {chance}));")
     if parts.uses_photo:
         mods.append("mod sm_foto;")
     mods.extend(f"mod sm_{nome};" for nome in sorted(parts.modules))
@@ -1308,6 +1528,8 @@ def lib_rs(parts: NativeParts) -> str:
         methods.append(
             "    /// `:view_from()`: o jogador olha em volta. `:shake_screen()`: gira só a imagem; a mira não muda.\n"
             "    fn compute_camera_angles(&self, host: &dyn ClientHost, event: &mut ComputeCameraAnglesEvent) {\n"
+            "        if let Some([yaw, pitch]) = sm_tela::rumo(host, event.partial) {\n"
+            "            event.yaw = yaw;\n            event.pitch = pitch;\n        }\n"
             "        if let Some([yaw, pitch]) = sm_tela::olhar(host) {\n"
             "            event.yaw += yaw;\n            event.pitch = (event.pitch + pitch).clamp(-90.0, 90.0);\n        }\n"
             "        if let Some([yaw, pitch, roll]) = sm_tela::tremor(host, event.partial) {\n"
@@ -1320,8 +1542,13 @@ def lib_rs(parts: NativeParts) -> str:
         methods.append(
             "    /// `:view_from()`: a câmera fica no ponto exato pedido pelo script.\n"
             "    fn camera_position(&self, host: &dyn ClientHost, event: &mut CameraPositionEvent<'_>) {\n"
-            "        if let Some([x, y, z]) = sm_tela::ponto_da_camera(host) {\n"
+            "        if let Some([x, y, z]) = sm_tela::ponto_da_camera(host, event.partial) {\n"
             "            let _ = event.position.set([Some(x), Some(y), Some(z)]);\n        }\n    }")
+        imports.add("PlaySoundEvent")
+        methods.append(
+            "    /// `:mute_world()`: só os sons deste mod tocam.\n"
+            "    fn play_sound(&self, _: &mut dyn ClientHost, event: &mut PlaySoundEvent<'_>) {\n"
+            "        if sm_tela::cala(&event.original.identifier) {\n            *event.sound = None;\n        }\n    }")
         if any(sc.hide_hud for sc in parts.overlays):
             imports |= {"Flow", "RenderHandEvent"}
             layer_pre.insert(0, "sm_tela::esconde_hud()")
@@ -1329,6 +1556,14 @@ def lib_rs(parts: NativeParts) -> str:
                 "    /// Telas com `hide_hud = true`: enquanto abertas, a mão em primeira pessoa some.\n"
                 "    fn render_hand(&self, _: &dyn ClientHost, _: &mut RenderHandEvent<'_, '_>) -> Flow {\n"
                 "        if sm_tela::esconde_hud() { Flow::Cancel } else { Flow::Continue }\n    }")
+    if parts.title:
+        mods.append("mod sm_titulo;")
+        imports |= {"ClientHost", "ScreenRenderBackgroundEvent"}
+        client_tick.append("        sm_titulo::tick();")
+        methods.append(
+            "    /// behavior/title/: o fundo da tela de título, atrás do logo e dos botões.\n"
+            "    fn screen_render_background(&self, _: &dyn ClientHost, event: &mut ScreenRenderBackgroundEvent<'_>) {\n"
+            "        if event.screen.id == \"title\" {\n            sm_titulo::draw(event.draw);\n        }\n    }")
     if parts.uses_photo_view:
         register_extra.append(f"        sm_foto::register_view(registrar, {json.dumps(parts.mod_id)});")
         client_tick.append("        sm_foto::tick_vista();")
@@ -1382,12 +1617,26 @@ def lib_rs(parts: NativeParts) -> str:
         server_tick.append("        sm_foto::tick(host);")
         for trig in ("leave", "respawn", "dimension"):
             player_extra.setdefault(trig, []).append("        sm_foto::esquecer(event.player);")
+    if "guarda" in parts.modules:
+        player_extra.setdefault("open_container", []).append("        sm_guarda::abriu(host, event.player, event.menu_type, event.menu);")
+        player_extra.setdefault("close_container", []).append(
+            "        if let Some(u) = event.player.entity().uuid(host) {\n            sm_guarda::fechou(u);\n        }")
     if parts.uses_boss:
         server_tick.append("        sm_boss::tick(host);")
     if parts.seats or parts.uses_seat:
         server_tick.append("        sm_bloco::tick(host);")
     if parts.projectiles:
         server_tick.append("        sm_projetil::tick(host);")
+    if parts.gecko_armor:
+        server_tick.append("        geckolib::armor::server_tick(host);")
+    if parts.damage_bonus:
+        bonus = ", ".join(f"({json.dumps(i)}, {json.dumps(t)}, {q!r})" for i, t, q in parts.damage_bonus)
+        mods.append(DAMAGE_BONUS.replace("/*BONUS*/", bonus))
+        server_tick.append("        sm_dano::tick(&*host);")
+    if parts.hitboxes:
+        mods.append("mod sm_parte;")
+        register_extra.append("        sm_parte::register(registrar);")
+        server_tick.append("        sm_parte::varrer(host);")
     if parts.armor_bonus:
         server_tick.append("        sm_armadura::tick(host);")
     _item_extra_110(parts.items, player_extra)
@@ -1397,11 +1646,14 @@ def lib_rs(parts: NativeParts) -> str:
     if parts.forms:
         mods.append("mod sm_form;")
         _forms(parts, register_commands)
+        if any(f.screen for f in parts.forms):
+            mods.append("mod sm_form_tela;")
+            server_tick.append(_form_screens(parts))
     server_tick.extend(ganchos.linhas_do_tick(parts, scripts))
     if ganchos.usados(parts):
         imports |= {"EntityRef", "ServerHost"}
         helpers.append(ganchos.despachante(parts, _defaults))
-    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.projectiles or parts.armor_bonus or parts.uses_photo or parts.uses_boss or (parts.uses_overlay and all_scripts) or "        sm_bloco::tick(host);" in server_tick:
+    if parts.items or parts.blocks or parts.funcs or parts.effect_scripts or parts.form_scripts or parts.projectiles or parts.armor_bonus or parts.uses_photo or parts.uses_boss or (parts.uses_overlay and all_scripts) or parts.gecko_armor or parts.hitboxes or parts.damage_bonus or "        sm_bloco::tick(host);" in server_tick:
         imports |= {"ServerTickEvent", "ServerHost"}
         uses = any("host" in line for line in server_tick)
         head = "        let t = sm_rt::now() as u64;\n" if any("t %" in line for line in server_tick) else ""
@@ -1499,7 +1751,7 @@ def lib_rs(parts: NativeParts) -> str:
                 "        let fonte = sm_rt::Fonte::new(event.source.damage_type, event.source.causing);\n"
                 f"{arms}\n        Flow::Continue\n    }}"
             )
-        _more_events(scripts, methods, imports)
+        _more_events(scripts, methods, imports, bool(parts.hitboxes))
         _mob_events_110(scripts, methods, imports)
 
     if immune_lines and not immune_done:
@@ -1537,6 +1789,20 @@ def lib_rs(parts: NativeParts) -> str:
             "&mut dyn ServerHost, event: &mut EntityJoinLevelEvent<'_>) -> Flow {\n"
             + "\n".join(join_hooks) + "\n        Flow::Continue\n    }"
         )
+    if parts.professions:
+        from ..behaviors.professions import register_rust
+        imports |= {"RegistrationContext", "RegisterVillagerProfessionsEvent"}
+        methods.append(
+            "    /// As profissões de behavior/professions/.\n"
+            "    fn register_villager_professions(&self, _: &RegistrationContext, event: &mut RegisterVillagerProfessionsEvent<'_>) {\n"
+            + register_rust(parts.professions, parts.mod_id) + "\n    }")
+    if parts.loot_extras:
+        from ..behaviors.loot import register_rust as saques
+        imports |= {"DataLoadContext", "LootTableLoadEvent"}
+        methods.append(
+            "    /// O que add_to de behavior/loot/ acrescenta aos saques do jogo.\n"
+            "    fn loot_table_load(&self, _: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>) {\n"
+            + saques(parts.loot_extras) + "\n    }")
     # Por último: estes juntam as linhas deles aos métodos que os outros recursos já escreveram.
     for hook, linhas in ganchos.linhas_dos_hooks(parts, scripts).items():
         ganchos.inserir(methods, imports, hook, linhas)
@@ -1546,6 +1812,21 @@ def lib_rs(parts: NativeParts) -> str:
             "            sm_estado::golpeou(event.source.causing as u32);\n        }"])
     if parts.projectiles:
         _projectile_impact(methods, imports)
+    if parts.hitboxes:
+        tipos = " | ".join(json.dumps(k) for k in sorted(parts.hitboxes))
+        ganchos.inserir(methods, imports, "entity_tick_post", [
+            f"        if matches!(event.kind, {tipos})\n            && let HostSide::Server(host) = &mut host\n"
+            "            && let Some(e) = host.entity(event.entity)\n        {\n"
+            "            sm_parte::tick(&mut **host, e, event.kind);\n        }"])
+        ganchos.inserir(methods, imports, "server_stopped", ["        sm_parte::reset();"])
+    if parts.damage_bonus:
+        ganchos.inserir(methods, imports, "living_incoming_damage", [
+            "        // Dano a mais de cada arma ([[damage_bonus]]).\n"
+            "        if let Some(arma) = event.weapon.map(|w| w.item()) {\n"
+            "            let a_mais = sm_dano::a_mais(arma, event.kind);\n            if a_mais > 0.0 {\n"
+            "                let novo = event.container.new_damage() + a_mais;\n"
+            "                let _ = event.container.set_new_damage(novo);\n            }\n        }"])
+        ganchos.inserir(methods, imports, "server_stopped", ["        sm_dano::reset();"])
     gecko_names = {"AnimationController", "AnimationState", "GeoEntityRenderer"}
     if any(m.easing for m in parts.gecko):
         gecko_names.add("Easing")

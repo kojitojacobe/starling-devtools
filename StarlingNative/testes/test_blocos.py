@@ -61,6 +61,86 @@ class Rotacao(unittest.TestCase):
         self.assertEqual(len(json.loads(out["assets/a/blockstates/x.json"])["variants"]), 4)
 
 
+class Quebra(unittest.TestCase):
+    """tool, tool_level, tags, silk_touch, fortune e count_per."""
+    COMUM = 'template = "minecraft:iron_ore"\n'
+
+    def mod(self, extra: str):
+        erros, pacote = compilar_mod({"behavior/blocks/rubi.toml": self.COMUM + extra})
+        return erros, {k: json.loads(v) for k, v in pacote.items() if k.startswith("data/")}
+
+    def test_ferramenta_e_tags(self):
+        erros, dados = self.mod('tool = "pickaxe"\ntool_level = "iron"\ntags = ["c:ores"]\n')
+        self.assertEqual(erros, [])
+        for caminho in ("minecraft/tags/block/mineable/pickaxe", "minecraft/tags/block/needs_iron_tool",
+                        "c/tags/block/ores", "c/tags/item/ores"):
+            self.assertEqual(dados[f"data/{caminho}.json"], {"values": ["a:rubi"]})
+
+    def test_toque_suave_e_fortuna(self):
+        erros, dados = self.mod('silk_touch = true\n[[drops]]\nitem = "minecraft:emerald"\nfortune = true\n')
+        self.assertEqual(erros, [])
+        sorteio, inteiro = dados["data/a/loot_table/blocks/rubi.json"]["pools"]
+        self.assertEqual(sorteio["condition"]["terms"][1]["type"], "minecraft:inverted")
+        self.assertEqual(sorteio["entries"][0]["modifier"][0]["formula"], "minecraft:ore_drops")
+        self.assertEqual(inteiro["entries"][0]["name"], "a:rubi")
+        self.assertEqual(inteiro["condition"]["type"], "minecraft:match_tool")
+
+    def test_quantidade_por_camada(self):
+        erros, dados = self.mod('[[drops]]\nitem = "minecraft:gold_nugget"\ncount = 2\ncount_per = "layers"\n')
+        self.assertEqual(erros, [])
+        mods = dados["data/a/loot_table/blocks/rubi.json"]["pools"][0]["entries"][0]["modifier"]
+        self.assertEqual([m["count"] for m in mods], [2, 4, 6, 8, 10, 12, 14, 16])
+        self.assertEqual(mods[2]["condition"]["state"], {"layers": "3"})
+
+    def test_formato_antigo_nao_volta(self):
+        # O 26.3 ignora calado as listas conditions e functions.
+        _, dados = self.mod('silk_touch = true\n[[drops]]\nitem = "minecraft:coal"\ncount = [1, 3]\n')
+        texto = json.dumps(dados["data/a/loot_table/blocks/rubi.json"])
+        for velho in ('"conditions"', '"functions"', '"function"'):
+            self.assertNotIn(velho, texto)
+
+    def test_erros(self):
+        for extra, trecho in (('tool = "sword"\n', "tool inválido"), ('tool_level = "iron"\n', "precisa de tool"),
+                              ('tool = "axe"\ntool_level = "wood"\n', "tool_level inválido"),
+                              ('tags = "c:ores"\n', "tags deve ser"), ('tags = ["#c:ores"]\n', "tags deve ser"),
+                              ("silk_touch = true\n", "silk_touch = true só vale"), ("silk_touch = 1\n", "silk_touch deve ser"),
+                              ('[[drops]]\nitem = "minecraft:coal"\nfortune = 1\n', "fortune deve ser"),
+                              ('[[drops]]\nitem = "minecraft:coal"\ncount_per = "facing"\n', "count_per inválido")):
+            with self.subTest(extra):
+                erros, _ = self.mod(extra)
+                self.assertIn(trecho, "\n".join(erros))
+
+
+class EstadosProprios(unittest.TestCase):
+    ESTADO = json.dumps({"variants": {"layers=1": {"model": "a:block/pilha1"}, "layers=2": {"model": "minecraft:block/stone"}}})
+    TOML = ('template = "minecraft:snow"\nmodel = "assets/models/block/pilha1.json"\n'
+            'blockstate = "assets/blockstates/pilha.json"\n')
+
+    def mod(self, toml: str | None = None, estado: str | None = None, **mais):
+        return compilar_mod({"behavior/blocks/pilha.toml": toml or self.TOML, "assets/models/block/pilha1.json": MODELO,
+                             "assets/blockstates/pilha.json": estado or self.ESTADO, **mais})
+
+    def test_blockstate_do_jogo(self):
+        erros, pacote = self.mod()
+        self.assertEqual(erros, [])
+        self.assertEqual(json.loads(pacote["assets/a/blockstates/pilha.json"]), json.loads(self.ESTADO))
+        self.assertIn("assets/a/models/block/pilha1.json", pacote)
+        self.assertIn("assets/a/items/pilha.json", pacote)
+
+    def test_erros(self):
+        for toml, estado, trecho in (
+                (self.TOML.replace("pilha.json", "nada.json"), None, "blockstate não existe"),
+                (self.TOML.replace("assets/blockstates/", "assets/"), None, "blockstate deve apontar"),
+                (self.TOML.split("model =")[0] + 'blockstate = "assets/blockstates/pilha.json"\n', None, "model é obrigatório"),
+                (self.TOML + 'rotation = "horizontal"\n', None, "use rotation ou blockstate"),
+                (None, "{}", "variants ou multipart"), (None, '{"variants": {}}', "nenhum model"),
+                (None, '{"variants": {"": {"model": "b:block/x"}}}', "use 'a:block/"),
+                (None, '{"variants": {"": {"model": "a:block/x"}}}', "model não existe")):
+            with self.subTest(trecho):
+                erros, _ = self.mod(toml, estado)
+                self.assertIn(trecho, "\n".join(erros))
+
+
 class Forma(unittest.TestCase):
     def test_girar_caixa(self):
         # Uma caixa encostada no norte (z de 0 a 2) vai para o leste (x de 14 a 16) quando gira 90°.
@@ -145,6 +225,73 @@ class MovelNoMod(unittest.TestCase):
         erros, pacote = compilar_mod(self.arquivos(comum))
         self.assertEqual(erros, [])
         self.assertNotIn("src/sm_bloco.rs", pacote)
+
+
+class LigadosEstandarteECortador(unittest.TestCase):
+    MANIFESTO = """format_version = 1
+id = "m"
+name = "M"
+version = "1.0.0"
+description = "d"
+author = "a"
+uses_geckolib = false
+"""
+    BLOCO = ('name = "Vidro"\ntemplate = "minecraft:chorus_plant"\nmodel = "assets/models/block/v.json"\n'
+             'blockstate = "assets/blockstates/v.json"\nconnects_to = "self"\n')
+    ARQUIVOS = {
+        "assets/models/block/v.json": b'{"parent": "minecraft:block/cube_all", "textures": {"all": "minecraft:block/glass"}}',
+        "assets/blockstates/v.json": b'{"multipart": [{"apply": {"model": "m:block/v"}}]}',
+    }
+
+    def test_bloco_que_se_liga(self):
+        erros, pacote = compilar_mod({"manifest.toml": self.MANIFESTO, "behavior/blocks/v.toml": self.BLOCO, **self.ARQUIVOS})
+        self.assertEqual(erros, [])
+        self.assertEqual(json.loads(pacote["data/m/sunrise/block/v.json"])["connects_to"], "#m:connects/v")
+        self.assertEqual(json.loads(pacote["data/m/tags/block/connects/v.json"])["values"], ["m:v"])
+        ruim = self.BLOCO.replace("chorus_plant", "glass")
+        self.assertTrue(compilar_mod({"manifest.toml": self.MANIFESTO, "behavior/blocks/v.toml": ruim, **self.ARQUIVOS})[0])
+
+    def test_textura_animada(self):
+        from test_equipamento import png
+        bloco = 'name = "Brasa"\ntemplate = "minecraft:stone"\ntexture = "assets/textures/block/b.png"\n'
+        meta = "assets/textures/block/b.png.mcmeta"
+        base = {"manifest.toml": self.MANIFESTO, "behavior/blocks/b.toml": bloco, "assets/textures/block/b.png": png(16, 64)}
+        erros, pacote = compilar_mod({**base, meta: b'{"animation": {"frametime": 4, "frames": [0, 1, {"index": 3, "time": 9}]}}'})
+        self.assertEqual(erros, [])
+        self.assertIn("assets/m/textures/block/b.png.mcmeta", pacote)
+        for ruim in (b"{", b"[]", b"{}", b'{"animation": {"frametime": 0}}', b'{"animation": {"frames": [4]}}', b'{"animation": {"height": 48}}'):
+            self.assertTrue(compilar_mod({**base, meta: ruim})[0], ruim)
+        self.assertTrue(compilar_mod({**base, "assets/textures/block/outra.png.mcmeta": b'{"animation": {}}'})[0])
+
+    def test_sons_proprios(self):
+        from sons import ogg
+        from test_equipamento import png
+        bloco = 'name = "Ouro"\ntemplate = "minecraft:stone"\ntexture = "assets/textures/block/o.png"\n'
+        som = 'sounds = { like = "minecraft:iron_chain", step = "pisa", break = "minecraft:block.stone.break" }\n'
+        base = {"manifest.toml": self.MANIFESTO, "assets/textures/block/o.png": png(16, 16),
+                "assets/sounds.json": b'{"pisa": {"sounds": ["m:pisa"]}}', "assets/sounds/pisa.ogg": ogg()}
+        erros, pacote = compilar_mod({**base, "behavior/blocks/o.toml": bloco + som})
+        self.assertEqual(erros, [])
+        self.assertEqual(json.loads(pacote["data/m/sunrise/block/o.json"])["properties"]["sounds"], "minecraft:iron_chain")
+        lib = pacote["src/lib.rs"].decode()
+        self.assertIn('sm_som::Sons::new([Some("minecraft:block.stone.break"), Some("m:pisa"), None, None, None])', lib)
+        for ruim in ('sounds = { like = "minecraft:stone" }\n', 'sounds = { pisar = "pisa" }\n', 'sounds = { step = "nao_existe" }\n',
+                     'sounds = { step = "pisa", like = "m:o" }\n'):
+            self.assertTrue(compilar_mod({**base, "behavior/blocks/o.toml": bloco + ruim})[0], ruim)
+
+    def test_estandarte_e_cortador(self):
+        from test_equipamento import png
+        toml = 'name = "Dragon"\ntexture = "assets/textures/entity/banner/d.png"\nshield_texture = "assets/textures/entity/shield/d.png"\n'
+        corte = 'type = "stonecutting"\ningredients = "minecraft:stone"\nresult = "minecraft:stone_bricks"\ncount = 2\n'
+        base = {"manifest.toml": self.MANIFESTO, "behavior/banner_patterns/d.toml": toml, "behavior/recipes/corte.toml": corte,
+                "assets/textures/entity/banner/d.png": png(64, 64), "assets/textures/entity/shield/d.png": png(64, 64)}
+        erros, pacote = compilar_mod(base)
+        self.assertEqual(erros, [])
+        self.assertEqual(json.loads(pacote["data/m/banner_pattern/d.json"])["asset_id"], "m:d")
+        self.assertIn("block.m.banner.d.red", json.loads(pacote["assets/m/lang/en_us.json"]))
+        receita = json.loads(pacote["data/m/recipe/corte.json"])
+        self.assertEqual((receita["type"], receita["result"]["count"]), ("minecraft:stonecutting", 2))
+        self.assertTrue(compilar_mod({**base, "behavior/recipes/corte.toml": corte + 'experience = 1.0\n'})[0])
 
 
 if __name__ == "__main__":

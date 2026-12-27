@@ -461,6 +461,51 @@ class ControlesDeAnimacao(unittest.TestCase):
         self.assertIn("mod sm_anim", lib)
         self.assertIn('let a1 = "rugido"; crate::sm_anim::play(h, s_, a1)', pacote["src/script_bicho.rs"].decode())
 
+    def test_gatilho_so_em_alguns_ossos(self):
+        controls = ('mob = "bicho"\n[when]\nidle = "idle"\nmoving = "walk"\n[triggers]\nrugido = "roar"\n'
+                    'sopro = { animation = "angry", mode = "loop", bones = ["cabeca"] }\n')
+        lua = ('function on_tick(mob)\n  mob:play_animation("sopro")\n  mob:stop_animation("sopro")\n'
+               '  mob:set_entity_number("faces", mob:render_stat("faces"))\nend\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            pacote = compilar_gecko(_bicho(controls, lua), tmp)
+        lib, script = pacote["src/lib.rs"].decode(), pacote["src/script_bicho.rs"].decode()
+        depois = lib.split('triggers_only("acoes_sopro", 2)')[1]
+        self.assertIn('.only_bones(&["cabeca"])', depois)
+        self.assertIn('.fade_out(2)', depois)
+        self.assertNotIn('"sopro"', lib.split('triggers_only("acoes_sopro", 2)')[0].split('triggers_only("acoes"')[1])
+        self.assertIn("crate::sm_anim::stop(h, s_, ", script)
+        self.assertIn("crate::sm_anim::stat(", script)
+        msgs = self.erros(controls.replace('"cabeca"', '"rabo"'), 'function on_tick(mob)\n  mob:render_stat("fps")\nend\n')
+        self.assertTrue(any("precisa ser um destes" in m for m in msgs) or any("osso 'rabo'" in m for m in msgs))
+
+    def test_corpo_e_distancia(self):
+        base = 'mob = "bicho"\n[when]\nidle = "idle"\nmoving = "walk"\n[render]\n'
+        controls = base + ('part_light = true\n[render.look]\nbones = ["cabeca"]\nmax_yaw = 50\n'
+                           '[[render.trail]]\nbones = ["cabeca"]\ndelay = 5\n'
+                           '[render.lean]\nbone = "cabeca"\nduring = ["run"]\n'
+                           '[render.lod]\nglow_distance = 20\nmax_distance = 90\nanimate = [{ distance = 10, every = 3 }]\n'
+                           'hide = [{ distance = 12, bones = ["cabeca"] }]\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            lib = compilar_gecko(_bicho(controls), tmp)["src/lib.rs"].decode()
+        for trecho in ('.aim(geckolib::Aim::new(&["cabeca"]).limits(50.0, 60.0))',
+                       '.trail(geckolib::Trail::new(&["cabeca"]).strength(1.0).delay(5.0).max_angle(60.0))',
+                       '.lean(geckolib::Lean::new("cabeca").roll(20.0).pitch(20.0).during(&["animation.bicho.run"]))',
+                       '.lod(geckolib::Lod::new().by_scale().animate_every(10.0, 3).smooth().hide_bones(12.0, &["cabeca"])'
+                       '.layers_until(20.0).max_distance(90.0))', '.part_light(true)'):
+            self.assertIn(trecho, lib)
+        for ruim, trecho in (
+                ('head_bone = "cabeca"\n[render.look]\nbones = ["cabeca"]\n', "não os dois"),
+                ('[render.look]\nbones = "cabeca"\n', "bones deve ser uma lista"),
+                ('[render.look]\nbones = ["rabo"]\n', "osso 'rabo' não existe"),
+                ('[render.trail]\nbones = ["cabeca"]\n', "[[render.trail]]"),
+                ('[[render.trail]]\nbones = ["cabeca"]\ndelay = 0\n', "delay deve ser um número"),
+                ('[render.lean]\nbone = "cabeca"\nduring = ["nadar"]\n', "[animations].nadar"),
+                ('[render.lean]\nroll = 5\n', "bone é obrigatório"),
+                ('[render.lod]\nanimate = [{ distance = 9, every = 1 }]\n', "every deve ser"),
+                ('[render.lod]\nhide = [{ bones = ["cabeca"] }]\n', "distance é obrigatória"),
+                ('part_light = 1\n', "part_light deve ser")):
+            self.assertIn(trecho, " | ".join(self.erros(base + ruim)), ruim)
+
     def test_gatilho_inexistente(self):
         controls = 'mob = "bicho"\n[when]\nidle = "idle"\nmoving = "walk"\n[triggers]\nrugido = "roar"\n'
         msgs = self.erros(controls, 'function on_tick(mob)\n  mob:play_animation("pulo")\nend\n')
@@ -871,6 +916,7 @@ class Fotos(unittest.TestCase):
                "  else\n    jogador:take_photo_from(vec(1, 66, 1), jogador:eye_pos())\n  end\n  return true\nend\n")
         pkg = self.compilar_camera(lua)
         self.assertIn("src/sm_foto.rs", pkg)
+        self.assertIn("src/sm_foto/flagra.rs", pkg)
         self.assertIn("sm_foto::tick(host);", pkg["src/lib.rs"].decode())
         script = "".join(v.decode() for k, v in pkg.items() if k.endswith(".rs"))
         for chamada in ("take_photo_from", "has_hidden_photo", "drop_hidden_photo", "give_hidden_photo"):
@@ -906,7 +952,7 @@ class Blocos(unittest.TestCase):
         loot, _ = self.loot()
         entrada = loot["pools"][0]["entries"][0]
         self.assertTrue(entrada["name"].endswith(":b"))
-        self.assertEqual(loot["pools"][0]["conditions"][0]["condition"], "minecraft:survives_explosion")
+        self.assertEqual(loot["pools"][0]["condition"], {"type": "minecraft:survives_explosion"})
 
     def test_sem_drops(self):
         loot, _ = self.loot('drops = "none"\n')
@@ -921,8 +967,8 @@ class Blocos(unittest.TestCase):
         pool = loot["pools"][0]
         self.assertEqual(pool["rolls"], 2)
         self.assertEqual([e["weight"] for e in pool["entries"]], [9, 1])
-        self.assertEqual(pool["entries"][0]["functions"][0]["count"], {"type": "minecraft:uniform", "min": 1, "max": 3})
-        self.assertNotIn("functions", pool["entries"][1])
+        self.assertEqual(pool["entries"][0]["modifier"][0]["count"], {"type": "minecraft:uniform", "min": 1, "max": 3})
+        self.assertNotIn("modifier", pool["entries"][1])
 
     def test_drops_invalidos(self):
         for extra, trecho in [('drops = "tudo"\n', "drops deve ser"),

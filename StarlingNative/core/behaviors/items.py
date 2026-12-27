@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .armor import compile_armor, default_template
+from .blocks import add_tag, read_tags
 
 
 # Attack-speed modifiers copied from Starling's supported Netherite item data.
@@ -22,13 +23,14 @@ TEMPLATE_ATTACK_SPEED = {
 
 
 def compile_item(path: str, data: bytes, namespace: str, files: dict[str, bytes], out: dict[str, bytes], errors: list[Any], diag: Callable[[str, str], Any],
-                 pieces: list | None = None) -> str | None:
-    """Um item -> o id dele. As peças de armadura ([armor]) vão para `pieces`."""
+                 pieces: list | None = None, bonuses: list | None = None) -> str | None:
+    """Um item -> o id dele. As peças de armadura ([armor]) vão para `pieces`; os [[damage_bonus]], para `bonuses`
+    como (item, alvo, quanto)."""
     try:
         item = tomllib.loads(data.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         errors.append(diag(path, f"TOML inválido: {exc}")); return None
-    allowed = {"id", "name", "template", "max_stack_size", "rarity", "max_damage", "attack_damage", "attack_speed", "texture", "model", "components", "potion", "armor"}
+    allowed = {"id", "name", "template", "max_stack_size", "rarity", "max_damage", "attack_damage", "attack_speed", "texture", "model", "components", "potion", "armor", "tags", "damage_bonus"}
     for key in sorted(set(item) - allowed): errors.append(diag(path, f"campo desconhecido '{key}'"))
     name = item.get("id", Path(path).stem.lower())
     if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9_]{1,64}", name):
@@ -98,6 +100,13 @@ def compile_item(path: str, data: bytes, namespace: str, files: dict[str, bytes]
             components["minecraft:attribute_modifiers"] = components.get("minecraft:attribute_modifiers", []) + modifiers
             if pieces is not None:
                 pieces.append(piece)
+    if "tags" in item:
+        for tag in read_tags(item["tags"], path, errors, diag):
+            add_tag(out, "item", tag, f"{namespace}:{name}")
+    if "damage_bonus" in item:
+        for target, amount in _damage_bonus(item["damage_bonus"], path, errors, diag):
+            if bonuses is not None:
+                bonuses.append((f"{namespace}:{name}", target, amount))
     potion = item.get("potion")
     if potion is not None:
         contents = _potion(potion, path, errors, diag)
@@ -121,6 +130,10 @@ def compile_item(path: str, data: bytes, namespace: str, files: dict[str, bytes]
             kind = component[1:] if isinstance(component, str) and component.startswith("!") else component
             if not isinstance(kind, str) or not re.fullmatch(r"[a-z0-9_.-]+:[a-z0-9_./-]+", kind):
                 errors.append(diag(path, f"componente inválido: {component!r}; use namespace:id ou !namespace:id"))
+                continue
+            if kind in ("minecraft:max_stack_size", "minecraft:rarity"):
+                field = kind.removeprefix("minecraft:")
+                errors.append(diag(path, f"components: use o campo {field} no lugar de '{component}'; assim o Starling recusa o mod inteiro"))
                 continue
             if component in components:
                 errors.append(diag(path, f"components não pode sobrescrever o campo gerado '{component}'"))
@@ -176,6 +189,25 @@ def compile_item(path: str, data: bytes, namespace: str, files: dict[str, bytes]
                  "tints": [{"type": "minecraft:potion", "default": -13083194}]}
         out[f"assets/{namespace}/items/{name}.json"] = (json.dumps({"model": model}, indent=2) + "\n").encode()
     return name
+
+
+def _damage_bonus(raw: Any, path: str, errors: list[Any], diag: Callable[[str, str], Any]) -> list[tuple[str, float]]:
+    """[[damage_bonus]] target + amount: dano a mais contra um tipo de mob ou uma tag com #."""
+    if not isinstance(raw, list) or not raw or not all(isinstance(b, dict) for b in raw):
+        errors.append(diag(path, "damage_bonus deve ser uma lista [[damage_bonus]] com target e amount")); return []
+    out = []
+    for i, bonus in enumerate(raw, 1):
+        where = f"{path} [[damage_bonus]] nº {i}"
+        for key in sorted(set(bonus) - {"target", "amount"}):
+            errors.append(diag(where, f"campo desconhecido '{key}' (use target, amount)"))
+        target, amount = bonus.get("target"), bonus.get("amount")
+        if not isinstance(target, str) or not re.fullmatch(r"#?[a-z0-9_.-]+:[a-z0-9_./-]+", target):
+            errors.append(diag(where, 'target deve ser um mob ou uma tag com #, ex.: "minecraft:zombie" ou "#minecraft:undead"'))
+        elif isinstance(amount, bool) or not isinstance(amount, (int, float)) or not 0 < amount <= 2048:
+            errors.append(diag(where, "amount deve ser um número maior que 0 e até 2048"))
+        else:
+            out.append((target, float(amount)))
+    return out
 
 
 def _potion(potion: Any, path: str, errors: list[Any], diag: Callable[[str, str], Any]) -> dict | None:

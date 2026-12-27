@@ -116,3 +116,12 @@ Um **seletor** combina valores: `{ type = "neoforge:any" }` é qualquer um;
 recebem uma lista em `values`.
 
 Mais em [Receitas](../02-conteudo/receitas.md) e [Regras de spawn](../02-conteudo/regras-de-spawn.md).
+
+## Cortador de pedra
+
+```toml title="behavior/recipes/tijolo_cortado.toml"
+type = "stonecutting"
+ingredients = "minecraft:stone"  # um item ou uma tag (#c:stones)
+result = "minecraft:stone_bricks"
+count = 2
+```

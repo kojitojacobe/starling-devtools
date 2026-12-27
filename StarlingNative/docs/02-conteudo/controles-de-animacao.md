@@ -103,17 +103,46 @@ fica no último quadro.
 **Gatilhos**: ficam num segundo controlador, `acoes`, que só toca o que for
 disparado e passa por cima da locomoção nos ossos que a animação mexe (um golpe
 mexe o braço enquanto as pernas continuam andando). `trigger_transition` (padrão 2)
-é a mistura dele. Um gatilho novo substitui o que estiver tocando. No script:
+é a mistura dele, na entrada e na saída. Um gatilho novo substitui o que estiver tocando.
+Um gatilho com `bones = ["pescoco"]` mexe só nesses ossos e nos filhos deles, e toca junto
+com os outros: um dragão sopra enquanto anda ou voa. No script:
 
 ```lua
 mob:play_animation("rugido")   -- todos os jogadores perto veem
-mob:stop_animation()           -- para o gatilho (necessário para os de mode = "loop")
+mob:stop_animation()           -- para todos os gatilhos (necessário para os de mode = "loop")
+mob:stop_animation("furioso")  -- para só este; os outros continuam
 ```
 
 O nome é conferido na compilação. O pedido vai pela sincronização da RustGeckoLib;
-um jogador que chega depois do pedido não vê aquela animação. Para o golpe, use a situação
+um jogador que chega depois do pedido não vê as que tocam uma vez, mas vê as de `loop` e
+`hold` que ainda não foram paradas. Para o golpe, use a situação
 `attacking`; o gatilho serve para o que só o seu script sabe (veja `exemplos/mob_animado`).
 
 Sem arquivo de controls, o mob usa `idle`, `walk` e, se declarados em
 `[animations]`, `death`, `hurt`, `water` e `baby`. Controls requer
 `uses_geckolib = true`, um mob existente com visual GeckoLib e só um arquivo por mob.
+
+## Corpo grande: olhar, cauda, voo e distância
+
+```toml
+[render.look]                                  # o pescoço inteiro olha, e não só a cabeça
+bones = ["pescoco", "cabeca"]
+
+[[render.trail]]                               # a cauda se atrasa nas curvas
+bones = ["cauda1", "cauda2", "cauda3"]
+
+[render.lean]                                  # tomba nas curvas, só voando
+bone = "corpo"
+during = ["fly"]
+
+[render.lod]                                   # de longe, custa menos
+animate = [{ distance = 24, every = 2 }]
+hide = [{ distance = 32, bones = ["garras"] }]
+```
+
+Os três primeiros somam à animação: ela não precisa prever o movimento. O brilho (`glow`) já desenha sozinho
+só as faces que têm algum pixel no PNG dele, então olhos que brilham custam quase nada.
+
+Para medir antes e depois, um comando pode mostrar `player:render_stat("faces")` (faces desenhadas por segundo) e
+`player:render_stat("animation_ms")` (tempo gasto animando). Vale para quem joga sozinho ou abriu o mundo; num
+servidor dedicado, o número é 0. Todas as propriedades: [Animações](../propriedades/06-animacoes.md).

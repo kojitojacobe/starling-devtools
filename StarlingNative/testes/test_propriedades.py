@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import json
 import re
 import sys
 import unittest
@@ -13,7 +14,7 @@ sys.path[:0] = [str(RAIZ), str(RAIZ / "testes")]
 from test_equipamento import png  # noqa: E402
 from test_site import MANIFESTO_SEM_GECKOLIB, compilar_pagina  # noqa: E402
 
-from core import conf, damage_types, effects, forms, func, hud, overlays, particles, projectiles  # noqa: E402
+from core import advancements, books, conf, damage_types, effects, forms, func, hud, overlays, particles, projectiles  # noqa: E402
 from core.behaviors import armor, blocks, controls, items, mobs, recipes, trades  # noqa: E402
 
 PAGINAS = RAIZ / "docs/propriedades"
@@ -25,9 +26,9 @@ FILTRO = "void main() { fragColor = %s; }\n"
 MODULOS = {
     "02-manifesto-e-starconfig": ["compiler/pipeline.py"],
     "03-blocos": ["behaviors/blocks.py"],
-    "04-itens": ["behaviors/items.py", "behaviors/armor.py"],
+    "04-itens": ["behaviors/items.py", "behaviors/armor.py", "behaviors/banners.py"],
     "05-mobs": ["behaviors/mobs.py", "vanilla/*.py"],
-    "06-animacoes": ["behaviors/controls.py"],
+    "06-animacoes": ["behaviors/controls.py", "behaviors/render.py"],
     "07-receitas-e-spawn": ["behaviors/recipes.py", "behaviors/spawn_rules.py"],
     "08-efeitos-particulas-e-dano": ["effects/*.py", "particles/*.py", "damage_types/*.py"],
     "09-funcoes": ["func/__init__.py"],
@@ -38,6 +39,11 @@ MODULOS = {
     "14-menus": ["forms/__init__.py"],
     "15-trocas": ["behaviors/trades.py"],
     "16-projeteis": ["projectiles/__init__.py"],
+    "17-abas-do-criativo": ["behaviors/creative_tabs.py"],
+    "18-saques": ["behaviors/loot.py"],
+    "19-livros": ["books/__init__.py"],
+    "20-conquistas": ["advancements/__init__.py"],
+    "21-profissoes-e-vilas": ["behaviors/professions.py"],
 }
 # valores fixos e chaves que o código guarda em tabelas
 VALORES = {
@@ -50,7 +56,9 @@ VALORES = {
     "09-funcoes": [func.ARG_TYPES],
     "10-overlays-e-hud": [overlays.LAYOUTS, overlays.ANCHORS, hud.ANCHORS, hud.LAYERS, hud.KINDS,
                              *hud.KEYS.values()],
-    "14-menus": [forms.FORM_KEYS, forms.BUTTON_KEYS, forms.INPUT_KEYS, *forms.INPUT_KEYS.values(), {"label", "type"}],
+    "14-menus": [forms.FORM_KEYS, forms.SCREEN_KEYS, forms.BUTTON_KEYS, forms.INPUT_KEYS, *forms.INPUT_KEYS.values(), {"label", "type"}],
+    "19-livros": [books.KEYS, books.BUTTONS],
+    "20-conquistas": [advancements.KEYS],
     "16-projeteis": [projectiles.KEYS],
     "15-trocas": [trades.PROFESSIONS, [trades.WANDERING], trades.POOLS],
     "11-opcoes-do-mod": [conf.KINDS, conf.COMMON_KEYS, *conf.KEYS_BY_KIND.values()],
@@ -103,7 +111,10 @@ class Propriedades(unittest.TestCase):
 
     def test_exemplos_compilam(self):
         extras = {"03-blocos": {"assets/models/block/cadeira.json": CUBO},
-                  "04-itens": {"assets/textures/armor/ruby.png": png(64, 32)}}
+                  "04-itens": {"assets/textures/armor/ruby.png": png(64, 32)},
+                  "19-livros": {"behavior/items/livro.toml": 'name = "Livro"\ntexture = "assets/textures/item/livro.png"\ntemplate = "minecraft:book"\n'},
+                  "21-profissoes-e-vilas": {"assets/models/block/mesa.json": CUBO, "assets/textures/entity/villager/profession/escriba.png": png(64, 64),
+                                            "behavior/blocks/mesa.toml": 'name = "Mesa"\ntemplate = "minecraft:oak_planks"\nmodel = "assets/models/block/mesa.json"\n'}}
         for nome in MODULOS:
             if nome not in ("06-animacoes", "12-filtros-de-tela"):
                 with self.subTest(nome):
@@ -113,7 +124,12 @@ class Propriedades(unittest.TestCase):
         fonte = RAIZ / "exemplos/mob_animado/fonte"
         base = {f.relative_to(fonte).as_posix(): f.read_bytes() for f in fonte.rglob("*") if f.is_file()
                 and "scripts" not in f.parts and f.name != "manifest.toml"}
-        self.compila("06-animacoes", COM_GECKOLIB, base)
+        # a página fala de um mob grande: o modelo do exemplo ganha pescoço, cauda e garras
+        geo = "assets/geo/entity/bicho.geo.json"
+        modelo = json.loads(base[geo])
+        modelo["minecraft:geometry"][0]["bones"] += [
+            {"name": n, "parent": "corpo", "pivot": [0, 0, 0]} for n in ("pescoco", "cauda1", "cauda2", "garras")]
+        self.compila("06-animacoes", COM_GECKOLIB, base | {geo: json.dumps(modelo).encode()})
         visual = next(b for b in re.findall(r"```toml\n(.*?)\n```", pagina("05-mobs"), re.S) if "[animations]" in b)
         mob = 'id = "bicho"\nbase = "minecraft:zombie"\n' + visual
         del base["behavior/controls/bicho.toml"]

@@ -23,7 +23,8 @@ use std::sync::{Mutex, RwLock};
 /// Quantos pedidos ficam guardados por entidade (vários no mesmo tick chegam todos).
 const KEEP: usize = 8;
 
-/// Um pedido: disparar (`animation` com nome) ou parar (`animation` vazio).
+/// Um pedido: disparar (`animation` com nome), parar tudo (`animation` vazio) ou parar só uma
+/// (`animation` = [`STOP`] e o nome dela).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Command {
     pub seq: i32,
@@ -33,6 +34,9 @@ pub struct Command {
     pub controller: String,
     pub animation: String,
 }
+
+/// No começo de `Command::animation`: parar esta animação, e não tocar.
+const STOP: char = '!';
 
 /// Os últimos pedidos de uma entidade.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -140,12 +144,24 @@ fn push(host: &mut dyn Host, target: Target, controller: Option<&str>, animation
     let time = game_time(&*host, target).unwrap_or(0);
     let mut log = key.get(host, holder, Log::clone)?;
     let seq = log.0.last().map_or(1, |c| c.seq.wrapping_add(1));
+    prune(&mut log.0, controller.unwrap_or_default(), animation, time);
     log.0.push(Command { seq, time, controller: controller.unwrap_or_default().to_string(), animation: animation.to_string() });
     if log.0.len() > KEEP {
         let extra = log.0.len() - KEEP;
         log.0.drain(..extra);
     }
     key.set(host, target.holder(), log)
+}
+
+/// Tira os pedidos que o novo torna inúteis e que todos os clientes já receberam: sobra lugar para
+/// os que ainda valem (um voo em repetição não some depois de oito mordidas).
+fn prune(log: &mut Vec<Command>, controller: &str, animation: &str, now: i64) {
+    let name = animation.trim_start_matches(STOP);
+    log.retain(|c| {
+        let old = c.time > 0 && now - c.time > FRESH_TICKS;
+        let same = c.controller == controller && (name.is_empty() || c.animation.trim_start_matches(STOP) == name);
+        !(old && same)
+    });
 }
 
 fn game_time(host: &dyn Host, target: Target) -> Option<i64> {
@@ -171,6 +187,36 @@ pub fn stop(host: &mut dyn Host, target: Target, controller: Option<&str>) -> Re
     push(host, target, controller, "")
 }
 
+/// Servidor: para só `animation` em `target`; as outras disparadas continuam (0.6.0).
+pub fn stop_animation(host: &mut dyn Host, target: Target, animation: &str) -> Result<(), AttachmentError> {
+    push(host, target, None, &format!("{STOP}{animation}"))
+}
+
+/// Os pedidos que continuam valendo para quem chega agora (0.6.0): em cada controlador, o último, se
+/// ele repete ou segura o fim. `owners`: os controladores de uma animação, e se nele ela perdura.
+fn in_effect(log: &[Command], owners: impl Fn(&str) -> Vec<(String, bool)>) -> Vec<usize> {
+    let mut playing: HashMap<String, usize> = HashMap::new();
+    for (i, c) in log.iter().enumerate() {
+        if c.animation.is_empty() {
+            playing.retain(|name, _| !c.controller.is_empty() && *name != c.controller);
+        } else if let Some(name) = c.animation.strip_prefix(STOP) {
+            playing.retain(|_, at| log[*at].animation != name);
+        } else {
+            for (name, lasts) in owners(&c.animation) {
+                if !c.controller.is_empty() && c.controller != name {
+                    continue;
+                }
+                if lasts {
+                    playing.insert(name, i);
+                } else {
+                    playing.remove(&name);
+                }
+            }
+        }
+    }
+    playing.into_values().collect()
+}
+
 /// Último pedido aplicado por entidade, neste cliente.
 static SEEN: Mutex<Option<HashMap<u32, i32>>> = Mutex::new(None);
 
@@ -180,6 +226,8 @@ fn apply(entity: u32, c: &Command) {
     for (_, r) in &renderers {
         if c.animation.is_empty() {
             r.stop_trigger(entity, controller);
+        } else if let Some(name) = c.animation.strip_prefix(STOP) {
+            r.stop_animation(entity, name);
         } else {
             r.trigger(entity, controller, &c.animation);
         }
@@ -187,6 +235,8 @@ fn apply(entity: u32, c: &Command) {
     for p in super::player::players() {
         if c.animation.is_empty() {
             p.stop_trigger(entity, controller);
+        } else if let Some(name) = c.animation.strip_prefix(STOP) {
+            p.with_animator(entity, |a| a.stop_trigger(name));
         } else {
             p.trigger(entity, controller, &c.animation);
         }
@@ -223,12 +273,18 @@ pub fn poll(host: &dyn ClientHost) {
         match seen.get(&id).copied() {
             // Primeira linha desta entidade. Se ela já estava sendo desenhada e o pedido é
             // recente, ele foi feito com ela à vista: aplica. Os outros são de antes de ela
-            // aparecer (a entidade pode ser desenhada um quadro antes de o attachment chegar):
-            // só anota.
+            // aparecer (a entidade pode ser desenhada um quadro antes de o attachment chegar): só
+            // valem os que repetem ou seguram o fim e ninguém parou.
             None => {
-                if drawn(id) {
-                    let now = host.entity(id).and_then(|e| e.level(host)).and_then(|l| l.game_time(host));
-                    for c in log.0.iter().filter(|c| now.is_some_and(|now| c.time > 0 && now - c.time <= FRESH_TICKS)) {
+                let entity = host.entity(id);
+                let now = entity.and_then(|e| e.level(host)).and_then(|l| l.game_time(host)).filter(|_| drawn(id));
+                let kind = entity.and_then(|e| e.kind(host)).and_then(|k| k.id(host).map(|i| i.to_string()));
+                let renderers = super::render::ENTITY_RENDERERS.read().unwrap_or_else(|p| p.into_inner()).clone();
+                let on = in_effect(&log.0, |name| {
+                    renderers.iter().filter(|(t, _)| Some(t) == kind.as_ref()).flat_map(|(_, r)| r.owners(name)).collect()
+                });
+                for (i, c) in log.0.iter().enumerate() {
+                    if on.contains(&i) || now.is_some_and(|now| c.time > 0 && now - c.time <= FRESH_TICKS) {
                         apply(id, c);
                     }
                 }
@@ -241,5 +297,58 @@ pub fn poll(host: &dyn ClientHost) {
         }
         seen.insert(id, last);
     }
-    seen.retain(|id, _| alive.contains(id));
+    seen.retain(|id, _| {
+        let here = alive.contains(id);
+        if !here {
+            for (_, r) in super::render::ENTITY_RENDERERS.read().unwrap_or_else(|p| p.into_inner()).iter() {
+                r.forget(*id);
+            }
+        }
+        here
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn log(names: &[&str]) -> Vec<Command> {
+        let one = |(i, a): (usize, &&str)| Command { seq: i as i32, time: 100, controller: String::new(), animation: (*a).into() };
+        names.iter().enumerate().map(one).collect()
+    }
+
+    /// fly e hover repetem no mesmo controlador; roar toca uma vez nele; breath repete em outro.
+    fn owners(name: &str) -> Vec<(String, bool)> {
+        match name {
+            "fly" | "hover" => vec![("a".into(), true)],
+            "roar" => vec![("a".into(), false)],
+            _ => vec![("b".into(), true)],
+        }
+    }
+
+    #[test]
+    fn quem_chega_depois_ve_so_o_que_continua() {
+        let on = |names: &[&str]| {
+            let mut v = in_effect(&log(names), owners);
+            v.sort_unstable();
+            v
+        };
+        assert_eq!(on(&["fly", "breath", "hover"]), [1, 2]);
+        assert_eq!(on(&["fly", "breath", "!breath"]), [0]);
+        assert_eq!(on(&["fly", "breath", ""]), [0usize; 0]);
+        assert_eq!(on(&["fly", "roar"]), [0usize; 0]);
+    }
+
+    #[test]
+    fn a_lista_guarda_o_que_vale() {
+        let mut l = log(&["fly", "bite", "breath", "bite"]);
+        prune(&mut l, "", "bite", 105);
+        assert_eq!(l.len(), 4); // recentes: podem não ter chegado a todos
+        prune(&mut l, "", "bite", 200);
+        assert_eq!(l.iter().map(|c| c.animation.as_str()).collect::<Vec<_>>(), ["fly", "breath"]);
+        prune(&mut l, "", "!breath", 200);
+        assert_eq!(l.len(), 1);
+        prune(&mut l, "", "", 200);
+        assert!(l.is_empty());
+    }
 }

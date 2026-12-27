@@ -1,7 +1,10 @@
 name = "Ruby Ore"
 template = "minecraft:iron_ore"
 texture = "assets/textures/block/ruby_ore.png"
+tool = "pickaxe"
+tool_level = "iron"
+silk_touch = true
 
 [[drops]]
 item = "minerio_rubi:ruby"
-count = [1, 2]
+fortune = true

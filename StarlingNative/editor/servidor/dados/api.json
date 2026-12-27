@@ -838,6 +838,17 @@
    "acao": true,
    "doc": "passa o item da mão principal (com todos os dados) para a mão principal de `alvo`; false se a mão de `alvo` está ocupada ou a própria está vazia. Mobs guardam o item sem mostrar (bom para \"encaixar\" algo num mob)"
   },
+  "give_held_item": {
+   "args": [
+    {
+     "nome": "alvo",
+     "tipo": "entity"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "passa o item da mão principal (com todos os dados) para o jogador `alvo`: na mão livre ou no inventário; false se não coube. O que não couber continua na mão"
+  },
   "give": {
    "args": [
     {
@@ -1149,11 +1160,16 @@
      "nome": "exposicao",
      "tipo": "number",
      "padrao": "0"
+    },
+    {
+     "nome": "carimbo",
+     "tipo": "string",
+     "padrao": "\"\""
     }
    ],
    "devolve": "boolean",
    "acao": true,
-   "doc": "fotografa o jogador às escondidas, com a câmera em `ponto` apontada para `alvo`; a foto fica guardada nele (salva com o mundo) até :drop_hidden_photo() ou :give_hidden_photo()"
+   "doc": "fotografa o jogador às escondidas, com a câmera em `ponto` apontada para `alvo`; a foto fica guardada nele (salva com o mundo) até :drop_hidden_photo() ou :give_hidden_photo(). `carimbo`: texto curto no canto, como a data das câmeras antigas (até 22 letras, sem acento)"
   },
   "has_hidden_photo": {
    "args": [],
@@ -1428,6 +1444,26 @@
    "acao": true,
    "doc": "a vista do jogador vai para `ponto`, olhando para `alvo`, por `ticks`; ele fica parado enquanto isso (bom para tripés e cenas). `giro` e `inclinacao` dizem até quantos graus ele pode olhar para os lados (180 = a volta toda) e para cima e para baixo; 0 = câmera fixa"
   },
+  "view_to": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "vec"
+    },
+    {
+     "nome": "alvo",
+     "tipo": "vec"
+    },
+    {
+     "nome": "ticks",
+     "tipo": "number",
+     "padrao": "40"
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "a vista aberta por :view_from desliza até `ponto` em `ticks`, sem tirar os olhos de `alvo`; o jogador fica onde está. false se não há vista aberta"
+  },
   "view_reset": {
    "args": [],
    "devolve": "",
@@ -1460,11 +1496,92 @@
      "nome": "texto",
      "tipo": "string",
      "padrao": "\"\""
+    },
+    {
+     "nome": "botoes",
+     "tipo": "string",
+     "padrao": "\"\""
     }
    ],
    "devolve": "boolean",
    "acao": true,
-   "doc": "abre um menu de behavior/forms/; texto, se dado, troca o text do menu"
+   "doc": "abre um menu de behavior/forms/; texto, se dado, troca o text do menu; botoes, se dado, mostra só esses (os id separados por vírgula)"
+  },
+  "open_book": {
+   "args": [
+    {
+     "nome": "livro",
+     "tipo": "nome de livro (texto literal)"
+    },
+    {
+     "nome": "capitulos",
+     "tipo": "string",
+     "padrao": "\"\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "abre para o jogador um livro de behavior/books/; capitulos, se dado, mostra só esses (os id separados por vírgula)"
+  },
+  "open_storage": {
+   "args": [
+    {
+     "nome": "jogador",
+     "tipo": "entity"
+    },
+    {
+     "nome": "linhas",
+     "tipo": "number",
+     "padrao": "3"
+    },
+    {
+     "nome": "titulo",
+     "tipo": "string",
+     "padrao": "\"\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "abre para o jogador o baú deste mob, com 1 a 6 linhas de 9 espaços; o conteúdo fica salvo no mob. false se outro jogador está com ele aberto"
+  },
+  "storage_count": {
+   "args": [],
+   "devolve": "number",
+   "acao": true,
+   "doc": "quantos itens há no baú deste mob"
+  },
+  "drop_storage": {
+   "args": [],
+   "devolve": "",
+   "acao": true,
+   "doc": "solta no chão tudo o que há no baú deste mob (use no on_death)"
+  },
+  "pack_into": {
+   "args": [
+    {
+     "nome": "item",
+     "tipo": "string"
+    },
+    {
+     "nome": "descricao",
+     "tipo": "string",
+     "padrao": "\"\""
+    }
+   ],
+   "devolve": "boolean",
+   "acao": true,
+   "doc": "o mob some e cai no lugar dele um `item` que o leva dentro, com tudo o que o jogo salva dele e os números de :set_entity_number(); `descricao` vira o texto do item. false se não deu (jogadores não entram)"
+  },
+  "unpack_held": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "entity",
+   "acao": true,
+   "doc": "o mob que :pack_into() guardou no item da mão principal volta no ponto; devolve ele (nil se o item não leva nenhum). O item continua na mão: gaste-o com :consume_held()"
   },
   "play_animation": {
    "args": [
@@ -1478,10 +1595,27 @@
    "doc": "toca um gatilho de [triggers] dos controls (todos os jogadores veem)"
   },
   "stop_animation": {
-   "args": [],
+   "args": [
+    {
+     "nome": "gatilho",
+     "tipo": "nome de gatilho de animação (texto literal)",
+     "padrao": "\"\""
+    }
+   ],
    "devolve": "",
    "acao": true,
-   "doc": "para a animação disparada"
+   "doc": "para esse gatilho (sem o nome, para todos)"
+  },
+  "render_stat": {
+   "args": [
+    {
+     "nome": "contador",
+     "tipo": "contador de desenho (texto literal)"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quanto os modelos do Blockbench deste mod custaram no último segundo, no aparelho de quem joga sozinho ou abriu o mundo (0 num servidor dedicado)"
   },
   "set_variant": {
    "args": [
@@ -1499,6 +1633,32 @@
    "devolve": "string",
    "acao": false,
    "doc": "a aparência do mob agora (\"default\" se for a normal)"
+  },
+  "set_layer": {
+   "args": [
+    {
+     "nome": "camada",
+     "tipo": "nome de camada de mob"
+    },
+    {
+     "nome": "opcao",
+     "tipo": "string"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "liga no mob uma camada de [visual.layers] com options; \"\" desliga. Fica salva e vale em qualquer aparência"
+  },
+  "layer": {
+   "args": [
+    {
+     "nome": "camada",
+     "tipo": "nome de camada de mob"
+    }
+   ],
+   "devolve": "string",
+   "acao": false,
+   "doc": "a opção ligada nessa camada (\"\" se nenhuma)"
   },
   "hide_overlay": {
    "args": [
@@ -1706,6 +1866,17 @@
    "acao": true,
    "doc": "treme a câmera só deste jogador (0.3 = leve, 1 = forte, até 5); a mira não muda. Chamar de novo antes de acabar continua o tremor"
   },
+  "mute_world": {
+   "args": [
+    {
+     "nome": "ticks",
+     "tipo": "number"
+    }
+   ],
+   "devolve": "",
+   "acao": true,
+   "doc": "por esse tempo, este jogador só ouve os sons do seu mod; nada mais toca, nem chuva, passos ou música. Os sons que já tocavam param com :stop_sound(). 0 = o som volta"
+  },
   "show_text": {
    "args": [
     {
@@ -1803,11 +1974,16 @@
      "nome": "tipo_de_dano",
      "tipo": "string",
      "padrao": "\"minecraft:generic\""
+    },
+    {
+     "nome": "autor",
+     "tipo": "entity",
+     "padrao": "None"
     }
    ],
    "devolve": "boolean",
    "acao": true,
-   "doc": "fere esta entidade"
+   "doc": "fere esta entidade; o autor leva o crédito e vira alvo de quem revida"
   },
   "heal": {
    "args": [
@@ -5928,6 +6104,12 @@
    "acao": true,
    "doc": "acende ou apaga a fogueira, a fornalha ou a vela"
   },
+  "move_input": {
+   "args": [],
+   "devolve": "vec",
+   "acao": false,
+   "doc": "o que o jogador aperta para andar, de -1 a 1: x = direita (negativo: esquerda), y = 1 com o pulo apertado, z = frente (negativo: trás); serve para pilotar uma montaria, e vale também no toque"
+  },
   "is_jumping": {
    "args": [],
    "devolve": "boolean",
@@ -8013,6 +8195,17 @@
    "acao": false,
    "doc": "o quanto o bloco escorrega (0.6 é o normal, gelo é 0.98)"
   },
+  "block_hardness": {
+   "args": [
+    {
+     "nome": "ponto",
+     "tipo": "ponto"
+    }
+   ],
+   "devolve": "number",
+   "acao": false,
+   "doc": "quão duro é o bloco: terra 0.5, pedra 1.5, obsidiana 50; -1 = não quebra (rocha-matriz)"
+  },
   "block_light_emission": {
    "args": [
     {
@@ -8793,6 +8986,12 @@
    "devolve": "number",
    "acao": false,
    "doc": "o relógio do mundo em ticks, contando todos os dias (0 no Nether)"
+  },
+  "real_ms": {
+   "args": [],
+   "devolve": "number",
+   "acao": false,
+   "doc": "relógio de verdade em milissegundos (com :game_time() dá para medir os ticks por segundo)"
   },
   "set_clock_ticks": {
    "args": [

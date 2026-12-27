@@ -16,12 +16,14 @@
     [triggers]                   # tocadas pelos scripts: mob:play_animation("rugido")
     rugido = "roar"
     furioso = { animation = "angry", mode = "loop" }
+    sopro = { animation = "breath", mode = "loop", bones = ["neck"] }   # só o pescoço e o que vem nele
 
     [render]
     head_bone = "head"           # osso que olha para onde a cabeça olha
     death_rotation = 0           # graus que tomba ao morrer (padrão 90)
     keyframe_sounds = true       # toca os sound_effects das animações
     hurt_tint = true             # fica vermelho ao levar dano
+    # e part_light, [render.look], [[render.trail]], [render.lean] e [render.lod]: render.py
 """
 from __future__ import annotations
 
@@ -31,10 +33,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..diagnostics import Diagnostic
+from . import render as body
 from ..validation.common import diagnostic, expect_keys, parse_toml
 
 ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
-BONE_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,64}$")
 
 # Situações que o próprio desenho informa (condição em core/native/librs.py).
 RENDER_STATES = {
@@ -101,6 +103,7 @@ EASINGS = {"linear", "step", "catmullrom"} | {
 class Anim:
     alias: str  # chave em [animations]
     mode: str  # loop | once | hold
+    bones: tuple = ()  # gatilho que só mexe nestes ossos e nos filhos deles; vazio = todos
 
 
 @dataclass
@@ -120,14 +123,18 @@ class ControlSpec:
     death_rotation: float | None = None
     keyframe_sounds: bool = True
     hurt_tint: bool = True
+    render: body.RenderSpec = field(default_factory=body.RenderSpec)
 
 
-def _anim(value, where: str, default_mode: str, errors: list[Diagnostic]) -> Anim | None:
+def _anim(value, where: str, default_mode: str, errors: list[Diagnostic], trigger: bool = False) -> Anim | None:
     """`"walk"` ou `{ animation = "walk", mode = "loop" }`."""
+    bones = ()
     if isinstance(value, str):
         alias, mode = value, default_mode
     elif isinstance(value, dict):
-        expect_keys(value, {"animation", "mode"}, where, errors)
+        expect_keys(value, {"animation", "mode", "bones"} if trigger else {"animation", "mode"}, where, errors)
+        if trigger and "bones" in value:
+            bones = tuple(body.bone_list(value["bones"], where, errors))
         alias, mode = value.get("animation"), value.get("mode", default_mode)
     else:
         errors.append(diagnostic(where, "use o nome de uma animação de [animations] ou { animation = ..., mode = ... }"))
@@ -138,7 +145,7 @@ def _anim(value, where: str, default_mode: str, errors: list[Diagnostic]) -> Ani
     if mode not in MODES:
         errors.append(diagnostic(where, f"mode deve ser um de: {', '.join(MODES)}"))
         return None
-    return Anim(alias, mode)
+    return Anim(alias, mode, bones)
 
 
 def parse_control(path: str, data: bytes, errors: list[Diagnostic]) -> ControlSpec | None:
@@ -227,7 +234,7 @@ def parse_control(path: str, data: bytes, errors: list[Diagnostic]) -> ControlSp
         if not ID_RE.fullmatch(name):
             errors.append(diagnostic(path, f"gatilho '{name}': use letras minúsculas, números e underscore"))
             continue
-        a = _anim(value, f"{path} [triggers].{name}", "once", errors)
+        a = _anim(value, f"{path} [triggers].{name}", "once", errors, True)
         if a:
             triggers[name] = a
 
@@ -235,9 +242,9 @@ def parse_control(path: str, data: bytes, errors: list[Diagnostic]) -> ControlSp
     if not isinstance(render, dict):
         errors.append(diagnostic(path, "[render] precisa ser uma tabela"))
         render = {}
-    expect_keys(render, {"head_bone", "death_rotation", "keyframe_sounds", "hurt_tint"}, path + " [render]", errors)
+    expect_keys(render, {"head_bone", "death_rotation", "keyframe_sounds", "hurt_tint", *body.KEYS}, path + " [render]", errors)
     head = render.get("head_bone")
-    if head is not None and (not isinstance(head, str) or not BONE_RE.fullmatch(head)):
+    if head is not None and (not isinstance(head, str) or not body.BONE_RE.fullmatch(head)):
         errors.append(diagnostic(path, "[render].head_bone deve ser o nome de um osso do modelo"))
         head = None
     rot = render.get("death_rotation")
@@ -251,8 +258,9 @@ def parse_control(path: str, data: bytes, errors: list[Diagnostic]) -> ControlSp
             errors.append(diagnostic(path, f"[render].{key} deve ser true ou false"))
             v = True
         flags[key] = v
+    spec = body.read(render, path, errors)
 
     if len(errors) > start:
         return None
     return ControlSpec(mob, controller, transition, states, path, float(speed), easing, float(run), order_t,
-                       triggers, trigger_transition, head, None if rot is None else float(rot), **flags)
+                       triggers, trigger_transition, head, None if rot is None else float(rot), render=spec, **flags)

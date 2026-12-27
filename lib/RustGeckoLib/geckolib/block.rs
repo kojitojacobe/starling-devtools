@@ -225,7 +225,7 @@ impl GeoBlockRenderer {
         draw_model_with(draw, &model, &pose, &self.texture, 0xFFFFFF, &mut hooks);
         for sprite in &self.glow {
             draw.unlit(true);
-            draw_model(draw, &model, &pose, sprite, 0xFFFFFF);
+            super::render::draw_layer(draw, &model, &pose, sprite, 0xFFFFFF);
             draw.unlit(false);
         }
         draw.pop();

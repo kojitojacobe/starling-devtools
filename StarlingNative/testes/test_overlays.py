@@ -27,10 +27,18 @@ class Camera(unittest.TestCase):
         self.assertIn("fn compute_camera_angles(", lib)
         self.assertIn("sm_tela::tremor(host, event.partial)", lib)
 
+    def test_silencio_so_deixa_os_sons_do_mod(self):
+        erros, pacote = compilar("player:mute_world(200)")
+        self.assertEqual(erros, [])
+        self.assertIn("sm_tela::cala(&event.original.identifier)", pacote["src/lib.rs"].decode())
+        tela = pacote["src/sm_tela.rs"].decode()
+        self.assertNotIn("@MOD@", tela)
+        self.assertRegex(tela, r'!som\.starts_with\("[a-z0-9_]+:"\)')
+
     def test_vista_fica_no_ponto_exato(self):
         erros, pacote = compilar("player:view_from(player:pos(), player:pos() + vec(1, 0, 0), 40)")
         self.assertEqual(erros, [])
-        self.assertIn("sm_tela::ponto_da_camera(host)", pacote["src/lib.rs"].decode())
+        self.assertIn("sm_tela::ponto_da_camera(host, event.partial)", pacote["src/lib.rs"].decode())
         self.assertNotIn("eye_height", pacote["src/sm_tela.rs"].decode())      # o olho não entra no piso
 
     def test_olhar_em_volta(self):
@@ -40,6 +48,15 @@ class Camera(unittest.TestCase):
         self.assertIn("fn player_turn(", lib)
         self.assertIn("sm_tela::girar(host, event.x, event.y)", lib)
         self.assertIn("sm_tela::olhar(host)", lib)
+
+    def test_vista_desliza(self):
+        erros, pacote = compilar("player:view_to(player:pos() + vec(0, 70, 0), player:pos(), 60)")
+        self.assertEqual(erros, [])
+        self.assertIn("sm_tela::view_to(", pacote["src/sm_teste.rs"].decode() if "src/sm_teste.rs" in pacote
+                      else "".join(v.decode() for k, v in pacote.items() if k.endswith(".rs")))
+        lib = pacote["src/lib.rs"].decode()
+        self.assertIn("sm_tela::rumo(host, event.partial)", lib)
+        self.assertLess(lib.index("sm_tela::rumo("), lib.index("sm_tela::olhar("))       # primeiro o rumo, depois o dedo
 
     def test_mod_sem_tela_nao_mexe_na_camera(self):
         erros, pacote = compilar("player:heal(1)")

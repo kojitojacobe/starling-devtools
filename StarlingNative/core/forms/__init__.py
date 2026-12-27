@@ -16,6 +16,17 @@
     id = "buy"
     text = "Comprar"
 
+    [screen]                       # opcional: a tela desenhada com um PNG seu, no lugar da janela do jogo
+    texture = "assets/textures/gui/shop.png"
+    size = [176, 83]               # o tamanho na tela; area = [x, y, l, a] diz que parte do PNG é o fundo
+    title_at = [8, 6]
+    text_at = [8, 60]
+    slots = [[60, 14, 108, 19]]    # onde ficam os botões mostrados, na ordem
+    button = [0, 166, 108, 19]     # os desenhos do botão no PNG
+    button_hover = [0, 204, 108, 19]
+    button_empty = [0, 185, 108, 19]
+    items = [{ item = "ruby", at = [15, 47] }]
+
 O script é `behavior/scripts/forms/<nome>.lua`, com `on_submit(player, button, values)`.
 
 Como funciona: `:show_form()` roda `/dialog show @s {...}`. Cada botão roda um comando interno do
@@ -36,7 +47,8 @@ from ..script.gerador.comum import rust_str
 from ..validation.common import diagnostic as _diag, expect_keys as _expect_keys, parse_toml as _parse_toml
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
-FORM_KEYS = {"title", "text", "columns", "exit_text", "inputs", "buttons"}
+FORM_KEYS = {"title", "text", "columns", "exit_text", "inputs", "buttons", "screen"}
+SCREEN_KEYS = {"texture", "size", "area", "title_at", "text_at", "color", "button_color", "slots", "button", "button_hover", "button_empty", "items"}
 BUTTON_KEYS = {"id", "text", "tooltip", "width"}
 INPUT_KEYS = {
     "text": {"initial", "max_length"},
@@ -62,6 +74,20 @@ class Input:
 
 
 @dataclass
+class Screen:
+    texture: str
+    size: list
+    area: list
+    title_at: list
+    text_at: list
+    color: int
+    button_color: int
+    slots: list
+    sprites: list  # normal, com o ponteiro em cima, vazio
+    items: list  # [(id, [x, y])]
+
+
+@dataclass
 class Form:
     name: str
     path: str
@@ -71,6 +97,8 @@ class Form:
     exit_text: str = ""
     inputs: list = field(default_factory=list)
     buttons: list = field(default_factory=list)  # [(id, texto, dica, largura)]
+
+    screen: object = None  # Screen: a tela própria
 
     @property
     def data(self) -> dict:
@@ -86,7 +114,58 @@ def _numero(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
-def compile_form(path: str, data: bytes, errors: list[Diagnostic]) -> Form | None:
+def _screen(path: str, raw, form: Form, textures: dict, namespace: str, errors: list[Diagnostic]) -> Screen | None:
+    antes = len(errors)
+
+    def falha(msg):
+        errors.append(_diag(path, f"[screen]: {msg}"))
+
+    if not isinstance(raw, dict):
+        falha("deve ser uma tabela")
+        return None
+    _expect_keys(raw, SCREEN_KEYS, f"{path} [screen]", errors)
+
+    def nums(k, n, padrao=None):
+        v = raw.get(k, padrao)
+        if not isinstance(v, list) or len(v) != n or not all(_numero(x) and abs(x) <= 4096 for x in v):
+            falha(f"{k} deve ter {n} números")
+            return [0] * n
+        return v
+
+    def cor(k, padrao):
+        v = raw.get(k, padrao)
+        if not isinstance(v, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", v):
+            falha(f'{k} deve ser uma cor no formato "#RRGGBB"')
+            return 0
+        return 0xFF000000 | int(v[1:], 16)
+
+    if raw.get("texture") not in textures:
+        falha("texture deve ser um PNG de assets/textures/gui/ que exista")
+    if form.inputs:
+        falha("a tela própria só tem botões; tire os [[inputs]]")
+    if not form.buttons:
+        falha("a tela própria precisa de [[buttons]]")
+    size = nums("size", 2)
+    slots = raw.get("slots")
+    if not isinstance(slots, list) or not 1 <= len(slots) <= 64 or not all(
+            isinstance(s, list) and len(s) == 4 and all(map(_numero, s)) for s in slots):
+        falha("slots é obrigatório: onde ficam os botões, cada um [x, y, largura, altura]")
+        slots = []
+    itens = []
+    for x in raw.get("items", []) if isinstance(raw.get("items", []), list) else [None]:
+        if not isinstance(x, dict) or set(x) != {"item", "at"} or not isinstance(x["item"], str) or not isinstance(
+                x["at"], list) or len(x["at"]) != 2 or not all(map(_numero, x["at"])):
+            falha('items é uma lista de { item = "id", at = [x, y] }')
+            continue
+        itens.append((x["item"] if ":" in x["item"] else f"{namespace}:{x['item']}", x["at"]))
+    tela = Screen(textures.get(raw.get("texture"), ("",))[0], size, nums("area", 4, [0, 0, *size]), nums("title_at", 2, [8, 6]),
+                  nums("text_at", 2, [8, 18]), cor("color", "#404040"), cor("button_color", "#FFFFFF"), slots,
+                  [nums(k, 4) for k in ("button", "button_hover", "button_empty")], itens)
+    return tela if len(errors) == antes else None
+
+
+def compile_form(path: str, data: bytes, errors: list[Diagnostic], textures: dict | None = None,
+                 namespace: str = "minecraft") -> Form | None:
     antes = len(errors)
     name = PurePosixPath(path).stem
     if not NAME_RE.fullmatch(name):
@@ -157,6 +236,8 @@ def compile_form(path: str, data: bytes, errors: list[Diagnostic]) -> Form | Non
             form.inputs.append(campo)
     if form.inputs and not form.buttons:
         errors.append(_diag(path, "o menu tem [[inputs]], mas nenhum [[buttons]] para o jogador enviar"))
+    if "screen" in raw:
+        form.screen = _screen(path, raw["screen"], form, textures or {}, namespace, errors)
     return form if len(errors) == antes else None
 
 
@@ -286,12 +367,46 @@ def values_rust(form: Form) -> str:
             f"flags: vec![{', '.join(flags)}] }}")
 
 
+TELA = """if let Some((qual, _)) = crate::sm_form_tela::tela_de(menu) {
+        let botoes: Vec<usize> = (0..m.botoes.len()).filter(|&i| quais.is_empty() || quais.contains(&m.botoes[i])).collect();
+        let abriu = crate::sm_form_tela::abrir(h, ent, qual, texto, &botoes);
+        if !abriu {
+            abertos().get_or_insert_with(HashMap::new).remove(&ent.id());
+        }
+        return abriu;
+    }"""
+
+
+def screen_module(forms: list[Form], mod_id: str) -> str:
+    def nums(v) -> str:
+        return "[" + ", ".join(repr(float(x)) for x in v) + "]"
+
+    linhas = []
+    for i, f in enumerate(forms):
+        t = f.screen
+        if t:
+            itens = ", ".join(f"({rust_str(x)}, {nums(at)})" for x, at in t.items)
+            linhas.append(
+                f"    Tela {{\n        menu: {i}, textura: {rust_str(t.texture)}, tamanho: {nums(t.size)}, area: {nums(t.area)},\n"
+                f"        titulo: {rust_str(f.title)}, titulo_em: {nums(t.title_at)}, texto_em: {nums(t.text_at)}, cor: {t.color:#010x}, "
+                f"cor_botao: {t.button_color:#010x},\n        lugares: &[{', '.join(map(nums, t.slots))}],\n"
+                f"        desenhos: [{', '.join(map(nums, t.sprites))}],\n        textos: &[{', '.join(rust_str(b[1]) for b in f.buttons)}],\n"
+                f"        itens: &[{itens}],\n    }},")
+    fonte = Path(__file__).with_name("tela.rs").read_text(encoding="utf-8")
+    return fonte.replace("/*MOD*/", mod_id).replace("/*TELAS*/", "\n" + "\n".join(linhas) + "\n")
+
+
 def module_source(forms: list[Form], mod_id: str) -> str:
     linhas = []
     for f in forms:
-        antes, depois = json.dumps(dialog(f, mod_id), ensure_ascii=False).split(json.dumps(MARCA))
+        d = dialog(f, mod_id)
+        acoes = [json.dumps(a, ensure_ascii=False) for a in d.pop("actions", [])]
+        if acoes:
+            d["actions"] = [MARCA]  # os botões entram na hora: o script pode mostrar só alguns
+        antes, meio, *fim = json.dumps(d, ensure_ascii=False).split(json.dumps(MARCA))
         botoes = ", ".join(rust_str(b[0]) for b in f.buttons)
-        linhas.append(f"    Menu {{\n        antes: {rust_str(antes)},\n        depois: {rust_str(depois)},\n"
+        linhas.append(f"    Menu {{\n        antes: {rust_str(antes)},\n        meio: {rust_str(meio)},\n        fim: {rust_str(''.join(fim))},\n"
+                      f"        acoes: &[{', '.join(map(rust_str, acoes))}],\n"
                       f"        texto: {rust_str(f.text)},\n        botoes: &[{botoes}],\n    }},")
     fonte = (Path(__file__).with_name("form.rs")).read_text(encoding="utf-8")
-    return fonte.replace("/*MENUS*/", "\n" + "\n".join(linhas) + "\n")
+    return fonte.replace("/*MENUS*/", "\n" + "\n".join(linhas) + "\n").replace("/*TELA*/", TELA if any(f.screen for f in forms) else "")

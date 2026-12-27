@@ -115,6 +115,7 @@ No `with`, escreva **igual ao script lê**:
 | `mob:cooldown("golpe") = false` | o tempo de espera ainda não passou |
 | `mob:attack() = false` | uma ação que não dá certo |
 | `abelha = entity("minecraft:bee")` | põe outra entidade no mundo, que `:nearest()` e `:nearby()` encontram |
+| `jogador:vehicle() = mob` | põe o jogador montado no mob: `mob:passengers()` passa a ter ele |
 | `fonte.attacker = abelha` | quem causou o dano |
 | `alvo = nil` | um parâmetro `entity` sem ninguém |
 

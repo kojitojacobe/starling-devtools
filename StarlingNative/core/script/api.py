@@ -502,13 +502,17 @@ LITERAL = "texto literal"
 OVERLAY = "nome de overlay (texto literal)"  # um overlay de behavior/overlays/
 HUD = "nome de HUD (texto literal)"  # um HUD de behavior/hud/
 PROJECTILE = "nome de projétil (texto literal)"  # um projétil de behavior/projectiles/
+BOOK = "nome de livro (texto literal)"  # um livro de behavior/books/
 FORM = "nome de menu (texto literal)"  # um menu de behavior/forms/
 UI_NUM = "chave de número do [data] (texto literal)"
 UI_TXT = "chave de texto do [data] (texto literal)"
 GUI_TEXTURE = "PNG de assets/textures/gui/ (texto literal)"
 COLOR = "cor \"#RRGGBB\" (texto literal)"
 VARIANT = "nome de variante de mob"  # um [visual.variants] de behavior/mobs/
+LAYER = "nome de camada de mob"  # uma [visual.layers] com options
 ANIM = "nome de gatilho de animação (texto literal)"  # um [triggers] de behavior/controls/
+RENDER_STAT = "contador de desenho (texto literal)"
+RENDER_STATS = ("models", "faces", "animations", "skipped", "hidden", "animation_ms")
 HAND = "mão: \"main\" ou \"off\" (texto literal)"
 SHADER = "nome de filtro de tela (texto literal)"  # um assets/shaders/<nome>.fsh, ou minecraft:<efeito>
 SHADER_LEVELS = "nome de filtro de tela com levels (texto literal)"  # o .toml do filtro tem levels
@@ -624,7 +628,7 @@ LITERAL_CHOICES = {
 
 # Métodos fora do runtime.rs: cada arquivo de core/script/metodos/ só entra no mod que usa um deles.
 METHOD_MODULES = ("entidade", "jogador", "mundo", "mob", "evento", "bau", "comida", "armadura", "caminho",
-                  "corpo", "area", "terreno", "itens", "visual")
+                  "corpo", "area", "terreno", "itens", "visual", "controle", "guarda", "livro", "embrulho")
 
 
 def used_modules(rust: str) -> set[str]:
@@ -770,6 +774,9 @@ METHODS: dict[str, Method] = {
                          "passa o item da mão principal (com todos os dados) para a mão principal de `alvo`; "
                          "false se a mão de `alvo` está ocupada ou a própria está vazia. Mobs guardam o item "
                          "sem mostrar (bom para \"encaixar\" algo num mob)"),
+    "give_held_item": _m([Arg("alvo", ENT)], BOOL, "rt::give_held_item(h, {s}, {0})", True,
+                         "passa o item da mão principal (com todos os dados) para o jogador `alvo`: na mão livre ou "
+                         "no inventário; false se não coube. O que não couber continua na mão"),
     "give": _m([Arg("item", STR), Arg("quantidade", NUM, "1.0_f64")], UNIT, "rt::give(h, {s}, &{0}, {1})", True,
                "põe no inventário do jogador (o que não couber cai no chão)"),
     "action_bar": _m([Arg("texto", STR)], UNIT, "rt::action_bar(h, {s}, &{0})", True,
@@ -816,10 +823,11 @@ METHODS: dict[str, Method] = {
                      "fotografa o que o jogador vê; a foto chega ao inventário em 16 ticks "
                      "(false se já há uma sendo revelada). `exposicao` e `filtro` como em :take_photo_into()"),
     "take_photo_from": _m([Arg("ponto", PT), Arg("alvo", PT), Arg("preto_e_branco", BOOL, "false"),
-                           Arg("exposicao", NUM, "0.0_f64")], BOOL,
-                          "crate::sm_foto::take_photo_from(h, {s}, MOD_ID, {0}, {1}, {2}, {3})", True,
+                           Arg("exposicao", NUM, "0.0_f64"), Arg("carimbo", STR, "String::new()")], BOOL,
+                          "crate::sm_foto::take_photo_from(h, {s}, MOD_ID, {0}, {1}, {2}, {3}, &{4})", True,
                           "fotografa o jogador às escondidas, com a câmera em `ponto` apontada para `alvo`; a foto fica "
-                          "guardada nele (salva com o mundo) até :drop_hidden_photo() ou :give_hidden_photo()",
+                          "guardada nele (salva com o mundo) até :drop_hidden_photo() ou :give_hidden_photo(). `carimbo`: "
+                          "texto curto no canto, como a data das câmeras antigas (até 22 letras, sem acento)",
                           exemplo="jogador:take_photo_from(vec(10, 66, 5), jogador:eye_pos())"),
     "has_hidden_photo": _m([], BOOL, "crate::sm_foto::has_hidden_photo(&*h, {s}, MOD_ID)",
                            doc="o jogador tem uma foto guardada por :take_photo_from()"),
@@ -878,22 +886,56 @@ METHODS: dict[str, Method] = {
                     "a vista do jogador vai para `ponto`, olhando para `alvo`, por `ticks`; ele fica parado "
                     "enquanto isso (bom para tripés e cenas). `giro` e `inclinacao` dizem até quantos graus ele "
                     "pode olhar para os lados (180 = a volta toda) e para cima e para baixo; 0 = câmera fixa"),
+    "view_to": _m([Arg("ponto", VEC), Arg("alvo", VEC), Arg("ticks", NUM, "40.0_f64")], BOOL,
+                  "crate::sm_tela::view_to(h, {s}, {0}, {1}, {2})", True,
+                  "a vista aberta por :view_from desliza até `ponto` em `ticks`, sem tirar os olhos de `alvo`; o jogador "
+                  "fica onde está. false se não há vista aberta"),
     "view_reset": _m([], UNIT, "crate::sm_tela::view_reset(h, {s})", True, "a vista volta ao jogador"),
     "show_overlay": _m([Arg("overlay", OVERLAY), Arg("ticks", NUM, "40.0_f64")], UNIT,
                       "crate::sm_tela::show(h, {s}, {0}, {1})", True,
                       "mostra um overlay (imagem na tela) de behavior/overlays/ para o jogador"),
-    "show_form": _m([Arg("menu", FORM), Arg("texto", STR, "String::new()")], BOOL,
-                    "crate::sm_form::show(h, {s}, {0}, &{1})", True,
-                    "abre um menu de behavior/forms/; texto, se dado, troca o text do menu",
+    "show_form": _m([Arg("menu", FORM), Arg("texto", STR, "String::new()"), Arg("botoes", STR, "String::new()")], BOOL,
+                    "crate::sm_form::show(h, {s}, {0}, &{1}, &{2})", True,
+                    "abre um menu de behavior/forms/; texto, se dado, troca o text do menu; botoes, se dado, mostra "
+                    "só esses (os id separados por vírgula)",
                     exemplo='jogador:show_form("shop", "Você tem 5 moedas")'),
+    "open_book": _m([Arg("livro", BOOK), Arg("capitulos", STR, "String::new()")], BOOL,
+                    "crate::sm_livro::open_book(h, {s}, {0}, &{1})", True,
+                    "abre para o jogador um livro de behavior/books/; capitulos, se dado, mostra só esses (os id separados por vírgula)",
+                    exemplo='jogador:open_book("bestiary", "dragons,trolls")'),
+    "open_storage": _m([Arg("jogador", ENT), Arg("linhas", NUM, "3.0_f64"), Arg("titulo", STR, "String::new()")], BOOL,
+                       "crate::sm_guarda::open_storage(h, {s}, {0}, {1}, &{2})", True,
+                       "abre para o jogador o baú deste mob, com 1 a 6 linhas de 9 espaços; o conteúdo fica salvo no mob. "
+                       "false se outro jogador está com ele aberto",
+                       exemplo='mob:open_storage(jogador, 2, "Bolsa")'),
+    "storage_count": _m([], NUM, "crate::sm_guarda::storage_count(h, {s})", True, "quantos itens há no baú deste mob"),
+    "drop_storage": _m([], UNIT, "crate::sm_guarda::drop_storage(h, {s})", True,
+                       "solta no chão tudo o que há no baú deste mob (use no on_death)"),
+    "pack_into": _m([Arg("item", STR), Arg("descricao", STR, "String::new()")], BOOL,
+                    "crate::sm_embrulho::pack_into(h, {s}, MOD_ID, &{0}, &{1})", True,
+                    "o mob some e cai no lugar dele um `item` que o leva dentro, com tudo o que o jogo salva dele e os "
+                    "números de :set_entity_number(); `descricao` vira o texto do item. false se não deu (jogadores "
+                    "não entram)", exemplo='mob:pack_into("minecraft:stick", mob:name())'),
+    "unpack_held": _m([Arg("ponto", PT)], ENT, "crate::sm_embrulho::unpack_held(h, {s}, {0})", True,
+                      "o mob que :pack_into() guardou no item da mão principal volta no ponto; devolve ele (nil se o "
+                      "item não leva nenhum). O item continua na mão: gaste-o com :consume_held()"),
     "play_animation": _m([Arg("gatilho", ANIM)], UNIT, "crate::sm_anim::play(h, {s}, {0})", True,
                          "toca um gatilho de [triggers] dos controls (todos os jogadores veem)"),
-    "stop_animation": _m([], UNIT, "crate::sm_anim::stop(h, {s})", True, "para a animação disparada"),
+    "stop_animation": _m([Arg("gatilho", ANIM, '""')], UNIT, "crate::sm_anim::stop(h, {s}, {0})", True,
+                         "para esse gatilho (sem o nome, para todos)"),
+    "render_stat": _m([Arg("contador", RENDER_STAT)], NUM, "crate::sm_anim::stat({0})",
+                      doc="quanto os modelos do Blockbench deste mod custaram no último segundo, no aparelho de quem joga sozinho ou "
+                          "abriu o mundo (0 num servidor dedicado)"),
     "set_variant": _m([Arg("variante", VARIANT)], UNIT, "crate::sm_variante::set(h, {s}, {0})", True,
                       'troca a aparência do mob por uma de [visual.variants]; "default" volta à normal',
                       exemplo='mob:set_variant("walking")'),
     "variant": _m([], STR, "crate::sm_variante::get(&*h, {s})",
                   doc='a aparência do mob agora ("default" se for a normal)'),
+    "set_layer": _m([Arg("camada", LAYER), Arg("opcao", STR)], UNIT, "crate::sm_variante::set_layer(h, {s}, {0}, &{1})", True,
+                    'liga no mob uma camada de [visual.layers] com options; "" desliga. Fica salva e vale em qualquer aparência',
+                    exemplo='mob:set_layer("saddle", "red")'),
+    "layer": _m([Arg("camada", LAYER)], STR, "crate::sm_variante::layer(&*h, {s}, {0})",
+                doc='a opção ligada nessa camada ("" se nenhuma)', exemplo='mob:layer("saddle")'),
     "hide_overlay": _m([Arg("overlay", OVERLAY)], UNIT, "crate::sm_tela::hide(h, {s}, {0})", True, "esconde o overlay"),
     "show_boss_bar": _m([Arg("nome", STR), Arg("cor", LITERAL, 'String::from("purple")'),
                          Arg("estilo", LITERAL, 'String::from("progress")')], UNIT,
@@ -932,6 +974,10 @@ METHODS: dict[str, Method] = {
                        "treme a câmera só deste jogador (0.3 = leve, 1 = forte, até 5); a mira não muda. "
                        "Chamar de novo antes de acabar continua o tremor",
                        exemplo="jogador:shake_screen(0.6, 20)"),
+    "mute_world": _m([Arg("ticks", NUM)], UNIT, "crate::sm_tela::mute(h, {s}, {0})", True,
+                     "por esse tempo, este jogador só ouve os sons do seu mod; nada mais toca, nem chuva, passos ou música. "
+                     "Os sons que já tocavam param com :stop_sound(). 0 = o som volta",
+                     exemplo="jogador:mute_world(200)"),
     "show_text": _m([Arg("texto", STR), Arg("ticks", NUM, "60.0_f64")], UNIT,
                     "crate::sm_tela::text(h, {s}, &{0}, {1})", True, "texto grande no meio da tela"),
     "move_to": _m([Arg("ponto", PT), Arg("velocidade", NUM, "1.0_f64")], UNIT, "rt::move_to(h, {s}, {0}, {1})", True,
@@ -943,8 +989,8 @@ METHODS: dict[str, Method] = {
     "swing": _m([], UNIT, "rt::swing(h, {s})", True, "balança o braço"),
     "attack": _m([Arg("alvo", ENT), Arg("dano", NUM)], BOOL, "rt::attack(h, {s}, {0}, {1})", True,
                  "golpe corpo a corpo; true se feriu"),
-    "hurt": _m([Arg("dano", NUM), Arg("tipo_de_dano", STR, 'String::from("minecraft:generic")')], BOOL,
-               "rt::hurt(h, {s}, {0}, &{1})", True, "fere esta entidade"),
+    "hurt": _m([Arg("dano", NUM), Arg("tipo_de_dano", STR, 'String::from("minecraft:generic")'), Arg("autor", ENT, "None")], BOOL,
+               "rt::hurt(h, {s}, {0}, &{1}, {2})", True, "fere esta entidade; o autor leva o crédito e vira alvo de quem revida"),
     "heal": _m([Arg("quanto", NUM)], UNIT, "rt::heal(h, {s}, {0})", True, "cura essa quantidade de vida"),
     "set_health": _m([Arg("vida", NUM)], UNIT, "rt::set_health(h, {s}, {0})", True, "muda a vida (até a vida máxima)"),
     "add_effect": _m([Arg("efeito", EFFECT), Arg("ticks", NUM, "200.0_f64"), Arg("amplificador", NUM, "0.0_f64")],
@@ -1739,6 +1785,10 @@ METHODS: dict[str, Method] = {
         "acende ou apaga a fogueira, a fornalha ou a vela"),
     # <2.2.0>
     # ---- 2.2.0: corpo, jogador, mob, carrinhos e comerciantes (metodos/corpo.rs) ----
+    "move_input": _m([], VEC, "crate::sm_controle::move_input(&*h, {s})",
+        doc="o que o jogador aperta para andar, de -1 a 1: x = direita (negativo: esquerda), y = 1 com o pulo "
+            "apertado, z = frente (negativo: trás); serve para pilotar uma montaria, e vale também no toque",
+        exemplo="local aperta = jogador:move_input()"),
     "is_jumping": _m([], BOOL, "crate::sm_corpo::is_jumping(&*h, {s})",
         doc="está no meio de um pulo"),
     "can_breathe_underwater": _m([], BOOL, "crate::sm_corpo::can_breathe_underwater(&*h, {s})",
@@ -2123,6 +2173,8 @@ METHODS: dict[str, Method] = {
         True, "troca um tipo de bloco por outro em volta dela (raio até 16); devolve quantos trocou"),
     "block_friction": _m([Arg("ponto", PT)], NUM, "crate::sm_terreno::block_friction(&*h, {s}, {0})",
         doc="o quanto o bloco escorrega (0.6 é o normal, gelo é 0.98)"),
+    "block_hardness": _m([Arg("ponto", PT)], NUM, "crate::sm_terreno::block_hardness(&*h, {s}, {0})",
+        doc="quão duro é o bloco: terra 0.5, pedra 1.5, obsidiana 50; -1 = não quebra (rocha-matriz)"),
     "block_light_emission": _m([Arg("ponto", PT)], NUM, "crate::sm_terreno::block_light_emission(&*h, {s}, {0})",
         doc="a luz que o próprio bloco solta (0 a 15)"),
     "break_speed": _m([Arg("ponto", PT)], NUM, "crate::sm_terreno::break_speed(&*h, {s}, {0})",
@@ -2267,6 +2319,8 @@ METHODS: dict[str, Method] = {
         doc="quantos jogadores estão vendo esse pedaço de 16x16"),
     "clock_ticks": _m([], NUM, "crate::sm_terreno::clock_ticks(&*h, {s})",
         doc="o relógio do mundo em ticks, contando todos os dias (0 no Nether)"),
+    "real_ms": _m([], NUM, "crate::sm_terreno::real_ms()",
+        doc="relógio de verdade em milissegundos (com :game_time() dá para medir os ticks por segundo)"),
     "set_clock_ticks": _m([Arg("ticks", NUM)], BOOL, "crate::sm_terreno::set_clock_ticks(h, {s}, {0})",
         True, "acerta o relógio do mundo em ticks, contando os dias (24000 = um dia)"),
     "place_placed_feature": _m([Arg("id", STR), Arg("ponto", PT)], BOOL, "crate::sm_terreno::place_placed_feature(h, {s}, &{0}, {1})",
@@ -2404,7 +2458,7 @@ METHODS: dict[str, Method] = {
 # Conferidos no código (runtime.rs, foto.rs, core/overlays): o script roda sempre no servidor; estes
 # mandam algo para o cliente do jogador (tela, câmera, filtro, animação, quadro da foto).
 CLIENTE = {
-    "show_form", "show_overlay", "hide_overlay", "flash", "shake_screen", "show_text", "view_from", "view_reset", "play_animation",
+    "show_form", "open_book", "show_overlay", "hide_overlay", "flash", "shake_screen", "mute_world", "show_text", "view_from", "view_to", "view_reset", "play_animation",
     "stop_animation", "add_post_effect", "remove_post_effect", "clear_post_effects", "set_post_effect_strength",
     "show_photo_list",
     "take_photo", "take_photo_into", "show_hud", "hide_hud", "set_hud_value", "set_hud_text", "show_boss_bar",
@@ -2423,13 +2477,13 @@ SO_JOGADOR = {
     "nickname", "recipe_count", "use_held", "respawn", "has_item",
     "is_inventory_full", "find_slot", "swap_slots", "drop_slot", "drop_inventory",
     "transfer_item", "random_item", "sort_inventory", "repair_inventory",
-    "show_form",
+    "show_form", "open_book",
     "count_item", "item_cooldown", "gamemode", "food", "xp_level", "selected_slot", "tell", "set_food", "give_xp",
     "give", "action_bar", "set_item_cooldown", "take_item", "set_xp_level", "add_post_effect", "remove_post_effect",
     "clear_post_effects", "set_post_effect_strength", "post_effect_strength", "has_post_effect", "player_text", "set_player_text", "show_title", "set_spawnpoint", "clear_inventory",
     "set_gamemode", "is_creative", "is_spectator", "saturation", "set_saturation", "add_exhaustion", "xp_total",
-    "is_flying", "set_can_fly", "set_selected_slot", "inventory_item", "show_overlay", "hide_overlay", "flash", "shake_screen",
-    "show_text", "view_from", "view_reset", "in_remote_view", "take_photo", "take_photo_into", "print_photo",
+    "is_flying", "set_can_fly", "set_selected_slot", "inventory_item", "show_overlay", "hide_overlay", "flash", "shake_screen", "mute_world",
+    "show_text", "view_from", "view_to", "view_reset", "in_remote_view", "take_photo", "take_photo_into", "print_photo",
     "take_photo_from", "has_hidden_photo", "drop_hidden_photo", "give_hidden_photo",
     "photo_list_take", "show_photo_list", "unstack_photo", "remove_photo_frames", "copy_photo", "edit_photo",
     "add_chromatic_layer", "show_hud", "hide_hud", "set_hud_value", "set_hud_text", "toast", "set_sidebar",

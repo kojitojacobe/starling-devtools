@@ -492,9 +492,9 @@ pub fn attack(h: &mut dyn ServerHost, e: Ent, t: Ent, amount: f64) -> bool {
     t.hurt(h, "minecraft:mob_attack", amount.max(0.0) as f32, Some(e), Some(e)) == Some(true)
 }
 
-pub fn hurt(h: &mut dyn ServerHost, e: Ent, amount: f64, damage_type: &str) -> bool {
+pub fn hurt(h: &mut dyn ServerHost, e: Ent, amount: f64, damage_type: &str, by: Ent) -> bool {
     let Some(e) = e else { return false };
-    e.hurt(h, damage_type, amount.max(0.0) as f32, None, None) == Some(true)
+    e.hurt(h, damage_type, amount.max(0.0) as f32, by, by) == Some(true)
 }
 
 pub fn heal(h: &mut dyn ServerHost, e: Ent, amount: f64) {
@@ -721,6 +721,32 @@ pub fn move_held_item(h: &mut dyn ServerHost, de: Ent, para: Ent) -> bool {
     }
     let _ = a.set_hand_item(h, Hand::Main, None);
     true
+}
+
+/// Como `move_held_item`, para o inventário de um jogador (a mão, se estiver livre).
+pub fn give_held_item(h: &mut dyn ServerHost, de: Ent, para: Ent) -> bool {
+    if move_held_item(h, de, para) {
+        return true;
+    }
+    let uuid = para.and_then(|e| e.uuid(h));
+    let (Some(a), Some(p)) = (de.and_then(|e| h.living(e)), uuid.and_then(|u| h.player(u))) else { return false };
+    let Some(stack) = a.with_hand_item(&*h, Hand::Main, |s| s.project()).flatten() else { return false };
+    // tira do mob antes: um erro nunca duplica
+    if !matches!(a.set_hand_item(h, Hand::Main, None), Ok(true)) {
+        return false;
+    }
+    match p.give_stack(h, stack.clone()) {
+        Ok(None) => true,
+        Ok(Some(sobra)) => {
+            let coube = sobra.count() < stack.count();
+            let _ = a.set_hand_item(h, Hand::Main, Some(sobra));
+            coube
+        }
+        Err(_) => {
+            let _ = a.set_hand_item(h, Hand::Main, Some(stack));
+            false
+        }
+    }
 }
 
 /// Quem clicou: o jogador da ação (Starling) ou, sem ele, o mais perto até 8 blocos.

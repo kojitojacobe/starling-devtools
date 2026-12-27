@@ -10,7 +10,9 @@ use super::animator::{Animator, FrameInput, Pose, PoseEditor};
 use super::cache;
 use super::controller::{AnimationController, KeyframeEvent};
 use super::geo::{GeoBone, GeoCube, GeoModel};
-use super::molang::{Scope, wrap_degrees};
+use super::body::{Aim, Body, BodyState, Lean, Motion, Trail};
+use super::faces::{self, Faces};
+use super::molang::Scope;
 use mod_api::{BlockEntityDrawContext, Direction, EntityRenderState, EntityRenderer, Pose as EntityPose};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -55,11 +57,47 @@ pub fn draw_model_with(
     tint: u32,
     hooks: &mut DrawHooks<'_>,
 ) -> bool {
+    draw_faces(draw, model, pose, sprite, tint, hooks, None, None)
+}
+
+/// [`draw_model`] de uma camada: só as faces em que ela tem algum pixel.
+pub(crate) fn draw_layer(draw: &mut dyn BlockEntityDrawContext, model: &Arc<GeoModel>, pose: &Pose, sprite: &str, tint: u32) -> bool {
+    draw_region(draw, model, pose, sprite, tint, None)
+}
+
+/// [`draw_layer`] com um sprite que é só o pedaço `region` da textura (em UV, 0 a 16).
+fn draw_region(
+    draw: &mut dyn BlockEntityDrawContext,
+    model: &Arc<GeoModel>,
+    pose: &Pose,
+    sprite: &str,
+    tint: u32,
+    region: Option<[f32; 4]>,
+) -> bool {
+    let shown = faces::of(model, sprite, region);
+    if region.is_some() && shown.is_none() {
+        return true; // o recorte só cobre algumas faces: espera saber quais
+    }
+    draw_faces(draw, model, pose, sprite, tint, &mut DrawHooks::default(), shown.as_deref(), region)
+}
+
+/// [`draw_model_with`] só com as faces que aparecem ([`super::faces`]), quando já se sabe quais são.
+#[allow(clippy::too_many_arguments)]
+fn draw_faces(
+    draw: &mut dyn BlockEntityDrawContext,
+    model: &GeoModel,
+    pose: &Pose,
+    sprite: &str,
+    tint: u32,
+    hooks: &mut DrawHooks<'_>,
+    faces: Option<&Faces>,
+    region: Option<[f32; 4]>,
+) -> bool {
     let paint = Paint::of(sprite);
     let mut ok = true;
     let mut quads = 0u64;
     for &root in &model.roots {
-        ok &= draw_bone(draw, model, pose, root, &paint, tint, hooks, &mut quads);
+        ok &= draw_bone(draw, model, pose, root, &paint, tint, hooks, faces, region, &mut quads);
     }
     super::stats::model(quads);
     ok
@@ -87,8 +125,13 @@ fn draw_bone(
     paint: &Paint<'_>,
     tint: u32,
     hooks: &mut DrawHooks<'_>,
+    faces: Option<&Faces>,
+    region: Option<[f32; 4]>,
     quads: &mut u64,
 ) -> bool {
+    if faces.is_some_and(|f| !f.branch(i)) {
+        return true;
+    }
     let bone = &model.bones[i];
     let p = pose.bones.get(i).copied().unwrap_or_else(|| super::animator::BonePose::rest(bone.rotation));
     let mut ok = true;
@@ -117,15 +160,17 @@ fn draw_bone(
             let own = style.sprite.as_deref().map(Paint::of);
             let paint = own.as_ref().unwrap_or(paint);
             let tint = style.tint.unwrap_or(tint);
-            for cube in &bone.cubes {
-                *quads += cube.quads.len() as u64;
-                ok &= draw_cube(d, cube, paint, tint);
+            for (c, cube) in bone.cubes.iter().enumerate() {
+                let shown = faces.map_or(u32::MAX, |f| f.quads(i, c));
+                if shown != 0 {
+                    ok &= draw_cube(d, cube, paint, tint, shown, region, quads);
+                }
             }
         }
     }
     if !p.hide_children {
         for &child in &bone.children {
-            ok &= draw_bone(d, model, pose, child, paint, tint, hooks, quads);
+            ok &= draw_bone(d, model, pose, child, paint, tint, hooks, faces, region, quads);
         }
     }
     d.pop();
@@ -144,7 +189,16 @@ fn rotate_zyx(d: &mut dyn BlockEntityDrawContext, rot: [f32; 3], pivot: [f32; 3]
     }
 }
 
-fn draw_cube(d: &mut dyn BlockEntityDrawContext, cube: &GeoCube, paint: &Paint<'_>, tint: u32) -> bool {
+/// `shown`: um bit por face, as que devem ser desenhadas (da 33ª em diante, sempre).
+fn draw_cube(
+    d: &mut dyn BlockEntityDrawContext,
+    cube: &GeoCube,
+    paint: &Paint<'_>,
+    tint: u32,
+    shown: u32,
+    region: Option<[f32; 4]>,
+    quads: &mut u64,
+) -> bool {
     // 0.3.5: cubos lidos de um .geo já vêm com os cantos girados (`prerotated`)
     let turned = !cube.prerotated && cube.rotation != [0.0; 3];
     if turned {
@@ -152,11 +206,16 @@ fn draw_cube(d: &mut dyn BlockEntityDrawContext, cube: &GeoCube, paint: &Paint<'
         rotate_zyx(d, cube.rotation, cube.pivot.map(|v| v / 16.0));
     }
     let mut ok = true;
-    for q in &cube.quads {
+    for (i, q) in cube.quads.iter().enumerate() {
+        if i < 32 && shown & (1 << i) == 0 {
+            continue;
+        }
+        *quads += 1;
+        let uv = region.map_or(q.uv, |r| faces::within(q.uv, r));
         ok &= match paint {
-            Paint::Atlas(sprite) => d.quad(sprite, q.corners, q.uv, tint),
+            Paint::Atlas(sprite) => d.quad(sprite, q.corners, uv, tint),
             Paint::Typed(render) => {
-                let [u0, v0, u1, v1] = q.uv.map(|v| v / 16.0);
+                let [u0, v0, u1, v1] = uv.map(|v| v / 16.0);
                 d.textured_quad(render.clone(), q.corners, [[u0, v0], [u0, v1], [u1, v1], [u1, v0]], tint)
             }
         };
@@ -189,6 +248,8 @@ pub struct Lod {
     animate_every: Vec<(f32, u32)>,
     hide: Vec<(f32, Vec<String>)>,
     layers_until: Option<f32>,
+    smooth: bool,
+    by_scale: bool,
 }
 
 impl Lod {
@@ -220,6 +281,25 @@ impl Lod {
     pub fn layers_until(mut self, blocks: f32) -> Self {
         self.layers_until = Some(blocks);
         self
+    }
+
+    /// 0.6.0: nos quadros que o [`Self::animate_every`] pula, anda aos poucos até a pose nova em vez
+    /// de ficar parado: de longe, o movimento sai liso (com alguns quadros de atraso).
+    pub fn smooth(mut self) -> Self {
+        self.smooth = true;
+        self
+    }
+
+    /// 0.6.0: as distâncias valem para a entidade no tamanho normal e crescem com o
+    /// `minecraft:scale` dela: uma 4 vezes maior guarda os detalhes até 4 vezes mais longe.
+    pub fn by_scale(mut self) -> Self {
+        self.by_scale = true;
+        self
+    }
+
+    /// A distância que conta para uma entidade com essa escala.
+    pub fn distance(&self, blocks: f32, scale: f32) -> f32 {
+        if self.by_scale { blocks / scale.max(0.01) } else { blocks }
     }
 
     /// Fica de fora (não desenha) a essa distância.
@@ -257,13 +337,16 @@ impl Lod {
 
 /// Camada extra desenhada por cima do modelo (o `GeoRenderLayer`): outro sprite no mesmo
 /// modelo e pose, por exemplo olhos que brilham no escuro.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Layer {
     /// Sprite da camada. Vazio numa camada automática: usa `<textura>_glowmask`.
     pub sprite: String,
     /// Sem luz do mundo (o `AutoGlowingGeoLayer`).
     pub glow: bool,
     pub tint: u32,
+    /// O sprite é só este pedaço da textura do modelo, `[u0, v0, u1, v1]` de 0 a 16 (0.6.0): uma
+    /// camada pequena, como os olhos, não gasta a memória de uma textura inteira. `None` = inteira.
+    pub region: Option<[f32; 4]>,
 }
 
 /// A aparência de uma entidade agora ([`GeoEntityRenderer::look_for`]): troca o modelo, a textura e
@@ -276,6 +359,9 @@ pub struct Look {
     pub texture: String,
     /// O sprite que brilha, no lugar das camadas do renderizador; `None` não brilha.
     pub glow: Option<String>,
+    /// Outras camadas desta aparência, desenhadas nesta ordem depois do brilho (0.6.0). O
+    /// [`Lod::layers_until`] tira de longe só as que brilham.
+    pub layers: Vec<Layer>,
 }
 
 /// Informações do quadro para as funções do renderizador.
@@ -303,6 +389,9 @@ struct Instance {
     frames: u32,
     /// Já animou ao menos uma vez (tem pose para reaproveitar).
     animated: bool,
+    /// A pose de onde o `Lod::smooth` vem andando.
+    from: Pose,
+    body: BodyState,
 }
 
 /// Renderizador de entidade com modelo e animações GeckoLib. Registre com
@@ -328,6 +417,8 @@ pub struct GeoEntityRenderer {
     bone_style_fn: Option<Arc<BoneStyleFn>>,
     at_bones: Vec<(String, Arc<BoneDrawFn>)>,
     lod: Lod,
+    body: Body,
+    part_light: bool,
     instances: Mutex<(HashMap<u32, Instance>, u32)>,
 }
 
@@ -356,6 +447,8 @@ impl GeoEntityRenderer {
             bone_style_fn: None,
             at_bones: Vec::new(),
             lod: Lod::default(),
+            body: Body::default(),
+            part_light: false,
             instances: Mutex::new((HashMap::new(), 0)),
         }
     }
@@ -387,13 +480,13 @@ impl GeoEntityRenderer {
 
     /// Camada com outro sprite, normal.
     pub fn layer(mut self, sprite: &str) -> Self {
-        self.layers.push(Layer { sprite: sprite.into(), glow: false, tint: 0xFFFFFF });
+        self.layers.push(Layer { sprite: sprite.into(), glow: false, tint: 0xFFFFFF, region: None });
         self
     }
 
     /// Camada que brilha no escuro (o `AutoGlowingGeoLayer`, que procura `<textura>_glowmask`).
     pub fn glow_layer(mut self, sprite: &str) -> Self {
-        self.layers.push(Layer { sprite: sprite.into(), glow: true, tint: 0xFFFFFF });
+        self.layers.push(Layer { sprite: sprite.into(), glow: true, tint: 0xFFFFFF, region: None });
         self
     }
 
@@ -401,7 +494,7 @@ impl GeoEntityRenderer {
     /// com a textura `mymod:entity/coisa`, procura o sprite `mymod:entity/coisa_glowmask`
     /// (`textures/entity/coisa_glowmask.png`). Sem esse PNG, não desenha nada.
     pub fn auto_glow(mut self) -> Self {
-        self.layers.push(Layer { sprite: String::new(), glow: true, tint: 0xFFFFFF });
+        self.layers.push(Layer { sprite: String::new(), glow: true, tint: 0xFFFFFF, region: None });
         self
     }
 
@@ -427,6 +520,33 @@ impl GeoEntityRenderer {
     /// Nível de detalhe por distância (0.3.5). Ver [`Lod`].
     pub fn lod(mut self, lod: Lod) -> Self {
         self.lod = lod;
+        self
+    }
+
+    /// 0.6.0: pescoço e cabeça dividem o giro de olhar. Soma à animação; o [`Self::head_bone`] troca
+    /// a rotação de um osso só. Use um ou outro.
+    pub fn aim(mut self, aim: Aim) -> Self {
+        self.body.aim = Some(aim);
+        self
+    }
+
+    /// 0.6.0: uma cauda (ou outra corrente de ossos) que se atrasa quando o corpo gira. Pode
+    /// chamar várias vezes.
+    pub fn trail(mut self, trail: Trail) -> Self {
+        self.body.trails.push(trail);
+        self
+    }
+
+    /// 0.6.0: o corpo tomba nas curvas e aponta para onde sobe ou desce.
+    pub fn lean(mut self, lean: Lean) -> Self {
+        self.body.lean = Some(lean);
+        self
+    }
+
+    /// 0.6.0: cada face recebe a luz do lugar onde está, e não a do pé da entidade: a asa que sai da
+    /// caverna clareia sozinha. Para modelos grandes; custa uma leitura de luz por face.
+    pub fn part_light(mut self, on: bool) -> Self {
+        self.part_light = on;
         self
     }
 
@@ -527,6 +647,22 @@ impl GeoEntityRenderer {
         g.0.get_mut(&entity).is_some_and(|i| i.animator.stop_triggered(controller))
     }
 
+    /// Para a disparada `animation` da entidade, onde ela estiver tocando; as outras continuam.
+    pub fn stop_animation(&self, entity: u32, animation: &str) -> bool {
+        let mut g = self.instances.lock().unwrap_or_else(|p| p.into_inner());
+        g.0.get_mut(&entity).is_some_and(|i| i.animator.stop_trigger(animation))
+    }
+
+    /// Esquece a entidade, que saiu do mundo deste cliente.
+    pub(crate) fn forget(&self, entity: u32) {
+        self.instances.lock().unwrap_or_else(|p| p.into_inner()).0.remove(&entity);
+    }
+
+    /// Os controladores que tocam a disparada `animation`, e se nele ela fica valendo até parar.
+    pub(crate) fn owners(&self, animation: &str) -> Vec<(String, bool)> {
+        self.controllers.iter().filter(|c| c.has_trigger(animation)).map(|c| (c.name.clone(), c.is_lasting(animation))).collect()
+    }
+
     /// Algum controlador (ou o `controller` pedido) tem `animation` como `triggerable`.
     pub fn has_trigger(&self, controller: Option<&str>, animation: &str) -> bool {
         self.controllers.iter().any(|c| controller.is_none_or(|n| n == c.name) && c.has_trigger(animation))
@@ -541,7 +677,7 @@ impl GeoEntityRenderer {
     fn new_instance(&self, model: Option<&Arc<GeoModel>>) -> Instance {
         let mut animator = Animator::new(&self.controllers);
         animator.bone_reset_time = self.bone_reset_time;
-        Instance { animator, model: model.cloned(), seen: Instant::now(), frames: 0, animated: false }
+        Instance { animator, model: model.cloned(), seen: Instant::now(), frames: 0, animated: false, from: Pose::default(), body: BodyState::default() }
     }
 
     fn namespace(&self) -> &str {
@@ -552,7 +688,8 @@ impl GeoEntityRenderer {
     fn animate(&self, entity: &EntityRenderState, model: &Arc<GeoModel>, file: Option<&AnimationFile>, distance: f32) -> (Pose, Vec<KeyframeEvent>) {
         let living = entity.living.as_ref();
         let (head_pitch, net_head_yaw) = match living {
-            Some(l) => (l.x_rot, wrap_degrees(f64::from(l.y_rot - l.body_rot)) as f32),
+            // o `y_rot` do Starling já é o giro da cabeça em relação ao corpo
+            Some(l) => (l.x_rot, l.y_rot),
             None => (entity.pitch, 0.0),
         };
         let (limb_swing, limb_swing_amount) = match living {
@@ -566,7 +703,8 @@ impl GeoEntityRenderer {
         *count = count.wrapping_add(1);
         if *count % 512 == 0 {
             let now = Instant::now();
-            map.retain(|_, i| now.duration_since(i.seen) < Duration::from_secs(30));
+            // (as com animação disparada ficam até sair do mundo: `sync` chama `forget`)
+            map.retain(|_, i| now.duration_since(i.seen) < Duration::from_secs(30) || i.animator.is_triggered());
         }
         let inst = map.entry(entity.id).or_insert_with(|| self.new_instance(Some(model)));
         if self.look_fn.is_some() && inst.model.as_ref().is_some_and(|m| !Arc::ptr_eq(m, model)) {
@@ -579,7 +717,13 @@ impl GeoEntityRenderer {
         let every = self.lod.update_interval(distance);
         if every > 1 && inst.animated && inst.frames % every != 0 {
             super::stats::skipped();
-            return (inst.animator.pose().clone(), Vec::new());
+            let pose = inst.animator.pose();
+            let k = (inst.frames % every + 1) as f32 / every as f32;
+            return (if self.lod.smooth { inst.from.mix(pose, k) } else { pose.clone() }, Vec::new());
+        }
+        let smooth = self.lod.smooth && every > 1 && inst.animated;
+        if smooth {
+            inst.from = inst.animator.pose().clone();
         }
         inst.animated = true;
         let started = Instant::now();
@@ -623,19 +767,26 @@ impl GeoEntityRenderer {
         };
         a.update(model, file, input);
         let events = a.take_events();
+        let leaning = self.body.lean.as_ref().is_some_and(|l| l.active(|n| a.is_playing(n)));
         let info = FrameInfo { entity, tick, head_pitch, net_head_yaw };
         let mut ed = a.edit(model);
         if let Some(name) = &self.head_bone
             && let Some(b) = ed.bone(name)
         {
-            b.rot[0] = head_pitch;
-            b.rot[1] = net_head_yaw;
+            // olhar para baixo e para a direita são giros negativos aqui (`-headPitch`, `-netHeadYaw`)
+            b.rot[0] = -head_pitch;
+            b.rot[1] = -net_head_yaw;
+        }
+        if !self.body.is_empty() {
+            let body_yaw = living.map_or(entity.yaw, |l| l.body_rot);
+            let now = Motion { tick, body_yaw, position: entity.position, head_pitch, net_head_yaw, leaning };
+            self.body.apply(&mut inst.body, now, &mut ed);
         }
         if let Some(f) = &self.pose_fn {
             f(&mut ed, &info);
         }
         super::stats::update(started.elapsed().as_nanos() as u64);
-        (a.pose().clone(), events)
+        (if smooth { inst.from.mix(a.pose(), 1.0 / every as f32) } else { a.pose().clone() }, events)
     }
 
     /// `applyRotations` do `GeoEntityRenderer`.
@@ -677,7 +828,7 @@ impl EntityRenderer for GeoEntityRenderer {
         let look = self.look_fn.as_ref().and_then(|f| f(entity));
         let model_id = look.as_ref().and_then(|l| l.model.as_deref()).unwrap_or(&self.model);
         let Some(model) = cache::model(model_id) else { return Ok(()) };
-        let distance = entity.distance_to_camera_sq.sqrt() as f32;
+        let distance = self.lod.distance(entity.distance_to_camera_sq.sqrt() as f32, entity.living.as_ref().map_or(1.0, |l| l.scale));
         if self.lod.culls(distance) {
             super::stats::culled();
             return Ok(());
@@ -712,8 +863,8 @@ impl EntityRenderer for GeoEntityRenderer {
             (None, None) => self.texture.clone(),
         };
         let look_layers = look.map(|l| {
-            let glow = l.glow.map(|sprite| Layer { sprite, glow: true, tint: 0xFFFFFF });
-            glow.into_iter().collect::<Vec<_>>()
+            let glow = l.glow.map(|sprite| Layer { sprite, glow: true, tint: 0xFFFFFF, region: None });
+            glow.into_iter().chain(l.layers).collect::<Vec<_>>()
         });
         let red = self.hurt_tint && entity.living.as_ref().is_some_and(|l| l.has_red_overlay);
         let tint = if red { 0xFF9999 } else { 0xFFFFFF };
@@ -735,9 +886,19 @@ impl EntityRenderer for GeoEntityRenderer {
             style: self.bone_style_fn.as_ref().map(|_| &style as &StyleFn<'_>),
             at_bone: if self.at_bones.is_empty() { None } else { Some(&mut at_bone as &mut AtBoneFn<'_>) },
         };
-        let ok = draw_model_with(draw, &model, &pose, &texture, tint, &mut hooks);
-        let layers: &[Layer] = if self.lod.draws_layers(distance) { look_layers.as_ref().unwrap_or(&self.layers) } else { &[] };
-        for layer in layers {
+        let light = draw.light();
+        if self.part_light {
+            draw.level_light();
+        }
+        // Com textura ou desenho próprio em algum osso, a transparência da pele não diz tudo.
+        let plain = hooks.style.is_none() && hooks.at_bone.is_none();
+        let shown = if plain { faces::of(&model, &texture, None) } else { None };
+        let ok = draw_faces(draw, &model, &pose, &texture, tint, &mut hooks, shown.as_deref(), None);
+        let near = self.lod.draws_layers(distance);
+        for layer in look_layers.as_ref().unwrap_or(&self.layers) {
+            if !near && (layer.glow || look_layers.is_none()) {
+                continue;
+            }
             let sprite = if layer.sprite.is_empty() { format!("{texture}_glowmask") } else { layer.sprite.clone() };
             if layer.glow {
                 draw.unlit(true);
@@ -748,11 +909,14 @@ impl EntityRenderer for GeoEntityRenderer {
             draw.translate(center);
             draw.scale([1.002; 3]);
             draw.translate(center.map(|v| -v));
-            draw_model(draw, &model, &pose, &sprite, if red { tint } else { layer.tint });
+            draw_region(draw, &model, &pose, &sprite, if red { tint } else { layer.tint }, layer.region);
             draw.pop();
             if layer.glow {
                 draw.unlit(false);
             }
+        }
+        if self.part_light {
+            draw.set_light(light);
         }
         draw.pop();
         if ok { Ok(()) } else { Err(format!("[geckolib] sprite desconhecido: {texture}")) }

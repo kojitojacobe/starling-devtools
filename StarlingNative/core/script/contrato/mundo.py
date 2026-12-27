@@ -173,6 +173,13 @@ class Mundo:
     def _nearest(self, b, tipo, raio=16.0):
         return next(iter(self._nearby(b, tipo, raio)), None)
 
+    def _passengers(self, b):
+        """Quem disse estar montado nele: `with jogador:vehicle() = mob`."""
+        return [x for x in self.bichos if x is not b and self.ler(x, "vehicle") is b]
+
+    def _has_passengers(self, b):
+        return bool(self.ler(b, "passengers"))
+
     def _players(self, b):
         return [x for x in self.bichos if self.ler(x, "is_player")]
 
@@ -236,6 +243,10 @@ class Mundo:
             self.vida(args[0], -max(0.0, args[1]))
         elif metodo in ("kill", "remove"):
             self.ensinar(b, "health", None, 0.0)
+        elif metodo == "ride" and args[0] is not None:
+            self.ensinar(b, "vehicle", None, args[0])
+        elif metodo == "dismount":
+            self.ensinar(b, "vehicle", None, None)
         elif metodo == "teleport":
             p = args[0]
             if p is not None:

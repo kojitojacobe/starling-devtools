@@ -174,3 +174,15 @@ que o display cita. No jogo, a máquina de estados falhava ao abrir e a arma fic
 Regra: ao copiar um arquivo que pode carregar outros (Lua com `require`, modelo com `parent`, JSON que
 cita JSON), siga as dependências até o fim (`com_dependencias`, em `tacz_copiar.py`), e tenha um
 teste que abra TODOS os itens e confira que algo se mexe (`toda_arma_tem_animacao`), não só uma amostra.
+
+## Tela de baú do mod usada para mover itens
+
+Sintoma (12-26, TaCZ 1.1.1): na tela de montar acessórios nenhum item se movia, nem no próprio inventário.
+
+Causa: o menu de `open_chest_menu` é só de exibição; o Starling não move item nenhum nele. A 1.1.1 corrigiu
+outro defeito (toques descartados) e foi entregue sem conferir o que o motor faz com o toque.
+
+Regra: para mover itens, use um tipo de menu com `owned_slots` (receita em `Lacunas/README.md`). Antes de
+entregar correção de tela, siga o toque no código do motor (`lan_menu_clicked`) até o item mudar de lugar.
+Não guarde `container_id` logo após abrir (a abertura pode ser adiada). Em `menu_slot_rules`, o jogador pode
+não ser encontrado no toque de quem hospeda o mundo: não recuse tudo nesse caso.

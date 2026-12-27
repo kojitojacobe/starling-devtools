@@ -995,7 +995,8 @@ def inserir(methods: list, imports: set, hook: str, linhas: list[str]) -> None:
         if cabeca is None:
             continue
         h = f"{mudo}host" if usa_host else cabeca["h"]
-        nova = f"    fn {hook}(&self, {h}: {cabeca['resto']}, event: {cabeca['fim']}{{\n"
+        e = "event" if re.search(r"\bevent\b", corpo) else cabeca["e"]
+        nova = f"    fn {hook}(&self, {h}: {cabeca['resto']}, {e}: {cabeca['fim']}{{\n"
         methods[i] = m[:cabeca.start()] + nova + corpo + m[cabeca.end():]
         return
     if any(f"fn {hook}(" in m for m in methods):

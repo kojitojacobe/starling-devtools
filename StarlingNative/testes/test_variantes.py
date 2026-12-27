@@ -55,7 +55,7 @@ class Variantes(unittest.TestCase):
         erros, pacote = compilar()
         self.assertEqual(erros, [])
         self.assertIn('Variante { mob: "joias:vulto", nome: "walking", modelo: None, texturas: &["joias:entity/a1", '
-                      '"joias:entity/a2"], brilhos: &["joias:entity/a1"], ticks: 5.0 }',
+                      '"joias:entity/a2"], brilhos: &["joias:entity/a1"], camadas: &[], ticks: 5.0 }',
                       pacote["src/sm_variante.rs"].decode())
         lib = pacote["src/lib.rs"].decode()
         for trecho in ("mod sm_variante;", "sm_variante::register(registrar);", "sm_variante::client_tick(host);",
@@ -63,6 +63,39 @@ class Variantes(unittest.TestCase):
             self.assertIn(trecho, lib)
         self.assertNotIn("render_frame_pre", lib)
         self.assertIn('sm_variante::set(h, s_, a', pacote["src/script_vulto.rs"].decode())
+
+    CAMADAS = ('[visual.layers.eyes]\nglow = true\nregion = [4, 8, 8, 4]\n[visual.layers.scales]\n'
+               '[visual.variants.walking]\ntexture = "assets/textures/entity/a1.png"\n'
+               'layers = { scales = "assets/textures/entity/a2.png", eyes = "assets/textures/entity/a1.png" }\n')
+
+    def test_camadas_na_ordem_declarada(self):
+        erros, pacote = compilar(self.CAMADAS)
+        self.assertEqual(erros, [])
+        self.assertIn('camadas: &[("joias:entity/a1", true, Some([4.0, 8.0, 12.0, 12.0])), ("joias:entity/a2", false, None)]',
+                      pacote["src/sm_variante.rs"].decode())
+
+    def test_camadas_erradas(self):
+        for velho, novo, trecho in (("[4, 8, 8, 4]", "[4, 8, 20, 4]", "region sai da textura"),
+                                    ("[4, 8, 8, 4]", "[4, 8]", "region deve ser"),
+                                    ("glow = true", "glow = 1", "glow deve ser true ou false"),
+                                    ("glow = true", "cor = 1", "chave desconhecida 'cor'"),
+                                    ("{ scales", "{ horn", "a camada 'horn' não existe"),
+                                    ("/a2.png", "/b.png", "layers.scales deve apontar")):
+            with self.subTest(novo):
+                self.recusa(trecho, self.CAMADAS.replace(velho, novo))
+        self.recusa("só aparece nas aparências", "[visual.layers.eyes]\n", lua=None)
+
+    OPCOES = ('[visual.layers.saddle]\nregion = [4, 8, 8, 4]\noptions = { red = "assets/textures/entity/a1.png" }\n')
+
+    def test_camada_que_o_script_liga(self):
+        erros, pacote = compilar(self.OPCOES, 'function on_spawn(mob)\n  mob:set_layer("saddle", "red")\n  if mob:layer("saddle") == "red" then mob:kill() end\nend\n')
+        self.assertEqual(erros, [])
+        fonte = pacote["src/sm_variante.rs"].decode()
+        self.assertIn('("joias:vulto", "saddle", "red", ("joias:entity/a1", false, Some([4.0, 8.0, 12.0, 12.0]))),', fonte)
+        self.assertIn('Variante { mob: "joias:vulto", nome: "", modelo: None,', fonte)  # a pele normal também a recebe
+        self.assertIn('sm_variante::set_layer(h, s_, a', pacote["src/script_vulto.rs"].decode())
+        self.recusa("a camada 'horn' não tem options", self.OPCOES, 'function on_spawn(mob)\n  mob:set_layer("horn", "red")\nend\n')
+        self.recusa("options.red deve apontar", self.OPCOES.replace("a1.png", "nada.png"), lua=None)
 
     def test_modelo_proprio(self):
         erros, pacote = compilar('[visual.variants.low]\ntexture = "assets/textures/entity/a1.png"\n'
@@ -84,6 +117,14 @@ class Variantes(unittest.TestCase):
         self.assertIn("geckolib::frame(&*host);", lib)
         self.assertNotIn("src/sm_variante.rs", pacote)
         self.recusa("billboard deve ser true ou false", 'billboard = "sim"\n')
+
+    def test_translucent(self):
+        erros, pacote = compilar('translucent = true\n[visual.variants.x]\ntexture = "assets/textures/entity/a1.png"\n', lua=None)
+        self.assertEqual(erros, [])
+        lib = pacote["src/lib.rs"].decode()
+        self.assertIn('geckolib::texture::set_render_type("joias:entity/a1", geckolib::RenderType::Translucent);', lib)
+        self.assertGreaterEqual(lib.count("set_render_type("), 2)      # a pele normal também
+        self.recusa("translucent deve ser true ou false", 'translucent = "sim"\n')
 
     def test_recusas(self):
         t = '[visual.variants.%s]\ntexture = "assets/textures/entity/a1.png"\n'
@@ -112,6 +153,26 @@ class Variantes(unittest.TestCase):
         erros, _ = compilar(lua=lua, **cfg, **{"behavior/scripts/mobs/vulto.target": alvo % "walking"})
         self.assertEqual(erros, [])
         self.recusa("não cumpre o contrato", lua=lua, **cfg, **{"behavior/scripts/mobs/vulto.target": alvo % "default"})
+
+
+class ScriptCompartilhado(unittest.TestCase):
+    """`script` no TOML: vários mobs com o mesmo Lua."""
+    def arquivos(self, script='script = "scripts/mobs/bicho.lua"\n', **mais):
+        outro = {"behavior/mobs/vulto2.toml": script + MOB % ANDAR, "behavior/scripts/mobs/bicho.lua": LUA}
+        return compilar(lua=None, **(outro | {"behavior/mobs/vulto.toml": script + MOB % ANDAR} | mais))
+
+    def test_cada_mob_ganha_o_seu(self):
+        erros, pacote = self.arquivos()
+        self.assertEqual(erros, [])
+        self.assertIn("src/script_vulto.rs", pacote)
+        self.assertIn("src/script_vulto2.rs", pacote)
+
+    def test_erros(self):
+        for ruim in ('script = "bicho.lua"\n', 'script = "scripts/mobs/nada.lua"\n', "script = 1\n"):
+            with self.subTest(ruim):
+                self.assertIn("script deve apontar", "\n".join(map(str, self.arquivos(ruim)[0])))
+        erros, _ = self.arquivos(**{"behavior/scripts/mobs/vulto.lua": LUA})
+        self.assertIn("usa outro script", "\n".join(map(str, erros)))
 
 
 if __name__ == "__main__":

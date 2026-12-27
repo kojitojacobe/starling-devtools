@@ -76,6 +76,21 @@ pub fn set_render_type(sprite: &str, kind: RenderType) {
     }
 }
 
+/// O atlas do jogo só recebe `textures/entity/` (e `particle/`, `mob_effect/`, `gui/`) dos mods: um
+/// sprite de outra pasta é descartado sem aviso e o modelo fica invisível. Avisa no registro.
+pub(crate) fn check_folder(sprite: &str) {
+    if !in_atlas(sprite) {
+        eprintln!("[geckolib] {sprite}: ponha o PNG em assets/<mod>/textures/entity/; fora dali o jogo não o carrega e nada é desenhado");
+    }
+}
+
+fn in_atlas(sprite: &str) -> bool {
+    match sprite.split_once(':') {
+        Some((ns, path)) if ns != "minecraft" => ["entity/", "particle/", "mob_effect/", "gui/"].iter().any(|f| path.starts_with(f)),
+        _ => true,
+    }
+}
+
 /// O tipo de render pronto para `sprite`, se ele foi pedido com [`set_render_type`].
 pub(crate) fn lookup(sprite: &str) -> Option<RenderTypeRef> {
     let g = STORE.lock().unwrap_or_else(|p| p.into_inner());
@@ -202,6 +217,16 @@ fn prepare(host: &mut dyn ClientHost, sprite: &str, kind: RenderType, created: &
         }
     }
     Err(format!("textura dinâmica recusada: {last}"))
+}
+
+/// Os pixels RGBA do PNG de `sprite`; `None` se ele não existe, não dá para ler ou é animado.
+pub(crate) fn still_image(host: &dyn ClientHost, sprite: &str) -> Option<(u32, u32, Vec<u8>)> {
+    let file = file_of(sprite);
+    let (w, h, rgba) = decode_png(&read(host, &file).ok()??).ok()?;
+    match read(host, &format!("{file}.mcmeta")).ok()? {
+        Some(meta) if json::parse(&String::from_utf8_lossy(&meta)).ok()?.get("animation").is_some() => None,
+        _ => Some((w, h, rgba)),
+    }
 }
 
 /// O `animation` de um `.png.mcmeta` (formato do vanilla, o mesmo que o GeckoLib lê).
@@ -506,6 +531,12 @@ fn codes(bits: &mut Bits<'_>, out: &mut Vec<u8>, lit: &Huff, dist: &Huff) -> Res
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn so_o_que_esta_no_atlas_desenha() {
+        assert!(in_atlas("mymod:entity/armor/elmo") && in_atlas("minecraft:armor/x"));
+        assert!(!in_atlas("mymod:armor/elmo"));
+    }
 
     #[test]
     fn inflates_stored_and_fixed_blocks() {

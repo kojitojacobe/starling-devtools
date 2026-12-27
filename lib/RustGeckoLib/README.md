@@ -1,6 +1,6 @@
 # RustGeckoLib
 
-> Versão 0.5.0 (Starling preview-2026.12.05). O que mudou: [seção 20](#20-histórico-de-versões); as novidades, com exemplos: [seção 26](#26-novidades-da-035).
+> Versão 0.6.2 (Starling preview-2026.12.05). O que mudou: [seção 20](#20-histórico-de-versões); as novidades, com exemplos: [seção 27](#27-novidades-da-060).
 
 **Modelos e animações do Blockbench para mods nativos do Starling.**
 
@@ -1009,6 +1009,18 @@ um mob do vanilla (`GeoReplacedEntityRenderer`), tipo de render, texturas animad
 
 ## 20. Histórico de versões
 
+- **0.6.1 e 0.6.2** (2026-12-26): a armadura 3D acompanha o corpo do jogador (seção 27.8).
+- **0.6.0** (2026-12-25; exemplos na seção 27). Nenhuma função saiu ou mudou de nome.
+  - **desempenho:** as camadas de brilho e a pele só desenham as faces que têm algum pixel visível;
+    `Lod::by_scale` (distâncias que crescem com o tamanho) e `Lod::smooth` (animação distante lisa);
+  - **animação:** `only_bones` e `fade_out` no `AnimationController`, `stop_animation` (para uma só), e
+    as disparadas em repetição aparecem para quem chega depois;
+  - **corpo:** `aim` (o pescoço inteiro olha), `trail` (cauda com atraso), `lean` (inclina nas
+    curvas) e `part_light` (luz por parte do corpo);
+  - **camadas:** `Look.layers` e `Layer.region` (camadas por aparência, com a textura recortada);
+  - **correção que muda o visual:** `head_bone` girava errado: descontava o giro do corpo duas vezes e com o
+    sinal trocado. Quem compensou isso no modelo ou na animação precisa desfazer a compensação.
+
 - **0.5.0** (2026-12-23, compatível com a 0.4.0): duas novidades no `GeoEntityRenderer`.
   - `look_for` escolhe modelo, textura e brilho de cada entidade (`Look`), para mobs com várias
     poses ou variantes;
@@ -1600,3 +1612,70 @@ Para atualizar, substitua a pasta inteira. As ligações novas são:
   segundo do `stats`. Não precisa de nada novo;
 - `register_particle_providers` → `geckolib::particles::register_providers(event)`, só se usar
   `register_animated`.
+
+---
+
+## 27. Novidades da 0.6.0
+
+### 27.1 Só as faces que aparecem
+
+Automático, sem nada a chamar. A biblioteca lê o PNG de cada camada e pula as faces sem nenhum pixel visível. No
+dragão que motivou a mudança, a camada dos olhos passou de 624 faces para 4. PNG animado (`.mcmeta`), entrelaçado ou
+ilegível é desenhado inteiro, como antes; e a pele também, se o renderizador usa `bone_style` ou `at_bone`.
+
+### 27.2 Animação disparada só em alguns ossos
+
+```rust
+.controller(AnimationController::triggers_only("corpo", 8).fade_out(8)
+    .triggerable("voar", RawAnimation::looping("animation.dragao.fly")))
+.controller(AnimationController::triggers_only("sopro", 8)
+    .only_bones(&["pescoco"])      // ele e os filhos
+    .fade_out(8)                   // volta aos poucos ao que os de baixo tocam
+    .triggerable("soprar", RawAnimation::looping("animation.dragao.breath")))
+```
+
+Os dois tocam juntos. `sync::stop_animation(host, alvo, "soprar")` para só o sopro; `sync::stop(host, alvo, None)`, todos.
+
+### 27.3 Quem chega depois
+
+Uma disparada que repete (`looping`) ou segura o último quadro continua valendo até ser parada, e agora aparece também
+para quem entra no mundo ou chega perto depois. As que tocam uma vez continuam só para quem estava lá.
+
+### 27.4 Olhar, cauda e inclinação
+
+```rust
+.aim(Aim::new(&["pescoco1", "pescoco2", "cabeca"]).limits(70.0, 40.0))
+.trail(Trail::new(&["cauda1", "cauda2", "cauda3"]).delay(8.0).max_angle(70.0))
+.lean(Lean::new("corpo").roll(25.0).pitch(25.0).during(&["animation.dragao.fly"]))
+```
+
+Somam à pose da animação e dão o mesmo resultado em qualquer FPS. `aim` divide o giro entre os ossos; use-o no lugar de
+`head_bone`, que troca a rotação de um osso só.
+
+### 27.5 Distância
+
+```rust
+.lod(Lod::new()
+    .by_scale()                    // um mob 4 vezes maior guarda os detalhes 4 vezes mais longe
+    .animate_every(24.0, 2)
+    .smooth())                     // anda aos poucos entre um quadro calculado e o seguinte
+```
+
+### 27.6 Luz por parte do corpo
+
+`.part_light(true)`: cada face recebe a luz de onde está. Serve para modelos de vários blocos, em que a luz dos pés não
+vale para o corpo todo. Custa uma leitura de luz por face; as faces que brilham não mudam.
+
+### 27.7 Camadas por aparência e recortadas
+
+`Look` tem `layers`, uma lista de `Layer` que só vale para aquela aparência (manchas, olhos fechados). Com
+`region: Some([u0, v0, u1, v1])`, de 0 a 16, o PNG da camada é só aquele pedaço da textura do modelo, e as faces fora
+dele não são desenhadas. Nos dragões que motivaram a mudança, as texturas caíram de cerca de 108 MB para 39 MB na
+memória.
+
+### 27.8 Correção das armaduras (0.6.1)
+
+- A armadura acompanha o corpo do jogador: tamanho (o jogo encolhe o corpo para 93,75% e não aplica isso à camada),
+  nadar, planar, dormir, cair morto e o giro do tridente. Planando, falta a inclinação lateral nas curvas.
+- A textura precisa estar em `assets/<mod>/textures/entity/` (sprite `mymod:entity/armor/nome`). Fora dali o jogo não a
+  carrega e a armadura fica invisível; a biblioteca agora avisa no registro (log).

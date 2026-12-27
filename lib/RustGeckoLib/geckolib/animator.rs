@@ -6,7 +6,7 @@
 use super::animation::AnimationFile;
 use super::controller::{AnimationController, BoneOut, Controller, Frame, KeyframeEvent, Snapshot, StateInput};
 use super::geo::GeoModel;
-use super::molang::Scope;
+use super::molang::{Scope, wrap_degrees};
 use std::sync::Arc;
 
 /// Pose de um osso: o que o desenho usa.
@@ -34,7 +34,7 @@ impl BonePose {
 }
 
 /// Pose do modelo inteiro, um [`BonePose`] por osso na ordem de [`GeoModel::bones`].
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Pose {
     pub bones: Vec<BonePose>,
 }
@@ -43,6 +43,23 @@ impl Pose {
     /// Pose de repouso do `.geo`.
     pub fn rest(model: &GeoModel) -> Self {
         Self { bones: model.bones.iter().map(|b| BonePose::rest(b.rotation)).collect() }
+    }
+}
+
+impl Pose {
+    /// A pose no meio do caminho entre `self` e `to` (0 a 1), girando pelo lado mais curto.
+    pub fn mix(&self, to: &Pose, k: f32) -> Pose {
+        if self.bones.len() != to.bones.len() || k >= 1.0 {
+            return to.clone();
+        }
+        let line = |a: [f32; 3], b: [f32; 3]| [0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * k);
+        let bones = self.bones.iter().zip(&to.bones).map(|(a, b)| BonePose {
+            rot: [0, 1, 2].map(|i| a.rot[i] + wrap_degrees(f64::from(b.rot[i] - a.rot[i])) as f32 * k),
+            pos: line(a.pos, b.pos),
+            scale: line(a.scale, b.scale),
+            ..*b
+        });
+        Pose { bones: bones.collect() }
     }
 }
 
@@ -136,6 +153,25 @@ impl Animator {
         ok
     }
 
+    /// Para a disparada `animation` onde ela estiver tocando; as outras continuam.
+    pub fn stop_trigger(&mut self, animation: &str) -> bool {
+        let mut ok = false;
+        for c in &mut self.controllers {
+            ok |= c.stop_trigger(animation);
+        }
+        ok
+    }
+
+    /// Alguma animação disparada está tocando ou esperando para tocar.
+    pub fn is_triggered(&self) -> bool {
+        self.controllers.iter().any(Controller::is_triggered)
+    }
+
+    /// A animação `name` está tocando em algum controlador.
+    pub fn is_playing(&self, name: &str) -> bool {
+        self.controllers.iter().any(|c| c.state() != super::controller::State::Stopped && c.current_animation() == Some(name))
+    }
+
     pub fn pose(&self) -> &Pose {
         &self.pose
     }
@@ -218,6 +254,25 @@ impl Animator {
                     changed[b][2] = true;
                 }
             }
+            // `fade_out`: ele parou agora há pouco, e estes ossos já estão com o que os de baixo
+            // tocam (os que ninguém toca voltam ao repouso mais adiante, como sempre)
+            if let Some((given, k)) = self.controllers[i].leaving(&self.out, seek) {
+                for (b, o) in given.iter().enumerate() {
+                    let (pose, snap, rest) = (&mut self.pose.bones[b], &mut self.snapshots[b], self.rest[b]);
+                    if let Some(r) = o.rot && changed[b][0] {
+                        snap.rot = [0, 1, 2].map(|a| r[a] + rest[a] + wrap_degrees(snap.rot[a] - r[a] - rest[a]) * k);
+                        pose.rot = snap.rot.map(|x| x as f32);
+                    }
+                    if let Some(p) = o.pos && changed[b][1] {
+                        snap.offset = [0, 1, 2].map(|a| p[a] + (snap.offset[a] - p[a]) * k);
+                        pose.pos = snap.offset.map(|x| x as f32);
+                    }
+                    if let Some(s) = o.scale && changed[b][2] {
+                        snap.scale = [0, 1, 2].map(|a| s[a] + (snap.scale[a] - s[a]) * k);
+                        pose.scale = snap.scale.map(|x| x as f32);
+                    }
+                }
+            }
         }
         for b in 0..n {
             if changed[b].iter().any(|&c| c) {
@@ -296,4 +351,53 @@ fn completed_turn(deg: f64) -> bool {
     let turns = (deg / 360.0).abs() as f32;
     let partial = 1.0 - (turns - turns.trunc());
     partial == 1.0 || partial < 0.026 * turns
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::controller::RawAnimation;
+    use super::*;
+
+    const GEO: &str = r#"{"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry.t",
+        "texture_width":16,"texture_height":16},"bones":[{"name":"body","pivot":[0,0,0]},
+        {"name":"neck","parent":"body","pivot":[0,0,0]},{"name":"head","parent":"neck","pivot":[0,0,0]}]}]}"#;
+    const ANIM: &str = r#"{"format_version":"1.8.0","animations":{
+        "walk":{"loop":true,"animation_length":1,"bones":{"body":{"rotation":[0,0,10]},"head":{"rotation":[0,0,10]}}},
+        "breath":{"loop":true,"animation_length":1,"bones":{"body":{"rotation":[0,0,50]},"head":{"rotation":[0,0,50]}}}}}"#;
+
+    fn run(a: &mut Animator, m: &Arc<GeoModel>, f: &AnimationFile, ticks: std::ops::Range<u32>) -> [f32; 2] {
+        for t in ticks {
+            a.update(m, Some(f), FrameInput { tick: f64::from(t), ..FrameInput::default() });
+        }
+        [a.pose().bones[0].rot[2], a.pose().bones[2].rot[2]]
+    }
+
+    #[test]
+    fn gatilho_so_na_cabeca_e_saida_suave() {
+        let m = Arc::new(super::super::geo::parse(GEO).unwrap());
+        let f = super::super::animation::parse(ANIM).unwrap();
+        let mut a = Animator::new(&[
+            AnimationController::new("base", 0, |s| s.loop_anim("walk")),
+            AnimationController::triggers_only("breath", 4)
+                .only_bones(&["neck"])
+                .fade_out(4)
+                .triggerable("breath", RawAnimation::looping("breath")),
+        ]);
+        assert_eq!(run(&mut a, &m, &f, 0..10), [10.0, 10.0]);
+        assert!(a.trigger(None, "breath"));
+        assert_eq!(run(&mut a, &m, &f, 10..30), [10.0, 50.0]);
+        assert!(a.is_playing("breath") && !a.stop_trigger("walk") && a.stop_trigger("breath"));
+        let half = run(&mut a, &m, &f, 30..33);
+        assert_eq!(half[0], 10.0);
+        assert!((half[1] - 30.0).abs() < 0.01, "{half:?}");
+        assert_eq!(run(&mut a, &m, &f, 33..40), [10.0, 10.0]);
+        assert!(!a.is_playing("breath"));
+    }
+
+    #[test]
+    fn a_mistura_gira_pelo_lado_curto() {
+        let pose = |r: f32| Pose { bones: vec![BonePose::rest([r, 0.0, 0.0])] };
+        assert_eq!(pose(170.0).mix(&pose(-170.0), 0.5).bones[0].rot[0], 180.0);
+        assert_eq!(pose(0.0).mix(&pose(10.0), 1.0), pose(10.0));
+    }
 }

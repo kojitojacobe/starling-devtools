@@ -56,6 +56,10 @@ O compilador põe o cabeçalho com tudo o que o filtro usar:
 | `scenePosition(texCoord)` | a posição do que aparece no pixel, em blocos, contada a partir da câmera |
 | `PolySunAngle`, `PolyDayTime` | o ângulo do sol (radianos) e a hora em ticks (0 a 24000) |
 
+**Sem profundidade:** com a escala de renderização fora de 100%, ou com antisserrilhado (FXAA, TAA), o
+Starling 12.05 não entrega a profundidade, e o `DepthSampler` vale 1 na tela toda. É comum no celular.
+Um filtro que depende de distância precisa de um plano B para esse caso.
+
 Para neblina, contorno e tudo o que depende de distância, use `sceneDistance`: a profundidade
 crua não cresce em linha reta.
 
@@ -84,7 +88,7 @@ NoiseSampler = "assets/textures/effect/ruido.png"
 
 - `[values]`: um número vira `float`; uma lista de 2, 3 ou 4 números vira `vec2`, `vec3` ou
   `vec4`. O nome já chega pronto no shader. Cabem uns 30 números.
-- `[textures]`: PNGs de `assets/textures/effect/`. O nome termina em `Sampler`:
+- `[textures]`: PNGs de `assets/textures/effect/`, de até 2048 pixels de lado. O nome termina em `Sampler`:
   `texture(NoiseSampler, texCoord)`.
 
 O que está no arquivo e nenhum shader usa é um erro de compilação.

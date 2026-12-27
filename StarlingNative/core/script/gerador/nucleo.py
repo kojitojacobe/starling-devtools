@@ -26,7 +26,9 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
                  overlays: list | None = None, anims: list | None = None, config=None,
                  shaders: dict | None = None, starcfg=None, uis: list | None = None, ui=None,
                  gui_textures: dict | None = None, forms: list | None = None,
-                 projectiles: list | None = None, variants: list | None = None):
+                 projectiles: list | None = None, variants: list | None = None,
+                 layers: list | None = None, books: list | None = None):
+        self.books = books or []  # nomes de behavior/books/, na ordem do índice
         self.config = config  # core.conf.Config (behavior/conf/config.toml) ou None
         self.shaders = shaders or {}  # filtros de tela de assets/shaders/ -> níveis de força
         self.starcfg = starcfg  # core.starconfig.StarConfig ou None
@@ -44,6 +46,7 @@ class Compiler(Declaracoes, Funcoes, Comandos, Expressoes, Chamadas, Metodos, Te
         self.projectiles = projectiles or []  # nomes de behavior/projectiles/, na ordem do índice
         self.uses_projectile = False
         self.variants = variants or []  # nomes de [visual.variants] dos mobs
+        self.layers = layers or []  # camadas de [visual.layers] com options
         self.uses_variant = False
         self.uses_boss = False
         self.modules: set[str] = set()  # módulos de core/script/metodos/ que o script usa

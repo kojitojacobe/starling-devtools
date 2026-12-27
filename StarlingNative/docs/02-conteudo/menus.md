@@ -34,6 +34,7 @@ Para abrir, em qualquer script com um jogador:
 ```lua
 jogador:show_form("shop")
 jogador:show_form("shop", "Você tem 5 esmeraldas.")   -- troca o text na hora
+jogador:show_form("shop", "", "bread")                 -- só alguns botões: os id, separados por vírgula
 ```
 
 - O script tem o mesmo nome do menu. `on_submit` roda quando o jogador toca um botão: `button` é o

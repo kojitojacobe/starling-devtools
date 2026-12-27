@@ -33,8 +33,10 @@ pub mod animation;
 pub mod armor;
 pub mod animator;
 pub mod block;
+pub mod body;
 pub mod cache;
 pub mod controller;
+pub(crate) mod faces;
 pub mod geo;
 pub mod hand;
 pub mod item;
@@ -55,6 +57,7 @@ pub use controller::{AnimationController, AnimationState, Controller, KeyframeEv
 pub use geo::{GeoBone, GeoCube, GeoModel, GeoQuad};
 pub use molang::Scope;
 pub use block::GeoBlockRenderer;
+pub use body::{Aim, Lean, Trail};
 pub use armor::{GeoArmorRenderer, register_armor};
 pub use item::{GeoItemRenderer, assign_stack_id, register_item};
 pub use particles::{ParticleAnimation, ParticleEffect, SpriteMode};
@@ -66,7 +69,7 @@ pub use sync::Target;
 pub use texture::RenderType;
 
 /// Versão desta adaptação.
-pub const VERSION: &str = "0.4.0";
+pub const VERSION: &str = "0.6.2";
 
 static CLIENT_TICKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
@@ -83,6 +86,7 @@ pub fn client_tick(host: &mut dyn mod_api::ClientHost) {
     CLIENT_TICKS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     cache::load_pending(&*host);
     texture::tick(host);
+    faces::tick(&*host);
     sync::poll(&*host);
     armor::poll(&*host);
     player_state::poll(&*host);

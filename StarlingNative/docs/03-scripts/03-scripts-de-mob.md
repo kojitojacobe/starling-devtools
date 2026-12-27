@@ -4,6 +4,9 @@
 `behavior/scripts/vanilla/<nome>.lua`, a um mob vanilla de `behavior/vanilla/<nome>.toml`.
 Os dois recebem os mesmos eventos.
 
+Para vários mobs usarem o mesmo script (três dragões, quatro cores de slime), escreva em cada TOML
+`script = "scripts/mobs/dragao.lua"`. Cada mob tem as suas `vars`, e `mob:type()` diz qual deles é.
+
 ## Eventos
 
 A lista de eventos, com parâmetros e retorno, está em

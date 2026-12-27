@@ -85,7 +85,9 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:difficulty()` | texto | dificuldade do mundo: "peaceful", "easy", "normal" ou "hard" | `mob:difficulty()` |
 | `:selected_slot()` | número | espaço escolhido na barra de itens, 1 a 9 (0 se não é jogador) | `jogador:selected_slot()` |
 | `:has_hidden_photo()` | booleano | o jogador tem uma foto guardada por :take_photo_from() | `jogador:has_hidden_photo()` |
+| `:render_stat(contador)` | número | quanto os modelos do Blockbench deste mod custaram no último segundo, no aparelho de quem joga sozinho ou abriu o mundo (0 num servidor dedicado) | `mob:render_stat("faces")` |
 | `:variant()` | texto | a aparência do mob agora ("default" se for a normal) | `mob:variant()` |
+| `:layer(camada)` | texto | a opção ligada nessa camada ("" se nenhuma) | `mob:layer("saddle")` |
 | `:post_effect_strength(filtro)` | número | a força atual do filtro, de 0 (desligado) a 1 | `jogador:post_effect_strength("meu_filtro")` |
 | `:has_post_effect(filtro)` | booleano | o filtro está ligado agora, em qualquer força | `jogador:has_post_effect("meu_filtro")` |
 | `:world_number(chave)` | número | número inteiro guardado no mundo (vale para todo mundo, salva com o save); 0 se não existe | `mob:world_number("visitas")` |
@@ -287,6 +289,7 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:compost_level(ponto)` | número | nível da composteira (0 a 8; com 8 tem farinha de osso) | `mob:compost_level(mob:pos())` |
 | `:cauldron_level(ponto)` | número | nível do caldeirão com água ou neve (0 a 3) | `mob:cauldron_level(mob:pos())` |
 | `:is_lit(ponto)` | booleano | a fogueira, a fornalha ou a vela está acesa | `mob:is_lit(mob:pos())` |
+| `:move_input()` | vec | o que o jogador aperta para andar, de -1 a 1: x = direita (negativo: esquerda), y = 1 com o pulo apertado, z = frente (negativo: trás); serve para pilotar uma montaria, e vale também no toque | `local aperta = jogador:move_input()` |
 | `:is_jumping()` | booleano | está no meio de um pulo | `mob:is_jumping()` |
 | `:can_breathe_underwater()` | booleano | respira debaixo d'água | `mob:can_breathe_underwater()` |
 | `:can_freeze()` | booleano | congela na neve fofa (couro no corpo protege) | `mob:can_freeze()` |
@@ -393,6 +396,7 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:villagers_near(raio)` | lista | os aldeões em volta, do mais perto ao mais longe | `mob:villagers_near(1)` |
 | `:same_dimension(alvo)` | booleano | os dois estão na mesma dimensão | `mob:same_dimension(alvo)` |
 | `:block_friction(ponto)` | número | o quanto o bloco escorrega (0.6 é o normal, gelo é 0.98) | `mob:block_friction(mob:pos())` |
+| `:block_hardness(ponto)` | número | quão duro é o bloco: terra 0.5, pedra 1.5, obsidiana 50; -1 = não quebra (rocha-matriz) | `mob:block_hardness(mob:pos())` |
 | `:block_light_emission(ponto)` | número | a luz que o próprio bloco solta (0 a 15) | `mob:block_light_emission(mob:pos())` |
 | `:break_speed(ponto)` | número | a velocidade da mão vazia no bloco | `mob:break_speed(mob:pos())` |
 | `:is_suffocating(ponto)` | booleano | o bloco sufoca quem fica dentro dele | `mob:is_suffocating(mob:pos())` |
@@ -437,6 +441,7 @@ Leem o mundo sem mudar nada. Só valem em eventos **com acesso ao mundo** (veja
 | `:is_unobstructed(ponto, tipo)` | booleano | nenhum mob ou jogador atrapalha pôr esse bloco no ponto | `mob:is_unobstructed(mob:pos(), "minecraft:zombie")` |
 | `:chunk_viewers(ponto)` | número | quantos jogadores estão vendo esse pedaço de 16x16 | `mob:chunk_viewers(mob:pos())` |
 | `:clock_ticks()` | número | o relógio do mundo em ticks, contando todos os dias (0 no Nether) | `mob:clock_ticks()` |
+| `:real_ms()` | número | relógio de verdade em milissegundos (com :game_time() dá para medir os ticks por segundo) | `mob:real_ms()` |
 | `:raid_bonus_wave()` | booleano | a invasão tem uma onda extra | `mob:raid_bonus_wave()` |
 | `:raid_started()` | booleano | a invasão já soltou a primeira onda | `mob:raid_started()` |
 | `:has_item(item, quantidade?)` | booleano | tem pelo menos essa quantidade no inventário | `jogador:has_item("minecraft:diamond")` |

@@ -50,6 +50,8 @@ class Piece:
     material: str
     path: str
     bonus: list = field(default_factory=list)  # [(efeito, amplificador)]
+    model: str = ""  # assets/geo/...: armadura 3D desenhada pela RustGeckoLib
+    texture: str = ""  # a textura do model
 
 
 def default_template(item: dict[str, Any]) -> str | None:
@@ -109,6 +111,21 @@ def _look(material: str, slot: str, path: str, namespace: str, files: dict[str, 
     out[asset] = _json({"layers": layers})
 
 
+# Os ossos que cada peça mostra (os mesmos de SLOT_BONES, em RustGeckoLib/geckolib/armor.rs).
+BONES = {"head": {"armorHead"}, "chest": {"armorBody", "armorRightArm", "armorLeftArm"},
+         "legs": {"armorRightLeg", "armorLeftLeg", "armorLeggingTorso"}, "feet": {"armorRightBoot", "armorLeftBoot"}}
+
+
+def _check_bones(data: bytes, model: str, slot: str, errors: list[Diagnostic]) -> None:
+    try:
+        geo = json.loads(data.decode("utf-8"))
+        names = {b.get("name") for g in geo["minecraft:geometry"] for b in g["bones"]}
+    except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        return  # já relatado pelo validador de JSON
+    if not names & BONES[slot]:
+        errors.append(diagnostic(model, f"a peça '{slot}' precisa de um destes ossos no modelo: {', '.join(sorted(BONES[slot]))}"))
+
+
 def compile_armor(armor: Any, item_id: str, path: str, namespace: str, files: dict[str, bytes], out: dict[str, bytes],
                   errors: list[Diagnostic]) -> tuple[Piece, dict[str, Any], list[dict[str, Any]]] | None:
     """A tabela [armor] -> (peça, componentes, modificadores de atributo), ou None se houver erro."""
@@ -117,7 +134,7 @@ def compile_armor(armor: Any, item_id: str, path: str, namespace: str, files: di
         errors.append(diagnostic(path, "[armor] precisa ser uma tabela com slot e material"))
         return None
     where = f"{path} [armor]"
-    expect_keys(armor, {"slot", "material", "repair_item", "set_bonus", *NUMBERS}, where, errors)
+    expect_keys(armor, {"slot", "material", "repair_item", "set_bonus", "model", "texture", "equip_sound", *NUMBERS}, where, errors)
     slot = armor.get("slot")
     if not isinstance(slot, str) or slot not in SLOTS:
         errors.append(diagnostic(where, f"slot obrigatório: {', '.join(SLOTS)}"))
@@ -133,8 +150,21 @@ def compile_armor(armor: Any, item_id: str, path: str, namespace: str, files: di
         errors.append(diagnostic(where, "material obrigatório: um nome seu (a textura em assets/textures/armor/) ou um do "
                                         "jogo, ex.: minecraft:diamond"))
         return None
-    else:
+    elif "model" not in armor:
         _look(material, slot, path, namespace, files, out, errors)
+    model, texture = armor.get("model", ""), armor.get("texture", "")
+    if model:
+        if vanilla:
+            errors.append(diagnostic(where, "model precisa de um material seu (o nome do conjunto), não um do jogo"))
+        elif not isinstance(model, str) or not model.startswith("assets/geo/") or not model.endswith(".geo.json") or model not in files:
+            errors.append(diagnostic(where, "model deve apontar para um .geo.json existente em assets/geo/"))
+        else:
+            _check_bones(files[model], model, slot, errors)
+        texture = texture or f"{FOLDER}{material}{'_legs' if slot == 'legs' else ''}.png"
+        if not isinstance(texture, str) or not texture.startswith("assets/textures/") or texture not in files:
+            errors.append(diagnostic(where, f"falta a textura do model: {texture}"))
+    elif "texture" in armor:
+        errors.append(diagnostic(where, "texture só vale com model; sem ele a textura é assets/textures/armor/<material>.png"))
 
     modifiers = []
     for key, (default, high, attribute) in NUMBERS.items():
@@ -146,8 +176,13 @@ def compile_armor(armor: Any, item_id: str, path: str, namespace: str, files: di
                               "operation": "add_value", "slot": slot})
 
     asset = material if vanilla else f"{namespace}:{material}"
-    components: dict[str, Any] = {"minecraft:equippable": {
-        "slot": slot, "asset_id": asset, "equip_sound": "minecraft:item.armor.equip_iron"}}
+    sound = armor.get("equip_sound", "minecraft:item.armor.equip_iron")
+    if not isinstance(sound, str) or not FULL_ID_RE.fullmatch(sound):
+        errors.append(diagnostic(where, 'equip_sound deve ser o id de um som, ex.: "minecraft:item.armor.equip_chain"'))
+    equippable = {"slot": slot, "asset_id": asset, "equip_sound": sound}
+    if model:
+        del equippable["asset_id"]  # quem desenha é a camada da RustGeckoLib
+    components: dict[str, Any] = {"minecraft:equippable": equippable}
     repair = armor.get("repair_item")
     if repair is not None:
         if isinstance(repair, str) and ID_RE.fullmatch(repair):
@@ -163,7 +198,7 @@ def compile_armor(armor: Any, item_id: str, path: str, namespace: str, files: di
     tag = f"data/minecraft/tags/item/{SLOTS[slot].tag}.json"
     values = json.loads(out[tag])["values"] if tag in out else []
     out[tag] = _json({"values": [*values, f"{namespace}:{item_id}"]})
-    return Piece(f"{namespace}:{item_id}", slot, material, path, bonus), components, modifiers
+    return Piece(f"{namespace}:{item_id}", slot, material, path, bonus, model, texture), components, modifiers
 
 
 @dataclass

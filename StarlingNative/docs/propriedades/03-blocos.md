@@ -83,6 +83,14 @@ item = "minecraft:diamond"
 weight = 1                       # 1 chance em 11
 ```
 
+Uma terra que se cura sozinha:
+
+```toml title="behavior/blocks/terra_queimada.toml"
+name = "Terra queimada"
+template = "minecraft:dirt"
+revert = { to = "minecraft:dirt", chance = 3 }  # volta a ser terra
+```
+
 ## Identidade e aparência
 
 | Propriedade | Valores | Sem ela |
@@ -92,6 +100,7 @@ weight = 1                       # 1 chance em 11
 | `template` | bloco do Minecraft: `"minecraft:stone"` | erro: é obrigatória |
 | `texture` | PNG em `assets/textures/block/` | sem textura própria: use `texture` ou `model` |
 | `model` | JSON em `assets/models/block/`; não combina com `texture` | cubo com a `texture` |
+| `blockstate` | JSON em `assets/blockstates/`, no formato do Minecraft (`variants` ou `multipart`); com ele, `model` é o modelo do item | um modelo só |
 | `item` | `true` ou `false` | `true` |
 | `light` | inteiro de 0 a 15 | a do template |
 | `occludes` | `true` ou `false` | a do template |
@@ -117,6 +126,11 @@ código. Sozinha, ela não muda nada: para um bloco que brilha, use `light`.
 | `hardness` | número a partir de 0, ou `-1` (inquebrável) | a do template |
 | `explosion_resistance` | número a partir de 0 | a do template |
 | `requires_tool` | `true` ou `false` | a do template |
+| `tool` | `"pickaxe"`, `"axe"`, `"shovel"` ou `"hoe"`: a ferramenta que o quebra depressa | nenhuma, mesmo que o template tenha |
+| `tool_level` | `"stone"`, `"iron"` ou `"diamond"`: o material mínimo; precisa de `tool` | qualquer material |
+| `xp` | `[mínimo, máximo]`, inteiros de 0 a 1000 | não dá experiência |
+| `revert` | `{ to = "minecraft:dirt", chance = 3 }`: volta a ser outro bloco ([detalhes](#voltar-ao-normal-revert)) | fica para sempre |
+| `silk_touch` | `true` ou `false`; só com `[[drops]]`: com Toque Suave solta o próprio bloco | `false` |
 | `destroy_overlay` | `true` ou `false` | `true` |
 | `push_reaction` | veja abaixo | a do template |
 | `drops` | `"self"`, `"none"` ou uma lista `[[drops]]` | `"self"`; com `item = false`, `"none"` |
@@ -129,6 +143,19 @@ Em cada `[[drops]]`:
 | `item` | id completo | erro: é obrigatória |
 | `weight` | inteiro a partir de 1; maior = mais comum | `1` |
 | `count` | inteiro de 0 a 64, ou `[mínimo, máximo]` | `1` |
+| `count_per` | estado que multiplica `count`: `"layers"`, `"candles"`, `"pickles"`, `"eggs"`, `"flower_amount"` ou `"segment_amount"` | não multiplica |
+| `fortune` | `true` ou `false`: Fortuna aumenta a quantidade, como nos minérios | `false` |
+
+### Voltar ao normal: `revert`
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `to` | id do bloco a que ele volta | erro: é obrigatória |
+| `chance` | inteiro de 1 a 10000: 1 chance em quantas, a cada tick aleatório | `1` |
+
+Só volta o bloco posto com `reverting=true`, pelo script: `mob:set_block(ponto, "meumod:terra_queimada[reverting=true]")`.
+O que o jogador coloca fica como está. Cada bloco recebe um tick aleatório por minuto, mais ou menos.
+Não combina com `random_ticks`.
 
 Valores de `push_reaction`:
 
@@ -145,13 +172,14 @@ Valores de `push_reaction`:
 | Propriedade | Valores | Sem ela |
 | --- | --- | --- |
 | `friction` | número a partir de 0 | a do template |
-| `sounds` | bloco do Minecraft de onde vêm os sons | os do template |
+| `sounds` | bloco do Minecraft de onde vêm os sons, ou uma tabela com `like` (esse bloco) e os sons próprios: `{ like = "minecraft:stone", break = "...", step = "...", place = "...", hit = "...", fall = "..." }` | os do template |
 | `instrument` | `"HARP"`, `"BASED_DRUM"`, `"SNARE"`, `"HAT"`, `"BASS"`, `"FLUTE"`, `"BELL"`, `"GUITAR"`, `"CHIME"`, `"XYLOPHONE"`, `"IRON_XYLOPHONE"`, `"COW_BELL"`, `"DIDGERIDOO"`, `"BIT"`, `"BANJO"`, `"PLING"` | o do template |
 | `spawn_rule` | `"default"` (a regra comum), `"always"`, `"never"` ou `"ocelot_or_parrot"` (só jaguatirica e papagaio) | a do template |
 | `replaceable` | `true` ou `false` | a do template |
 | `ignited_by_lava` | `true` ou `false` | a do template |
 | `vegetation` | `true` ou `false` | `false`; um template de planta continua planta |
 | `random_ticks` | `true` ou `false` | a do template |
+| `tags` | lista de tags, sem `#`; valem para o bloco e para o item dele | nenhuma |
 
 `random_ticks` liga ou desliga o tick aleatório do template (uma plantação com `false` para de crescer). Ainda não há
 um evento Lua para reagir a ele.
@@ -187,3 +215,14 @@ As mais usadas em `map_color`:
 | 9 | argila | 21 | cinza | 33 | esmeralda |
 | 10 | terra | 22 | cinza-claro | 34 | podzol |
 | 11 | pedra | 23 | ciano | 35 | Nether |
+
+## Bloco que se liga aos vizinhos
+
+Com `connects_to`, o bloco sabe em quais dos seis lados há um vizinho igual, como o vidro sem bordas.
+O `template` precisa ser `minecraft:chorus_plant`, e o `blockstate` desenha cada lado com os estados
+`north`, `south`, `east`, `west`, `up` e `down` (`"true"` ou `"false"`):
+
+- `connects_to = "self"` liga só com blocos iguais a ele;
+- `connects_to = "meumod:vidros"` liga com os blocos dessa tag.
+
+Use `shape = [[0, 0, 0, 16, 16, 16]]` se ele for um cubo inteiro: sem isso, a forma é a do cano da planta do coro.

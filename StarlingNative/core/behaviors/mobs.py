@@ -65,14 +65,38 @@ def loot_entries_from(drops: list, path: str, errors: list[Diagnostic], where: s
             errors.append(_diag(path, f"drops[{index}].max_count deve ser inteiro entre min_count e 2147483647")); continue
         entry: dict[str, Any] = {"type": "minecraft:item", "name": item}
         if minimum != 1 or maximum != 1:
-            entry["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": minimum, "max": maximum}}]
+            entry["modifier"] = [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": minimum, "max": maximum}}]
         chance = drop.get("chance")
         if chance is not None:
             if isinstance(chance, bool) or not isinstance(chance, (int, float)) or not math.isfinite(chance) or not 0 <= chance <= 1:
                 errors.append(_diag(path, f"drops[{index}].chance deve ser número entre 0 e 1")); continue
-            entry["conditions"] = [{"condition": "minecraft:random_chance", "chance": float(chance)}]
+            entry["condition"] = {"type": "minecraft:random_chance", "chance": float(chance)}
         loot_entries.append(entry)
     return loot_entries
+
+
+def read_hitboxes(raw: Any, path: str, errors: list[Diagnostic]) -> list[tuple[float, ...]]:
+    """[[hitboxes]]: partes do corpo que recebem golpes -> [(lado, altura, frente, tamanho, dano)]."""
+    if not isinstance(raw, list) or not 1 <= len(raw) <= 16 or not all(isinstance(h, dict) for h in raw):
+        errors.append(_diag(path, "hitboxes deve ser uma lista [[hitboxes]] de 1 a 16 partes, com position e size"))
+        return []
+    numero = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)  # noqa: E731
+    out = []
+    for i, h in enumerate(raw, 1):
+        where = f"{path} [[hitboxes]] nº {i}"
+        _expect_keys(h, {"name", "position", "size", "damage"}, where, errors)
+        pos, size, damage = h.get("position"), h.get("size"), h.get("damage", 1)
+        if "name" in h and not isinstance(h["name"], str):
+            errors.append(_diag(where, "name deve ser texto"))
+        if not isinstance(pos, list) or len(pos) != 3 or not all(numero(v) and abs(v) <= 32 for v in pos):
+            errors.append(_diag(where, "position obrigatório: [lado, altura, frente], em blocos a partir dos pés (até 32)"))
+        elif not numero(size) or not 0 < size <= 8:
+            errors.append(_diag(where, "size obrigatório: o lado da caixa, em blocos (maior que 0, até 8)"))
+        elif not numero(damage) or not 0 <= damage <= 100:
+            errors.append(_diag(where, "damage deve ser um número de 0 a 100 (por quanto o dano é multiplicado)"))
+        else:
+            out.append((*map(float, pos), float(size), float(damage)))
+    return out
 
 
 def _validate_rules(entity: dict, visual: dict, path: str, files: dict[str, bytes], errors: list[Diagnostic]) -> None:
@@ -86,6 +110,15 @@ def _validate_rules(entity: dict, visual: dict, path: str, files: dict[str, byte
     for key in ("persistent", "convert"):
         if key in entity and not isinstance(entity[key], bool):
             errors.append(_diag(path, f"{key} deve ser true ou false"))
+    seats = entity.get("seats")
+    if seats is not None and (not isinstance(seats, list) or not 1 <= len(seats) <= 8
+                              or not all(isinstance(s, list) and len(s) == 3 and all(
+                                  isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+                                  and abs(v) <= 32 for v in s) for s in seats)):
+        errors.append(_diag(path, "seats deve ser uma lista de 1 a 8 lugares [lado, altura, frente], em blocos a partir "
+                                  "dos pés (até 32), ex.: [[0, 1.2, 0.3]]"))
+    if "hitboxes" in entity:
+        read_hitboxes(entity["hitboxes"], path, errors)
     immune = entity.get("immune")
     if immune is not None and (not isinstance(immune, list)
                                or not all(isinstance(v, str) and NAMESPACE_ID_RE.fullmatch(v) for v in immune)):
@@ -98,12 +131,65 @@ def _validate_rules(entity: dict, visual: dict, path: str, files: dict[str, byte
                                       "(as partes que brilham no escuro)"))
     if not isinstance(visual.get("billboard", False), bool):
         errors.append(_diag(path, "[visual].billboard deve ser true ou false"))
+    if not isinstance(visual.get("translucent", False), bool):
+        errors.append(_diag(path, "[visual].translucent deve ser true ou false"))
+    held_items(visual, path, errors)
+    _variants.read_layers(visual, path, files, errors, _diag)
     _variants.read(visual, path, files, errors, _diag)
+    options = _variants.read_options(visual, path, files, errors, _diag)
+    if "layers" in visual and "variants" not in visual and not options:
+        errors.append(_diag(path, "[visual.layers] só aparece nas aparências de [visual.variants]; declare ao menos uma"))
+    script = entity.get("script")
+    if script is not None and (not isinstance(script, str) or not re.fullmatch(r"scripts/mobs/[a-z0-9_]+\.lua", script)
+                               or f"behavior/{script}" not in files):
+        errors.append(_diag(path, "script deve apontar para um arquivo existente de behavior/scripts/mobs/, "
+                                  "ex.: \"scripts/mobs/dragao.lua\""))
+
+
+# O item na mão, preso a um osso: chave de [visual] -> (mão secundária?, lugar padrão em pixels, desenho)
+HELD_ITEMS = {"held_item": (False, [1, -10, -2]), "offhand_item": (True, [-1, -10, -2])}
+HELD_DISPLAYS = {"hand": None, "ground": "Ground", "head": "Head", "fixed": "Fixed", "none": "None"}
+
+
+def held_items(visual: dict, path: str, errors: list) -> list[tuple]:
+    """[(secundária, osso, lugar em blocos, giro, escala, ItemDisplayContext)] de [visual.held_item] e offhand_item."""
+    out = []
+    for key, (off, place) in HELD_ITEMS.items():
+        raw = visual.get(key)
+        if raw is None:
+            continue
+        where = f"[visual.{key}]"
+        if not isinstance(raw, dict):
+            errors.append(_diag(path, f"{where} precisa ser uma tabela"))
+            continue
+        _expect_keys(raw, {"bone", "offset", "rotation", "scale", "display"}, f"{path} {where}", errors)
+        if not isinstance(raw.get("bone"), str) or not raw["bone"]:
+            errors.append(_diag(path, f"{where}: bone é obrigatório: o osso do modelo que segura o item"))
+            continue
+        vecs = []
+        for name, default in (("offset", place), ("rotation", [-90, 0, 0])):
+            v = raw.get(name, default)
+            if (not isinstance(v, list) or len(v) != 3
+                    or not all(isinstance(n, (int, float)) and not isinstance(n, bool) and abs(n) <= 1000 for n in v)):
+                errors.append(_diag(path, f"{where}: {name} deve ter três números, ex.: [0, -10, 0]"))
+                v = default
+            vecs.append(v)
+        scale = raw.get("scale", 1.0)
+        if not isinstance(scale, (int, float)) or isinstance(scale, bool) or not 0 < scale <= 32:
+            errors.append(_diag(path, f"{where}: scale deve ser maior que 0 e até 32"))
+            scale = 1.0
+        display = raw.get("display", "hand")
+        if display not in HELD_DISPLAYS:
+            errors.append(_diag(path, f"{where}: display deve ser um destes: {', '.join(HELD_DISPLAYS)}"))
+            display = "hand"
+        mode = HELD_DISPLAYS[display] or ("ThirdPersonLeftHand" if off else "ThirdPersonRightHand")
+        out.append((off, raw["bone"], [n / 16 for n in vecs[0]], vecs[1], scale, mode))
+    return out
 
 
 # As chaves do topo do arquivo; o resto são tabelas.
 ENTITY_KEYS = {"id", "name", "base", "allowed_in_peaceful", "invulnerable", "shadow_radius", "shadow_strength", "tags",
-               "spawn_egg", "size", "persistent", "convert", "immune", "spectator_shader"}
+               "spawn_egg", "size", "persistent", "convert", "immune", "spectator_shader", "seats", "hitboxes", "script"}
 
 
 def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[str, bytes], out: dict[str, bytes], errors: list[Diagnostic]) -> None:
@@ -128,7 +214,7 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
     animations = mob.get("animations", {})
     if not isinstance(animations, dict): animations = {}; errors.append(_diag(path, "[animations] precisa ser uma tabela"))
     _expect_keys(attrs, ATTRIBUTES, path + " [attributes]", errors)
-    _expect_keys(visual, {"texture", "model", "animation", "glow", "billboard", "variants"}, path + " [visual]", errors)
+    _expect_keys(visual, {"texture", "model", "animation", "glow", "billboard", "translucent", "variants", "layers", *HELD_ITEMS}, path + " [visual]", errors)
     # idle e walk são obrigatórios; outros nomes livres (run, roar...) servem aos controls e gatilhos.
     for key in animations:
         if not ID_RE.fullmatch(str(key)):
@@ -219,6 +305,8 @@ def _validate_mob(path: str, data: bytes, manifest: dict[str, Any], files: dict[
     out_json: dict[str, Any] = {"template": base if isinstance(base, str) else "minecraft:zombie"}
     if json_attrs:
         out_json["attributes"] = json_attrs
+    if isinstance(mob.get("seats"), list):
+        out_json["passenger_attachments"] = mob["seats"]
     if "allowed_in_peaceful" in mob:
         out_json["allowed_in_peaceful"] = mob["allowed_in_peaceful"]
     for key in ("shadow_radius", "shadow_strength"):

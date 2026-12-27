@@ -11,7 +11,10 @@ use crate::sm_rt as rt;
 
 struct Menu {
     antes: &'static str,
-    depois: &'static str,
+    meio: &'static str,
+    fim: &'static str,
+    /// O JSON de cada botão, na ordem de `botoes`.
+    acoes: &'static [&'static str],
     texto: &'static str,
     botoes: &'static [&'static str],
 }
@@ -48,8 +51,8 @@ fn aspas(s: &str) -> String {
     out
 }
 
-/// Abre o menu para o jogador; `texto` vazio usa o do TOML. Falso se não é um jogador.
-pub fn show(h: &mut dyn ServerHost, e: rt::Ent, menu: usize, texto: &str) -> bool {
+/// Abre o menu para o jogador; `texto` vazio usa o do TOML e `so` vazio mostra todos os botões. Falso se não é um jogador.
+pub fn show(h: &mut dyn ServerHost, e: rt::Ent, menu: usize, texto: &str, so: &str) -> bool {
     let (Some(ent), Some(m)) = (e, MENUS.get(menu)) else { return false };
     let texto = if texto.is_empty() { m.texto } else { texto };
     let corpo = if texto.is_empty() {
@@ -57,9 +60,15 @@ pub fn show(h: &mut dyn ServerHost, e: rt::Ent, menu: usize, texto: &str) -> boo
     } else {
         format!("[{{\"type\":\"minecraft:plain_message\",\"contents\":{{\"text\":{}}},\"width\":300}}]", aspas(texto))
     };
+    let quais: Vec<&str> = so.split(',').map(str::trim).filter(|b| !b.is_empty()).collect();
+    let acoes: Vec<&str> = m.acoes.iter().zip(m.botoes).filter(|(_, b)| quais.is_empty() || quais.contains(b)).map(|(a, _)| *a).collect();
+    if acoes.is_empty() && !m.acoes.is_empty() {
+        return false;
+    }
     // Antes de abrir: a resposta só vale para o menu que o servidor mandou.
     abertos().get_or_insert_with(HashMap::new).insert(ent.id(), menu);
-    let abriu = rt::run_command(h, e, &format!("dialog show @s {}{}{}", m.antes, corpo, m.depois));
+    /*TELA*/
+    let abriu = rt::run_command(h, e, &format!("dialog show @s {}{}{}{}{}", m.antes, corpo, m.meio, acoes.join(", "), m.fim));
     if !abriu {
         abertos().get_or_insert_with(HashMap::new).remove(&ent.id());
     }
@@ -77,6 +86,11 @@ pub fn resposta(e: rt::Ent, menu: usize, botao: f64) -> Option<(EntityRef, &'sta
     }
     mapa.remove(&ent.id());
     Some((ent, id))
+}
+
+/// O menu que este jogador tem aberto.
+pub fn aberto(e: rt::Ent) -> Option<usize> {
+    abertos().as_ref()?.get(&e?.id()).copied()
 }
 
 pub fn numero(s: &str, min: f64, max: f64, padrao: f64) -> f64 {

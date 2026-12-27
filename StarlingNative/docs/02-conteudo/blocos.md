@@ -20,6 +20,18 @@ do arquivo, e `item = false` cria o bloco sem o item. Com `texture`, o compilado
 Há muitas outras propriedades: luz, atrito, sons, pistão, onde os mobs nascem, `occludes`... Cada uma está explicada em
 [Propriedades dos blocos](../propriedades/03-blocos.md).
 
+## Textura animada
+
+Ponha os quadros um embaixo do outro no PNG (16x64 são quatro quadros) e, ao lado dele, um arquivo com o mesmo nome
+mais `.mcmeta`, no formato do Minecraft. Vale também para itens.
+
+```json
+{ "animation": { "frametime": 4, "interpolate": true } }
+```
+
+`frametime` é quantos ticks cada quadro dura, e `interpolate` mistura um quadro no outro. Sem o `.mcmeta`, os quadros
+aparecem todos juntos, espremidos numa face só.
+
 ## Modelo 3D
 
 Em vez de `texture` (um cubo), `model` aponta para um modelo JSON de bloco (ex.: do
@@ -145,3 +157,37 @@ weight = 1                     # 1 de 11
 O compilador gera `data/<mod>/loot_table/blocks/<id>.json` e confere se itens do
 próprio mod existem. Para reagir à quebra (bônus, mob, mensagem), veja
 [scripts de bloco](../03-scripts/05-scripts-de-bloco.md).
+
+## Ferramenta, experiência e saque de minério
+
+```toml
+tool = "pickaxe"        # quebra depressa com picareta
+tool_level = "iron"     # de ferro para cima; com menos que isso não solta nada
+silk_touch = true       # com Toque Suave solta o próprio bloco
+xp = [3, 7]             # experiência ao quebrar
+tags = ["c:ores"]       # tags do bloco e do item
+
+[[drops]]
+item = "meumod:rubi"
+fortune = true          # Fortuna aumenta a quantidade
+```
+
+Um bloco seu não herda as tags do template: sem `tool`, nenhuma ferramenta o quebra mais depressa, e se o
+template exige ferramenta (pedra, minérios) ele pode não soltar nada.
+
+## Um modelo para cada estado
+
+Um bloco com estados do template (as camadas da neve, os lados do muro, o eixo do tronco) usa `blockstate`: um JSON
+no formato do Minecraft em `assets/blockstates/`, com modelos `<mod>:block/<caminho>` de `assets/models/block/`.
+`model` passa a ser o modelo do item. Para soltar por camada, use `count_per`:
+
+```toml
+template = "minecraft:snow"
+blockstate = "assets/blockstates/moedas.json"
+model = "assets/models/block/moedas_2.json"
+
+[[drops]]
+item = "minecraft:gold_nugget"
+count = 2
+count_per = "layers"    # 2 por camada
+```

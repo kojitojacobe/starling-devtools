@@ -26,6 +26,9 @@ effects = "burning"       # hurt | thorns | drowning | burning | poking | freezi
 alvo:hurt(4, "meumod:fervura")
 ```
 
+O 3º argumento, opcional, diz quem causou o dano: `alvo:hurt(4, "meumod:fervura", mob)`. Ele aparece na mensagem de
+morte e vira alvo de quem revida.
+
 ```toml
 # num mob: imune a fervura e a fogo
 immune = ["meumod:fervura", "minecraft:in_fire"]

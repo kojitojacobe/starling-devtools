@@ -80,7 +80,10 @@ class Metodos:
         if "sm_anim" in m.rust:
             self.uses_anim = True
         if "sm_variante" in m.rust:
-            if not self.variants:
+            if node.name in ("set_layer", "layer"):
+                if not self.layers:
+                    raise self.err(node, f":{node.name}() precisa de options em alguma [visual.layers.nome] de behavior/mobs/")
+            elif not self.variants:
                 raise self.err(node, f":{node.name}() precisa de [visual.variants.nome] em algum mob de behavior/mobs/")
             self.uses_variant = True
         if "sm_foto" in m.rust:
@@ -133,6 +136,18 @@ class Metodos:
                 raise self.err(arg, f"a variante '{arg.value}' não existe em [visual.variants] de nenhum mob "
                                     f"(variantes: default, {', '.join(self.variants)})")
             return json.dumps(arg.value)
+        if spec.kind == api.LAYER:
+            if not isinstance(arg, Str):
+                return "&" + self.arg(arg, api.Arg(spec.name, api.STR), method, ctx)
+            if arg.value not in self.layers:
+                raise self.err(arg, f"a camada '{arg.value}' não tem options em [visual.layers] de nenhum mob "
+                                    f"(camadas: {', '.join(self.layers)})")
+            return json.dumps(arg.value)
+        if spec.kind == api.RENDER_STAT:
+            if not isinstance(arg, Str) or arg.value not in api.RENDER_STATS:
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser um destes, entre aspas: "
+                                    f"{', '.join(api.RENDER_STATS)}")
+            return json.dumps(arg.value)
         if spec.kind == api.HAND:
             if not isinstance(arg, Str) or arg.value not in ("main", "off"):
                 raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser \"main\" (mão principal) ou "
@@ -182,6 +197,13 @@ class Metodos:
                 have = ", ".join(nomes) or "nenhum"
                 raise self.err(arg, f"menu '{arg.value}' não existe em behavior/forms/ (menus: {have})")
             return f"{nomes.index(arg.value)}_usize"
+        if spec.kind == api.BOOK:
+            if not isinstance(arg, Str):
+                raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do livro entre aspas")
+            if arg.value not in self.books:
+                have = ", ".join(self.books) or "nenhum"
+                raise self.err(arg, f"livro '{arg.value}' não existe em behavior/books/ (livros: {have})")
+            return f"{self.books.index(arg.value)}_usize"
         if spec.kind == api.PROJECTILE:
             if not isinstance(arg, Str):
                 raise self.err(arg, f"'{spec.name}' de :{method}() precisa ser o nome do projétil entre aspas")

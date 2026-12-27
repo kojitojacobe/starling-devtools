@@ -5,6 +5,7 @@ Para compilar o Rust de todos eles de verdade: python3 testes/checar_cargo.py --
 """
 from __future__ import annotations
 
+import base64
 import re
 import sys
 import tempfile
@@ -26,6 +27,10 @@ MANIFESTO = ('format_version = 1\nid = "teste_metodos"\nname = "Teste"\nversion 
              'description = "Teste."\nauthors = ["StarlingNative"]\nuses_geckolib = false\n')
 FUNCAO = 'script = "scripts/func/teste.lua"\n\n[[trigger]]\ntype = "command"\ncommand = "teste"\n'
 
+LIVRO = {"assets/textures/gui/book.png": base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="),
+         "behavior/books/bestiary.toml": 'title = "Livro"\ntexture = "assets/textures/gui/book.png"\nsize = [390, 245]\n'
+                                         '[[chapters]]\nid = "a"\ntitle = "A"\npages = ["um"]\nitems = [{ item = "minecraft:stone", at = [9, 9] }]\n'}
+
 
 def chamadas(nome: str) -> list[str]:
     """O exemplo do site (sem os opcionais) e a chamada com todos os argumentos."""
@@ -43,7 +48,7 @@ def script(nomes) -> str:
 
 def montar(lua: str, destino: Path) -> Path:
     """Um .star com o comando /teste rodando esse script."""
-    arquivos = {"manifest.toml": MANIFESTO, "behavior/func/teste.toml": FUNCAO, "behavior/scripts/func/teste.lua": lua}
+    arquivos = {"manifest.toml": MANIFESTO, **(LIVRO if "open_book" in lua else {}), "behavior/func/teste.toml": FUNCAO, "behavior/scripts/func/teste.lua": lua}
     with zipfile.ZipFile(destino, "w") as z:
         for caminho, texto in arquivos.items():
             z.writestr(caminho, texto)

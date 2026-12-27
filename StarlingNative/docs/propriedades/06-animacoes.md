@@ -27,12 +27,36 @@ dead = { animation = "death", mode = "hold" }  # hold: para no último quadro
 [triggers]                       # tocadas pelo script: mob:play_animation("rugido")
 rugido = "roar"
 furioso = { animation = "angry", mode = "loop" }  # loop: repete até mob:stop_animation()
+sopro = { animation = "angry", mode = "loop", bones = ["pescoco"] }  # só o pescoço e o que vem nele
 
 [render]
-head_bone = "cabeca"             # osso que vira para onde o mob olha
 death_rotation = 0               # quantos graus tomba ao morrer
 keyframe_sounds = true           # toca os sons postos na animação no Blockbench
 hurt_tint = true                 # fica vermelho ao levar dano
+part_light = false               # true: cada parte do corpo recebe a luz de onde está
+
+[render.look]                    # pescoço e cabeça viram juntos para onde o mob olha
+bones = ["pescoco", "cabeca"]
+max_yaw = 75
+max_pitch = 60
+
+[[render.trail]]                 # cauda que demora a acompanhar as curvas
+bones = ["cauda1", "cauda2"]
+delay = 8
+max_angle = 60
+strength = 1
+
+[render.lean]                    # o corpo tomba nas curvas e aponta para onde sobe ou desce
+bone = "corpo"
+roll = 20
+pitch = 20
+during = ["run"]                 # só enquanto uma destas toca
+
+[render.lod]                     # de longe, o mob custa menos
+glow_distance = 32
+max_distance = 160
+animate = [{ distance = 24, every = 2 }, { distance = 48, every = 4 }]
+hide = [{ distance = 32, bones = ["garras"] }]
 ```
 
 | Propriedade | Valores | Sem ela |
@@ -102,6 +126,7 @@ Em `[when]` e `[triggers]`, escreva só o apelido ou uma tabela:
 | Propriedade | Valores | Sem ela |
 | --- | --- | --- |
 | `animation` | apelido de `[animations]` | erro: é obrigatória na tabela |
+| `bones` | só em `[triggers]`: lista de ossos; a animação mexe neles e nos filhos deles, e toca junto com os outros gatilhos | o corpo todo |
 | `mode` | `"loop"` (repete), `"once"` (toca uma vez) ou `"hold"` (para no último quadro) | `[when]`: `"loop"`, e `dead`: `"hold"`; `[triggers]`: `"once"` |
 
 ## `[render]`
@@ -112,5 +137,48 @@ Em `[when]` e `[triggers]`, escreva só o apelido ou uma tabela:
 | `death_rotation` | de 0 a 360 | `90` |
 | `keyframe_sounds` | `true` ou `false` | `true` |
 | `hurt_tint` | `true` ou `false` | `true` |
+| `part_light` | `true` ou `false`; para mobs grandes, custa mais para desenhar | `false`: o corpo todo com a luz dos pés |
+
+### `[render.look]`
+
+Vários ossos dividem o giro de olhar, somado à animação. Use isto **ou** `head_bone`.
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `bones` | lista de ossos, da base do pescoço à cabeça | erro: é obrigatória |
+| `max_yaw` | de 0 a 180: o máximo para os lados, em graus | `75` |
+| `max_pitch` | de 0 a 90: o máximo para cima e para baixo | `60` |
+
+### `[[render.trail]]`
+
+Uma cauda (ou outra corrente de ossos) que fica para trás quando o corpo gira. Uma tabela para cada.
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `bones` | lista de ossos, da base à ponta | erro: é obrigatória |
+| `delay` | de 0.5 a 100: ticks para alcançar o corpo; maior = mais mole | `8` |
+| `max_angle` | de 0 a 360: o máximo que a corrente toda dobra | `60` |
+| `strength` | de -4 a 4: quanto do giro fica para trás | `1` |
+
+### `[render.lean]`
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `bone` | o osso do corpo, que leva os outros junto | erro: é obrigatória |
+| `roll` | de 0 a 90: o máximo que tomba na curva | `20` |
+| `pitch` | de 0 a 90: o máximo que aponta para cima ou para baixo | `20` |
+| `during` | lista de apelidos de `[animations]` | sempre |
+
+### `[render.lod]`
+
+As distâncias, em blocos, valem para o mob no tamanho normal e crescem com o `minecraft:scale`: um mob 4 vezes maior
+guarda os detalhes até 4 vezes mais longe.
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `glow_distance` | de 0 a 1024: até onde o `glow` aparece | sempre |
+| `max_distance` | de 1 a 1024: além disso, o mob nem é desenhado | sempre |
+| `animate` | lista de `{ distance, every }`: além de `distance`, calcula 1 quadro a cada `every` (2 a 20) e suaviza os outros | todos os quadros |
+| `hide` | lista de `{ distance, bones }`: além de `distance`, esses ossos (e os filhos) somem | nenhum |
 
 Mais em [Controles de animação](../02-conteudo/controles-de-animacao.md).

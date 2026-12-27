@@ -226,6 +226,9 @@ pub struct AnimationController {
     speed: f64,
     override_easing: Option<Easing>,
     on_event: Option<Arc<EventHandler>>,
+    /// Só estes ossos (e os filhos deles); vazio = todos.
+    bones: Vec<String>,
+    fade_out: f64,
 }
 
 impl AnimationController {
@@ -239,6 +242,8 @@ impl AnimationController {
             speed: 1.0,
             override_easing: None,
             on_event: None,
+            bones: Vec::new(),
+            fade_out: 0.0,
         }
     }
 
@@ -247,12 +252,34 @@ impl AnimationController {
         Self::new(name, transition_ticks, |_| PlayState::Stop)
     }
 
-    /// `triggerableAnim`: `name` pode ser disparada com `trigger`.
     /// `name` foi registrada com [`Self::triggerable`].
     pub fn has_trigger(&self, name: &str) -> bool {
         self.triggers.contains_key(name)
     }
 
+    /// A disparada `name` fica valendo até ser parada (repete ou segura o último quadro).
+    pub fn is_lasting(&self, name: &str) -> bool {
+        self.triggers
+            .get(name)
+            .and_then(|raw| raw.stages.last())
+            .is_some_and(|s| matches!(s.loop_type, Some(LoopType::Loop | LoopType::HoldOnLastFrame)))
+    }
+
+    /// 0.6.0: este controlador só mexe nestes ossos e nos filhos deles. O resto do corpo continua
+    /// com os controladores de antes: soprar com a cabeça enquanto as pernas andam.
+    pub fn only_bones(mut self, bones: &[&str]) -> Self {
+        self.bones = bones.iter().map(|b| (*b).to_string()).collect();
+        self
+    }
+
+    /// 0.6.0: ao parar, volta aos poucos (em ticks) para o que os controladores de baixo estão
+    /// tocando, em vez de saltar. O padrão é 0, como no GeckoLib.
+    pub fn fade_out(mut self, ticks: u32) -> Self {
+        self.fade_out = f64::from(ticks);
+        self
+    }
+
+    /// `triggerableAnim`: `name` pode ser disparada com `trigger`.
     pub fn triggerable(mut self, name: &str, raw: RawAnimation) -> Self {
         self.triggers.insert(name.into(), raw);
         self
@@ -366,6 +393,11 @@ pub struct Controller {
     /// Pose salva por osso (índice do modelo) quando a animação atual começou.
     saved: HashMap<usize, Snapshot>,
     missing_logged: bool,
+    /// Os ossos de `only_bones` neste modelo, já com os filhos.
+    mask: Option<Vec<bool>>,
+    /// O que ele entregou por último, para o `fade_out`, e desde quando está parado.
+    given: Vec<BoneOut>,
+    stopped_at: Option<f64>,
 }
 
 impl Controller {
@@ -387,6 +419,9 @@ impl Controller {
             executed: HashSet::new(),
             saved: HashMap::new(),
             missing_logged: false,
+            mask: None,
+            given: Vec::new(),
+            stopped_at: None,
         }
     }
 
@@ -414,6 +449,47 @@ impl Controller {
     /// `forceAnimationReset`.
     pub fn force_animation_reset(&mut self) {
         self.needs_reload = true;
+        self.mask = None;
+        self.given.clear();
+    }
+
+    /// O osso `name`, se este controlador pode mexer nele.
+    fn bone(&self, model: &GeoModel, name: &str) -> Option<usize> {
+        let i = model.bone(name)?;
+        self.mask.as_ref().is_none_or(|m| m.get(i).copied().unwrap_or(false)).then_some(i)
+    }
+
+    /// Há uma animação disparada tocando ou esperando para tocar.
+    pub fn is_triggered(&self) -> bool {
+        self.triggered.is_some()
+    }
+
+    /// Para a disparada `name`, se for ela que está tocando.
+    pub fn stop_trigger(&mut self, name: &str) -> bool {
+        let is_it = self.triggered.is_some() && self.triggered.as_ref() == self.def.triggers.get(name);
+        is_it && self.stop_triggered()
+    }
+
+    /// Guarda o que foi entregue neste quadro; parado, diz o que misturar e quanto já voltou (0 a 1).
+    pub(crate) fn leaving(&mut self, out: &[BoneOut], seek: f64) -> Option<(&[BoneOut], f64)> {
+        if self.def.fade_out <= 0.0 {
+            return None;
+        }
+        if self.state != State::Stopped {
+            self.stopped_at = None;
+            self.given.clear();
+            self.given.extend_from_slice(out);
+            return None;
+        }
+        if self.given.is_empty() {
+            return None;
+        }
+        let k = (seek - *self.stopped_at.get_or_insert(seek)) / self.def.fade_out;
+        if !(0.0..1.0).contains(&k) {
+            self.given.clear();
+            return None;
+        }
+        Some((&self.given, k))
     }
 
     /// `tryTriggerAnimation`: falso se `name` não foi registrada com `triggerable`.
@@ -523,6 +599,14 @@ impl Controller {
 
     /// `AnimationController.process`.
     pub(crate) fn process(&mut self, f: &mut Frame<'_>, st: &mut StateInput<'_>, seek: f64) {
+        if self.mask.is_none() && !self.def.bones.is_empty() {
+            // os pais vêm sempre antes dos filhos
+            let mut mask: Vec<bool> = Vec::with_capacity(f.model.bones.len());
+            for b in &f.model.bones {
+                mask.push(self.def.bones.contains(&b.name) || b.parent.is_some_and(|p| mask[p]));
+            }
+            self.mask = Some(mask);
+        }
         let mut adjusted = self.adjust_tick(seek);
         if self.state == State::Transitioning && adjusted >= self.def.transition {
             self.should_reset_tick = true;
@@ -561,19 +645,15 @@ impl Controller {
                 self.executed.clear();
                 let Some(cur) = &self.current else { return };
                 // saveSnapshotsForAnimation: a pose de agora dos ossos que a animação mexe
-                self.saved.clear();
-                for b in &cur.animation.bones {
-                    if let Some(i) = f.model.bone(&b.bone) {
-                        self.saved.insert(i, f.snapshots[i]);
-                    }
-                }
+                let saved = cur.animation.bones.iter().filter_map(|b| self.bone(f.model, &b.bone)).map(|i| (i, f.snapshots[i])).collect();
+                self.saved = saved;
             }
             let Some(cur) = self.current.clone() else { return };
             st.vars.set("query.anim_time", 0.0);
             let len = self.def.transition;
             let ease = self.def.override_easing;
             for b in &cur.animation.bones {
-                let Some(i) = f.model.bone(&b.bone) else { continue };
+                let Some(i) = self.bone(f.model, &b.bone) else { continue };
                 let Some(snap) = self.saved.get(&i).copied() else { continue };
                 let lerp = |from: f64, to: f64| -> f64 {
                     if adjusted >= len {
@@ -668,7 +748,7 @@ impl Controller {
         vars.set("query.anim_time", adjusted / 20.0);
         let ease = self.def.override_easing;
         for b in &cur.animation.bones {
-            let Some(i) = f.model.bone(&b.bone) else { continue };
+            let Some(i) = self.bone(f.model, &b.bone) else { continue };
             let out = &mut f.out[i];
             if !b.rotation.is_empty() {
                 out.rot = sample(&b.rotation, adjusted, vars, true, ease);

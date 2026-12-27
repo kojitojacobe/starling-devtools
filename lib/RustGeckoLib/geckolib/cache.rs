@@ -126,6 +126,7 @@ fn load_one<H: ResourcesHost + ?Sized>(host: &H, id: &str, store: &mut Store) {
 /// `client_resources_reloaded` (o `host` desses hooks lê recursos).
 pub fn reload<H: ResourcesHost + ?Sized>(host: &H) {
     super::texture::reload();
+    super::faces::reload();
     let mut store = Store::default();
     let mut ids: Vec<Identifier> = host.list_resources(PackType::ClientResources, "geo", ".geo.json");
     ids.extend(host.list_resources(PackType::ClientResources, "animations", ".animation.json"));

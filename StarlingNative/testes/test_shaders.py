@@ -53,6 +53,19 @@ class Filtros(unittest.TestCase):
         self.assertTrue(any(i.get("use_depth_buffer") for i in efeito["passes"][0]["inputs"]))
         self.assertIn("uniform sampler2D DepthSampler;", pkg["assets/a/shaders/post/prof.fsh"].decode())
 
+    def test_textura_de_filtro_pode_ser_maior(self):
+        def grande(lado):
+            return PNG[:16] + struct.pack(">II", lado, lado) + PNG[24:]
+        for caminho, lado, aceita in (("effect", 2048, True), ("effect", 2049, False), ("entity", 513, False)):
+            with self.subTest(caminho=caminho, lado=lado), tempfile.TemporaryDirectory() as tmp:
+                arquivos = {f"assets/textures/{caminho}/n.png": grande(lado)}
+                if aceita:
+                    compilar(arquivos, tmp)
+                else:
+                    with self.assertRaises(CompileError) as c:
+                        compilar(arquivos, tmp)
+                    self.assertIn("dimensões permitidas", str(c.exception))
+
     def test_filtro_inexistente(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(CompileError) as c:

@@ -27,7 +27,7 @@ Docs oficiais: `CodigoFonte/starling-preview-2026.12.05/.../docs/modding/src/`.
    mod só decidem (e empurram ações para o tick). Ver [01](01-ia-goals.md).
 3. **Golpe:** `alvo.hurt(host, "minecraft:mob_attack", dano, Some(e), Some(e))`, nunca
    `do_hurt_target`. Ver [02](02-combate.md).
-4. **Texturas:** no máximo **512×512** (regra do projeto). Ver [03](03-texturas-render.md).
+4. **Texturas:** no máximo **512×512** (regra do projeto); as de modelos, sempre em `textures/entity/`. Ver [03](03-texturas-render.md).
 5. **Travas:** nenhuma função que trava um `Mutex` estático chamada de dentro do closure que já
    o travou. Ver [04](04-concorrencia.md).
 6. **Animações de "tocar uma vez":** `LoopType::PlayOnce` explícito; nada de lógica de jogo

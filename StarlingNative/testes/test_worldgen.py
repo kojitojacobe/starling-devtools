@@ -90,10 +90,47 @@ class Minerios(unittest.TestCase):
         erros, _ = compilar(RUBI, **{"behavior/worldgen/outro.toml": 'id = "ruby"\n' + RUBI})
         self.assertTrue(any("duplicado" in e for e in erros), erros)
 
+    def test_lista_com_tag_vira_or(self):
+        """Lista com #tag dentro não é um conjunto válido: o Starling pula a regra ("not a biome holder") e o mob nunca nasce."""
+        lista = '["minecraft:desert", "#minecraft:is_forest"]'
+        quer = {"type": "neoforge:or", "values": ["minecraft:desert", "#minecraft:is_forest"]}
+        regra = f'biomes = {lista}\nmob = "minecraft:cow"\nweight = 1\nmin_count = 1\nmax_count = 1\n'
+        tira = f'operation = "remove_spawns"\nbiomes = ["minecraft:desert", "minecraft:plains"]\nentity_types = {lista}\n'
+        erros, p = compilar(RUBI.replace('"#minecraft:is_overworld"', lista),
+                            **{"behavior/spawn_rules/vaca.toml": regra, "behavior/spawn_rules/tira.toml": tira})
+        self.assertEqual(erros, [])
+        ler = lambda nome: json.loads(p[f"data/joias/neoforge/biome_modifier/{nome}.json"])  # noqa: E731
+        self.assertEqual((ler("vaca")["biomes"], ler("ore_ruby")["biomes"], ler("tira")["entity_types"]), (quer, quer, quer))
+        self.assertEqual(ler("tira")["biomes"], ["minecraft:desert", "minecraft:plains"])
+
     def test_nao_apaga_regra_de_spawn(self):
         regra = 'biomes = "minecraft:plains"\nmob = "minecraft:cow"\nweight = 1\nmin_count = 1\nmax_count = 1\n'
         erros, _ = compilar(RUBI, **{"behavior/spawn_rules/ore_ruby.toml": regra})
         self.assertTrue(any("ore_ruby" in e for e in erros), erros)
+
+
+
+class Saques(unittest.TestCase):
+    def compilar(self, toml: str):
+        return compilar_mod({"manifest.toml": MANIFESTO, "behavior/loot/tesouro.toml": toml})
+
+    def test_formato_que_o_jogo_le(self):
+        erros, pacote = self.compilar('rolls = [1, 4]\n[[items]]\nitem = "minecraft:diamond_sword"\ncount = 1\n'
+                                      'enchant = [20, 30]\nweight = 5\n[[items]]\nweight = 2\n')
+        self.assertEqual(erros, [])
+        saque = json.loads(pacote["data/joias/loot_table/tesouro.json"])["pools"][0]
+        self.assertEqual(saque["rolls"], {"type": "minecraft:uniform", "min": 1, "max": 4})
+        espada, nada = saque["entries"]
+        self.assertEqual([m["type"] for m in espada["modifier"]], ["minecraft:set_count", "minecraft:enchant_with_levels"])
+        self.assertEqual((espada["weight"], nada), (5, {"type": "minecraft:empty", "weight": 2}))
+
+    def test_erros(self):
+        for toml, trecho in {"rolls = 1\n": "items obrigatório", '[[items]]\nitem = "x y"\n': "id de um item",
+                             '[[items]]\nitem = "a"\ncount = [3, 1]\n': "count", "[[items]]\ncount = 2\n": "precisam de item",
+                             '[[items]]\nitem = "a"\nweight = [1, 2]\n': "um número só"}.items():
+            with self.subTest(trecho):
+                erros, _ = self.compilar(toml)
+                self.assertTrue(any(trecho in e for e in erros), erros)
 
 
 if __name__ == "__main__":

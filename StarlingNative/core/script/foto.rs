@@ -26,6 +26,8 @@ use mod_api::{
 
 use crate::sm_rt::{Ent, V3};
 
+mod flagra;
+
 const LADO: usize = 128;
 /// Linhas da imagem por tick: 8 = a foto fica pronta em 16 ticks (0,8 s).
 const LINHAS_POR_TICK: usize = 8;
@@ -80,16 +82,33 @@ struct Trabalho {
     /// None: a foto vai pronta para o inventário. Some((mão, item)): vira uma pose guardada no
     /// item daquela mão (um filme), se ele ainda for o mesmo item quando a foto ficar pronta.
     destino: Option<(String, String)>,
-    /// Jogadores à vista, com corpo de verdade: só nas fotos tiradas de outro ponto.
-    pessoas: Vec<Pessoa>,
+    /// Quem aparece, com corpo de verdade: só nas fotos tiradas de outro ponto. O primeiro é o fotografado.
+    corpos: Vec<Corpo>,
+    /// A imagem dessas fotos antes de revelar: a luz e a distância de cada pixel.
+    luzes: Vec<flagra::Cor>,
+    fundo: Vec<f32>,
+    /// O que sai escrito no canto (a data); vazio = nada.
+    carimbo: String,
     /// Some(id do starmod): a foto fica escondida nos dados do jogador (take_photo_from).
     escondida: Option<String>,
 }
 
-struct Pessoa {
+/// Um corpo feito de caixas, em pixels do modelo: x para a esquerda dele, y para cima, z para a frente.
+struct Corpo {
     pos: V3,
     giro: f64,
-    agachada: bool,
+    /// Blocos por pixel, de lado e de altura.
+    escala: [f64; 2],
+    partes: Vec<([[f64; 3]; 2], Parte, flagra::Cor)>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Parte {
+    Liso,
+    Cabeca,
+    /// Manga curta: abaixo dela, pele.
+    Braco,
+    Perna,
 }
 
 static FILA: Mutex<Vec<Trabalho>> = Mutex::new(Vec::new()); // devtools: reset() no server_stopped
@@ -213,7 +232,10 @@ fn comecar(h: &mut dyn ServerHost, e: Ent, modelo: &str, preto_e_branco: bool, n
         pixels: vec![0; LADO * LADO],
         mobs,
         destino,
-        pessoas: Vec::new(),
+        corpos: Vec::new(),
+        luzes: Vec::new(),
+        fundo: Vec::new(),
+        carimbo: String::new(),
         escondida: None,
     });
     true
@@ -223,7 +245,7 @@ fn comecar(h: &mut dyn ServerHost, e: Ent, modelo: &str, preto_e_branco: bool, n
 /// não vai para o inventário: fica guardada nele, salva com o mundo, até drop_hidden_photo ou give_hidden_photo.
 /// Uma foto nova toma o lugar da anterior.
 pub fn take_photo_from(h: &mut dyn ServerHost, e: Ent, mod_id: &str, de: crate::sm_rt::Pt, ate: crate::sm_rt::Pt,
-                       preto_e_branco: bool, exposicao: f64) -> bool {
+                       preto_e_branco: bool, exposicao: f64, carimbo: &str) -> bool {
     let (Some(olho), Some(alvo), Some(eu)) = (crate::sm_rt::pt(&*h, de), crate::sm_rt::pt(&*h, ate), e) else { return false };
     let Some(jogador) = h.living(eu).and_then(|l| l.player(&*h)).map(|p| p.uuid()) else { return false };
     if FILA.lock().unwrap_or_else(|p| p.into_inner()).iter().any(|t| t.jogador == jogador) {
@@ -241,16 +263,12 @@ pub fn take_photo_from(h: &mut dyn ServerHost, e: Ent, mod_id: &str, de: crate::
     t.alcance = 64.0;
     t.preto_e_branco = preto_e_branco;
     t.exposicao = exposicao;
-    t.pixels = vec![0; LADO * LADO];
-    t.mobs = silhuetas(&*h, eu, olho, 64.0);
+    t.luzes = vec![[0.0; 3]; LADO * LADO];
+    t.fundo = vec![0.0; LADO * LADO];
+    t.carimbo = carimbo.to_string();
     t.escondida = Some(mod_id.to_string());
-    if let Some(pos) = eu.position(&*h) {
-        t.pessoas.push(Pessoa {
-            pos,
-            giro: crate::sm_entidade::body_yaw(&*h, e),
-            agachada: crate::sm_rt::is_crouching(&*h, e),
-        });
-    }
+    t.corpos.extend(pessoa(h, eu));
+    t.corpos.extend(outros(&*h, eu, olho, mod_id));
     FILA.lock().unwrap_or_else(|p| p.into_inner()).push(t);
     true
 }
@@ -298,44 +316,369 @@ pub fn give_hidden_photo(h: &mut dyn ServerHost, e: Ent, mod_id: &str, nome: &st
     true
 }
 
-/// O corpo de um jogador (medidas do modelo do jogo, roupa padrão): distância e cor já com o tom da face.
-fn cruza_pessoa(origem: V3, dir: V3, p: &Pessoa) -> Option<(f64, u8)> {
+const PELE: flagra::Cor = [0.46, 0.25, 0.16];
+const CABELO: flagra::Cor = [0.035, 0.020, 0.012];
+
+fn cor_de_mapa(h: &dyn Host, id: u8) -> flagra::Cor {
+    flagra::linear(h.block_states().map_color_rgba(id * 4 + 2).unwrap_or([128; 4]))
+}
+
+/// A cor de uma peça de armadura, pelo material; None = não é armadura.
+fn material(id: &str) -> Option<flagra::Cor> {
+    let nome = id.rsplit(':').next().unwrap_or("");
+    if !["_helmet", "_chestplate", "_leggings", "_boots"].iter().any(|f| nome.ends_with(f)) {
+        return None;
+    }
+    Some(match nome.split('_').next().unwrap_or("") {
+        "leather" => [0.20, 0.08, 0.035],
+        "golden" => [0.75, 0.48, 0.06],
+        "diamond" => [0.09, 0.55, 0.50],
+        "netherite" => [0.045, 0.038, 0.042],
+        "copper" => [0.50, 0.20, 0.11],
+        "turtle" => [0.08, 0.30, 0.08],
+        _ => [0.50, 0.50, 0.50],
+    })
+}
+
+/// Um corpo de gente: camisa, calça, sapato e pele, nas medidas do modelo do jogo.
+fn gente(pos: V3, giro: f64, escala: [f64; 2], pele: flagra::Cor, camisa: flagra::Cor, calca: flagra::Cor) -> Corpo {
+    Corpo {
+        pos,
+        giro,
+        escala,
+        partes: vec![
+            ([[-4.0, 24.0, -4.0], [4.0, 32.0, 4.0]], Parte::Cabeca, pele),
+            ([[-4.0, 12.0, -2.0], [4.0, 24.0, 2.0]], Parte::Liso, camisa),
+            ([[-8.0, 12.0, -2.0], [-4.0, 24.0, 2.0]], Parte::Braco, camisa),
+            ([[4.0, 12.0, -2.0], [8.0, 24.0, 2.0]], Parte::Braco, camisa),
+            ([[-4.0, 0.0, -2.0], [0.0, 12.0, 2.0]], Parte::Perna, calca),
+            ([[0.0, 0.0, -2.0], [4.0, 12.0, 2.0]], Parte::Perna, calca),
+        ],
+    }
+}
+
+/// O fotografado: roupa padrão (a skin só existe no cliente), com a armadura que veste e o que tem na mão.
+fn pessoa(h: &dyn Host, e: EntityRef) -> Option<Corpo> {
     const PIXEL: f64 = 0.9375 / 16.0;
-    let (s, c) = p.giro.to_radians().sin_cos();
-    let altura = if p.agachada { 0.84 } else { 1.0 };
-    // Para o espaço do corpo: x para a esquerda dele, z para a frente, em pixels do modelo.
-    let local = |v: V3| [(v[0] * c + v[2] * s) / PIXEL, v[1] / PIXEL / altura, (v[2] * c - v[0] * s) / PIXEL];
-    let (o, d) = (local(sub(origem, p.pos)), local(dir));
-    // cabeça, tronco, braços, pernas: (caixa, parte)
-    const CORPO: [([[f64; 3]; 2], u8); 6] = [
-        ([[-4.0, 24.0, -4.0], [4.0, 32.0, 4.0]], 0),
-        ([[-4.0, 12.0, -2.0], [4.0, 24.0, 2.0]], 1),
-        ([[-8.0, 12.0, -2.0], [-4.0, 24.0, 2.0]], 2),
-        ([[4.0, 12.0, -2.0], [8.0, 24.0, 2.0]], 2),
-        ([[-4.0, 0.0, -2.0], [0.0, 12.0, 2.0]], 3),
-        ([[0.0, 0.0, -2.0], [4.0, 12.0, 2.0]], 3),
-    ];
-    let (t, parte, caixa) = CORPO
-        .iter()
-        .filter_map(|(caixa, parte)| cruza_caixa(o, d, caixa).map(|t| (t, *parte, caixa)))
-        .min_by(|a, b| a.0.total_cmp(&b.0))?;
-    let q = add(o, mul(d, t));
-    let na = |i: usize, lado: usize| (q[i] - caixa[lado][i]).abs() < 1e-6;
-    let rosto = na(2, 1);
-    let cor = match parte {
-        0 if rosto && (27.0..29.0).contains(&q[1]) && (1.0..3.0).contains(&q[0].abs()) => {
-            if q[0].abs() < 2.0 { COLOR_BLUE } else { WOOL }
+    let baixo = if crate::sm_rt::is_crouching(h, Some(e)) { 0.84 } else { 1.0 };
+    let mut c = gente(e.position(h)?, e.body_yaw(h).unwrap_or(0.0) as f64, [PIXEL, PIXEL * baixo], PELE,
+                      [0.0, 0.40, 0.40], [0.045, 0.040, 0.26]);
+    let veste = |onde: &str| crate::sm_rt::equipment(h, Some(e), onde);
+    if let Some(cor) = material(&veste("head")) {
+        c.partes.push(([[-4.8, 28.8, -4.8], [4.8, 32.9, 4.8]], Parte::Liso, cor));
+        c.partes.push(([[-4.8, 24.5, -4.8], [4.8, 28.8, 1.0]], Parte::Liso, cor));
+    }
+    if let Some(cor) = material(&veste("chest")) {
+        c.partes.push(([[-4.7, 12.0, -2.8], [4.7, 24.4, 2.8]], Parte::Liso, cor));
+        c.partes.push(([[-8.8, 18.5, -2.8], [-4.0, 24.8, 2.8]], Parte::Liso, cor));
+        c.partes.push(([[4.0, 18.5, -2.8], [8.8, 24.8, 2.8]], Parte::Liso, cor));
+    }
+    if let Some(cor) = material(&veste("legs")) {
+        c.partes.push(([[-4.4, 4.0, -2.4], [4.4, 13.0, 2.4]], Parte::Liso, cor));
+    }
+    if let Some(cor) = material(&veste("feet")) {
+        c.partes.push(([[-4.6, 0.0, -2.6], [4.6, 5.0, 2.6]], Parte::Liso, cor));
+    }
+    if veste("main") != "minecraft:air" {
+        c.partes.push(([[-6.7, 11.0, 0.5], [-5.3, 12.4, 9.5]], Parte::Liso, [0.10, 0.065, 0.040]));
+    }
+    Some(c)
+}
+
+/// Os outros seres vivos por perto: gente, bichos de quatro patas ou uma caixa. Os mobs do próprio mod ficam de fora.
+fn outros(h: &dyn Host, eu: EntityRef, olho: V3, mod_id: &str) -> Vec<Corpo> {
+    let mut out = Vec::new();
+    let Some(level) = eu.level(h) else { return out };
+    const R: f64 = 40.0;
+    let _ = level.visit_entities_in(h, olho.map(|v| v - R), olho.map(|v| v + R), &mut |x| {
+        if out.len() >= 24 {
+            return std::ops::ControlFlow::Break(());
         }
-        0 if na(1, 1) || q[1] >= if rosto { 30.0 } else if q[2] > 1.0 { 28.0 } else { 25.0 } => COLOR_BROWN,
-        0 => TERRACOTTA_WHITE,
-        1 => COLOR_CYAN,
-        2 if q[1] < 20.0 => TERRACOTTA_WHITE,
-        2 => COLOR_CYAN,
-        _ if q[1] < 2.0 => COLOR_GRAY,
-        _ => COLOR_BLUE,
+        if x.id() == eu.id() || h.living(x).is_none() || x.is_invisible(h).unwrap_or(false) {
+            return std::ops::ControlFlow::Continue(());
+        }
+        let id = x.kind(h).and_then(|k| k.id(h)).map(|n| n.to_string()).unwrap_or_default();
+        if id.split(':').next() == Some(mod_id) {
+            return std::ops::ControlFlow::Continue(());
+        }
+        let (Some(caixa), Some(pos)) = (x.bounding_box(h), x.position(h)) else { return std::ops::ControlFlow::Continue(()) };
+        let giro = x.body_yaw(h).unwrap_or(0.0) as f64;
+        let (alto, largo) = (caixa[1][1] - caixa[0][1], caixa[1][0] - caixa[0][0]);
+        let cor = cor_de_mapa(h, cor_do_mob(&id));
+        let nome = id.rsplit(':').next().unwrap_or("");
+        let escala = [0.0586_f64.min(alto / 32.0), alto / 32.0];
+        out.push(match nome {
+            "player" => match pessoa(h, x) {
+                Some(c) => c,
+                None => return std::ops::ControlFlow::Continue(()),
+            },
+            "villager" | "wandering_trader" | "witch" | "pillager" | "vindicator" | "evoker" => {
+                gente(pos, giro, escala, PELE, [0.12, 0.060, 0.035], [0.10, 0.050, 0.030])
+            }
+            "zombie" | "husk" | "drowned" | "zombie_villager" => {
+                gente(pos, giro, escala, [0.08, 0.22, 0.06], [0.0, 0.25, 0.26], [0.04, 0.035, 0.20])
+            }
+            "skeleton" | "stray" | "wither_skeleton" | "enderman" | "piglin" | "zombified_piglin" | "creaking" => {
+                gente(pos, giro, escala, cor, cor, cor)
+            }
+            "slime" | "magma_cube" | "ghast" | "bat" | "bee" | "phantom" | "armor_stand" => Corpo {
+                pos,
+                giro,
+                escala: [largo / 16.0, alto / 16.0],
+                partes: vec![([[-8.0, 0.0, -8.0], [8.0, 16.0, 8.0]], Parte::Liso, cor)],
+            },
+            // Corpo, cabeça à frente e quatro patas, na proporção da caixa do bicho.
+            _ => Corpo {
+                pos,
+                giro,
+                escala: [largo / 16.0, alto / 16.0],
+                partes: vec![
+                    ([[-5.5, 6.5, -9.0], [5.5, 13.5, 8.0]], Parte::Liso, cor),
+                    ([[-3.5, 9.5, 8.0], [3.5, 16.0, 14.0]], Parte::Liso, cor.map(|v| v * 0.85)),
+                    ([[-5.0, 0.0, -8.0], [-2.0, 6.5, -5.0]], Parte::Liso, cor.map(|v| v * 0.7)),
+                    ([[2.0, 0.0, -8.0], [5.0, 6.5, -5.0]], Parte::Liso, cor.map(|v| v * 0.7)),
+                    ([[-5.0, 0.0, 4.0], [-2.0, 6.5, 7.0]], Parte::Liso, cor.map(|v| v * 0.7)),
+                    ([[2.0, 0.0, 4.0], [5.0, 6.5, 7.0]], Parte::Liso, cor.map(|v| v * 0.7)),
+                ],
+            },
+        });
+        std::ops::ControlFlow::Continue(())
+    });
+    out
+}
+
+/// Onde o raio toca o corpo: a distância e a cor, já com o tom da face mas sem a luz do lugar.
+fn cruza_corpo(origem: V3, dir: V3, p: &Corpo) -> Option<(f64, flagra::Cor)> {
+    let (s, c) = p.giro.to_radians().sin_cos();
+    let [lado, alto] = p.escala;
+    let local = |v: V3| [(v[0] * c + v[2] * s) / lado, v[1] / alto, (v[2] * c - v[0] * s) / lado];
+    let (o, d) = (local(sub(origem, p.pos)), local(dir));
+    let (t, i) = p
+        .partes
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (caixa, _, _))| cruza_caixa(o, d, caixa).map(|t| (t, i)))
+        .min_by(|a, b| a.0.total_cmp(&b.0))?;
+    let (caixa, parte, base) = &p.partes[i];
+    let q = add(o, mul(d, t));
+    let na = |i: usize, l: usize| (q[i] - caixa[l][i]).abs() < 1e-6;
+    let (frente, x, y) = (na(2, 1), q[0].abs(), q[1]);
+    let mut cor = *base;
+    match parte {
+        Parte::Cabeca => {
+            let calvo = base[1] > base[0]; // zumbi: a mesma cabeça, sem cabelo
+            if frente && (27.0..29.0).contains(&y) && (1.0..3.0).contains(&x) {
+                cor = if x < 2.0 { [0.02, 0.02, 0.10] } else { [0.62, 0.62, 0.62] };
+            } else if frente && (25.0..26.0).contains(&y) && x < 2.0 {
+                cor = [0.20, 0.07, 0.05];
+            } else if !calvo && (na(1, 1) || y >= if frente { 30.0 } else if q[2] > 1.0 { 28.0 } else { 25.0 }) {
+                cor = CABELO;
+            }
+        }
+        Parte::Braco if y < 20.0 => cor = p.partes[0].2,
+        Parte::Perna if y < 2.0 => cor = [0.075, 0.075, 0.080],
+        _ => {}
+    }
+    let face = if na(1, 1) { 1.0 } else if na(1, 0) { 0.45 } else if na(2, 0) || na(2, 1) { 0.80 } else { 0.62 };
+    let tecido = 0.88 + 0.24 * flagra::acaso(q[0].floor() as i32, y.floor() as i32, q[2].floor() as i32, i as i32);
+    Some((t, cor.map(|v| v * face * tecido)))
+}
+
+/// O que já se leu do mundo nesta parte da foto: os raios vizinhos batem quase sempre nos mesmos blocos.
+#[derive(Default)]
+struct Lido {
+    blocos: HashMap<[i32; 3], (String, flagra::Cor, bool, u8)>,
+    luz: HashMap<[i32; 3], (f32, f32)>,
+}
+
+impl Lido {
+    fn luz(&mut self, h: &dyn Host, level: LevelRef, pos: [i32; 3]) -> (f32, f32) {
+        *self.luz.entry(pos).or_insert_with(|| {
+            let ler = |l: LightLayer, falta: i32| level.brightness(h, l, pos).map_or(falta, |v| v as i32) as f32 / 15.0;
+            (ler(LightLayer::Block, 0), ler(LightLayer::Sky, 15))
+        })
+    }
+
+    /// A luz de um ponto da face, misturada com a dos lugares vizinhos: sem degraus, e mais escura nos cantos.
+    fn luz_suave(&mut self, h: &dyn Host, level: LevelRef, fora: [i32; 3], onde: V3, eixo: usize) -> (f32, f32) {
+        let (a, b) = ((eixo + 1) % 3, (eixo + 2) % 3);
+        let (pa, pb) = (onde[a] - 0.5, onde[b] - 0.5);
+        let (ia, ib) = (pa.floor(), pb.floor());
+        let (fa, fb) = ((pa - ia) as f32, (pb - ib) as f32);
+        let (mut t, mut c) = (0.0, 0.0);
+        for (da, db, k) in [(0, 0, (1.0 - fa) * (1.0 - fb)), (1, 0, fa * (1.0 - fb)), (0, 1, (1.0 - fa) * fb), (1, 1, fa * fb)] {
+            let mut pos = fora;
+            pos[a] = ia as i32 + da;
+            pos[b] = ib as i32 + db;
+            let l = self.luz(h, level, pos);
+            t += l.0 * k;
+            c += l.1 * k;
+        }
+        let perto = self.luz(h, level, fora);
+        (t * 0.75 + perto.0 * 0.25, c * 0.75 + perto.1 * 0.25)
+    }
+}
+
+fn ceu_real(dim: &str, dir: V3, dia: bool) -> flagra::Cor {
+    let alto = dir[1].clamp(0.0, 1.0).powf(0.6) as f32;
+    let (baixo, cima) = if dim.ends_with("the_nether") {
+        ([0.10, 0.015, 0.010], [0.06, 0.008, 0.006])
+    } else if dim.ends_with("the_end") {
+        ([0.012, 0.009, 0.016], [0.006, 0.004, 0.009])
+    } else if dia {
+        ([0.62, 0.74, 0.92], [0.19, 0.36, 0.80])
+    } else {
+        ([0.006, 0.010, 0.022], [0.0015, 0.0025, 0.007])
     };
-    let claridade = if na(1, 1) { 3 } else if na(2, 0) || na(2, 1) { 2 } else { 1 };
-    Some((t, empacotar(cor, claridade)))
+    [0, 1, 2].map(|i| baixo[i] + (cima[i] - baixo[i]) * alto)
+}
+
+/// Um raio da foto escondida: a cor e a distância do que ele encontra. Vidro e plantas deixam ver através.
+fn raio(h: &dyn Host, level: LevelRef, t: &Trabalho, lido: &mut Lido, dir: V3, dia: bool, dim: &str) -> (flagra::Cor, f32) {
+    let corpo = t
+        .corpos
+        .iter()
+        .filter_map(|c| cruza_corpo(t.olho, dir, c).map(|(d, cor)| (d, cor, c)))
+        .min_by(|a, b| a.0.total_cmp(&b.0));
+    let mut vidros: Vec<(f32, f32)> = Vec::new();
+    let limpar = |mut cor: flagra::Cor, vidros: &[(f32, f32)]| {
+        for (u, v) in vidros.iter().rev() {
+            cor = flagra::vidro(cor, *u, *v);
+        }
+        cor
+    };
+    let do_corpo = |lido: &mut Lido, d: f64, cor: flagra::Cor, c: &Corpo| {
+        let meio = [c.pos[0].floor() as i32, (c.pos[1] + 1.0).floor() as i32, c.pos[2].floor() as i32];
+        let (a, b) = lido.luz(h, level, meio);
+        let l = flagra::luz(a, b, dia);
+        ([cor[0] * l[0], cor[1] * l[1], cor[2] * l[2]], d as f32)
+    };
+    let fim = add(t.olho, mul(dir, t.alcance));
+    let mut origem = t.olho;
+    for _ in 0..10 {
+        let hit = match level.clip(h, origem, fim, ClipBlock::Outline, ClipFluid::Any, CollisionContext::Empty) {
+            Ok(ClipOutcome::Hit(hit)) if !hit.miss => hit,
+            _ => break,
+        };
+        let dist = crate::sm_rt::v_len(sub(hit.location, t.olho));
+        if let Some((d, cor, c)) = corpo
+            && d < dist
+        {
+            let (cor, d) = do_corpo(lido, d, cor, c);
+            return (limpar(cor, &vidros), d);
+        }
+        let b = hit.block;
+        let (id, cor, tem_cor, brilha) = lido
+            .blocos
+            .entry(b)
+            .or_insert_with(|| {
+                let estado = level.block_state(h, b);
+                let mapa = estado.and_then(|s| h.block_states().map_color(s)).unwrap_or(NONE);
+                let brilha = estado.and_then(|s| h.block_states().light_emission(s)).unwrap_or(0);
+                (id_do_bloco(h, level, b), cor_de_mapa(h, mapa), mapa != NONE, brilha)
+            })
+            .clone();
+        let rel = [0, 1, 2].map(|i| (hit.location[i] - b[i] as f64).clamp(0.0, 1.0) as f32);
+        let (eixo, sinal, face, u, v) = match hit.face {
+            BlockFace::Up => (1, 1, 0u8, rel[0], rel[2]),
+            BlockFace::Down => (1, -1, 1, rel[0], rel[2]),
+            BlockFace::South => (2, 1, 2, rel[0], 1.0 - rel[1]),
+            BlockFace::North => (2, -1, 2, rel[0], 1.0 - rel[1]),
+            BlockFace::East => (0, 1, 3, rel[2], 1.0 - rel[1]),
+            _ => (0, -1, 3, rel[2], 1.0 - rel[1]),
+        };
+        // Tochas, lanternas, lava: a própria fonte estoura na foto.
+        if brilha >= 10 {
+            return (limpar([2.6, 1.55, 0.62], &vidros), dist as f32);
+        }
+        let planta = ["short_grass", "tall_grass", "fern", "flower", "sapling", "bush", "poppy", "dandelion", "vine", "crop", "wheat"]
+            .iter()
+            .any(|p| id.contains(p));
+        let furo = planta && flagra::acaso((u * 16.0) as i32, (v * 5.0) as i32, b[0], b[2]) < 0.62;
+        if !tem_cor || furo || id.contains("glass") {
+            // Só a face da frente do vidro conta: por dentro do bloco o raio segue.
+            if id.contains("glass") && vidros.len() < 3 {
+                vidros.push((u, v));
+            }
+            let passo = if id.contains("glass") || furo { saida_do_bloco(hit.location, dir, b) } else { 0.05 };
+            origem = add(hit.location, mul(dir, passo));
+            continue;
+        }
+        let mut fora = b;
+        fora[eixo] += sinal;
+        // Uma laje ou uma cama: a face fica dentro do próprio bloco.
+        if (rel[eixo] - if sinal > 0 { 1.0 } else { 0.0 }).abs() > 0.01 {
+            fora = b;
+        }
+        let (tocha, ceu) = lido.luz_suave(h, level, fora, hit.location, eixo);
+        let ponto = flagra::Ponto { id: &id, cor, u, v, face, bloco: b, tocha, ceu };
+        let mut c = flagra::superficie(&ponto, dia);
+        // A sombra de quem está de pé ali.
+        if face == 0 {
+            for q in &t.corpos {
+                let (dx, dy, dz) = (hit.location[0] - q.pos[0], q.pos[1] - hit.location[1], hit.location[2] - q.pos[2]);
+                let r = ((dx * dx + dz * dz).sqrt() / 0.62) as f32;
+                if r < 1.0 && (-0.1..0.8).contains(&dy) {
+                    c = c.map(|v| v * (1.0 - 0.55 * (1.0 - r * r)));
+                }
+            }
+        }
+        return (limpar(c, &vidros), dist as f32);
+    }
+    if let Some((d, cor, c)) = corpo {
+        let (cor, d) = do_corpo(lido, d, cor, c);
+        return (limpar(cor, &vidros), d);
+    }
+    (limpar(ceu_real(dim, dir, dia), &vidros), t.alcance as f32)
+}
+
+/// Quanto falta para o raio sair do bloco `b` (com uma folga, para não bater nele de novo).
+fn saida_do_bloco(p: V3, dir: V3, b: [i32; 3]) -> f64 {
+    let mut t = f64::MAX;
+    for i in 0..3 {
+        if dir[i].abs() > 1e-9 {
+            let borda = b[i] as f64 + if dir[i] > 0.0 { 1.0 } else { 0.0 };
+            t = t.min(((borda - p[i]) / dir[i]).max(0.0));
+        }
+    }
+    t.min(2.0) + 0.002
+}
+
+/// Um pedaço da foto escondida: 4 raios por pixel, para as bordas não saírem serrilhadas. true = acabou.
+fn flagrar(h: &dyn Host, level: LevelRef, t: &mut Trabalho, dia: bool, dim: &str) -> bool {
+    let meio = (LADO as f64 - 1.0) / 2.0;
+    let longe = t.corpos.first().map_or(4.0, |c| crate::sm_rt::v_len(sub(c.pos, t.olho)));
+    let escala = (flagra::zoom(longe).to_radians() / 2.0).tan() / meio;
+    let ate = (t.linha + LINHAS_POR_TICK / 2).min(LADO);
+    let mut lido = Lido::default();
+    for y in t.linha..ate {
+        for x in 0..LADO {
+            let (mut soma, mut fundo) = ([0.0f32; 3], f32::MAX);
+            for (sx, sy) in [(-0.25, -0.25), (0.25, -0.25), (-0.25, 0.25), (0.25, 0.25)] {
+                let dx = (x as f64 + sx - meio) * escala;
+                let dy = (meio - y as f64 - sy) * escala;
+                let dir = norm(add(t.frente, add(mul(t.direita, dx), mul(t.cima, dy))));
+                let (c, d) = raio(h, level, t, &mut lido, dir, dia, dim);
+                for k in 0..3 {
+                    soma[k] += c[k].min(3.0) / 4.0;
+                }
+                fundo = fundo.min(d);
+            }
+            t.luzes[y * LADO + x] = soma;
+            t.fundo[y * LADO + x] = fundo;
+        }
+    }
+    t.linha = ate;
+    t.linha >= LADO
+}
+
+fn revelar(h: &dyn Host, t: &Trabalho) -> Vec<u8> {
+    let paleta: Vec<([f64; 3], u8)> = (4..=255u8)
+        .filter_map(|p| h.block_states().map_color_rgba(p).filter(|c| c[3] > 0).map(|c| ([c[0] as f64, c[1] as f64, c[2] as f64], p)))
+        .collect();
+    let foco = t.corpos.first().map_or(6.0, |c| crate::sm_rt::v_len(sub(c.pos, t.olho)) as f32);
+    let semente = crate::sm_rt::now() as i32;
+    flagra::revelar(&t.luzes, &t.fundo, foco, &paleta, semente, &t.carimbo, t.preto_e_branco, t.exposicao)
 }
 
 /// Cor de mapa de cada tipo de ser vivo (silhueta).
@@ -420,7 +763,6 @@ fn pixel(h: &dyn Host, level: LevelRef, t: &Trabalho, dir: V3, dia: bool, dim: &
         .filter_map(|(caixa, cor)| {
             cruza_caixa(t.olho, dir, caixa).map(|d| (d, empacotar(*cor, 2 - (d / t.alcance * 2.5) as i32)))
         })
-        .chain(t.pessoas.iter().filter_map(|p| cruza_pessoa(t.olho, dir, p)))
         .min_by(|a, b| a.0.total_cmp(&b.0));
     // Blocos sem cor de mapa (vidro, ar...) deixam o raio passar: até 4 vezes.
     for _ in 0..4 {
@@ -509,6 +851,13 @@ pub fn tick(h: &mut dyn ServerHost) {
         let Some(level) = p.entity().level(&*h) else { return false };
         let dia = level.day_time(&*h).map_or(true, |t| t.rem_euclid(24000) < 12500);
         let dim = crate::sm_rt::dimension(&*h, Some(p.entity()));
+        if t.escondida.is_some() {
+            if !flagrar(&*h, level, t, dia, &dim) {
+                return true;
+            }
+            prontas.push(std::mem::replace(t, vazio()));
+            return false;
+        }
         let meio = (LADO as f64 - 1.0) / 2.0;
         let escala = (FOV_GRAUS.to_radians() / 2.0).tan() / meio;
         let ate = (t.linha + LINHAS_POR_TICK).min(LADO);
@@ -533,15 +882,16 @@ pub fn tick(h: &mut dyn ServerHost) {
         *g = fila;
     }
     for mut t in prontas {
+        if let Some(mod_id) = t.escondida.take() {
+            let pixels = revelar(&*h, &t);
+            if let Some(p) = h.player(t.jogador) {
+                let _ = p.set_persistent_data_key(h, &chave_escondida(&mod_id), Some(&Tag::ByteArray(pixels)));
+            }
+            continue;
+        }
         ajustar(&*h, &mut t.pixels, t.exposicao, &t.filtro);
         if t.preto_e_branco {
             preto_e_branco(&*h, &mut t.pixels);
-        }
-        if let Some(mod_id) = t.escondida.take() {
-            if let Some(p) = h.player(t.jogador) {
-                let _ = p.set_persistent_data_key(h, &chave_escondida(&mod_id), Some(&Tag::ByteArray(t.pixels)));
-            }
-            continue;
         }
         match t.destino.take() {
             None => entregar(h, t),
@@ -570,7 +920,10 @@ fn vazio() -> Trabalho {
         pixels: Vec::new(),
         mobs: Vec::new(),
         destino: None,
-        pessoas: Vec::new(),
+        corpos: Vec::new(),
+        luzes: Vec::new(),
+        fundo: Vec::new(),
+        carimbo: String::new(),
         escondida: None,
     }
 }

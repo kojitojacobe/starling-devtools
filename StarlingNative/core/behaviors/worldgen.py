@@ -11,12 +11,14 @@ from typing import Any
 
 from ..diagnostics import Diagnostic
 from ..validation.common import diagnostic, expect_keys, parse_toml
-from .spawn_rules import BIOME_TAG_RE, ID_RE, NAMESPACED_ID_RE, _rule_id, _selector
+from .spawn_rules import BIOME_TAG_RE, ID_RE, NAMESPACED_ID_RE, _rule_id, _selector, holder_set
 
 STONE = "#minecraft:stone_ore_replaceables"
 DEEPSLATE = "#minecraft:deepslate_ore_replaceables"
 MIN_Y, MAX_Y = -2032, 2031
 MAX_VEIN, MAX_PER_CHUNK = 64, 256
+# Como os veios se espalham em height: por igual, ou mais no meio e menos nas pontas.
+DISTRIBUTIONS = {"even": "minecraft:uniform", "middle": "minecraft:trapezoid"}
 
 
 def _json(value: Any) -> bytes:
@@ -38,7 +40,8 @@ def compile_ore(path: str, data: bytes, namespace: str, block_ids: set[str],
     """Um minério -> (id, arquivos gerados), ou None se houver erro."""
     ore = parse_toml(data, path, errors)
     before = len(errors)
-    expect_keys(ore, {"id", "block", "deepslate_block", "replaces", "biomes", "height", "vein_size", "per_chunk"},
+    expect_keys(ore, {"id", "block", "deepslate_block", "replaces", "biomes", "height", "vein_size", "per_chunk",
+                      "distribution", "air_exposure"},
                 path, errors)
     ore_id, _ = _rule_id(ore.get("id", Path(path).stem.lower()), path, errors)
 
@@ -83,6 +86,12 @@ def compile_ore(path: str, data: bytes, namespace: str, block_ids: set[str],
     for key, high in (("vein_size", MAX_VEIN), ("per_chunk", MAX_PER_CHUNK)):
         if not _int(ore.get(key), 1, high):
             errors.append(diagnostic(path, f"{key} obrigatório: inteiro entre 1 e {high}"))
+    distribution = ore.get("distribution", "even")
+    if distribution not in DISTRIBUTIONS:
+        errors.append(diagnostic(path, f"distribution inválido; opções: {', '.join(DISTRIBUTIONS)}"))
+    air = ore.get("air_exposure", 1)
+    if isinstance(air, bool) or not isinstance(air, (int, float)) or not 0 <= air <= 1:
+        errors.append(diagnostic(path, "air_exposure deve ser um número de 0 a 1 (0 = nunca aparece nas cavernas)"))
     if len(errors) > before:
         return None
 
@@ -90,15 +99,15 @@ def compile_ore(path: str, data: bytes, namespace: str, block_ids: set[str],
     full = f"{namespace}:{name}"
     return ore_id, {
         f"data/{namespace}/worldgen/feature/{name}.json": _json({
-            "type": "minecraft:ore", "size": ore["vein_size"], "discard_chance_on_air_exposure": 0.0,
+            "type": "minecraft:ore", "size": ore["vein_size"], "discard_chance_on_air_exposure": round(1.0 - air, 6),
             "targets": targets}),
         f"data/{namespace}/worldgen/placed_feature/{name}.json": _json({"feature": full, "placement": [
             {"type": "minecraft:count", "count": ore["per_chunk"]},
             {"type": "minecraft:in_square"},
             {"type": "minecraft:height_range", "height": {
-                "type": "minecraft:uniform",
+                "type": DISTRIBUTIONS[distribution],
                 "min_inclusive": {"absolute": height[0]}, "max_inclusive": {"absolute": height[1]}}},
             {"type": "minecraft:biome"}]}),
         f"data/{namespace}/neoforge/biome_modifier/{name}.json": _json({
-            "type": "neoforge:add_features", "biomes": biomes, "features": full, "step": "underground_ores"}),
+            "type": "neoforge:add_features", "biomes": holder_set(biomes), "features": full, "step": "underground_ores"}),
     }

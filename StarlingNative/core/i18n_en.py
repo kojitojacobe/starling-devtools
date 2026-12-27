@@ -128,6 +128,7 @@ EN = {
         'invulnerable must be a boolean',
     'name deve ser texto não vazio':
         'name must be non-empty text',
+    "seats deve ser uma lista de 1 a 8 lugares [lado, altura, frente], em blocos a partir dos pés (até 32), ex.: [[0, 1.2, 0.3]]": "seats must be a list of 1 to 8 places [side, height, front], in blocks from the feet (up to 32), e.g.: [[0, 1.2, 0.3]]",
     'size deve ser [largura, altura] ou [largura, altura, olhos], em blocos (maior que 0, até 64)':
         'size must be [width, height] or [width, height, eyes], in blocks (greater than 0, up to 64)',
     'spawn_egg deve ser true, false ou a tabela [spawn_egg]':
@@ -152,8 +153,34 @@ EN = {
         '[render].death_rotation must be a number from 0 to 360 (degrees)',
     '[render].head_bone deve ser o nome de um osso do modelo':
         '[render].head_bone must be the name of a bone of the model',
-    "[render].head_bone: o osso '{}' não existe no modelo":
-        "[render].head_bone: the bone '{}' does not exist in the model",
+    "'{}' de :{}() precisa ser um destes, entre aspas: {}":
+        "'{}' of :{}() must be one of these, in quotes: {}",
+    ':play_animation(), :stop_animation() e :render_stat() são dos modelos do Blockbench; defina uses_geckolib = true':
+        ':play_animation(), :stop_animation() and :render_stat() belong to Blockbench models; set uses_geckolib = true',
+    '[render.lean].during aponta para [animations].{}, mas essa animação não foi declarada em {}':
+        '[render.lean].during points to [animations].{}, but that animation was not declared in {}',
+    '[render.{}] precisa ser uma tabela':
+        '[render.{}] must be a table',
+    '[render].part_light deve ser true ou false':
+        '[render].part_light must be true or false',
+    'bone é obrigatório: o osso do corpo, que leva os outros junto':
+        'bone is required: the body bone, which carries the others',
+    'bones deve ser uma lista de 1 a {} ossos do modelo, sem repetir':
+        'bones must be a list of 1 to {} bones of the model, without repeats',
+    'distance é obrigatória':
+        'distance is required',
+    'during deve ser uma lista de chaves de [animations] do mob':
+        "during must be a list of keys of the mob's [animations]",
+    'escreva cada cauda como [[render.trail]], com colchetes duplos':
+        'write each tail as [[render.trail]], with double brackets',
+    'every deve ser um inteiro de 2 a 20 (anima 1 quadro a cada tantos)':
+        'every must be an integer from 2 to 20 (animates 1 frame out of that many)',
+    'use head_bone (um osso só) ou [render.look] (vários), não os dois':
+        'use head_bone (a single bone) or [render.look] (several), not both',
+    '{} é uma lista de tabelas, cada uma com {}':
+        '{} is a list of tables, each with {}',
+    "{}: o osso '{}' não existe no modelo":
+        "{}: the bone '{}' does not exist in the model",
     '[render].{} deve ser true ou false':
         '[render].{} must be true or false',
     'anchor deve ser um de: {}':
@@ -722,6 +749,10 @@ EN = {
         'invalid texture {}: use PNGs in assets/textures/particle/',
     'textura {}x{}; dimensões permitidas: 1–{} em cada lado':
         'texture {}x{}; allowed sizes: 1-{} on each side',
+    'a textura animada precisa do PNG de mesmo nome ao lado':
+        'the animated texture needs the PNG of the same name next to it',
+    'animação inválida; ex.: {"animation": {"frametime": 4, "frames": [0, 1, 2]}}, com quadros que existem no PNG':
+        'invalid animation; e.g. {"animation": {"frametime": 4, "frames": [0, 1, 2]}}, with frames that exist in the PNG',
     'texturas precisam ser PNG':
         'textures must be PNG',
     'texture aponta para arquivo inexistente: {}':
@@ -884,6 +915,10 @@ EN = {
         'map_color must be between 0 and 61',
     'max_damage deve ser inteiro positivo':
         'max_damage must be a positive integer',
+    'a tag {} não existe no Starling; as tags comuns usam c:, ex.: #c:slime_balls':
+        'the tag {} does not exist in Starling; common tags use c:, e.g. #c:slime_balls',
+    "components: use o campo {} no lugar de '{}'; assim o Starling recusa o mod inteiro":
+        "components: use the {} field instead of '{}'; written this way, Starling refuses the whole mod",
     'max_stack_size deve ser um inteiro entre 1 e 99':
         'max_stack_size must be an integer between 1 and 99',
     'model deve apontar para um JSON em assets/models/block/, ex.: assets/models/block/tripe.json':
@@ -1559,8 +1594,6 @@ EN = {
         '[explosion] must be a table with power',
     '[explosion].power obrigatório: um número de 0.1 a 16 (creeper 3, TNT 4)':
         '[explosion].power is required: a number from 0.1 to 16 (creeper 3, TNT 4)',
-    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ ou scripts/{}':
-        'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ or scripts/{}',
     'effects deve ser uma lista [{ effect = ..., level = ..., seconds = ... }]':
         'effects must be a list [{ effect = ..., level = ..., seconds = ... }]',
     'effects[{}].seconds deve ser um número maior que 0':
@@ -1593,6 +1626,28 @@ EN = {
         '{} must be an id, e.g. {}',
     '{} deve ser um número de {} a {}':
         '{} must be a number from {} to {}',
+    # moldes de estrutura (behavior/structures/)
+    'o nome do molde só pode ter letras minúsculas, números e _, direto em behavior/structures/': 'a template name may only have lowercase letters, numbers and _, directly in behavior/structures/',
+    'o molde de estrutura excede o limite de 8 MiB': 'the structure template is over the 8 MiB limit',
+    'isto não é um molde de estrutura; use o .nbt que o bloco de estrutura do jogo salva': "this is not a structure template; use the .nbt file saved by the game's structure block",
+    'behavior/structures/ só aceita moldes .nbt do bloco de estrutura': 'behavior/structures/ only accepts .nbt templates from the structure block',
+    # fundo da tela de título (behavior/title/)
+    '[flip] toca a cada troca de [pictures]; falta [pictures]':
+        '[flip] plays every time [pictures] change; [pictures] is missing',
+    '[{}] deve ser uma tabela': '[{}] must be a table',
+    'o fundo do título precisa de pelo menos uma [[layer]]': 'the title background needs at least one [[layer]]',
+    'pictures.count deve ser [mínimo, máximo]': 'pictures.count must be [minimum, maximum]',
+    'pictures.fade deve caber duas vezes em pictures.every': 'pictures.fade must fit twice in pictures.every',
+    'pictures.places deve ser uma lista de [x, y], em fração da tela':
+        'pictures.places must be a list of [x, y], as a fraction of the screen',
+    'pictures.size deve ser maior que 0 e até 2': 'pictures.size must be above 0 and up to 2',
+    'só um arquivo em behavior/title/; já existe {}': 'only one file in behavior/title/; {} already exists',
+    'use [[layer]], uma por imagem': 'use [[layer]], one per image',
+    '{} aponta para arquivo inexistente: {}': '{} points to a missing file: {}',
+    '{} deve ser [a, b], com {} de {} a {}': '{} must be [a, b], with {} from {} to {}',
+    '{} deve ser inteiro de {} a 72000': '{} must be an integer from {} to 72000',
+    '{} deve ser um PNG em assets/textures/gui/': '{} must be a PNG in assets/textures/gui/',
+    '{}.images deve ser uma lista de PNGs': '{}.images must be a list of PNGs',
     # formato novo (core/compat.py), HUD, overlays e sons
     "'{}' de :{}() precisa ser o nome do HUD entre aspas":
         "'{}' of :{}() must be the HUD name in quotes",
@@ -1646,6 +1701,20 @@ EN = {
         'stereo sound plays the same everywhere, without distance or direction. Fine for music; for mobs and blocks, export it in mono (stereo sounds in the mod: {})',
     ':{}() precisa de [visual.variants.nome] em algum mob de behavior/mobs/':
         ':{}() needs [visual.variants.name] in some mob of behavior/mobs/',
+    '[visual].translucent deve ser true ou false':
+        '[visual].translucent must be true or false',
+    '{} precisa ser uma tabela':
+        '{} must be a table',
+    '{}: bone é obrigatório: o osso do modelo que segura o item':
+        '{}: bone is required: the bone of the model that holds the item',
+    '{}: {} deve ter três números, ex.: [0, -10, 0]':
+        '{}: {} must have three numbers, e.g. [0, -10, 0]',
+    '{}: scale deve ser maior que 0 e até 32':
+        '{}: scale must be greater than 0 and at most 32',
+    '{}: display deve ser um destes: {}':
+        '{}: display must be one of: {}',
+    "[visual]: o osso '{}', que segura o item, não existe no modelo":
+        "[visual]: the bone '{}', which holds the item, does not exist in the model",
     '[visual].billboard deve ser true ou false':
         '[visual].billboard must be true or false',
     "a variante '{}' não existe em [visual.variants] de nenhum mob (variantes: default, {})":
@@ -1672,4 +1741,204 @@ EN = {
         '{} accepts 1 to {} textures',
     '{} deve apontar para um PNG existente em assets/textures/ ({} não existe)':
         '{} must point to an existing PNG in assets/textures/ ({} does not exist)',
+    "a peça '{}' precisa de um destes ossos no modelo: {}":
+        "the '{}' piece needs one of these bones in the model: {}",
+    'equip_sound deve ser o id de um som, ex.: "minecraft:item.armor.equip_chain"':
+        'equip_sound must be a sound id, e.g. "minecraft:item.armor.equip_chain"',
+    'model precisa de um material seu (o nome do conjunto), não um do jogo':
+        "model needs a material of your own (the set's name), not one of the game's",
+    'falta a textura do model: {}':
+        'the texture of the model is missing: {}',
+    'texture só vale com model; sem ele a textura é assets/textures/armor/<material>.png':
+        'texture is only valid with model; without it the texture is assets/textures/armor/<material>.png',
+    'tags deve ser uma lista de tags sem #, ex.: ["c:ores", "minecraft:beacon_base_blocks"]':
+        'tags must be a list of tags without #, e.g. ["c:ores", "minecraft:beacon_base_blocks"]',
+    'blockstate deve apontar para um JSON em assets/blockstates/':
+        'blockstate must point to a JSON in assets/blockstates/',
+    'blockstate não existe: {}':
+        'blockstate does not exist: {}',
+    'o blockstate precisa de variants ou multipart':
+        'the blockstate needs variants or multipart',
+    'nenhum model no blockstate':
+        'no model in the blockstate',
+    'silk_touch deve ser true ou false':
+        'silk_touch must be true or false',
+    'silk_touch = true só vale com [[drops]] e item = true: com Toque Suave o bloco solta a si mesmo no lugar do sorteio':
+        'silk_touch = true is only valid with [[drops]] and item = true: with Silk Touch the block drops itself instead of the draw',
+    'xp deve ser [mínimo, máximo], inteiros de 0 a 1000 (a experiência ao quebrar)':
+        'xp must be [minimum, maximum], integers from 0 to 1000 (the experience when broken)',
+    'use texture (cubo) ou blockstate (um modelo por estado), não os dois':
+        'use texture (cube) or blockstate (one model per state), not both',
+    'tool inválido; opções: {}':
+        'invalid tool; options: {}',
+    'tool_level inválido; opções: {} (o material mínimo da ferramenta)':
+        'invalid tool_level; options: {} (the lowest tool material)',
+    "modelo '{}': use '{}<caminho>' (o JSON em assets/models/block/)":
+        "model '{}': use '{}<path>' (the JSON in assets/models/block/)",
+    "campo desconhecido '{}' (use item, weight, count, count_per, fortune)":
+        "unknown field '{}' (use item, weight, count, count_per, fortune)",
+    'count_per inválido; opções: {}':
+        'invalid count_per; options: {}',
+    'fortune deve ser true ou false':
+        'fortune must be true or false',
+    'use rotation ou blockstate, não os dois: o blockstate já diz como o modelo gira':
+        'use rotation or blockstate, not both: the blockstate already says how the model turns',
+    'tool_level precisa de tool (qual ferramenta quebra o bloco)':
+        'tool_level needs tool (which tool breaks the block)',
+    'com blockstate, model é obrigatório: é o modelo do item no inventário':
+        "with blockstate, model is required: it is the item's model in the inventory",
+    '{} deve ser o id de um item seu ou namespace:caminho':
+        '{} must be the id of one of your items or namespace:path',
+    "{}: o item '{}' não existe no starmod":
+        "{}: the item '{}' does not exist in the starmod",
+    'name obrigatório: o título da aba':
+        "name is required: the tab's title",
+    'items obrigatório: a lista de itens, na ordem em que aparecem':
+        'items is required: the list of items, in the order they appear',
+    'item repetido na aba: {}':
+        'item repeated in the tab: {}',
+    'id de aba repetido ou reservado: {}':
+        'repeated or reserved tab id: {}',
+    'damage_bonus deve ser uma lista [[damage_bonus]] com target e amount':
+        'damage_bonus must be a [[damage_bonus]] list with target and amount',
+    "campo desconhecido '{}' (use target, amount)":
+        "unknown field '{}' (use target, amount)",
+    'target deve ser um mob ou uma tag com #, ex.: "minecraft:zombie" ou "#minecraft:undead"':
+        'target must be a mob or a tag with #, e.g. "minecraft:zombie" or "#minecraft:undead"',
+    'amount deve ser um número maior que 0 e até 2048':
+        'amount must be a number greater than 0, up to 2048',
+    'hitboxes deve ser uma lista [[hitboxes]] de 1 a 16 partes, com position e size':
+        'hitboxes must be a [[hitboxes]] list of 1 to 16 parts, with position and size',
+    'name deve ser texto':
+        'name must be text',
+    'position obrigatório: [lado, altura, frente], em blocos a partir dos pés (até 32)':
+        'position is required: [side, height, front], in blocks from the feet (up to 32)',
+    'size obrigatório: o lado da caixa, em blocos (maior que 0, até 8)':
+        "size is required: the box's side, in blocks (greater than 0, up to 8)",
+    'damage deve ser um número de 0 a 100 (por quanto o dano é multiplicado)':
+        'damage must be a number from 0 to 100 (what the damage is multiplied by)',
+    'distribution inválido; opções: {}':
+        'invalid distribution; options: {}',
+    'air_exposure deve ser um número de 0 a 1 (0 = nunca aparece nas cavernas)':
+        'air_exposure must be a number from 0 to 1 (0 = never shows in caves)',
+    '[armor].model requer uses_geckolib = true no manifest':
+        '[armor].model requires uses_geckolib = true in the manifest',
+    ":{}() precisa de options em alguma [visual.layers.nome] de behavior/mobs/":
+        ":{}() needs options in some [visual.layers.name] of behavior/mobs/",
+    "a camada '{}' não tem options em [visual.layers] de nenhum mob (camadas: {})":
+        "the layer '{}' has no options in [visual.layers] of any mob (layers: {})",
+    'options deve ser { opcao = "assets/textures/...png" }':
+        'options must be { option = "assets/textures/...png" }',
+    "options.{} deve ser um PNG só":
+        "options.{} must be a single PNG",
+    "options.{}: nome inválido; use letras minúsculas, números e underscore":
+        "options.{}: invalid name; use lowercase letters, numbers and underscores",
+    "[visual.layers] só aparece nas aparências de [visual.variants]; declare ao menos uma":
+        "[visual.layers] only shows on the looks of [visual.variants]; declare at least one",
+    "a camada '{}' não existe; declare [visual.layers.{}]":
+        "the layer '{}' does not exist; declare [visual.layers.{}]",
+    "glow deve ser true ou false (o PNG da camada fica em cada aparência)":
+        "glow must be true or false (the PNG of the layer goes in each look)",
+    "layers deve ser { camada = \"assets/textures/...png\" }":
+        "layers must be { layer = \"assets/textures/...png\" }",
+    "layers é um grupo de tabelas, uma por camada: [visual.layers.nome]":
+        "layers is a group of tables, one per layer: [visual.layers.name]",
+    "layers.{} deve ser um PNG só":
+        "layers.{} must be a single PNG",
+    "nome inválido; use letras minúsculas, números e underscore":
+        "invalid name; use lowercase letters, numbers and underscores",
+    "o mob '{}' usa outro script (a chave script do TOML dele); este não faria nada":
+        "the mob '{}' uses another script (the script key in its TOML); this one would do nothing",
+    "region deve ser [x, y, largura, altura], nas medidas da textura do modelo":
+        "region must be [x, y, width, height], in the texture size of the model",
+    "region sai da textura do modelo, que mede {}x{}":
+        "region goes outside the texture of the model, which is {}x{}",
+    "revert deve ser { to = \"minecraft:dirt\", chance = 3 }: o bloco a que ele volta e 1 chance em quantas, de 1 a 10000, a cada tick aleatório":
+        "revert must be { to = \"minecraft:dirt\", chance = 3 }: the block it turns back into and 1 chance in how many, from 1 to 10000, on each random tick",
+    "revert já cuida dos ticks aleatórios; tire random_ticks":
+        "revert already handles the random ticks; remove random_ticks",
+    "script deve apontar para um arquivo existente de behavior/scripts/mobs/, ex.: \"scripts/mobs/dragao.lua\"":
+        "script must point to an existing file in behavior/scripts/mobs/, e.g. \"scripts/mobs/dragon.lua\"",
+    'count e enchant precisam de item': 'count and enchant need item',
+    'item deve ser o id de um item seu ou namespace:caminho': 'item must be the id of one of your items or namespace:path',
+    'items obrigatório: de 1 a {} tabelas [[items]]': 'items is required: 1 to {} [[items]] tables',
+    'o nome do arquivo é o id do saque: use letras minúsculas, números e underscore': 'the file name is the loot id: use lowercase letters, numbers and underscore',
+    'weight deve ser um número só': 'weight must be a single number',
+    '{} deve ser um inteiro de {} a {} ou [mínimo, máximo]': '{} must be an integer from {} to {} or [minimum, maximum]',
+    'parent dá a volta: uma conquista não pode depender dela mesma': "parent goes in a circle: an advancement can't depend on itself",
+    'add_to deve ser uma lista de saques do jogo, como ["minecraft:chests/simple_dungeon"]': 'add_to must be a list of loot tables of the game, like ["minecraft:chests/simple_dungeon"]',
+    'chance deve ser um número maior que 0, até 1': 'chance must be a number above 0, up to 1',
+    'chance só vale com add_to': 'chance only works with add_to',
+    'o nome do arquivo deve ter letras minúsculas, números ou underscore, e não pode ser o de uma profissão do jogo': "the file name must have lowercase letters, numbers or underscore, and can't be the one of a profession of the game",
+    'name é obrigatório (o nome da profissão)': 'name is required (the name of the profession)',
+    'workstation é obrigatório: um bloco do starmod, ou uma lista deles': 'workstation is required: a block of the starmod, or a list of them',
+    'falta a roupa: assets/textures/entity/villager/profession/{}.png': 'the clothes are missing: assets/textures/entity/villager/profession/{}.png',
+    'structure é obrigatório: o nome de um molde de behavior/structures/, sem o .nbt': 'structure is required: the name of a template in behavior/structures/, without .nbt',
+    'villages é obrigatório: uma lista com {}': 'villages is required: a list with {}',
+    'weight deve ser um inteiro de 1 a 150': 'weight must be an integer from 1 to 150',
+    "workstation: o bloco '{}' não existe em behavior/blocks/": "workstation: block '{}' doesn't exist in behavior/blocks/",
+    'work_sound e requested_items usam ids completos, como minecraft:paper': 'work_sound and requested_items use full ids, like minecraft:paper',
+    'um mod aceita até 200 livros': 'a mod accepts up to 200 books',
+    'livros declarados, mas nenhum script chama :open_book(); eles não aparecem no jogo': "there are books, but no script calls :open_book(); they won't show up in the game",
+    'a profissão não tem nenhuma troca em behavior/trades/': 'the profession has no trades in behavior/trades/',
+    "[screen]: o item '{}' não existe": "[screen]: item '{}' doesn't exist",
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/, creative_tabs/, loot/, title/, structures/, books/, advancements/, professions/, village_houses/ ou scripts/{}': 'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/, creative_tabs/, loot/, title/, structures/, books/, advancements/, professions/, village_houses/ or scripts/{}',
+    '[screen]: {}': '[screen]: {}',
+    "'{}' de :{}() precisa ser o nome do livro entre aspas": "'{}' of :{}() must be the name of the book in quotes",
+    "livro '{}' não existe em behavior/books/ (livros: {})": "book '{}' doesn't exist in behavior/books/ (books: {})",
+    '[buttons] deve ser uma tabela': '[buttons] must be a table',
+    '[buttons]: {} é obrigatório: [x, y, largura, altura] no PNG': '[buttons]: {} is required: [x, y, width, height] in the PNG',
+    '[when] deve ser uma tabela': '[when] must be a table',
+    '[when].joined só aceita true': '[when].joined only accepts true',
+    '[when].{} deve ser uma lista com ao menos um id': '[when].{} must be a list with at least one id',
+    'a conquista sem parent abre uma aba e precisa de background: um PNG de assets/textures/, sem o .png': 'an advancement without parent opens a tab and needs background: a PNG of assets/textures/, without .png',
+    'a tela própria precisa de [[buttons]]': 'a custom screen needs [[buttons]]',
+    'a tela própria só tem botões; tire os [[inputs]]': 'a custom screen only has buttons; remove the [[inputs]]',
+    'area deve ter quatro números: [x, y, largura, altura]': 'area must have four numbers: [x, y, width, height]',
+    'background é só da conquista sem parent': 'background is only for the advancement without parent',
+    'declare ao menos um capítulo com [[chapters]]': 'declare at least one chapter with [[chapters]]',
+    'deve ser uma tabela': 'must be a table',
+    'frame deve ser task, goal ou challenge': 'frame must be task, goal or challenge',
+    'items é uma lista de { item = "id", at = [x, y] }': 'items is a list of { item = "id", at = [x, y] }',
+    'o nome do arquivo do livro usa letras minúsculas, números e underscore, começa com letra e tem até 32 caracteres': 'the file name of a book uses lowercase letters, numbers and underscore, starts with a letter and has up to 32 characters',
+    'page_sound deve ser o id de um som, ex.: "minecraft:item.book.page_turn"': 'page_sound must be the id of a sound, e.g. "minecraft:item.book.page_turn"',
+    "parent '{}' não é uma conquista do starmod nem um id completo": "parent '{}' is neither an advancement of the starmod nor a full id",
+    'size é obrigatório: [largura, altura] do livro na tela, a partir de 64': 'size is required: [width, height] of the book on the screen, 64 or more',
+    'slots é obrigatório: onde ficam os botões, cada um [x, y, largura, altura]': 'slots is required: where the buttons go, each one [x, y, width, height]',
+    'texture deve ser um PNG de assets/textures/gui/ que exista': 'texture must be an existing PNG of assets/textures/gui/',
+    'title é obrigatório (o título do livro)': 'title is required (the title of the book)',
+    'um livro aceita até {} capítulos': 'a book accepts up to {} chapters',
+    '{} deve ter {} números': '{} must have {} numbers',
+    '{} é obrigatório e deve ser um texto': '{} is required and must be a text',
+    "{}: '{}' não existe no starmod": "{}: '{}' doesn't exist in the starmod",
+    '{}: use um id seu ou namespace:caminho': '{}: use one of your ids or namespace:path',
+    '{}area (no PNG) e at (no livro) são obrigatórios: [x, y, largura, altura]': '{}area (in the PNG) and at (in the book) are required: [x, y, width, height]',
+    '{}at = [x, y] é obrigatório, e size vai de 1 a 256': '{}at = [x, y] is required, and size goes from 1 to 256',
+    '{}id é obrigatório e não pode repetir: letras minúsculas, números e underscore': "{}id is required and can't repeat: lowercase letters, numbers and underscore",
+    '{}item deve ser um id ou uma lista de ids': '{}item must be an id or a list of ids',
+    "{}o item '{}' não existe": "{}item '{}' doesn't exist",
+    '{}page deve ser uma página do capítulo, de 1 a {}': '{}page must be a page of the chapter, from 1 to {}',
+    '{}pages deve ser uma lista de 1 a {} textos': '{}pages must be a list of 1 to {} texts',
+    '{}texture deve ser um PNG de assets/textures/gui/ que exista': '{}texture must be an existing PNG of assets/textures/gui/',
+    '{}title é obrigatório': '{}title is required',
+    '{}{} deve ser uma lista de tabelas': '{}{} must be a list of tables',
+    'o nome do arquivo é o id do padrão: use letras minúsculas, números e underscore': 'the file name is the id of the pattern: use lowercase letters, numbers and underscore',
+    'name obrigatório: o nome do padrão no tear': 'name is required: the name of the pattern in the loom',
+    '{} deve apontar para um PNG existente em assets/textures/': '{} must point to an existing PNG in assets/textures/',
+    'connects_to deve ser "self" (só com ele mesmo) ou uma tag de blocos sem #': 'connects_to must be "self" (only with itself) or a block tag without #',
+    'connects_to precisa de template = "minecraft:chorus_plant", o bloco que se liga dos seis lados': 'connects_to needs template = "minecraft:chorus_plant", the block that connects on its six sides',
+    'connects_to precisa de blockstate, com um desenho para cada lado (north, south, east, west, up, down)': 'connects_to needs a blockstate, with a model for each side (north, south, east, west, up, down)',
+    'type obrigatório; use shaped, shapeless, smithing, stonecutting, smelting, blasting, smoking ou campfire': 'type is required; use shaped, shapeless, smithing, stonecutting, smelting, blasting, smoking or campfire',
+    'receita do cortador de pedra só usa ingredients, result e count': 'a stonecutting recipe only uses ingredients, result and count',
+    'receita do cortador de pedra exige ingredients = "namespace:item" ou "#namespace:tag"': 'a stonecutting recipe needs ingredients = "namespace:item" or "#namespace:tag"',
+    'behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/, creative_tabs/, loot/, title/, structures/, books/, advancements/, professions/, village_houses/, banner_patterns/ ou scripts/{}': 'behavior must be in mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/, creative_tabs/, loot/, title/, structures/, books/, advancements/, professions/, village_houses/, banner_patterns/ or scripts/{}',
+    'assets/texts/ só aceita splashes.txt, as frases da tela inicial': 'assets/texts/ only accepts splashes.txt, the phrases of the title screen',
+    'text deve ser um texto de até 80 letras': 'text must be a text of up to 80 letters',
+    'text_color deve ser uma cor "#RRGGBB"': 'text_color must be a color "#RRGGBB"',
+    'sounds com chaves precisa de pelo menos um som próprio; para os sons de outro bloco, use sounds = "minecraft:stone"': 'sounds with keys needs at least one sound of its own; for the sounds of another block, use sounds = "minecraft:stone"',
+    'sounds deve ser um id de bloco vanilla minecraft:nome, ou { like = "minecraft:stone", step = "meu_som" }': 'sounds must be a vanilla block id minecraft:name, or { like = "minecraft:stone", step = "my_sound" }',
+    'sounds.like deve ser um id de bloco vanilla minecraft:nome': 'sounds.like must be a vanilla block id minecraft:name',
+    'sounds.{} deve ser o nome de um som, seu ou minecraft:nome': 'sounds.{} must be the name of a sound, yours or minecraft:name',
+    'sounds.{}: o som {} não existe em assets/sounds.json nem em assets/sounds/': 'sounds.{}: the sound {} does not exist in assets/sounds.json or in assets/sounds/',
+    "sounds: campo desconhecido '{}'; use like, {}": "sounds: unknown field '{}'; use like, {}",
 }

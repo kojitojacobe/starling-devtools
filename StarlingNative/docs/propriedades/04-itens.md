@@ -65,12 +65,21 @@ show_particles = false           # esconde as partículas em volta de quem bebeu
 | `components` | tabela de componentes do Minecraft | os do template |
 | `potion` | tabela com `color` e `effects` | não é poção |
 | `armor` | tabela com `slot` e `material` | não é armadura |
+| `tags` | lista de tags, sem `#`, ex.: `["minecraft:swords"]` | nenhuma: um item seu não herda as do template |
+| `damage_bonus` | lista `[[damage_bonus]]` com `target` e `amount` | sem dano a mais |
 
 **Dano e velocidade andam juntos.** Ao escrever `attack_damage`, escreva também `attack_speed`: o par substitui os
 atributos do template. Só `minecraft:netherite_sword`, `minecraft:netherite_axe` e `minecraft:netherite_pickaxe`
 dispensam a velocidade. O dano que aparece no jogo é 1 a mais, por causa do golpe da mão.
 
 **`model` com `texture`:** o inventário mostra a imagem plana, e a mão e o chão mostram o modelo 3D.
+
+## `[[damage_bonus]]`
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `target` | mob (`"minecraft:zombie"`) ou tag de mobs (`"#minecraft:undead"`) | erro: é obrigatória |
+| `amount` | maior que 0, até 2048: soma ao dano do golpe | erro: é obrigatória |
 
 ## `[components]`
 
@@ -121,6 +130,9 @@ effects = [{ effect = "minecraft:speed", level = 1 }]  # enquanto veste todas
 | `knockback_resistance` | de 0 a 1 | `0` |
 | `repair_item` | item seu, `namespace:id` ou `#tag` | o do template |
 | `set_bonus` | tabela com `effects` | o conjunto não dá bônus |
+| `model` | `.geo.json` em `assets/geo/`: armadura 3D; precisa de `uses_geckolib = true` | a armadura plana do Minecraft |
+| `texture` | PNG do `model` | `assets/textures/armor/<material>.png` (`_legs` na calça) |
+| `equip_sound` | id de um som | o da armadura de ferro |
 
 Cada item de `effects` tem `effect` (id do efeito, obrigatório) e `level` (inteiro de 1 a 256; sem ele, `1`).
 Mais em [Armaduras](../02-conteudo/armaduras.md).
@@ -142,3 +154,25 @@ Em cada `[[potion.effects]]`:
 | `show_particles` | `true` ou `false` | `true` |
 
 Mais exemplos em [Itens](../02-conteudo/itens.md) e [Efeitos e poções](../02-conteudo/efeitos-e-pocoes.md).
+
+## Padrão de estandarte
+
+`behavior/banner_patterns/<nome>.toml` cria um desenho para o tear:
+
+```toml title="behavior/banner_patterns/dragao.toml"
+name = "Dragão"                  # o nome do desenho no tear
+texture = "assets/textures/entity/banner/dragao.png"         # 64x64, em tons de cinza: a tinta dá a cor
+shield_texture = "assets/textures/entity/shield/dragao.png"  # o mesmo desenho no escudo
+```
+
+`texture` é o desenho no estandarte e `shield_texture`, no escudo; os dois são obrigatórios.
+
+O item que se põe no tear é um item comum, com o componente que aponta para o padrão:
+
+```toml title="behavior/items/padrao_de_dragao.toml"
+name = "Padrão de Estandarte"
+template = "minecraft:paper"
+texture = "assets/textures/item/padrao_de_dragao.png"
+max_stack_size = 1
+components = { "minecraft:provides_banner_patterns" = "#meumod:pattern_item/dragao" }
+```

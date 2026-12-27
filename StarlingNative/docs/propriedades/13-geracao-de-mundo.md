@@ -31,5 +31,7 @@ per_chunk = 2
 | `height` | `[mais baixo, mais alto]`, inteiros de -2032 a 2031 | erro: é obrigatória |
 | `vein_size` | inteiro de 1 a 64 | erro: é obrigatória |
 | `per_chunk` | inteiro de 1 a 256 | erro: é obrigatória |
+| `distribution` | `"even"` (por igual em `height`) ou `"middle"` (mais no meio, menos nas pontas) | `"even"` |
+| `air_exposure` | de 0 a 1: a chance de um bloco do veio encostado no ar aparecer | `1` |
 
 Mais em [Geração de mundo](../02-conteudo/geracao-de-mundo.md).

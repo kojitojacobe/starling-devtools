@@ -189,6 +189,7 @@ class Ganchos(unittest.TestCase):
         usados = {linha[0] for t in (ganchos.EVENTO, ganchos.MOB, ganchos.MOB_LEVE, ganchos.ITEM, ganchos.BLOCO,
                                         ganchos.EFEITO, ganchos.EFEITO_LEVE)
                   for linha in t.values()} | {"explosion_detonate"}
+        usados |= {"entity_tick_post", "server_stopped"}  # as partes do corpo e o dano a mais (librs.py)
         self.assertEqual(usados, set(ASSINATURAS))
 
     def test_erros(self):

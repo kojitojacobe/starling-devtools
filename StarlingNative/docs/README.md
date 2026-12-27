@@ -68,6 +68,8 @@ Uma página por pasta de `behavior/` (e os sons de `assets/`).
 | [Shaders do jogo e shaderpacks](02-conteudo/shaders-do-jogo.md) | `assets/shaders/core/` e `assets/shaderpack/` |
 | [Tipos de dano](02-conteudo/tipos-de-dano.md) | `behavior/damage_types/*.toml` |
 | [Overlays (imagens na tela)](02-conteudo/overlays.md) | `behavior/overlays/*.toml` |
+| [Fundo da tela de título](02-conteudo/tela-de-titulo.md) | `behavior/title/*.toml` |
+| [Moldes de estrutura](02-conteudo/geracao-de-mundo.md#moldes-de-estrutura) | `behavior/structures/*.nbt` |
 | [Menus com botões](02-conteudo/menus.md) | `behavior/forms/*.toml` |
 | [HUD](02-conteudo/hud.md) | `behavior/hud/*.toml` |
 | [Opções do mod](02-conteudo/opcoes-do-mod.md) | `behavior/conf/config.toml` |
@@ -93,6 +95,11 @@ Todas as propriedades de cada arquivo, com explicação, valores e padrão.
 14. [Menus](propriedades/14-menus.md)
 15. [Trocas](propriedades/15-trocas.md)
 16. [Projéteis](propriedades/16-projeteis.md)
+17. [Abas do criativo](propriedades/17-abas-do-criativo.md)
+18. [Saques](propriedades/18-saques.md)
+19. [Livros](propriedades/19-livros.md)
+20. [Conquistas](propriedades/20-conquistas.md)
+21. [Profissões e vilas](propriedades/21-profissoes-e-vilas.md)
 
 ## 03. Scripts Lua
 

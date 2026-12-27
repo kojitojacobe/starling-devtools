@@ -25,6 +25,10 @@ Para aprender com calma, com exemplos de uso, prefira a seção [Conteúdo (TOML
 | `assets/shaders/*.toml` | [Filtros de tela](12-filtros-de-tela.md) |
 | `behavior/worldgen/*.toml` | [Geração de mundo](13-geracao-de-mundo.md) |
 | `behavior/forms/*.toml` | [Menus](14-menus.md) |
+| `behavior/loot/*.toml` | [Saques](18-saques.md) |
+| `behavior/books/*.toml` | [Livros](19-livros.md) |
+| `behavior/advancements/*.toml` | [Conquistas](20-conquistas.md) |
+| `behavior/professions/*.toml`, `behavior/village_houses/*.toml` | [Profissões e vilas](21-profissoes-e-vilas.md) |
 
 ## O TOML em um minuto
 

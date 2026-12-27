@@ -1,7 +1,10 @@
 name = "Deepslate Ruby Ore"
 template = "minecraft:deepslate_iron_ore"
 texture = "assets/textures/block/deepslate_ruby_ore.png"
+tool = "pickaxe"
+tool_level = "iron"
+silk_touch = true
 
 [[drops]]
 item = "minerio_rubi:ruby"
-count = [1, 2]
+fortune = true

@@ -61,7 +61,8 @@ def _stack(raw: Any, where: str, namespace: str, item_ids: set[str], errors: lis
 
 
 def compile_trades(path: str, data: bytes, namespace: str, item_ids: set[str], out: dict[str, bytes],
-                   errors: list[Diagnostic]) -> None:
+                   errors: list[Diagnostic], own: set[str] = frozenset()) -> None:
+    """`own`: as profissões de behavior/professions/."""
     doc = parse_toml(data, path, errors)
     if not doc:
         return
@@ -71,8 +72,8 @@ def compile_trades(path: str, data: bytes, namespace: str, item_ids: set[str], o
         errors.append(diagnostic(path, "o nome do arquivo deve ter letras minúsculas, números ou underscore"))
         return
     profession = doc.get("profession")
-    if profession not in (*PROFESSIONS, WANDERING):
-        errors.append(diagnostic(path, f"profession obrigatório: {', '.join((*PROFESSIONS, WANDERING))}"))
+    if profession not in (*PROFESSIONS, WANDERING, *own):
+        errors.append(diagnostic(path, f"profession obrigatório: {', '.join((*PROFESSIONS, WANDERING, *sorted(own)))}"))
         return
     trades = doc.get("trades")
     if not isinstance(trades, list) or not trades or not all(isinstance(t, dict) for t in trades):
@@ -116,6 +117,6 @@ def compile_trades(path: str, data: bytes, namespace: str, item_ids: set[str], o
         if "also_wants" in stacks:
             record["additional_wants"] = stacks["also_wants"]
         out[f"data/{namespace}/villager_trade/{trade_id}.json"] = _json(record)
-        tag = f"data/minecraft/tags/villager_trade/{profession}/{group}.json"
+        tag = f"data/{namespace if profession in own else 'minecraft'}/tags/villager_trade/{profession}/{group}.json"
         values = json.loads(out[tag])["values"] if tag in out else []
         out[tag] = _json({"values": [*values, f"{namespace}:{trade_id}"]})

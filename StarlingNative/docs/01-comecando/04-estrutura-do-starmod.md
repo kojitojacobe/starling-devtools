@@ -24,6 +24,11 @@ meu_mod.star
     ├── trades/*.toml              # trocas de aldeão
     ├── projectiles/<nome>.toml    # projéteis próprios
     ├── worldgen/*.toml            # minérios que nascem no mundo
+    ├── loot/*.toml                # saques de baú
+    ├── books/*.toml               # livros com capítulos e figuras
+    ├── advancements/*.toml        # conquistas
+    ├── professions/*.toml         # profissões de aldeão
+    ├── village_houses/*.toml      # casas nas vilas do jogo
     ├── vanilla/<nome>.toml        # mobs vanilla modificados
     ├── func/<nome>.toml           # funções (comando, item, timer, eventos do jogador, call)
     ├── overlays/<nome>.toml       # imagens por cima do jogo
@@ -65,10 +70,16 @@ precisam apontar para arquivos que realmente estejam no pacote.
 | `behavior/trades/` | [trocas.md](../02-conteudo/trocas.md) |
 | `behavior/projectiles/` | [projeteis.md](../02-conteudo/projeteis.md) |
 | `behavior/worldgen/` | [geracao-de-mundo.md](../02-conteudo/geracao-de-mundo.md) |
+| `behavior/loot/` | [saques](../propriedades/18-saques.md) |
+| `behavior/books/` | [livros](../propriedades/19-livros.md) |
+| `behavior/advancements/` | [conquistas](../propriedades/20-conquistas.md) |
+| `behavior/professions/`, `behavior/village_houses/` | [profissões e vilas](../propriedades/21-profissoes-e-vilas.md) |
 | `behavior/effects/` | [efeitos-e-pocoes.md](../02-conteudo/efeitos-e-pocoes.md) |
 | `behavior/particles/` | [particulas.md](../02-conteudo/particulas.md) |
 | `behavior/damage_types/` | [tipos-de-dano.md](../02-conteudo/tipos-de-dano.md) |
 | `behavior/overlays/` | [overlays.md](../02-conteudo/overlays.md) |
+| `behavior/title/` | [tela-de-titulo.md](../02-conteudo/tela-de-titulo.md) |
+| `behavior/structures/` | [geracao-de-mundo.md](../02-conteudo/geracao-de-mundo.md#moldes-de-estrutura) |
 | `behavior/forms/` | [menus.md](../02-conteudo/menus.md) |
 | `behavior/hud/` | [hud.md](../02-conteudo/hud.md) |
 | `behavior/conf/` | [opcoes-do-mod.md](../02-conteudo/opcoes-do-mod.md) |

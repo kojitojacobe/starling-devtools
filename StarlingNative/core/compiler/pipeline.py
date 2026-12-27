@@ -18,9 +18,15 @@ from ..behaviors.armor import armor_sets
 from ..behaviors.items import compile_item
 from ..behaviors.trades import compile_trades
 from ..behaviors import variants as _variants
-from ..behaviors.mobs import _validate_mob
+from ..behaviors.mobs import _validate_mob, held_items, read_hitboxes
+from ..behaviors.creative_tabs import compile_tabs
 from ..behaviors.recipes import compile_recipe
 from ..behaviors.spawn_rules import compile_spawn_rule
+from ..behaviors.loot import compile_loot
+from ..behaviors.structures import compile_structure
+from ..behaviors.professions import compile_profession, compile_village_house, trade_sets
+from ..advancements import compile_advancements
+from ..books import compile_book, menu_json, module_source as book_module
 from ..behaviors.worldgen import compile_ore
 from ..archive.reader import read_archive as _read_archive
 from ..native import geckolib as _gecko_embed
@@ -29,9 +35,11 @@ from ..script import compile_script
 from ..script.contrato import check_contracts
 from ..vanilla import compile_vanilla
 from ..func import compile_func
-from ..forms import compile_form, module_source as form_module
+from ..forms import compile_form, module_source as form_module, screen_module
 from ..projectiles import check_projectiles, compile_projectile, module_source as projectile_module
 from ..overlays import compile_overlay, module_source as overlay_module
+from ..behaviors.banners import compile_banner
+from ..title import compile_title, module_source as title_module
 from ..hud import compile_hud, module_source as hud_module, toast_module
 from ..script.api import BLOCK_EVENTS, EFFECT_EVENTS, FORM_EVENTS, HUD_EVENTS, ITEM_EVENTS, PROJECTILE_EVENTS, func_events
 from ..particles import compile_particle, forced_module
@@ -49,11 +57,13 @@ from ..validation.common import diagnostic as _diag, expect_keys as _expect_keys
 ID_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 ALLOWED_ROOT = {"manifest.toml", "starconfig.toml", "assets", "behavior"}
-ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders", "shaderpack"}
+ALLOWED_ASSET_DIRS = {"textures", "models", "animations", "sounds", "lang", "geo", "shaders", "shaderpack", "blockstates", "texts"}
 ALLOWED_BEHAVIOR_DIRS = {"mobs", "blocks", "items", "controls", "recipes", "spawn_rules", "scripts", "vanilla",
                          "func", "overlays", "hud", "forms", "particles", "effects", "damage_types", "conf", "worldgen",
-                         "trades", "projectiles"}
+                         "trades", "projectiles", "creative_tabs", "loot", "title", "structures",
+                         "books", "advancements", "professions", "village_houses", "banner_patterns"}
 MAX_TEXTURE = 512
+MAX_EFFECT_TEXTURE = 2048  # as dos filtros de tela: o limite do jogo é o da placa de vídeo, e todo celular aceita 2048
 SUNRISE_PIN = "7a34d592d5da792abe8a003eaab564f2711a83fb"
 
 
@@ -104,6 +114,28 @@ def _validate_json_files(files: dict[str, bytes], errors: list[Diagnostic]) -> N
                     errors.append(_diag(path, "arquivo GeckoLib precisa conter a tabela 'animations'"))
 
 
+def _validate_animated(path: str, data: bytes, files: dict[str, bytes], errors: list[Diagnostic]) -> None:
+    """`x.png.mcmeta`, no formato do Minecraft: os quadros de uma textura animada, um embaixo do outro no PNG."""
+    png = files.get(path.removesuffix(".mcmeta"))
+    if png is None or len(png) < 24:
+        errors.append(_diag(path, "a textura animada precisa do PNG de mesmo nome ao lado"))
+        return
+    try:
+        animation = json.loads(data.decode("utf-8"))["animation"]
+        whole = lambda v, least: isinstance(v, int) and not isinstance(v, bool) and v >= least  # noqa: E731
+        width, height = int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
+        side = min(width, height)
+        w, h = animation.get("width", side), animation.get("height", side)
+        frames = [f if isinstance(f, dict) else {"index": f} for f in animation.get("frames", [])]
+        fine = (whole(w, 1) and whole(h, 1) and width % w == 0 and height % h == 0 and whole(animation.get("frametime", 1), 1)
+                and all(whole(f.get("index"), 0) and f["index"] < (width // w) * (height // h) and whole(f.get("time", 1), 1)
+                        for f in frames))
+    except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, AttributeError):
+        fine = False
+    if not fine:
+        errors.append(_diag(path, 'animação inválida; ex.: {"animation": {"frametime": 4, "frames": [0, 1, 2]}}, com quadros que existem no PNG'))
+
+
 def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
     for path, data in files.items():
         parts = PurePosixPath(path).parts
@@ -124,13 +156,18 @@ def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
                     errors.append(_diag(path, "arquivo não é um PNG válido"))
                 else:
                     w, h = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
-                    if not 0 < w <= MAX_TEXTURE or not 0 < h <= MAX_TEXTURE:
-                        errors.append(_diag(path, f"textura {w}x{h}; dimensões permitidas: 1–{MAX_TEXTURE} em cada lado"))
+                    limite = MAX_EFFECT_TEXTURE if path.startswith("assets/textures/effect/") else MAX_TEXTURE
+                    if not 0 < w <= limite or not 0 < h <= limite:
+                        errors.append(_diag(path, f"textura {w}x{h}; dimensões permitidas: 1–{limite} em cada lado"))
+            elif parts[1] == "textures" and path.endswith(".png.mcmeta"):
+                _validate_animated(path, data, files, errors)
             elif parts[1] == "textures":
                 errors.append(_diag(path, "texturas precisam ser PNG"))
+            elif parts[1] == "texts" and path != "assets/texts/splashes.txt":
+                errors.append(_diag(path, "assets/texts/ só aceita splashes.txt, as frases da tela inicial"))
         elif parts[0] == "behavior":
             if len(parts) < 3 or parts[1] not in ALLOWED_BEHAVIOR_DIRS:
-                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
+                errors.append(_diag(path, "behavior deve estar em mobs/, vanilla/, items/, blocks/, effects/, particles/, damage_types/, func/, forms/, overlays/, hud/, conf/, controls/, recipes/, spawn_rules/, worldgen/, trades/, projectiles/, creative_tabs/, loot/, title/, structures/, books/, advancements/, professions/, village_houses/, banner_patterns/ ou scripts/" + (" (a pasta Inject/ virou scripts/)" if len(parts) > 1 and parts[1] == "Inject" else "")))
             elif parts[1] == "scripts":
                 if path.endswith(".target"):
                     continue  # check_contracts
@@ -146,6 +183,9 @@ def _validate_files(files: dict[str, bytes], errors: list[Diagnostic]) -> None:
                     except UnicodeDecodeError as exc:
                         errors.append(_diag(path, f"script Lua precisa estar em UTF-8: {exc}"))
                 continue
+            elif parts[1] == "structures":
+                if not path.endswith(".nbt"):
+                    errors.append(_diag(path, "behavior/structures/ só aceita moldes .nbt do bloco de estrutura"))
             elif not path.endswith(".toml"):
                 errors.append(_diag(path, f"definições em behavior/{parts[1]}/ precisam ser arquivos .toml"))
 
@@ -167,11 +207,27 @@ def _sunrise_manifest(m: dict[str, Any], has_registries: bool, has_native: bool,
     return ("\n".join(lines) + "\n").encode()
 
 
-def _asset_id(namespace: str, ref: str, folder: str, suffix: str, keep_suffix: bool) -> str:
-    """`assets/geo/entity/x.geo.json` -> `ns:geo/entity/x.geo.json`; texturas perdem `textures/` e `.png`."""
-    path = ref.removeprefix("assets/")
-    if not keep_suffix:
-        path = path.removeprefix(folder + "/").removesuffix(suffix)
+def hitbox_table(hitboxes: dict[str, list]) -> str:
+    return ", ".join(f"({json.dumps(mob)}, &[{', '.join('[' + ', '.join(repr(v) for v in p) + ']' for p in parts)}])"
+                     for mob, parts in sorted(hitboxes.items()))
+
+
+def _asset_id(namespace: str, ref: str) -> str:
+    """`assets/geo/entity/x.geo.json` -> `ns:geo/entity/x.geo.json`."""
+    return f"{namespace}:{ref.removeprefix('assets/')}"
+
+
+def _sprite(namespace: str, ref: str, files: dict[str, bytes], out: dict[str, bytes]) -> str:
+    """O sprite de um PNG desenhado num modelo: `assets/textures/entity/x.png` -> `ns:entity/x`.
+    O jogo só põe no atlas o que está em textures/entity/ (de outra pasta o modelo sai invisível, sem
+    aviso): um PNG de outro lugar, como textures/armor/, ganha uma cópia lá."""
+    path = ref.removeprefix("assets/textures/").removesuffix(".png")
+    if not path.startswith("entity/"):
+        path = f"entity/{path}"
+        for suffix in (".png", ".png.mcmeta"):
+            source = ref.removesuffix(".png") + suffix
+            if source in files:
+                out[f"assets/{namespace}/textures/{path}{suffix}"] = files[source]
     return f"{namespace}:{path}"
 
 
@@ -206,6 +262,16 @@ def _sounds_json(files: dict[str, bytes], ns: str, generated: dict[str, bytes], 
             if tipo == "file" and isinstance(nome, str) and nome.startswith(f"{ns}:") and nome not in names:
                 errors.append(_diag("assets/sounds.json", f"'{event}': o arquivo do som {nome} não existe em "
                                                           "assets/sounds/"))
+
+
+def _held_items(visual: dict, path: str, files: dict, errors: list) -> list:
+    """Os itens na mão, com o osso conferido no modelo (os erros de formato já saíram na validação)."""
+    held = held_items(visual, path, [])
+    bones = _bone_names(files[visual["model"]]) if held and visual.get("model") in files else None
+    for h in held:
+        if bones is not None and h[1] not in bones:
+            errors.append(_diag(path, f"[visual]: o osso '{h[1]}', que segura o item, não existe no modelo"))
+    return held
 
 
 def _bone_names(data: bytes) -> set[str] | None:
@@ -260,6 +326,10 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
     item_ids: set[str] = set()
     block_ids: set[str] = set()
     block_storage: dict[str, int] = {}  # id do bloco -> espaços
+    block_xp: dict[str, tuple[int, int]] = {}  # id do bloco -> experiência ao quebrar
+    block_sounds: dict[str, tuple] = {}  # id do bloco -> os sons próprios (blocks.SOUND_SLOTS)
+    block_reverts: dict[str, tuple[str, int]] = {}  # id do bloco -> (bloco a que volta, 1 chance em N)
+    shared_scripts: dict[str, list[str]] = {}  # script de mob -> mobs que o pedem com `script`
     block_features: dict[str, tuple] = {}  # id do bloco -> (gira, altura do assento ou None)
     spawn_egg_ids: set[str] = set()
     craftable_ids: set[str] = set()
@@ -267,14 +337,29 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
     pending_spawn_rules: list[tuple[str, bytes]] = []
     pending_ores: list[tuple[str, bytes]] = []
     pending_trades: list[tuple[str, bytes]] = []
+    pending_professions: list[tuple[str, bytes]] = []
+    loot_extras: list = []
+    pending_books: list[tuple[str, bytes]] = []
+    pending_advancements: list[tuple[str, bytes]] = []
+    books: dict[str, object] = {}  # nome -> core.books.Book
+    book_lang: dict[str, str] = {}  # textos dos livros, conquistas e profissões
+    gui_textures = {}  # PNGs de assets/textures/gui/: caminho -> (sprite, largura, altura)
+    for p, d in files.items():
+        if p.startswith("assets/textures/gui/") and p.endswith(".png") and len(d) >= 24:
+            sprite = f"{manifest.get('id', 'invalid')}:{PurePosixPath(p).relative_to('assets/textures').with_suffix('')}"
+            gui_textures[p] = (sprite, int.from_bytes(d[16:20], "big"), int.from_bytes(d[20:24], "big"))
     pending_projectiles: list[tuple[str, bytes]] = []
     armor_pieces: list = []  # core.behaviors.armor.Piece
+    damage_bonuses: list = []  # [(item, alvo, quanto)]
+    hitboxes: dict[str, list] = {}  # mob -> partes do corpo
+    pending_tabs: list[tuple[str, bytes]] = []
     pending_scripts: list[tuple[str, bytes]] = []
     vanilla_mobs: dict[str, object] = {}  # nome do arquivo -> VanillaMob
     vanilla_targets: dict[str, str] = {}  # target -> arquivo
     funcs: dict[str, object] = {}  # nome -> Func
     forms: dict[str, object] = {}  # nome -> Form
     overlays: dict[str, object] = {}  # nome -> core.overlays.Overlay
+    title = title_path = None  # core.title.Title: o fundo da tela de título
     uis: dict[str, object] = {}  # nome -> core.hud.Hud
     particle_ids: set[str] = set()
     forced_particles: dict[str, dict] = {}  # as de always_visible
@@ -321,6 +406,10 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
                         invulnerable_ids.append(mob_id)
                     if isinstance(mob.get("spectator_shader"), str):
                         spectator_refs.append((path, mob_id, mob["spectator_shader"]))
+                    if "hitboxes" in mob:
+                        hitboxes[f"{manifest.get('id', 'invalid')}:{mob_id}"] = read_hitboxes(mob["hitboxes"], path, [])
+                    if isinstance(mob.get("script"), str):
+                        shared_scripts.setdefault("behavior/" + mob["script"], []).append(mob_id)
                     rule = MobRule(f"{manifest.get('id', 'invalid')}:{mob_id}")
                     size = mob.get("size")
                     if isinstance(size, list) and len(size) in (2, 3) and all(
@@ -366,39 +455,51 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
                                              trigger_transition=control.trigger_transition,
                                              head_bone=control.head_bone, death_rotation=control.death_rotation,
                                              keyframe_sounds=control.keyframe_sounds, hurt_tint=control.hurt_tint)
-                                if control.head_bone and visual["model"] in files:
-                                    bones = _bone_names(files[visual["model"]])
-                                    if bones is not None and control.head_bone not in bones:
-                                        errors.append(_diag(control.path, f"[render].head_bone: o osso "
-                                                                          f"'{control.head_bone}' não existe no modelo"))
+                                extra["trigger_bones"] = {n: a.bones for n, a in control.triggers.items() if a.bones}
+                                extra["render"] = control.render.rust(animations)
+                                for a in (control.render.lean or ((), 0, 0, ()))[3]:
+                                    if not isinstance(animations.get(a), str):
+                                        errors.append(_diag(control.path, f"[render.lean].during aponta para [animations].{a}, "
+                                                                          f"mas essa animação não foi declarada em {path}"))
+                                named = [("[render].head_bone", control.head_bone)] if control.head_bone else []
+                                named += [(f"[triggers].{n}", b) for n, a in control.triggers.items() for b in a.bones]
+                                bones = _bone_names(files[visual["model"]]) if visual["model"] in files else None
+                                for where, bone in named + control.render.bones():
+                                    if bones is not None and bone not in bones:
+                                        errors.append(_diag(control.path, f"{where}: o osso '{bone}' não existe no modelo"))
                             gecko_mobs.append(GeckoMob(
                                 entity_id=f"{ns}:{mob_id}",
-                                model=_asset_id(ns, visual["model"], "geo", ".geo.json", True),
-                                texture=_asset_id(ns, visual["texture"], "textures", ".png", False),
-                                animation=_asset_id(ns, visual["animation"], "animations", ".animation.json", True),
+                                model=_asset_id(ns, visual["model"]),
+                                texture=_sprite(ns, visual["texture"], files, generated),
+                                animation=_asset_id(ns, visual["animation"]),
                                 states=state_animations,
                                 controller=control.controller if control else "locomotion",
                                 transition_ticks=control.transition_ticks if control else 5,
-                                glow=(_asset_id(ns, visual["glow"], "textures", ".png", False)
+                                glow=(_sprite(ns, visual["glow"], files, generated)
                                       if isinstance(visual.get("glow"), str) else None),
                                 billboard=visual.get("billboard") is True,
+                                translucent=visual.get("translucent") is True,
+                                held_items=_held_items(visual, path, files, errors),
                                 variants=[replace(
-                                    v, textures=[_asset_id(ns, p, "textures", ".png", False) for p in v.textures],
-                                    glows=[_asset_id(ns, p, "textures", ".png", False) for p in v.glows],
-                                    model=_asset_id(ns, v.model, "geo", ".geo.json", True) if v.model else None)
+                                    v, textures=[_sprite(ns, p, files, generated) for p in v.textures],
+                                    glows=[_sprite(ns, p, files, generated) for p in v.glows],
+                                    model=_asset_id(ns, v.model) if v.model else None,
+                                    layers=[(_sprite(ns, p, files, generated), g, uv) for p, g, uv in v.layers])
                                     for v in _variants.read(visual, path, files, [], _diag)],
+                                layer_options=[(n, o, _sprite(ns, p, files, generated), g, uv)
+                                               for n, o, p, g, uv in _variants.read_options(visual, path, files, [], _diag)],
                                 **extra,
                             ))
         elif path.startswith("behavior/items/") and path.endswith(".toml"):
             item_id = compile_item(path, data, manifest.get("id", "invalid"), files, generated, errors, _diag,
-                                   armor_pieces)
+                                   armor_pieces, damage_bonuses)
             if item_id in item_ids: errors.append(_diag(path, f"id de item duplicado: {item_id}"))
             elif item_id:
                 item_ids.add(item_id)
                 craftable_ids.add(item_id)
         elif path.startswith("behavior/blocks/") and path.endswith(".toml"):
             block_id = compile_block(path, data, manifest.get("id", "invalid"), files, generated, errors, _diag, block_features,
-                                     block_storage)
+                                     block_storage, block_xp, block_reverts, block_sounds)
             if block_id in block_ids: errors.append(_diag(path, f"id de bloco duplicado: {block_id}"))
             elif block_id:
                 block_ids.add(block_id)
@@ -411,8 +512,22 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
             pending_spawn_rules.append((path, data))
         elif path.startswith("behavior/trades/") and path.endswith(".toml"):
             pending_trades.append((path, data))
+        elif path.startswith("behavior/professions/") and path.endswith(".toml"):
+            pending_professions.append((path, data))
+        elif path.startswith("behavior/village_houses/") and path.endswith(".toml"):
+            compile_village_house(path, data, manifest.get("id", "invalid"), files, generated, errors)
+        elif path.startswith("behavior/books/") and path.endswith(".toml"):
+            pending_books.append((path, data))
+        elif path.startswith("behavior/advancements/") and path.endswith(".toml"):
+            pending_advancements.append((path, data))
         elif path.startswith("behavior/projectiles/") and path.endswith(".toml"):
             pending_projectiles.append((path, data))
+        elif path.startswith("behavior/creative_tabs/") and path.endswith(".toml"):
+            pending_tabs.append((path, data))
+        elif path.startswith("behavior/loot/") and path.endswith(".toml"):
+            generated.update(compile_loot(path, data, manifest.get("id", "invalid"), errors, loot_extras))
+        elif path.startswith("behavior/structures/") and path.endswith(".nbt"):
+            generated.update(compile_structure(path, data, manifest.get("id", "invalid"), errors))
         elif path.startswith("behavior/worldgen/") and path.endswith(".toml"):
             pending_ores.append((path, data))
         elif path.startswith("behavior/vanilla/") and path.endswith(".toml"):
@@ -447,16 +562,23 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
             if ui:
                 uis[ui.name] = ui
         elif path.startswith("behavior/forms/") and path.endswith(".toml"):
-            menu = compile_form(path, data, errors)
+            menu = compile_form(path, data, errors, gui_textures, manifest.get("id", "invalid"))
             if menu:
                 forms[menu.name] = menu
         elif path.startswith("behavior/overlays/") and path.endswith(".toml"):
             overlay = compile_overlay(path, data, manifest.get("id", "invalid"), files, errors)
             if overlay:
                 overlays[overlay.name] = overlay
+        elif path.startswith("behavior/banner_patterns/") and path.endswith(".toml"):
+            effect_lang.update(compile_banner(path, data, manifest.get("id", "invalid"), files, generated, errors))
+        elif path.startswith("behavior/title/") and path.endswith(".toml"):
+            if title_path:
+                errors.append(_diag(path, f"só um arquivo em behavior/title/; já existe {title_path}"))
+            title_path = path
+            title = compile_title(path, data, manifest.get("id", "invalid"), files, errors)
         elif path.startswith("behavior/scripts/") and path.endswith(".lua"):
             pending_scripts.append((path, data))
-        elif path.startswith((SHADERS_PATH, PACK_PATH)):
+        elif path.startswith((SHADERS_PATH, PACK_PATH, "assets/blockstates/")):
             pass  # compile_shaders e compile_pack, logo abaixo
         elif path.startswith("assets/"):
             generated[f"assets/{manifest.get('id', 'invalid')}/{path.removeprefix('assets/')}"] = data
@@ -498,8 +620,7 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
                 if ingredient_namespace == manifest.get("id") and ingredient_id not in craftable_ids:
                     errors.append(_diag(path, f"ingrediente aponta para item StarlingNative inexistente: '{ingredient}'"))
     for loot_path, loot_data in generated.items():
-        if not loot_path.startswith((f"data/{manifest.get('id', 'invalid')}/loot_table/entities/",
-                                     f"data/{manifest.get('id', 'invalid')}/loot_table/blocks/")):
+        if not loot_path.startswith(f"data/{manifest.get('id', 'invalid')}/loot_table/"):
             continue
         try:
             loot = json.loads(loot_data.decode("utf-8"))
@@ -525,9 +646,39 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
                 if mob_namespace == manifest.get("id") and entity_id not in mob_ids:
                     errors.append(_diag(path, f"mob aponta para entidade StarlingNative inexistente: '{mob_id}'"))
             generated[f"data/{manifest.get('id', 'invalid')}/neoforge/biome_modifier/{rule_id}.json"] = modifier
+    proprios = item_ids | block_ids | spawn_egg_ids
+    professions = [p for p in (compile_profession(path, data, manifest.get("id", "invalid"), block_ids, files, book_lang, errors)
+                               for path, data in pending_professions) if p]
     for path, data in pending_trades:
-        compile_trades(path, data, manifest.get("id", "invalid"), item_ids | block_ids | spawn_egg_ids, generated, errors)
+        compile_trades(path, data, manifest.get("id", "invalid"), proprios, generated, errors,
+                       {PurePosixPath(p).stem for p, _ in pending_professions})
+    for p in professions:
+        trade_sets(p, manifest.get("id", "invalid"), generated)
+        if not p.levels:
+            warnings.append(_diag(f"behavior/professions/{p.name}.toml", "a profissão não tem nenhuma troca em behavior/trades/"))
+    for path, data in pending_books:
+        book = compile_book(path, data, manifest.get("id", "invalid"), gui_textures, proprios, book_lang, errors)
+        if book:
+            books[book.name] = book
+    if len(books) > 200:
+        errors.append(_diag("behavior/books", "um mod aceita até 200 livros"))
+    compile_advancements(pending_advancements, manifest.get("id", "invalid"), proprios, mob_ids, files, book_lang, generated, errors)
+    for menu in forms.values():
+        for item, _ in menu.screen.items if menu.screen else []:
+            dono, nome = item.split(":", 1)
+            if dono == manifest.get("id") and nome not in proprios:
+                errors.append(_diag(menu.path, f"[screen]: o item '{nome}' não existe"))
+    config_lang.update(book_lang)
     conjuntos = armor_sets(armor_pieces, errors)
+    armor_looks: dict[tuple[str, str], list[str]] = {}  # (modelo, textura) -> itens
+    for piece in armor_pieces:
+        if piece.model:
+            if not manifest.get("uses_geckolib"):
+                errors.append(_diag(piece.path, "[armor].model requer uses_geckolib = true no manifest"))
+            armor_looks.setdefault((piece.model, piece.texture), []).append(piece.item)
+    gecko_armor = [(_asset_id(manifest.get("id", "invalid"), m),
+                    _sprite(manifest.get("id", "invalid"), t, files, generated), sorted(i))
+                   for (m, t), i in sorted(armor_looks.items())]
     for path, data in pending_ores:
         ore = compile_ore(path, data, manifest.get("id", "invalid"), block_ids, errors)
         if ore:
@@ -572,13 +723,10 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
     form_scripts: list = []  # [(índice do menu, ScriptResult)]
     ui_list = [uis[n] for n in sorted(uis)]
     ui_scripts: dict[int, str] = {}  # índice do HUD -> módulo Rust do on_draw
-    gui_textures = {}  # PNGs de assets/textures/gui/ para screen:image()
-    for p, d in files.items():
-        if p.startswith("assets/textures/gui/") and p.endswith(".png") and len(d) >= 24:
-            sprite = f"{namespace}:{PurePosixPath(p).relative_to('assets/textures').with_suffix('')}"
-            gui_textures[p] = (sprite, int.from_bytes(d[16:20], "big"), int.from_bytes(d[20:24], "big"))
+    book_list = [books[n] for n in sorted(books)]
     anim_names = sorted({n for m in gecko_mobs for n in m.triggers})
     variant_names = sorted({v.name for m in gecko_mobs for v in m.variants})
+    layer_names = sorted({o[0] for m in gecko_mobs for o in m.layer_options})
     by_script: dict[str, list] = {}
     for fn in funcs.values():
         by_script.setdefault(fn.script, []).append(fn)
@@ -594,7 +742,8 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
         result, script_errors = compile_script(path, source_text, namespace, mob_id, kind,
                                                funcs=func_sigs, overlays=overlay_names, anims=anim_names,
                                                config=config, shaders=shader_names, starcfg=config_compilador, uis=ui_list, files=files, forms=form_list, projectiles=projectile_names,
-                                               variants=variant_names,
+                                               variants=variant_names, layers=layer_names,
+                                               books=[b.name for b in book_list],
                                                **kw)
         for e in script_errors:
             # O erro de um módulo aparece uma vez, no arquivo dele, mesmo que vários scripts o usem.
@@ -606,6 +755,7 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
         compilados.setdefault(path, result)
         return result
 
+    asked = {mob_id for mobs in shared_scripts.values() for mob_id in mobs}
     package_ui_scripts: list = []  # scripts de HUD (rodam no cliente; fora de all_results)
     for path, data in pending_scripts:
         parts = PurePosixPath(path).parts
@@ -710,6 +860,16 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
                                       "efeitos em scripts/effects/, HUDs em scripts/hud/, menus em scripts/forms/, projéteis em scripts/projectiles/, módulos do require em scripts/lib/; outros só se um "
                                       "behavior/func/*.toml apontar para ele"))
             continue
+        if path in shared_scripts:
+            # Um script para vários mobs: cada um ganha a sua cópia compilada, com as próprias vars.
+            for mob_id in shared_scripts[path]:
+                result = run_compile(path, data, mob_id)
+                if result:
+                    scripts.append(result)
+            continue
+        if stem in asked:
+            errors.append(_diag(path, f"o mob '{stem}' usa outro script (a chave script do TOML dele); este não faria nada"))
+            continue
         if stem not in mob_ids:
             errors.append(_diag(path, f"o nome do script deve ser o id de um mob de behavior/mobs/: '{stem}' não existe"))
             continue
@@ -738,19 +898,31 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
     if form_list and not uses_form:
         warnings.append(_diag("behavior/forms", "menus declarados, mas nenhum script chama :show_form(); "
                                                 "eles não aparecem no jogo"))
+    if books and not any("livro" in r.modules for r in all_results):
+        warnings.append(_diag("behavior/books", "livros declarados, mas nenhum script chama :open_book(); eles não aparecem no jogo"))
     uses_overlay = any(r.uses_overlay for r in all_results)
     if config and not any("crate::sm_conf::" in r.source for r in all_results):
         warnings.append(_diag(CONFIG_PATH, "nenhum script lê config(); as opções aparecem no menu, mas não mudam nada"))
     if overlays and not uses_overlay:
         warnings.append(_diag("behavior/overlays", "overlays declarados, mas nenhum script chama :show_overlay(); "
                                                    "eles não aparecem no jogo"))
-    if craftable_ids:
+    tab_lang, listed = compile_tabs(pending_tabs, manifest.get("id", "invalid"), craftable_ids, generated, errors)
+    if tab_lang:
+        lang_path = f"assets/{namespace}/lang/en_us.json"
+        try:
+            lang = json.loads(generated.get(lang_path, b"{}").decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            lang = {}  # já relatado pelo validador de JSON
+        if isinstance(lang, dict):
+            generated[lang_path] = (json.dumps({**lang, **tab_lang}, indent=2, ensure_ascii=False) + "\n").encode()
+    soltos = sorted(craftable_ids - listed)  # o que nenhuma aba do starmod lista
+    if soltos:
         namespace = manifest.get("id", "invalid")
         tab_title_key = f"itemGroup.{namespace}.simplemod_items"
         tab = {
             "title": tab_title_key,
-            "icon": f"{namespace}:{sorted(craftable_ids)[0]}",
-            "items": [f"{namespace}:{item_id}" for item_id in sorted(craftable_ids)],
+            "icon": f"{namespace}:{soltos[0]}",
+            "items": [f"{namespace}:{item_id}" for item_id in soltos],
         }
         generated[f"data/{namespace}/sunrise/creative_tab/simplemod_items.json"] = (
             json.dumps(tab, indent=2, ensure_ascii=False) + "\n"
@@ -773,6 +945,9 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
         elif mob_id not in gecko_ids:
             errors.append(_diag(control.path, f"o mob '{mob_id}' não tem visual GeckoLib ([visual] com model, texture "
                                               "e animation, e [animations] idle e walk); controls não teria efeito"))
+    if any(r.uses_anim for r in all_results) and not manifest.get("uses_geckolib"):
+        errors.append(_diag("manifest.toml", ":play_animation(), :stop_animation() e :render_stat() são dos modelos do Blockbench; "
+                                             "defina uses_geckolib = true"))
     if anim_names and not any(r.uses_anim for r in all_results):
         warnings.append(_diag("behavior/controls", "gatilhos declarados em [triggers], mas nenhum script chama "
                                                    ":play_animation(); eles nunca tocam"))
@@ -794,6 +969,9 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
     native = NativeParts(
         mod_id=manifest["id"],
         gecko=gecko_mobs,
+        gecko_armor=gecko_armor,
+        hitboxes=hitboxes,
+        damage_bonus=damage_bonuses,
         invulnerable=[f"{manifest['id']}:{m}" for m in invulnerable_ids],
         scripts=scripts,
         strip_ai=strip_ai,
@@ -803,9 +981,12 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
         funcs=func_scripts,
         overlays=[overlays[n] for n in overlay_names],
         uses_overlay=uses_overlay,
+        title=title is not None,
         uis=ui_list,
         forms=form_list if form_scripts or uses_form else [],
         form_scripts=form_scripts,
+        professions=professions,
+        loot_extras=loot_extras,
         projectiles=projectiles if projectile_scripts or uses_projectile or any(p.extras for p in projectiles) else [],
         projectile_scripts=projectile_scripts,
         ui_scripts=ui_scripts,
@@ -815,6 +996,9 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
         uses_boss=any(r.uses_boss for r in all_results),
         block_features=block_features,
         block_storage=block_storage,
+        block_xp=block_xp,
+        block_sounds=block_sounds,
+        block_reverts=block_reverts,
         uses_seat=any(r.uses_seat for r in all_results),
         uses_toast=any(r.uses_toast for r in all_results),
         uses_anim=any(r.uses_anim for r in all_results),
@@ -831,7 +1015,7 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
         forced_particles=bool(forced_particles),
     )
     package = {
-        "sunrise-mod.toml": _sunrise_manifest(manifest, has_registries, native.needed, bool(gecko_mobs)),
+        "sunrise-mod.toml": _sunrise_manifest(manifest, has_registries, native.needed, bool(gecko_mobs or gecko_armor)),
         **generated,
     }
     if native.needed:
@@ -849,14 +1033,26 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
         if native.uses_toast:
             package["src/sm_aviso.rs"] = toast_module(manifest["id"]).encode()
         for nome in sorted(native.modules):
+            if nome == "livro":
+                package["src/sm_livro.rs"] = book_module(book_list, manifest["id"]).encode()
+                package[f"data/{manifest['id']}/sunrise/menu/book.json"] = menu_json()
+                continue
             fonte = (Path(__file__).resolve().parents[1] / "script" / "metodos" / f"{nome}.rs").read_text(encoding="utf-8")
             if nome == "armadura":
                 fonte = fonte.replace("/*CONJUNTOS*/", armor_table(conjuntos))
+            if nome == "guarda":
+                fonte = fonte.replace("/*MOD*/", manifest["id"])
+                for linhas in range(1, 7):
+                    package[f"data/{manifest['id']}/sunrise/menu/mob_storage_{linhas}.json"] = (
+                        json.dumps({"slots": linhas * 9, "owned_slots": [64] * (linhas * 9)}) + "\n").encode()
             package[f"src/sm_{nome}.rs"] = fonte.encode()
         if pack_files:
             package["src/sm_pack.rs"] = pack_module(manifest["id"], pack_files, generated).encode()
         if native.forms:
             package["src/sm_form.rs"] = form_module(form_list, manifest["id"]).encode()
+            if any(f.screen for f in native.forms):
+                package["src/sm_form_tela.rs"] = screen_module(form_list, manifest["id"]).encode()
+                package[f"data/{manifest['id']}/sunrise/menu/form.json"] = menu_json()
         if native.projectiles:
             package["src/sm_projetil.rs"] = projectile_module(projectiles, manifest["id"], projectile_scripts,
                                                                bool(all_results)).encode()
@@ -869,6 +1065,8 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
             package["src/sm_estado.rs"] = (
                 fonte.replace("/*MOD*/", manifest["id"]).replace("/*QUANTOS*/", str(len(SERVER_STATES)))
                 .replace("/*ESTADOS*/", ", ".join(f'"{n}"' for n in SERVER_STATES))).encode()
+        if any(m.held_items for m in gecko_mobs):
+            package["src/sm_mao.rs"] = (Path(__file__).resolve().parents[1] / "script" / "mao.rs").read_bytes()
         if native.variants:
             package["src/sm_variante.rs"] = _variants.module(gecko_mobs, manifest["id"], bool(all_results)).encode()
         if native.uses_boss:
@@ -881,13 +1079,20 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
             package["src/sm_bloco.rs"] = fonte.replace("/*SEATS*/", seats).encode()
         if native.uses_photo:
             package["src/sm_foto.rs"] = (Path(__file__).resolve().parents[1] / "script" / "foto.rs").read_bytes()
+            package["src/sm_foto/flagra.rs"] = (Path(__file__).resolve().parents[1] / "script" / "flagra.rs").read_bytes()
         if ui_list:
             package["src/sm_ui.rs"] = hud_module(ui_list, manifest["id"], ui_scripts).encode()
             for script in package_ui_scripts:
                 package[f"src/{script.module}.rs"] = script.source.encode()
         if uses_overlay:
             package["src/sm_tela.rs"] = overlay_module([overlays[n] for n in overlay_names], manifest["id"]).encode()
-        if gecko_mobs:
+        if title:
+            package["src/sm_titulo.rs"] = title_module(title).encode()
+        if native.hitboxes:
+            fonte = (Path(__file__).resolve().parents[1] / "script" / "parte.rs").read_text(encoding="utf-8")
+            package["src/sm_parte.rs"] = fonte.replace("/*MOD*/", manifest["id"]).replace(
+                "/*PARTES*/", hitbox_table(native.hitboxes)).encode()
+        if gecko_mobs or gecko_armor:
             package.update(_gecko_embed.embedded_files())
     if info is not None:
         info["pacote"] = package

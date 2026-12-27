@@ -61,10 +61,24 @@ forte e o máximo é 5. Chamar de novo antes de acabar continua o tremor, então
 força aos poucos, por exemplo com a distância de um monstro. Quem baixa a opção "Efeitos de
 distorção" do jogo vê menos, ou nada.
 
+## Silêncio total
+
+`jogador:mute_world(ticks)` cala o mundo para este jogador: por esse tempo só tocam os sons do seu mod
+(e os cliques dos menus). Chuva, passos, mobs e música ficam mudos. Os sons que já estavam tocando
+continuam até acabar, então junte os dois:
+
+```lua
+jogador:stop_sound()
+jogador:mute_world(200)
+```
+
+`mute_world(0)` devolve o som antes da hora.
+
 ## Vista de outro ponto
 
 `jogador:view_from(ponto, alvo, ticks?, giro?, inclinação?)` leva a vista do jogador para `ponto`,
 olhando para `alvo`, por `ticks` (padrão 100); `jogador:view_reset()` traz de volta.
+Com a vista aberta, `jogador:view_to(ponto, alvo, ticks?)` faz a câmera deslizar até outro ponto, olhando para `alvo`.
 Enquanto isso o jogador fica parado (o jogo não move quem não está com a câmera).
 A câmera fica no ponto exato, mesmo num espaço apertado, como embaixo de uma cama.
 Para o jogador poder olhar em volta, diga até quantos graus: `view_from(p, alvo, 200, 180, 30)`

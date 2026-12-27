@@ -32,6 +32,18 @@ def _selector(value: Any) -> bool:
     return False
 
 
+def holder_set(value: Any) -> Any:
+    """O seletor como o Starling lê: uma lista só pode ter ids; com #tag ou outro seletor dentro, vira neoforge:or."""
+    if isinstance(value, list):
+        values = [holder_set(entry) for entry in value]
+        if all(isinstance(entry, str) and not entry.startswith("#") for entry in values):
+            return values
+        return values[0] if len(values) == 1 else {"type": "neoforge:or", "values": values}
+    if isinstance(value, dict):
+        return {key: [holder_set(entry) for entry in child] if key == "values" else holder_set(child) for key, child in value.items()}
+    return value
+
+
 def _selector_ids(value: Any) -> list[str]:
     if isinstance(value, str):
         return [value] if not value.startswith("#") else []
@@ -85,7 +97,7 @@ def compile_spawn_rule(
         valid = False
 
     references: list[str] = []
-    modifier: dict[str, Any] = {"type": f"neoforge:{operation}", "biomes": biomes}
+    modifier: dict[str, Any] = {"type": f"neoforge:{operation}", "biomes": holder_set(biomes)}
     if operation == "add_spawns":
         raw_spawners = rule.get("spawners")
         if raw_spawners is None:
@@ -137,7 +149,7 @@ def compile_spawn_rule(
             errors.append(diagnostic(path, "entity_types obrigatório; use ids/tags ou seletor neoforge:any/or/and/not"))
             valid = False
         else:
-            modifier["entity_types"] = selector
+            modifier["entity_types"] = holder_set(selector)
             references.extend(_selector_ids(selector))
     elif operation == "add_spawn_costs":
         selector = rule.get("entity_types")
@@ -145,7 +157,7 @@ def compile_spawn_rule(
             errors.append(diagnostic(path, "entity_types obrigatório; use ids/tags ou seletor neoforge:any/or/and/not"))
             valid = False
         else:
-            modifier["entity_types"] = selector
+            modifier["entity_types"] = holder_set(selector)
             references.extend(_selector_ids(selector))
         costs: dict[str, float] = {}
         for key in ("energy_budget", "charge"):
@@ -163,7 +175,7 @@ def compile_spawn_rule(
             errors.append(diagnostic(path, "entity_types obrigatório; use ids/tags ou seletor neoforge:any/or/and/not"))
             valid = False
         else:
-            modifier["entity_types"] = selector
+            modifier["entity_types"] = holder_set(selector)
             references.extend(_selector_ids(selector))
 
     if not valid:

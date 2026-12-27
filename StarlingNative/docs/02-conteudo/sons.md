@@ -26,6 +26,18 @@ O volume (padrão 1) também decide de que distância se ouve: 1 alcança cerca 
 vai de 0.5 (grave) a 2 (agudo). Os sons do jogo usam os nomes do Minecraft
 (`minecraft:entity.creeper.primed`, `minecraft:block.wood.break`...).
 
+## Sons próprios num bloco
+
+Em `behavior/blocks/<nome>.toml`, `sounds` também aceita uma tabela:
+
+```toml
+sounds = { like = "minecraft:iron_chain", break = "moedas_quebra", step = "moedas_pisa" }
+```
+
+`like` é o bloco do Minecraft que dá os sons que você não trocar, o volume e o tom. Dá para trocar
+`break` (quebrar), `step` (pisar), `place` (pôr), `fall` (cair em cima) e `hit` (o sniffer cavando).
+Um nome sem `:` é um som do seu mod. O barulho de bater enquanto se quebra o bloco é sempre o de `like`.
+
 ## Subtítulos e variações
 
 Para subtítulos, variações sorteadas ou nomes próprios, ponha um `assets/sounds.json` no

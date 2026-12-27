@@ -20,6 +20,11 @@
     que o conteúdo foi recusado: procure `content not loaded` no `latest.log` (no celular, pelo
     arquivo de diagnóstico do launcher, `starling-diagnostics-*.zip`).
 
+- **Mesma recusa, outra mensagem (Ice and Fire, 2026-12-27):** `block entity type iceandfire:storage:
+  iceandfire:desert_myrmex_cocoon is not a block`. O bloco citado estava certo: é só o primeiro da lista de `storage`.
+  A causa era `"minecraft:max_stack_size"` em `[components]` de dois itens; pilha e raridade têm campo próprio
+  (`max_stack_size`, `rarity`). O StarlingNative agora acusa isso ao empacotar.
+
 ## 8.2 — Poção de mod: bebe, mas não dá efeito
 
 - **Sintoma (SimpleMod, exemplo `pocoes`, 2026-12-10):** a Poção de Paralisia aparece, dá para
@@ -38,3 +43,32 @@
 - **Como evitar:** comportamento ligado ao **id** de um item vanilla (poção, balde, arco...) não
   vem junto com o `template`. Procure no código do Starling se o efeito depende de
   `stack.item == "minecraft:..."` antes de contar com ele num item de mod.
+
+## Saque no formato antigo é ignorado sem aviso (2026-12-25)
+
+O 26.3 lê `condition` (uma só, `{"type": ...}`) e `modifier` (lista de `{"type": ...}`). As listas antigas
+`conditions` e `functions` não dão erro: o jogo as ignora, e o saque sai sem a quantidade e sem a chance pedidas. O
+StarlingNative gerou o formato antigo até a 2.2.0 (`count`, `min_count`, `max_count` e `chance`).
+
+**Como evitar:** ao trazer uma loot table de um mod antigo, trocar as chaves; nunca copiar o JSON como está.
+
+## Ids do Minecraft que mudaram de nome (2026-12-25)
+
+`minecraft:chain` virou `minecraft:iron_chain` e `minecraft:grass` virou `minecraft:short_grass`. As tags `forge:`
+viraram `c:`.
+
+**Como evitar:** conferir todo id `minecraft:` do conteúdo gerado contra os dados do 26.3 (por exemplo, os
+`blockstates` e `items` em `~/servidor-starling/resources`).
+
+## Bloco novo não herda as tags do template (2026-12-25)
+
+Sem `minecraft:mineable/<ferramenta>`, nenhuma ferramenta quebra o bloco mais depressa, e um que exige ferramenta
+pode não soltar nada (provável, não testado no jogo). No starmod, use `tool` e `tool_level`.
+
+## `recipes failed to load` e mobs que nunca nascem (Ice and Fire, 2026-12-27)
+
+- **Sintoma 1:** `4 recipes failed to load: ... invalid ingredient: "#forge:slimeballs"`, e o mundo não abre.
+  **Causa:** as tags `forge:` não existem no Starling. **Correção:** as `c:` (`#c:slime_balls`, `#c:stones`, `#c:gems/amethyst`).
+- **Sintoma 2:** o mob nunca nasce; no log, `biome_modifier/troll.json: not a biome holder: skipped`.
+  **Causa:** uma lista de biomas só aceita ids; `#tag` dentro dela invalida a regra inteira.
+  **Correção:** `{"type": "neoforge:or", "values": [...]}`. O StarlingNative converte sozinho.

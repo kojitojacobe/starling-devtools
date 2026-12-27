@@ -10,7 +10,7 @@ use mod_api::{
     AttachmentSyncCodec, ClientHost, CodecContext, Compound, EntityRenderState, Holder, JavaString, Registrar, Tag,
 };
 
-use crate::geckolib::Look;
+use crate::geckolib::{Layer, Look};
 
 struct Variante {
     mob: &'static str,
@@ -21,12 +21,29 @@ struct Variante {
     texturas: &'static [&'static str],
     /// Vazio (não brilha), um só ou um para cada textura.
     brilhos: &'static [&'static str],
+    /// [visual.layers]: (textura, brilha, o pedaço da textura inteira que ela cobre, em UV).
+    camadas: &'static [Camada],
     ticks: f32,
 }
 
 const VARIANTES: &[Variante] = &[/*VARIANTES*/];
 
-// ---- o nome guardado no mob ("" = a aparência normal)
+type Camada = (&'static str, bool, Option<[f32; 4]>);
+
+/// As camadas com `options`: (mob, camada, opção, o desenho), na ordem em que são pintadas.
+const OPCOES: &[(&str, &str, &str, Camada)] = &[/*OPCOES*/];
+
+// ---- o que fica guardado no mob: "aparência|camada=opção|..." (aparência "" = a normal)
+
+fn separar(guardado: &str) -> (&str, impl Iterator<Item = (&str, &str)>) {
+    let mut partes = guardado.split('|');
+    (partes.next().unwrap_or(""), partes.filter_map(|p| p.split_once('=')))
+}
+
+#[allow(dead_code)]
+fn juntar<'a>(nome: &str, ligadas: impl Iterator<Item = (&'a str, &'a str)>) -> String {
+    ligadas.fold(nome.to_string(), |s, (camada, opcao)| format!("{s}|{camada}={opcao}"))
+}
 
 static CHAVE: OnceLock<AttachmentKey<String>> = OnceLock::new();
 
@@ -81,12 +98,19 @@ pub fn client_tick(host: &dyn ClientHost) {
 /// A aparência do mob neste quadro; `None` é a normal, de [visual].
 pub fn aparencia(mob: &str, e: &EntityRenderState) -> Option<Look> {
     let vistos = VISTOS.read().unwrap_or_else(|p| p.into_inner());
-    let nome = vistos.as_ref()?.get(&e.id)?;
+    let (nome, ligadas) = separar(vistos.as_ref()?.get(&e.id)?);
+    let ligadas: Vec<_> = ligadas.collect();
     let v = VARIANTES.iter().find(|v| v.mob == mob && v.nome == nome)?;
     let quadro = (e.age.max(0.0) / v.ticks) as usize % v.texturas.len();
     Some(Look {
         model: v.modelo.map(str::to_string),
         texture: v.texturas[quadro].to_string(),
         glow: v.brilhos.get(quadro).or(v.brilhos.last()).map(|s| s.to_string()),
+        layers: v
+            .camadas
+            .iter()
+            .chain(OPCOES.iter().filter(|o| o.0 == mob && ligadas.contains(&(o.1, o.2))).map(|o| &o.3))
+            .map(|&(sprite, glow, region)| Layer { sprite: sprite.to_string(), glow, tint: 0xFFFFFF, region })
+            .collect(),
     })
 }

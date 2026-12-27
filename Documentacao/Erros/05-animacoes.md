@@ -30,3 +30,13 @@ Port: Scorched Guns, lote 1 (2026-12-04).
   keyframes) do arquivo de animação a cada tick do cliente.
 - **Correção:** cache por arma, limpo no `client_resources_reloaded`.
 - **Como evitar:** dados derivados de assets são calculados uma vez por carga de recursos.
+
+## 5.3 — `head_bone` girava errado (RustGeckoLib até a 0.5.0)
+
+- **Erro:** a cabeça não seguia o olhar. O `y_rot` do estado do mob no Starling **já é** a diferença entre
+  cabeça e corpo, e a biblioteca descontava o corpo de novo; além disso, o sinal era o contrário do GeckoLib
+  (`-netHeadYaw`, `-headPitch`).
+- **Correção:** 0.6.0. Mods que usam `head_bone` precisam ser recompilados; quem compensou o erro no modelo
+  desfaz a compensação.
+- **Como evitar:** antes de usar um ângulo do estado de desenho, ler no código do jogo se ele é do mundo ou
+  relativo ao corpo, e testar o mob virado para mais de um lado.

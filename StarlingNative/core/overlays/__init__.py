@@ -171,7 +171,7 @@ def module_source(overlays: list[Overlay], namespace: str) -> str:
         f"hide_hud: {'true' if s.hide_hud else 'false'}, hide_buttons: {'true' if s.hide_buttons else 'false'} }},"
         for s in overlays)
     payload = rust_str(f"{namespace}:sm_screen")
-    return TEMPLATE.replace("@N@", str(len(overlays))).replace("@DEFS@", defs).replace("@PAYLOAD@", payload)
+    return TEMPLATE.replace("@N@", str(len(overlays))).replace("@DEFS@", defs).replace("@PAYLOAD@", payload).replace("@MOD@", namespace)
 
 
 TEMPLATE = r'''//! Gerado pelo StarlingNative: overlays de behavior/overlays/, flash e texto na tela.
@@ -188,7 +188,8 @@ use crate::sm_rt as rt;
 #[derive(Wire)]
 pub struct Tela {
     /// 0 abre tela, 1 fecha tela, 2 flash, 3 texto, 4 vista de outro ponto (id do olho em `color`,
-    /// lugar em `x`, `y`, `z`, quantos graus dá para girar em `ticks` e inclinar em `id`), 5 vista de volta ao jogador, 6 tremor (força em `x`).
+    /// lugar em `x`, `y`, `z`, quantos graus dá para girar em `ticks` e inclinar em `id`), 5 vista de volta ao jogador, 6 tremor (força em `x`),
+    /// 7 o mundo fica mudo, 8 a vista desliza até `x`, `y`, `z` em `ticks`. Em 4 e 8, `ax`, `ay`, `az` é para onde ela olha.
     pub op: u8,
     pub id: u16,
     pub ticks: u32,
@@ -197,11 +198,14 @@ pub struct Tela {
     pub x: f64,
     pub y: f64,
     pub z: f64,
+    pub ax: f64,
+    pub ay: f64,
+    pub az: f64,
 }
 
 impl Tela {
     fn nova(op: u8) -> Self {
-        Tela { op, id: 0, ticks: 1, color: 0, text: String::new(), x: 0.0, y: 0.0, z: 0.0 }
+        Tela { op, id: 0, ticks: 1, color: 0, text: String::new(), x: 0.0, y: 0.0, z: 0.0, ax: 0.0, ay: 0.0, az: 0.0 }
     }
 }
 
@@ -282,6 +286,12 @@ pub fn shake(h: &mut dyn ServerHost, e: rt::Ent, forca: f64, t: f64) {
     }
 }
 
+/// Por `t` ticks, este jogador só ouve os sons deste mod (e os cliques dos menus). 0 = o som volta.
+pub fn mute(h: &mut dyn ServerHost, e: rt::Ent, t: f64) {
+    let resta = if t >= 1.0 { ticks(t) } else { 0 };
+    enviar(h, e, Tela { ticks: resta, ..Tela::nova(7) });
+}
+
 // ------------------------------------------------------------------ vista de outro ponto
 
 /// Vistas abertas: (jogador, o "olho" invisível, tick em que acaba).
@@ -329,7 +339,19 @@ pub fn view_from(h: &mut dyn ServerHost, e: rt::Ent, ponto: rt::V3, alvo: rt::V3
     let _ = olho.set_head_yaw(h, yaw);
     VISTAS.lock().unwrap_or_else(|p| p.into_inner()).push((p.uuid(), olho, rt::now() + ticks(t) as f64, p.entity().id()));
     let (giro, inclina) = (giro.clamp(0.0, 180.0) as u32, inclina.clamp(0.0, 89.0) as u16);
-    enviar(h, e, Tela { color: olho.id(), ticks: giro, id: inclina, x: ponto[0], y: ponto[1], z: ponto[2], ..Tela::nova(4) });
+    let [ax, ay, az] = alvo;
+    enviar(h, e, Tela { color: olho.id(), ticks: giro, id: inclina, x: ponto[0], y: ponto[1], z: ponto[2], ax, ay, az, ..Tela::nova(4) });
+    true
+}
+
+/// A vista aberta por `view_from` desliza até `ponto` em `t` ticks, virando para `alvo`. Só a câmera se move: o jogador e
+/// o olho ficam onde estão. false = não há vista aberta.
+pub fn view_to(h: &mut dyn ServerHost, e: rt::Ent, ponto: rt::V3, alvo: rt::V3, t: f64) -> bool {
+    if !in_remote_view(e) || !ponto.iter().chain(&alvo).all(|n| n.is_finite()) {
+        return false;
+    }
+    let ([x, y, z], [ax, ay, az]) = (ponto, alvo);
+    enviar(h, e, Tela { ticks: ticks(t), x, y, z, ax, ay, az, ..Tela::nova(8) });
     true
 }
 
@@ -372,6 +394,50 @@ static CAMERA: Mutex<(u32, u32, bool)> = Mutex::new((0, 0, false)); // devtools:
 /// poucos até a do olho novo, e a vista passa por dentro dos blocos no caminho.
 static PONTO: Mutex<Option<(u32, [f64; 3])>> = Mutex::new(None); // devtools: processo (limpo no logout)
 
+/// Cliente: a viagem da câmera de `view_to`. Depois de chegar, ela fica no fim do caminho.
+#[derive(Clone, Copy)]
+struct Viagem {
+    de: [f64; 3],
+    ate: [f64; 3],
+    /// Para onde a câmera estava virada na saída: [yaw, pitch].
+    virada: [f32; 2],
+    alvo: [f64; 3],
+    idade: u32,
+    total: u32,
+}
+
+static VIAGEM: Mutex<Option<Viagem>> = Mutex::new(None); // devtools: processo (limpo no logout)
+
+fn suave(t: f64) -> f64 {
+    let t = t.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// [yaw, pitch] de quem está em `de` e olha para `para`.
+fn virado(de: [f64; 3], para: [f64; 3]) -> [f32; 2] {
+    let d = [para[0] - de[0], para[1] - de[1], para[2] - de[2]];
+    [(-d[0].atan2(d[2])).to_degrees() as f32, (-d[1].atan2((d[0] * d[0] + d[2] * d[2]).sqrt())).to_degrees() as f32]
+}
+
+impl Viagem {
+    fn feito(&self, partial: f32) -> f64 {
+        (f64::from(self.idade) + f64::from(partial)) / f64::from(self.total.max(1))
+    }
+
+    fn lugar(&self, partial: f32) -> [f64; 3] {
+        let k = suave(self.feito(partial));
+        std::array::from_fn(|i| self.de[i] + (self.ate[i] - self.de[i]) * k)
+    }
+
+    /// No primeiro terço do caminho ela vira para o alvo; depois, não tira os olhos dele.
+    fn rumo(&self, partial: f32) -> [f32; 2] {
+        let k = suave(self.feito(partial) * 3.0) as f32;
+        let fim = virado(self.lugar(partial), self.alvo);
+        let volta = (fim[0] - self.virada[0] + 180.0).rem_euclid(360.0) - 180.0;
+        [self.virada[0] + volta * k, self.virada[1] + (fim[1] - self.virada[1]) * k]
+    }
+}
+
 /// Cliente: o quanto o jogador já virou a câmera de `view_from` com o dedo, o mouse ou o controle.
 struct Olhar {
     yaw: f32,
@@ -405,14 +471,45 @@ struct Aberta {
 
 static ABERTAS: Mutex<Vec<Aberta>> = Mutex::new(Vec::new()); // devtools: processo (limpo no logout)
 
+/// Ticks até o mundo voltar a ter som.
+static MUDO: Mutex<u32> = Mutex::new(0); // devtools: processo (limpo no logout)
+
+/// Este som deve ser calado agora?
+pub fn cala(som: &str) -> bool {
+    *MUDO.lock().unwrap_or_else(|p| p.into_inner()) > 0 && !som.starts_with("@MOD@:") && !som.starts_with("minecraft:ui.")
+}
+
 fn chegou(t: Tela) {
+    if t.op == 7 {
+        *MUDO.lock().unwrap_or_else(|p| p.into_inner()) = t.ticks;
+        return;
+    }
     if t.op == 6 {
         let mut v = TREMOR.lock().unwrap_or_else(|p| p.into_inner());
         v.alvo = t.x as f32;
         v.resta = t.ticks;
         return;
     }
+    if t.op == 8 {
+        let mut v = VIAGEM.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(antes) = *v {
+            *v = Some(Viagem {
+                de: antes.lugar(0.0),
+                ate: [t.x, t.y, t.z],
+                virada: antes.rumo(0.0),
+                alvo: [t.ax, t.ay, t.az],
+                idade: 0,
+                total: t.ticks,
+            });
+        }
+        return;
+    }
     if t.op == 4 || t.op == 5 {
+        let aqui = [t.x, t.y, t.z];
+        let alvo = [t.ax, t.ay, t.az];
+        // Uma viagem parada: é dela que a próxima `view_to` sai.
+        *VIAGEM.lock().unwrap_or_else(|p| p.into_inner()) =
+            (t.op == 4).then(|| Viagem { de: aqui, ate: aqui, virada: virado(aqui, alvo), alvo, idade: 1, total: 1 });
         let (giro, inclina) = if t.op == 4 { (t.ticks as f32, f32::from(t.id)) } else { (0.0, 0.0) };
         *OLHAR.lock().unwrap_or_else(|p| p.into_inner()) = Olhar { yaw: 0.0, pitch: 0.0, giro, inclina };
         *PONTO.lock().unwrap_or_else(|p| p.into_inner()) = (t.op == 4).then_some((t.color, [t.x, t.y, t.z]));
@@ -450,6 +547,13 @@ fn mostrar_interface(host: &mut dyn ClientHost, mostrar: bool) {
 
 /// Um tick do cliente: o tempo das telas abertas passa e a vista segue o olho pedido.
 pub fn tick(host: &mut dyn ClientHost) {
+    {
+        let mut m = MUDO.lock().unwrap_or_else(|p| p.into_inner());
+        *m = m.saturating_sub(1);
+    }
+    if let Some(v) = VIAGEM.lock().unwrap_or_else(|p| p.into_inner()).as_mut() {
+        v.idade = (v.idade + 1).min(v.total);
+    }
     {
         let mut c = CAMERA.lock().unwrap_or_else(|p| p.into_inner());
         if c.2 {
@@ -498,15 +602,24 @@ pub fn esconde_hud() -> bool {
 }
 
 /// Onde a câmera deve estar neste quadro, se a vista está em outro ponto.
-pub fn ponto_da_camera(host: &dyn ClientHost) -> Option<[f64; 3]> {
+pub fn ponto_da_camera(host: &dyn ClientHost, partial: f32) -> Option<[f64; 3]> {
     let (olho, p) = (*PONTO.lock().unwrap_or_else(|p| p.into_inner()))?;
-    (host.camera_entity()?.id() == olho).then_some(p)
+    if host.camera_entity()?.id() != olho {
+        return None;
+    }
+    Some(VIAGEM.lock().unwrap_or_else(|p| p.into_inner()).map_or(p, |v| v.lugar(partial)))
+}
+
+/// Para onde a câmera de `view_from` está virada neste quadro, sem contar o dedo do jogador: [yaw, pitch] em graus.
+pub fn rumo(host: &dyn ClientHost, partial: f32) -> Option<[f32; 2]> {
+    ponto_da_camera(host, partial)?;
+    VIAGEM.lock().unwrap_or_else(|p| p.into_inner()).map(|v| v.rumo(partial))
 }
 
 /// O jogador girou o olhar (unidades do jogo: 1 = 0,15 grau). Com a vista em outro ponto, quem gira é
 /// a câmera, e o jogador continua virado para onde estava. true = o giro já foi usado.
 pub fn girar(host: &dyn ClientHost, x: f64, y: f64) -> bool {
-    if ponto_da_camera(host).is_none() {
+    if ponto_da_camera(host, 0.0).is_none() {
         return false;
     }
     let mut o = OLHAR.lock().unwrap_or_else(|p| p.into_inner());
@@ -518,7 +631,7 @@ pub fn girar(host: &dyn ClientHost, x: f64, y: f64) -> bool {
 
 /// O quanto a câmera de `view_from` está virada em relação ao alvo: [yaw, pitch] em graus.
 pub fn olhar(host: &dyn ClientHost) -> Option<[f32; 2]> {
-    ponto_da_camera(host)?;
+    ponto_da_camera(host, 0.0)?;
     let o = OLHAR.lock().unwrap_or_else(|p| p.into_inner());
     Some([o.yaw, o.pitch])
 }
@@ -540,9 +653,11 @@ pub fn tremor(host: &dyn ClientHost, partial: f32) -> Option<[f32; 3]> {
 }
 
 pub fn limpar(host: &mut dyn ClientHost) {
+    *MUDO.lock().unwrap_or_else(|p| p.into_inner()) = 0;
     mostrar_interface(host, true);
     *OLHAR.lock().unwrap_or_else(|p| p.into_inner()) = Olhar { yaw: 0.0, pitch: 0.0, giro: 0.0, inclina: 0.0 };
     *PONTO.lock().unwrap_or_else(|p| p.into_inner()) = None;
+    *VIAGEM.lock().unwrap_or_else(|p| p.into_inner()) = None;
     {
         let mut t = TREMOR.lock().unwrap_or_else(|p| p.into_inner());
         *t = Tremor { alvo: 0.0, resta: 0, antes: 0.0, forca: 0.0, tempo: 0 };

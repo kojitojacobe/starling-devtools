@@ -76,7 +76,32 @@ persistent = true          # não some sozinho por distância (despawn negado)
 convert = false            # não vira outro mob (zumbi afogado, aldeão no raio...)
 immune = ["minecraft:fall", "minecraft:lava", "meumod:fervura"]   # tipos de dano que não chegam
 spectator_shader = "noturna"   # filtro de tela de quem olha pelos olhos dele, no modo espectador
+seats = [[0, 1.2, 0.3], [0, 1.2, -0.6]]   # onde sentam o 1º e o 2º passageiro: [lado, altura, frente]
 ```
+
+## Mob que se pilota
+
+`seats` diz onde o quadril de quem monta fica, em blocos a partir dos pés do mob. Os lugares giram com ele e
+crescem com `minecraft:scale`. Quem sobe e para onde o mob vai é o script que decide: `jogador:ride(mob)` monta e
+`jogador:move_input()` diz o que o jogador aperta, no teclado, no controle ou no toque.
+
+```lua
+function on_interact(mob, item, jogador)
+  jogador:ride(mob)
+  return true
+end
+
+function on_tick(mob)
+  for _, jogador in ipairs(mob:passengers()) do
+    local aperta = jogador:move_input()   -- x = direita, y = pulo, z = frente
+    local olha = jogador:look_dir()
+    mob:set_rotation(jogador:yaw(), 0)
+    mob:set_velocity(vec(olha.x * aperta.z * 0.4, mob:velocity().y, olha.z * aperta.z * 0.4))
+  end
+end
+```
+
+Agachar desmonta, como em qualquer montaria.
 
 Em `[visual]`, `glow = "assets/textures/entity/olhos.png"` acrescenta uma camada
 que brilha no escuro (os olhos do Boiled One): a textura tem o mesmo molde da
@@ -99,6 +124,9 @@ function on_tick(mob)
   end
 end
 ```
+
+Olhos que brilham, manchas ou roupas que se combinam com várias peles ficam em
+[camadas](../propriedades/05-mobs.md#camadas-visuallayersnome).
 
 A aparência fica salva com o mob. `mob:variant()` diz qual é a de agora, e `"default"` é a de
 `[visual]`. Com uma lista de texturas, elas tocam em sequência. `billboard = true` em
@@ -162,3 +190,20 @@ vanilla_targets = false  # tira a escolha de alvo (ex.: o zumbi para de caçar j
 As duas são opcionais (padrão `true`). Os goals saem quando o mob entra no mundo
 (também ao carregar um chunk): o Starling só aceita mexer neles nesse momento,
 nunca no tick.
+
+## Partes do corpo que recebem golpes
+
+Num mob grande, a cabeça e a cauda ficam fora da caixa de `size` e os golpes passam direto. `[[hitboxes]]` põe
+caixas nelas (até 16):
+
+```toml
+[[hitboxes]]
+name = "head"
+position = [0, 0.6, 1.5]   # lado, altura e frente, em blocos a partir dos pés, com escala 1
+size = 0.5                 # o lado da caixa
+damage = 1.5               # a cabeça recebe 50% a mais
+```
+
+Elas giram com o corpo, crescem com `"minecraft:scale"` e não empurram ninguém. Clicar numa parte chama o
+`on_interact` do mob. O tamanho é arredondado para uma de 13 medidas (até 15% de diferença), e quem monta o mob
+não acerta as partes dele.

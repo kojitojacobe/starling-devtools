@@ -60,3 +60,26 @@ local pecas = jogador:armor_pieces("ruby")   -- quantas peças veste, de 0 a 4
 
 O exemplo [`exemplos/armadura_rubi`](../../exemplos/armadura_rubi/fonte/) tem o conjunto inteiro,
 com texturas, receitas e trocas.
+
+## Armadura com modelo 3D
+
+Com `uses_geckolib = true` no manifesto, `model` troca a armadura plana por um modelo do Blockbench:
+
+```toml
+[armor]
+slot = "head"
+material = "escama"                              # assets/textures/armor/escama.png e escama_legs.png
+model = "assets/geo/armor/escama.geo.json"
+equip_sound = "minecraft:item.armor.equip_chain"
+```
+
+O mesmo arquivo serve para as quatro peças. Cada uma mostra só os ossos dela, que seguem o corpo do jogador:
+
+| Peça | Ossos |
+| --- | --- |
+| `head` | `armorHead` |
+| `chest` | `armorBody`, `armorRightArm`, `armorLeftArm` |
+| `legs` | `armorLeggingTorso` (a cintura), `armorRightLeg`, `armorLeftLeg` |
+| `feet` | `armorRightBoot`, `armorLeftBoot` |
+
+Só jogadores mostram a armadura 3D; mobs e suportes de armadura não.

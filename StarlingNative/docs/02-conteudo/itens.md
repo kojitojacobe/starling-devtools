@@ -69,3 +69,13 @@ inteira herdada do template. O compilador emite os modificadores de dano e
 velocidade, mas não consegue preservar outros modificadores personalizados do
 template. Se um template tiver modificadores adicionais, confira esse efeito
 antes de usar o campo.
+
+## Dano a mais contra um tipo de mob
+
+```toml
+tags = ["minecraft:swords"]     # para poder encantar como espada
+
+[[damage_bonus]]
+target = "#minecraft:undead"    # um mob ou uma tag com #
+amount = 2                      # soma ao dano do golpe
+```

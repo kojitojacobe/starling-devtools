@@ -77,3 +77,10 @@ entidade vem de `host.entity(id)` + `position`, que funciona para todas.
 - **Sintoma:** neblina ou contorno ao contrário: forte perto, nada longe.
 - **Causa:** o Minecraft 26.3 e o Starling usam Z invertido: em `DepthSampler`, 1 é encostado na câmera e 0 é o céu (`post_chain.rs`).
 - **Correção:** usar `sceneDistance(texCoord)` do StarlingNative, ou inverter a conta.
+
+## 3.8 — Armadura 3D invisível (Ice and Fire 0.5.0, 2026-12-25)
+- **Sintoma:** nenhuma armadura com `model` aparecia no corpo. Compilava sem erro e sem aviso.
+- **Causa 1:** dos mods, o atlas de entidades só recebe `textures/entity/`, `particle/`, `mob_effect/` e `gui/` (`sunrise-client-render/src/hud/atlas_pack.rs`). As texturas estavam em `textures/armor/`, e `draw.quad` devolve `false` para um sprite que não existe.
+- **Causa 2, escondida pela primeira:** a camada (`EntityRenderLayer`) começa nos pés, só com o giro do corpo. O jogo ainda encolhe o jogador para 0,9375 e gira o corpo ao nadar, planar, dormir e morrer; a camada tem de repetir tudo isso.
+- **Correção:** `_sprite` em `core/compiler/pipeline.py` copia para `textures/entity/`; `body_frame` em `geckolib/armor.rs` repete as rotações.
+- **Como evitar:** conferir no pacote pronto se todo sprite de modelo existe em `textures/entity/`. Os testes `a_armadura_cobre_o_corpo` (Rust) e `test_quem_desenha_e_a_biblioteca` (Python) cobrem os dois erros.

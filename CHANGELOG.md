@@ -1,5 +1,104 @@
 # Changelog
 
+## DevTools 2.3.0 (2026-12-27)
+
+Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
+`.smod`. Starmods made for 2.2.0 keep compiling. Some mistakes that Starling refused later, or skipped
+in silence, are now errors when packing. Recompile mods with `chance` or `count` in drops, 3D armor or
+`head_bone`: these had bugs, fixed below.
+
+Documentation, in Portuguese: https://kojitojacobe.github.io/starling-devtools/
+
+### What is new
+
+This version grew out of porting a large mod, Ice and Fire: Dragons, to a starmod. The port was played
+with these features, but not every option was tried one by one. If something does not do what the
+documentation says, please open an issue: https://github.com/kojitojacobe/starling-devtools/issues
+
+StarlingNative
+
+- `seats` in `behavior/mobs/<name>.toml`: where each passenger sits, as `[side, height, front]`. The
+  seats turn with the mob and grow with `minecraft:scale`.
+- `:move_input()`: what the player is pressing to walk (right, jump, forward), from keyboard,
+  controller or touch. With it, a script can drive a mount.
+- Contracts understand mounts: `with player:vehicle() = mob` puts the player in `mob:passengers()`.
+- Animated textures in blocks and items: `<name>.png.mcmeta` next to the PNG, in the format of Minecraft.
+- `connects_to` in blocks: glass and the like that join their neighbors.
+- `behavior/banner_patterns/<name>.toml`: banner patterns, also on shields.
+- `type = "stonecutting"` in `behavior/recipes/`.
+- `text` and `text_color` in `behavior/title/`, and `assets/texts/splashes.txt`: a line over the game version and the yellow
+  phrases of the title screen.
+- `sounds = { like = "minecraft:iron_chain", step = "coins" }` in blocks: your own sounds for breaking, stepping, placing and
+  falling.
+- `biomes` and `entity_types` lists that mix ids and `#tags` now become `neoforge:or`. Starling skipped those rules without an
+  error on screen, so the mob never spawned.
+- Recipes with `#forge:` tags are now an error when packing: Starling only has the `c:` ones.
+- `minecraft:max_stack_size` and `minecraft:rarity` inside `[components]` of an item are now an error when packing: Starling
+  refused the whole mod because of them. Use the `max_stack_size` and `rarity` fields.
+- `:view_to(point, target, ticks)`: with a view opened by `:view_from`, the camera glides to another point without taking its
+  eyes off the target.
+- `:pack_into(item, text)` and `:unpack_held(point)`: puts a whole mob inside an item, with its data and the numbers kept by
+  scripts, and brings it back.
+- `behavior/books/<name>.toml` and `:open_book("name", "chapters")`: books with an index, chapters,
+  pictures and items on the pages.
+- `behavior/advancements/<name>.toml`: advancements, completed by having an item, by killing a mob, on
+  joining, or by a script with `:give_advancement()`.
+- `behavior/professions/<name>.toml` and `behavior/village_houses/<name>.toml`: villager professions
+  with their own trades, and houses added to the villages of the game.
+- `[screen]` in `behavior/forms/<name>.toml`: a menu with your own drawing and button places.
+- `add_to` and `chance` in `behavior/loot/<name>.toml`: puts your items in the chests of the game.
+- `[visual.held_item]` and `[visual.offhand_item]` of a mob: the item in its hand, drawn on a bone of
+  the model.
+- `:open_storage(player, rows, title)`, `:storage_count()` and `:drop_storage()`: a chest kept in the
+  mob, with a real inventory screen.
+- `:give_held_item(player)`: hands over the whole item, with its data, even when the hand of the
+  player is full.
+- `:show_form(menu, text, buttons)`: the third value shows only some of the buttons.
+- `translucent = true` in `[visual]` of a mob: draws textures with partial transparency, for ghosts
+  and the like.
+- Fixed: `count`, `min_count`, `max_count` and `chance` in the drops of blocks and mobs were written
+  in an old format that the game ignores without a warning. The loot tables now use the 26.3 format.
+  Recompile mods that use them.
+- Blocks: `tool`, `tool_level`, `tags`, `xp`, `silk_touch`, `blockstate` (one model per state), and
+  `fortune` and `count_per` in `[[drops]]`.
+- Items: `tags` and `[[damage_bonus]]` (more damage against a mob or a mob tag).
+- Armor: `model` (3D armor from Blockbench, drawn by RustGeckoLib), `texture` and `equip_sound`.
+- Mobs: `[[hitboxes]]`, body parts that take hits, each with its own damage multiplier.
+- Ores: `distribution` and `air_exposure`.
+- Creative tabs: `behavior/creative_tabs/<id>.toml`.
+- `:real_ms()`: the real clock, in milliseconds.
+- `:take_photo_from()` takes a short stamp for the corner of the photo, and people come out with a body,
+  arms, legs and the color of their armor.
+- RustGeckoLib: the `armorLeggingTorso` bone, the waist of the leggings.
+- Fixed: armor with `model` was invisible, because the game only loads mod textures from
+  `textures/entity/`. The compiler now puts a copy there, also for mob textures kept in other
+  folders. Recompile mods that use it.
+- RustGeckoLib 0.6.1 and 0.6.2: 3D armor follows the size of the player's body, and swimming, gliding, sleeping
+  and dying.
+- RustGeckoLib 0.6.0:
+  - Fixed: the head of mobs with `head_bone` turned the wrong way, except when facing south. Recompile
+    mods that use it, and undo any correction made in the model.
+  - Glow layers draw only the faces that have a visible pixel in the glow texture.
+  - `[triggers]`: `bones` plays an animation on some bones only, together with the other triggers.
+    Triggers now blend out, and looping ones also show to players who arrive later.
+  - `[render.look]`, `[[render.trail]]` and `[render.lean]`: the whole neck looks, the tail lags behind in
+    turns, and the body leans in flight.
+  - `[render.lod]`: far mobs animate less often and hide small bones. The distances grow with the mob.
+  - `[render] part_light`: each part of a large mob takes the light of the place where it is.
+  - `Look.layers` and `Layer.region`: extra layers for each look, drawn from a small crop of the
+    texture. Faces outside the crop are not drawn.
+- `[visual.layers.<name>]` and `layers` in `[visual.variants.<name>]`: extra layers (eyes, spots) that
+  change with the variant, with `glow` and `region`.
+- `options` in `[visual.layers.<name>]`, with `:set_layer("saddle", "red")` and `:layer("saddle")`: a layer that
+  a script puts on one mob, whatever its variant.
+- `behavior/loot/<id>.toml`: loot tables for chests (`rolls`, `count`, `weight`, `enchant`).
+- `script` in `behavior/mobs/<name>.toml`: several mobs can share one script.
+- Blocks: `revert`, for blocks placed by a script that turn back into another block with time.
+- `:hurt()` takes who caused the damage, as a third argument.
+- `:block_hardness(point)`.
+- `:stop_animation("name")` stops one trigger, and `:render_stat("faces")` reads the drawing cost.
+- The `minerio_rubi` example now needs an iron pickaxe and works with Fortune and Silk Touch.
+
 ## DevTools 2.2.0 (2026-12-24)
 
 Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
@@ -112,6 +211,10 @@ StarlingNative
   maps outside the game, and in the game with Intruder.
 - Overlays: `hide_buttons = true` also hides the touch buttons while the overlay is open, like F1.
   Tested in the game with Intruder.
+- `:mute_world(ticks)` silences the world for one player: only your mod's sounds play. Not tested in
+  the game yet.
+- `:take_photo_from()` photos are now developed like a cheap camera's: block textures, torch light, grain,
+  blur, zoom on the player and an optional date stamp. Not tested in the game yet.
 - `:shake_screen(strength, ticks)` shakes a player's camera without moving their aim, and follows
   the game's "Distortion Effects" option. Tested in the game with Intruder.
 - `:view_from()` now puts the camera at the exact point. Before, the view slid down through blocks

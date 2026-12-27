@@ -291,9 +291,49 @@ para dragão, suporte de armadura, carrinhos e projéteis.
   dá E0308 só no celular; o `cargo check` daqui passa. Escreva em dois passos (`let k = x.item(); k.id(host)`) e, em mod
   com mixin, rode esse adaptador sobre uma cópia do pacote e compile a cópia (StarlingResourceBedrock 0.11.1).
 
+- **Tela própria de menu, sem desenho de baú** (TaCZ 1.1.1, `src/mesa_tela.rs`; ainda sem teste no jogo):
+  - tipo em `data/<mod>/sunrise/menu/<nome>.json`: `{ "slots": 0, "player_inventory": false }`;
+  - cliente: `registrar.register_menu_screen("<mod>:<nome>", Arc::new(|host, open| Some(MenuScreen::new(layout).with_draw(..).with_click(..))))`;
+    `own_background` e `own_labels` tiram o painel e os títulos padrão. O clique devolve `None` (só mudou algo
+    no cliente) ou `Some(id)` (vai ao servidor);
+  - servidor: ache a chave em `host.menu_keys()` com `k.id(host)`, abra com `player.open_mod_menu(host, ModMenuOpen::new(k, titulo))`
+    (`extra` leva bytes à tela) e trate `menu_button_valid` (`Flow::Cancel` ACEITA o botão) e `menu_button` num `MenuPart`;
+  - item 3D girando: `draw.draw_scene` com um `SceneBlock` de um bloco do mod cujo `block_entity_submit` desenha o item.
+    `ModBlockEntityFields` não é exportado: crie com `Default::default()` e preencha `entidade.fields.items`.
+
+- **Tela de menu com espaços de verdade, sem bloco** (TaCZ 1.1.2, `src/montar.rs`; testado no jogo pelo usuário):
+  - tipo em `data/<mod>/sunrise/menu/<nome>.json`: `{ "slots": 6, "owned_slots": [1,1,1,1,1,1] }` (o máximo de cada espaço);
+    o inventário do jogador vem junto e se move como em qualquer tela. O baú de `open_chest_menu` NÃO move nada;
+  - preencha os espaços em `player_container_open` com `ItemPlace::MenuSlot`, não logo depois de abrir;
+  - `menu_slot_rules` diz o que entra e sai. Se `host.player(uuid)` vier vazio, seja permissivo (veja Erros 07);
+  - `menu_slot_changed` grava a mudança dentro do toque; um `MenuSlotWrite` inválido em `outputs` desfaz o toque;
+  - sem `results`, o que está nos espaços ao fechar some: ou já foi gravado, ou devolva em `menu_removed`.
+
 ## Partículas que aparecem com a opção em "Mínimas" (12-24)
 
 - `send_particles` e o `/particle ... force` não passam por cima da opção no jogo sozinho (o "force" só vai no
   pacote de rede). O que funciona é registrar o tipo com `register_particle_type(id, true, ...)` e desenhar
   com `register_particle_providers`. No StarlingNative: `always_visible = true` em `behavior/particles/`.
 - Um tipo assim não usa o `sunrise:behaviour` do JSON: o mod anima a partícula.
+
+## O que faltou no starmod para o Ice and Fire (12-26)
+
+- Mob meio transparente: feito, `translucent = true` em `[visual]`.
+- Inventário em mob (baú do hipocampo): feito, `:open_storage(jogador, linhas, titulo)`, `:storage_count()` e `:drop_storage()`; ainda sem teste no jogo.
+- Item na mão em mobs com modelo Bedrock: feito, `held_item` e `offhand_item` em `[visual]`; ainda sem teste no jogo.
+- Menu com só parte dos botões: feito, terceiro argumento de `:show_form`. Entregar o item da mão do mob com encantamentos: `:give_held_item`.
+- `on_kill` só recebe o id da vítima: guarde-a em `mob.vars` e leia no próximo `on_tick`. O equipamento que ela soltou já não está nela.
+- Bloco com dureza por estado (`player_placed` do original): não existe; use dois blocos com o mesmo desenho.
+- Tocha de parede própria: não existe pronta; faça outro bloco com `rotation` e troque pelo script no gatilho `use_block`
+  (Ice and Fire, `func/touch_block.lua`). Receitas do cortador de pedra: feito, `type = "stonecutting"`.
+- Sons próprios num bloco: feito, `sounds = { like, break, step, place, hit, fall }`. Por baixo é o hook `BlockPart::sound_type`
+  (`SoundTypeEvent.sound`, um `&mut BlockSoundType`); ele não vale para o barulho de bater enquanto se quebra.
+- Guardar um mob inteiro num item: feito, `:pack_into(item, descricao)` e `:unpack_held(ponto)`. Por baixo: `EntityRef::nbt` e
+  `LevelRef::summon`; os números dos scripts ficam no placar pelo UUID, então entram antes do mob, com o UUID novo.
+- Bloco sem tick aleatório: use uma função `timer` com `:find_block`.
+- Os nomes de efeito, partícula, animação e menu precisam estar escritos no script; para escolher, use uma sequência de `if`.
+- Blocos que se ligam aos vizinhos (vidro e resina das myrmex): feito, `connects_to`, só com `template = "minecraft:chorus_plant"`.
+- Livro com índice, conquistas, profissão de aldeão, casa de vila, tela própria de menu e itens nos baús do jogo: feitos
+  (`behavior/books/`, `advancements/`, `professions/`, `village_houses/`, `[screen]` em `forms/` e `add_to` em `loot/`);
+  ainda sem teste no jogo. Casa em vila: `"sunrise:add_to"` no template_pool acrescenta sem trocar a lista do jogo.
+- Entidade dentro de um molde `.nbt`: o StarlingNative não gera; o pódio da casa do escriba entrega o livro no primeiro toque.

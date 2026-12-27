@@ -68,7 +68,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "root_vehicle", "passengers", "driver", "shares_vehicle", "teleport_dimension", "leash_to",
         "leash_to_fence", "unleash", "leash_holder", "is_leashed", "start_gliding", "stop_gliding",
         "gliding_ticks",
-        "is_jumping", "random_teleport", "sleep_at", "sleeping_pos", "has_collision",
+        "is_jumping", "move_input", "random_teleport", "sleep_at", "sleeping_pos", "has_collision",
         "set_collision", "up_dir", "turned", "all_passengers", "is_on_rails",
         "walking_to", "can_use_portal", "bed_direction", "ride_player",
     )),
@@ -97,7 +97,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "inventario-e-itens": ("Inventário e itens", "Mãos, inventário, equipamento, itens no chão e dados "
                            "guardados no item.", (
         "held_item", "set_held_item", "held_count", "offhand_item", "set_offhand_item", "consume_held",
-        "damage_held", "damage_offhand", "move_held_item", "give", "take_item", "count_item", "clear_inventory",
+        "damage_held", "damage_offhand", "move_held_item", "give_held_item", "open_storage", "storage_count", "drop_storage", "pack_into", "unpack_held", "give", "take_item", "count_item", "clear_inventory",
         "inventory_item", "equipment", "set_equipment", "drop_item", "drop_at", "item_cooldown",
         "set_item_cooldown", "item_data", "set_item_data", "item_number", "set_item_number", "convert_item",
         "held_damage", "held_max_damage", "held_name", "set_held_name", "repair_held",
@@ -165,7 +165,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     )),
     "formas-e-terreno": ("Formas e terreno", "Esferas, linhas e caixas de blocos, detalhes de cada bloco, invasões e o céu.", (
         "fill_sphere", "hollow_sphere", "fill_disk", "block_ring", "block_line",
-        "block_column", "hollow_box", "replace_near", "block_friction", "block_light_emission",
+        "block_column", "hollow_box", "replace_near", "block_friction", "block_hardness", "block_light_emission",
         "break_speed", "is_suffocating", "floor_height", "in_world", "is_ticking",
         "can_place", "fluid_height", "conducts_redstone", "direct_power", "lightning_target",
         "can_spawn", "spawn_group", "spawn_natural", "entity_count", "loaded_chunks",
@@ -181,7 +181,7 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "tick_block", "update_neighbors", "age_copper", "clean_copper", "wax_block",
         "unwax_block", "is_replaceable", "blast_resistance",
         "is_unobstructed", "fit_block", "resend_block", "roll_container_loot", "chunk_viewers",
-        "clock_ticks", "set_clock_ticks", "place_placed_feature", "raid_bonus_wave", "raid_started",
+        "clock_ticks", "real_ms", "set_clock_ticks", "place_placed_feature", "raid_bonus_wave", "raid_started",
     )),
     "mobs": ("Mobs e aldeões", "Comportamento do mob, a casa dele, o caminho que ele faz e os aldeões.", (
         "is_aggressive", "set_aggressive", "has_ai", "pause_ai", "is_navigating", "set_navigation_speed",
@@ -223,13 +223,13 @@ CATEGORIAS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "entity_event",
     )),
     "animacoes-e-sons": ("Animações e sons", "Animações do modelo (GeckoLib), braço e sons.", (
-        "play_animation", "stop_animation", "set_variant", "variant", "swing", "play_sound",
+        "play_animation", "stop_animation", "render_stat", "set_variant", "variant", "set_layer", "layer", "swing", "play_sound",
         "play_sound_at",
         "broadcast_sound", "sound_behind",
     )),
     "tela-e-camera": ("Tela e câmera", "O que aparece na tela do jogador: overlays, flash, texto, filtros e "
                       "a câmera em outro ponto.", (
-        "show_form", "show_overlay", "hide_overlay", "flash", "shake_screen", "show_text", "view_from", "view_reset", "in_remote_view",
+        "show_form", "open_book", "show_overlay", "hide_overlay", "flash", "shake_screen", "mute_world", "show_text", "view_from", "view_to", "view_reset", "in_remote_view",
         "add_post_effect", "remove_post_effect", "clear_post_effects",
         "set_post_effect_strength", "post_effect_strength", "has_post_effect",
         "broadcast_title", "broadcast_action_bar",
@@ -265,6 +265,7 @@ TIPOS = {
     api.LITERAL: ("string", "escrito direto entre aspas"),
     api.OVERLAY: ("string", "nome de um overlay de behavior/overlays/, entre aspas"),
     api.PROJECTILE: ("string", "nome de um projétil de behavior/projectiles/, entre aspas"),
+    api.BOOK: ("string", "nome de um livro de behavior/books/, entre aspas"),
     api.FORM: ("string", "nome de um menu de behavior/forms/, entre aspas"),
     api.FORM_VALUES: ("form_values", "os campos de [[inputs]] (values.id)"),
     api.HUD: ("string", "nome de um HUD de behavior/hud/, entre aspas"),
@@ -274,8 +275,10 @@ TIPOS = {
     api.UI_NUM: ("string", "chave de número do [data] do HUD, entre aspas"),
     api.UI_TXT: ("string", "chave de texto do [data] do HUD, entre aspas"),
     api.COLOR: ("string", "cor \"#RRGGBB\", entre aspas"),
+    api.LAYER: ("string", "nome de uma camada de [visual.layers] que tenha options"),
     api.VARIANT: ("string", "nome de uma variante de [visual.variants] do mob, ou \"default\""),
     api.ANIM: ("string", "nome de um gatilho de [triggers] dos controls, entre aspas"),
+    api.RENDER_STAT: ("string", "um de: " + ", ".join(api.RENDER_STATS) + ", entre aspas"),
     api.HAND: ("string", "\"main\" ou \"off\", entre aspas"),
     api.SHADER_LEVELS: ("string", "nome de um filtro com `levels` no .toml, entre aspas"),
     api.SHADER: ("string", "nome de um filtro de assets/shaders/, entre aspas"),
@@ -350,8 +353,8 @@ VALORES_POR_METODO = {  # (método, argumento) -> valor, onde o nome sozinho nã
 }
 VALORES_LITERAIS = {
     api.PARTICLE: '"minecraft:flame"', api.EFFECT: '"minecraft:speed"', api.COLOR: '"#5333C9"',
-    api.VARIANT: '"walking"',
-    api.HAND: '"main"', api.OVERLAY: '"susto"', api.HUD: '"mana"', api.FORM: '"shop"', api.PROJECTILE: '"fire_ball"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
+    api.VARIANT: '"walking"', api.LAYER: '"saddle"',
+    api.HAND: '"main"', api.RENDER_STAT: '"faces"', api.OVERLAY: '"susto"', api.HUD: '"mana"', api.FORM: '"shop"', api.BOOK: '"bestiary"', api.PROJECTILE: '"fire_ball"', api.UI_NUM: '"mana"', api.UI_TXT: '"title"', api.ANIM: '"ataque"', api.SHADER: '"meu_filtro"', api.SHADER_LEVELS: '"meu_filtro"',
 }
 
 SCRIPTS = (  # (script, título, pasta, eventos)

@@ -68,13 +68,25 @@ chance = 0.5                     # 0.5 = metade das vezes
 | `convert` | `true` ou `false` | `true` |
 | `immune` | lista de ids de tipo de dano | `[]` |
 | `size` | `[largura, altura]` ou `[largura, altura, olhos]`, maior que 0 e até 64 | o da base; olhos a 85% da altura |
+| `seats` | lista de 1 a 8 lugares `[lado, altura, frente]`, em blocos a partir dos pés, até 32 | onde a base leva quem monta nela |
+| `hitboxes` | lista `[[hitboxes]]` de 1 a 16 partes do corpo | só a caixa de `size` recebe golpes |
 | `shadow_radius`, `shadow_strength` | número a partir de 0 | os da base |
 | `tags` | lista de tags, sem `#` e sem repetir | `[]` |
+| `script` | `"scripts/mobs/<nome>.lua"`: um script que vários mobs dividem | o script com o id do mob, se houver |
 | `spectator_shader` | filtro de `assets/shaders/` ou do Minecraft | nenhum |
 | `spawn_egg` | `true`, `false` ou a tabela `[spawn_egg]` | sem ovo |
 
 `size` muda a caixa em que o mob esbarra e é acertado, não o desenho. Para mudar os dois juntos, use
 `"minecraft:scale"`.
+
+### `[[hitboxes]]`
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `name` | texto, só para você se achar | sem nome |
+| `position` | `[lado, altura, frente]` do meio da base da caixa, em blocos a partir dos pés, até 32 | erro: é obrigatória |
+| `size` | o lado da caixa, maior que 0 e até 8 | erro: é obrigatória |
+| `damage` | de 0 a 100: por quanto o dano é multiplicado ali | `1` |
 
 ### `[spawn_egg]`
 
@@ -125,7 +137,29 @@ roar = "animation.bicho.roar"         # outros nomes são livres
 | `animation` | `.animation.json` em `assets/animations/` | erro: é obrigatória |
 | `glow` | PNG com o mesmo molde, transparente onde não brilha | nada brilha |
 | `billboard` | `true`: o modelo fica sempre de frente para quem olha, como uma figura de papel | `false` |
+| `translucent` | `true`: a transparência do PNG (partes meio apagadas) mistura com o que está atrás, como vidro ou fantasma. Vale para todas as aparências; as camadas de `layers` ficam como são | `false`: cada ponto aparece ou some |
+| `held_item` | o osso que mostra o item da mão principal (veja abaixo) | o item não aparece |
+| `offhand_item` | o mesmo, para a mão secundária | o item não aparece |
 | `variants` | as outras aparências do mob (veja abaixo) | uma só |
+| `layers` | as camadas que as aparências ligam (veja abaixo) | nenhuma |
+
+### O item na mão: `[visual.held_item]`
+
+Mostra o que o mob segura (`:set_equipment("main", ...)`), preso a um osso do modelo e acompanhando
+a animação. `[visual.offhand_item]` faz o mesmo com a mão secundária.
+
+```toml
+[visual.held_item]
+bone = "right_arm"
+```
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `bone` | nome do osso no modelo | erro: é obrigatória |
+| `offset` | `[lado, altura, frente]` em pixels do modelo, a partir do pivô do osso; frente é negativo | `[1, -10, -2]` (o fim de um braço comum) |
+| `rotation` | `[x, y, z]` em graus | `[-90, 0, 0]` |
+| `scale` | maior que 0, até 32 | `1` |
+| `display` | `hand`, `ground`, `head`, `fixed` ou `none`: qual desenho do item usar | `hand` |
 
 ### Várias aparências: `[visual.variants.<nome>]`
 
@@ -148,6 +182,46 @@ texture = "assets/textures/entity/bicho_bravo.png"
 | `glow` | um PNG, ou um para cada textura | nada brilha nesta aparência |
 | `model` | outro `.geo.json`, com os ossos que as animações usam | o modelo de `[visual]` |
 | `frame_time` | ticks que cada textura da lista fica, de 1 a 1200 (20 ticks = 1 segundo) | `4` |
+| `layers` | `{ camada = "PNG" }`: as camadas de `[visual.layers]` que esta aparência usa | só a pele |
+
+### Camadas: `[visual.layers.<nome>]`
+
+Uma camada é outro PNG desenhado por cima da pele: olhos que brilham, manchas do macho, olhos fechados. Declare cada
+uma e ligue-a nas aparências que a usam. Elas são desenhadas na ordem em que aparecem no arquivo.
+
+```toml
+[visual.layers.olhos]
+glow = true
+region = [0, 0, 16, 8]
+
+[visual.variants.noite]
+texture = "assets/textures/entity/bicho_bravo.png"
+layers = { olhos = "assets/textures/entity/bicho_anda_1_olhos.png" }
+```
+
+| Propriedade | Valores | Sem ela |
+| --- | --- | --- |
+| `glow` | `true`: brilha no escuro | `false` |
+| `options` | `{ opcao = "PNG" }`: o que `:set_layer()` pode ligar nesta camada | só as aparências a ligam |
+| `region` | `[x, y, largura, altura]`: o PNG é só este pedaço da textura, nas medidas do modelo (`texture_width` e `texture_height`) | o PNG tem o molde inteiro |
+
+Use `region` quando houver muitas texturas: um recorte dos olhos ocupa bem menos memória que uma folha inteira quase
+vazia. As faces que saem do pedaço não são desenhadas nessa camada.
+
+Para algo que o mob põe e tira, como sela ou armadura, use `options`: a camada fica fora das aparências, e o script a
+liga no próprio mob. Assim não é preciso criar uma aparência para cada combinação.
+
+```toml
+[visual.layers.sela]
+options = { vermelha = "assets/textures/entity/sela_vermelha.png", azul = "assets/textures/entity/sela_azul.png" }
+```
+
+```lua
+mob:set_layer("sela", "azul")   -- "" tira
+```
+
+A escolha fica salva com o mob, continua valendo quando `:set_variant()` troca a aparência e é lida por
+`mob:layer("sela")`. Todos os PNG de uma camada usam a mesma `region`.
 
 Os apelidos `death`, `hurt`, `water` e `baby` são usados sozinhos quando existem. Para escolher quando cada animação toca,
 veja [Animações](06-animacoes.md).

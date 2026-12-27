@@ -46,3 +46,23 @@ No End, use `replaces = "minecraft:end_stone"` e `biomes = "#minecraft:is_end"`.
 
 Todas as propriedades: [Geração de mundo](../propriedades/13-geracao-de-mundo.md). Exemplo completo:
 `exemplos/minerio_rubi`.
+
+## Onde os veios se concentram
+
+`distribution = "middle"` põe mais veios no meio de `height` e menos nas pontas, como o ferro do jogo.
+`air_exposure = 0.5` tira metade dos blocos que ficariam à mostra numa caverna.
+
+## Moldes de estrutura
+
+Um prédio pronto é um arquivo `.nbt`, o que o bloco de estrutura do jogo salva. Ponha em
+`behavior/structures/templo.nbt` e ele vira `meumod:templo`:
+
+```lua title="behavior/scripts/func/templo.lua"
+function run(jogador)
+  jogador:place_structure(jogador:pos() + vec(3, 0, 3), "meumod:templo")
+end
+```
+
+O ponto é o canto de menor X, Y e Z. O terreno em volta precisa estar carregado (`:is_loaded`); se faltar um pedaço,
+nada é posto e o método devolve `false`. Para o prédio aparecer sozinho no mundo, chame o método num
+script com o gatilho `chunk_generate`. No jogo, `/place template meumod:templo` serve para testar.

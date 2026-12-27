@@ -30,8 +30,9 @@ def menu(toml: str = MENU, script: str | None = SCRIPT, abrir: str = ABRIR, **ou
 def dialogo(pacote: dict) -> dict:
     """O diálogo que o mod manda, montado como o form.rs monta (sem texto)."""
     fonte = pacote["src/sm_form.rs"].decode()
-    lidos = [json.loads(re.search(rf'^        {c}: (".*"),$', fonte, re.M)[1]) for c in ("antes", "depois")]
-    return json.loads("[]".join(lidos))
+    antes, meio, fim = (json.loads(re.search(rf'^        {c}: (".*"),$', fonte, re.M)[1]) for c in ("antes", "meio", "fim"))
+    acoes = json.loads(re.search(r"^        acoes: &(\[.*\]),$", fonte, re.M)[1])
+    return json.loads(antes + "[]" + meio + ", ".join(acoes) + fim)
 
 
 class Menus(unittest.TestCase):

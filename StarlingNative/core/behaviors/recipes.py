@@ -37,9 +37,9 @@ def compile_recipe(
         recipe_id = Path(path).stem.lower()
 
     recipe_type = recipe.get("type")
-    allowed_types = {"shaped", "shapeless", "smithing", *COOKING_TYPES}
+    allowed_types = {"shaped", "shapeless", "smithing", "stonecutting", *COOKING_TYPES}
     if not isinstance(recipe_type, str) or recipe_type not in allowed_types:
-        errors.append(diagnostic(path, "type obrigatório; use shaped, shapeless, smithing, smelting, blasting, smoking ou campfire"))
+        errors.append(diagnostic(path, "type obrigatório; use shaped, shapeless, smithing, stonecutting, smelting, blasting, smoking ou campfire"))
         valid = False
 
     result = recipe.get("result")
@@ -145,6 +145,17 @@ def compile_recipe(
             experience = 0.0
         generated["cookingtime"] = cooking_time
         generated["experience"] = float(experience)
+    elif recipe_type == "stonecutting":
+        ingredient = recipe.get("ingredients")
+        if set(recipe) - {"id", "type", "ingredients", "result", "count"}:
+            errors.append(diagnostic(path, "receita do cortador de pedra só usa ingredients, result e count"))
+            valid = False
+        if not isinstance(ingredient, str) or not ITEM_RE.fullmatch(ingredient):
+            errors.append(diagnostic(path, "receita do cortador de pedra exige ingredients = \"namespace:item\" ou \"#namespace:tag\""))
+            valid = False
+        else:
+            ingredient_ids.append(ingredient)
+            generated["ingredient"] = ingredient
     elif recipe_type == "smithing":
         if "pattern" in recipe or "ingredients" in recipe:
             errors.append(diagnostic(path, "pattern e ingredients não se aplicam a receitas de ferraria; use template, base e addition"))
@@ -159,6 +170,10 @@ def compile_recipe(
     else:
         valid = False
 
+    used = [*ingredient_ids, *(generated.get(field) for field in ("template", "base", "addition"))]
+    for tag in dict.fromkeys(i for i in used if isinstance(i, str) and i.startswith("#forge:")):
+        errors.append(diagnostic(path, f"a tag {tag} não existe no Starling; as tags comuns usam c:, ex.: #c:slime_balls"))
+        valid = False
     if valid:
         generated["result"] = {"id": result, "count": count}
         output = f"data/{namespace}/recipe/{recipe_id}.json"
@@ -168,7 +183,7 @@ def compile_recipe(
             "criteria": {
                 f"has_ingredient_{index}": {
                     "trigger": "minecraft:inventory_changed",
-                    "conditions": {"items": [{"items": [item_id]}]},
+                    "conditions": {"items": [{"items": item_id}]},
                 }
                 for index, item_id in enumerate(dict.fromkeys(ingredient_ids))
             },
