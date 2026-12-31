@@ -48,7 +48,8 @@ motivo só vai para o log** (`Sunrise: mod <id> content not loaded: ...`).
 
 ## Padrões a seguir
 
-1. Lógica de mob no `entity_tick_pre/post` com `ServerHost`, não em goals.
+1. Lógica de mob no `level_tick_post` com `ServerHost`, só nos mobs do mod, não em goals.
+   Nunca no `entity_tick_pre/post`: ver [Erros/09](../Erros/09-desempenho.md).
 2. Golpe: `alvo.hurt(host, "minecraft:mob_attack", dano, Some(e), Some(e))`.
 3. Nunca chamar, dentro de um lock, algo que trave o mesmo `Mutex` (congela no Android).
 4. Estado global zerado no `server_stopped`.

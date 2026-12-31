@@ -1,5 +1,29 @@
 # Changelog
 
+## DevTools 2.3.1 (2026-12-31)
+
+Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for
+`.smod`. Starmods made for 2.3.0 keep compiling without changes.
+
+**Recompile starmods that have mobs with a script, `[[hitboxes]]` or animations chosen by the server.** Only a new package gets the fix.
+
+Documentation, in Portuguese: https://kojitojacobe.github.io/starling-devtools/
+
+### Fixed
+
+- Creatures stuttered even with good FPS, because the server was slow. The generated code listened to
+  `entity_tick_post`, which makes Starling stop at every mob in the world, including the ones of the game: 115 ms of
+  each tick in a measurement on a phone, where the limit is 50. It now runs once per world and only visits the mobs of
+  your mod. Played with a large mod, Ice and Fire: it ran smoothly on some phones and is still slow on a weaker one.
+- The compiler of 2.3.0 said it was version 1.0.0.
+- `Tools/new_mod.py`: the instructions written into new Rust mods recommended the same slow hook. If you made a Rust mod with
+  them, see `Documentacao/Erros/09-desempenho.md` (in Portuguese) for the way out.
+
+### Documentation
+
+- How to find what makes the server slow with `/profiler`, in Performance and limits.
+- Ice and Fire in the gallery, in a new RPG section, with its own page.
+
 ## DevTools 2.3.0 (2026-12-27)
 
 Works on Starling 0.9.2 (API of preview-2026.12.05, pin `7a34d592`), with support for

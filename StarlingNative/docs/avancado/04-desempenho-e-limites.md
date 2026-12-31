@@ -59,3 +59,18 @@ Ler a posição, a vida, o bloco de um ponto ou um atributo é barato.
 Se o jogo fica lento quando seus mobs aparecem (ou quando um evento acontece), tire as coisas uma
 por vez para achar a culpada: comente (`--`) a parte suspeita do script, compile e teste de novo.
 Quase sempre é uma busca com raio grande, ou algo caro rodando em todo tick sem `:cooldown()`.
+
+### FPS bom, mas os mobs andam aos trancos
+
+É o servidor que está atrasado, não o desenho na tela. Aperte F3 e veja a linha `Integrated server`: o primeiro
+número é quanto cada tick demora, e acima de **50 ms** o servidor não acompanha.
+
+> [!IMPORTANT]
+> Mods com mobs compilados na DevTools 2.3.0 ou mais antiga pesam em **todos** os mobs do mundo, até nos do
+> próprio jogo. A 2.3.1 corrige isso: compile o mod de novo.
+
+Se continuar lento, meça antes de mudar o script:
+
+1. No jogo, use `/profiler start server`, jogue uns 30 segundos e use `/profiler stop server`.
+2. O resultado fica num arquivo `.hzperf`, na pasta `reports/` do jogo.
+3. No PC, com o código do Starling, `sunrise-perf summary ARQUIVO --side server` mostra o que mais pesou.

@@ -30,7 +30,7 @@ from ..books import compile_book, menu_json, module_source as book_module
 from ..behaviors.worldgen import compile_ore
 from ..archive.reader import read_archive as _read_archive
 from ..native import geckolib as _gecko_embed
-from ..native.librs import MobRule, GeckoMob, NativeParts, armor_table, cargo_toml, lib_rs
+from ..native.librs import MobRule, GeckoMob, NativeParts, armor_table, cargo_toml, lib_rs, tipos_com_tick
 from ..script import compile_script
 from ..script.contrato import check_contracts
 from ..vanilla import compile_vanilla
@@ -1065,6 +1065,10 @@ def _compile(source: Path, output: str | Path | None, files: dict[str, bytes], e
             package["src/sm_estado.rs"] = (
                 fonte.replace("/*MOD*/", manifest["id"]).replace("/*QUANTOS*/", str(len(SERVER_STATES)))
                 .replace("/*ESTADOS*/", ", ".join(f'"{n}"' for n in SERVER_STATES))).encode()
+        com_tick = tipos_com_tick(native, native.scripts)
+        if com_tick:
+            fonte = (Path(__file__).resolve().parents[1] / "script" / "tick.rs").read_text(encoding="utf-8")
+            package["src/sm_tick.rs"] = fonte.replace("/*TIPOS*/", ", ".join(json.dumps(t) for t in com_tick)).encode()
         if any(m.held_items for m in gecko_mobs):
             package["src/sm_mao.rs"] = (Path(__file__).resolve().parents[1] / "script" / "mao.rs").read_bytes()
         if native.variants:

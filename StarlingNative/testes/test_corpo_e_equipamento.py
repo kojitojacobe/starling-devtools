@@ -37,7 +37,7 @@ class Partes(Base):
         self.assertIn('("joias:bicho", &[[0.0, 0.6, 1.5, 0.5, 1.5]])', p["src/sm_parte.rs"].decode())
         lib = p["src/lib.rs"].decode()
         for trecho in ("mod sm_parte;", "sm_parte::register(registrar);", "sm_parte::varrer(host);", "sm_parte::reset();",
-                       "sm_parte::tick(&mut **host, e, event.kind);", "sm_parte::dono(&*host, event.entity as u32)"):
+                       "sm_parte::tick(host, e, kind);", "sm_parte::dono(&*host, event.entity as u32)"):
             self.assertIn(trecho, lib)
 
     def test_mob_sem_partes_nao_leva_o_modulo(self):
@@ -51,6 +51,28 @@ class Partes(Base):
                              (PARTE + "name = 1\n", "name deve ser texto")):
             with self.subTest(ruim):
                 self.assertIn(trecho, self.compila(mobs__bicho=MOB + ruim)[0])
+
+
+class TickSoDosNossos(Base):
+    """entity_tick_post é tudo ou nada: quem o ouve faz o jogo parar em CADA mob do mundo (medido: 0,8 ms por mob)."""
+
+    def test_mob_com_script_e_partes(self):
+        lua = "function on_tick(mob)\n  mob:stop()\nend\n"
+        erros, pacote = self.compila(mobs__bicho=MOB + PARTE, mais={"behavior/scripts/mobs/bicho.lua": lua})
+        self.assertEqual(erros, "")
+        lib = pacote["src/lib.rs"].decode()
+        self.assertNotIn("fn entity_tick_post", lib)
+        self.assertNotIn("fn entity_tick_pre", lib)
+        self.assertIn("fn level_tick_post(", lib)
+        for trecho in ("sm_tick::da_vez(&*host, event.level)", "sm_tick::entrou(event.subject.id(), event.kind, event.dimension);",
+                       "sm_tick::saiu(event.entity, event.dimension);", "sm_tick::reset();", "script_bicho::tick(host, e);"):
+            self.assertIn(trecho, lib)
+        self.assertIn('&["joias:bicho"]', pacote["src/sm_tick.rs"].decode())
+
+    def test_so_partes(self):
+        _, pacote = self.compila(mobs__bicho=MOB + PARTE)
+        self.assertIn("src/sm_tick.rs", pacote)
+        self.assertNotIn("fn entity_tick_post", pacote["src/lib.rs"].decode())
 
 
 class ComponentesComCampo(Base):

@@ -17,7 +17,7 @@ mods can do, not a finished product for players.
 | | |
 | --- | --- |
 | **Documentation** | **[kojitojacobe.github.io/starling-devtools](https://kojitojacobe.github.io/starling-devtools/)** (in Portuguese) |
-| **Version** | 2.3.0 ([changelog](CHANGELOG.md)) |
+| **Version** | 2.3.1 ([changelog](CHANGELOG.md)) |
 | **Game** | Starling 0.9.2 (API of preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requirements** | Python 3.11 or newer (standard library only). Rust and cargo only for native mods |
 | **License** | GPL-3.0-only, with author attribution and a mod exception ([NOTICE.md](NOTICE.md)) |
@@ -83,6 +83,7 @@ tools first.
 | Looking around in `:view_from` (2.2.0) | Tested in the game with Intruder |
 | The 328 new methods, 329 triggers and 50 events of 2.2.0 | Verified by tests and compilation; the test starmod compiles and runs in the game, but not every item was tried one by one. Found a problem? Open an issue |
 | Books, advancements, professions, 3D armor, mob layers, seats and the other features of 2.3.0 | Used in a large mod that was played in the game; not every option was tried one by one |
+| The lighter server tick of mobs (2.3.1) | Played with Ice and Fire on a few phones: smooth on some, still slow on a weaker one (Adreno 618) |
 | Menus, storage, keys, armor, trades, food, projectiles and the other features of 2.1.0 | Verified by tests and compilation (`cargo check`); not yet confirmed in the game |
 
 In practice: build with confidence, test every mod in the game before publishing it, and
@@ -346,6 +347,11 @@ mobs, potions, menus and saved data. The [gallery](https://kojitojacobe.github.i
 [Intruder](https://kojitojacobe.github.io/starling-devtools/exemplos/intruder/) is a whole horror mod made as a starmod: by day it watches you from
 the trees, and at night it enters your house. Its page (in Portuguese) explains the mod and has the
 `.smod`, to play, and the `.star`, to study.
+
+### Ice and Fire: a large mod ported to a starmod
+
+[Ice and Fire](https://kojitojacobe.github.io/starling-devtools/exemplos/ice-and-fire/) is an unofficial port of Ice and Fire: Dragons, with dragons to tame and ride, a
+bestiary and 30 creatures. It is heavy: performance varies from device to device.
 
 ---
 

@@ -19,7 +19,7 @@ mods do Starling conseguem fazer, não um produto acabado para jogadores.
 | | |
 | --- | --- |
 | **Documentação** | **[kojitojacobe.github.io/starling-devtools](https://kojitojacobe.github.io/starling-devtools/)** |
-| **Versão** | 2.3.0 ([changelog](CHANGELOG.md), em inglês) |
+| **Versão** | 2.3.1 ([changelog](CHANGELOG.md), em inglês) |
 | **Jogo** | Starling 0.9.2 (API da preview-2026.12.05: `game = "26.3"`, `api = "0.2"`, `sunrise = 7a34d592`) |
 | **Requisitos** | Python 3.11 ou mais novo (só a biblioteca padrão). Rust e cargo só para mods nativos |
 | **Licença** | GPL-3.0-only, com manutenção dos créditos e exceção para mods ([NOTICE.md](NOTICE.md)) |
@@ -80,6 +80,7 @@ de pesquisa e desenvolvimento.
 | Olhar em volta no `:view_from` (2.2.0) | Testado no jogo com o Intruder |
 | Os 328 métodos, 329 gatilhos e 50 eventos novos da 2.2.0 | Conferidos por testes e compilação; o starmod de teste compila e funciona no jogo, mas nem todos foram experimentados um a um. Achou um erro? Abra uma issue |
 | Livros, conquistas, profissões, armadura 3D, camadas de mob, assentos e os outros recursos da 2.3.0 | Usados num mod grande, jogado no jogo; nem toda opção foi experimentada uma a uma |
+| O tick mais leve dos mobs no servidor (2.3.1) | Jogado com o Ice and Fire em alguns celulares: rodou bem em uns, ainda lento em um mais fraco (Adreno 618) |
 | Menus, armazenamento, teclas, armaduras, trocas, comida, projéteis e os outros recursos da 2.1.0 | Conferidos por testes e compilação (`cargo check`); ainda não confirmados no jogo |
 
 Na prática: construa com confiança, teste cada mod no jogo antes de publicar e relate o
@@ -340,6 +341,11 @@ jogar, e o `.star`, para estudar.
 visualizador que roda no navegador: abra o `index.html`, escolha um `.star` e veja as
 texturas, os itens, os blocos e mobs em 3D (textura, geometria e animações) e as partículas (com a física e
 a animação de quadros) sem compilar e sem abrir o jogo.
+
+### Ice and Fire: um mod grande portado para starmod
+
+O [Ice and Fire](https://kojitojacobe.github.io/starling-devtools/exemplos/ice-and-fire/) é um port não oficial do Ice and Fire: Dragons, com dragões para domar e montar,
+um bestiário e 30 criaturas. Ele é pesado: o desempenho varia de dispositivo para dispositivo.
 
 ---
 

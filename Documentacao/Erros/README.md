@@ -17,13 +17,15 @@ Docs oficiais: `CodigoFonte/starling-preview-2026.12.05/.../docs/modding/src/`.
 | [06-estado-global.md](06-estado-global.md) | Estado estático que sobra entre mundos (skill: [EstadoGlobal.skill](EstadoGlobal.skill); `compilar.py` avisa G001/G002) |
 | [07-processo.md](07-processo.md) | Erros de método: entregar sem comparar, "final" sem teste, função oculta (`#[doc(hidden)]`) |
 | [08-conteudo-por-dados.md](08-conteudo-por-dados.md) | Componente inválido num item por dados derruba todo o conteúdo do mod ("requested unknown block"); poção de mod sem efeito (o efeito é ligado ao id `minecraft:potion`) |
+| [09-desempenho.md](09-desempenho.md) | Entidades travando com FPS bom: `entity_tick_pre/post` pesa em todos os mobs; como medir com `/profiler` |
 
 ## Checklist antes de entregar um `.smod`
 
 1. **Comparar com um port que já funciona no celular** (Don't Cry para mobs, Boiled para
    brilho e partículas). Se o port novo faz algo de um jeito que nenhum port testado faz,
    desconfiar.
-2. **Mob:** percepção, movimento e golpe no `entity_tick_pre/post` com `ServerHost`. Goals de
+2. **Mob:** percepção, movimento e golpe com `ServerHost` no `level_tick_post`, só nos mobs do mod.
+   **Nunca `entity_tick_pre/post`:** pesa em todos os mobs do jogo. Ver [09](09-desempenho.md). Goals de
    mod só decidem (e empurram ações para o tick). Ver [01](01-ia-goals.md).
 3. **Golpe:** `alvo.hurt(host, "minecraft:mob_attack", dano, Some(e), Some(e))`, nunca
    `do_hurt_target`. Ver [02](02-combate.md).

@@ -63,5 +63,17 @@ Mods conceito: feitos para mostrar até onde um starmod chega.
 | --- | --- | --- |
 | **Intruder** | De dia, ele observa você entre as árvores. À noite, entra na sua casa: esconda-se no escuro ou embaixo da cama até amanhecer. Tem sustos e sangue. [Conheça o mod](02-intruder.md). | [.smod](https://github.com/kojitojacobe/Intruder/releases/download/v1.0.0/IntruderConcept.smod) · [.star](https://github.com/kojitojacobe/Intruder/releases/download/v1.0.0/IntruderConcept.star) |
 
+## RPG
+
+Aventura, criaturas para domar e equipamento para forjar.
+
+| Mod | O que faz no jogo | Baixar |
+| --- | --- | --- |
+| **Ice and Fire** | Port não oficial do Ice and Fire: Dragons: dragões para domar e montar, forja, bestiário, serpentes marinhas, a hidra e mais, com 30 criaturas. [Conheça o mod](03-ice-and-fire.md). | [.smod](https://github.com/kojitojacobe/IceAndFire/releases/download/v1.0.0/IceAndFire-1.0.0.smod) · [.star](https://github.com/kojitojacobe/IceAndFire/releases/download/v1.0.0/IceAndFire-1.0.0.star) |
+
+> [!WARNING]
+> O Ice and Fire é pesado, e o desempenho varia de dispositivo para dispositivo: rodou bem em alguns celulares e ficou
+> lento em um mais fraco (Adreno 618). Para compilar o `.star`, use a DevTools 2.3.1 ou mais nova.
+
 O jeito mais rápido de aprender um recurso é abrir a fonte do exemplo que o usa. Os
 [tutoriais](../tutoriais/01-item-com-receita.md) explicam passo a passo os mais comuns.

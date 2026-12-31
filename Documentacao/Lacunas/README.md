@@ -243,7 +243,8 @@ para dragão, suporte de armadura, carrinhos e projéteis.
 - **`living_incoming_damage` não tem mundo:** recebe `&mut dyn HitHost`, que não é `Host` (nem
   `host.entity`). Dá para trocar o dano (`event.container.set_new_damage(x)`, `Flow::Cancel`
   para anular) e ler `event.source.damage_type` / `event.source.causing` (id `i32`, 0 = nenhum).
-  Para reagir ao golpe com o mundo, guarde o id e faça no `entity_tick_post`.
+  Para reagir ao golpe com o mundo, guarde o id e faça no `level_tick_post`
+  (nunca no `entity_tick_post`: ver [Erros/09](../Erros/09-desempenho.md)).
 - **Quem atacou:** `HurtSource::causing` é o id da entidade responsável; no `living_death`
   (que tem `ServerHost`) use `host.entity(causing as u32)`.
 - **Estados de animação no cliente:** `s.entity.and_then(|e| e.living.as_ref())` no

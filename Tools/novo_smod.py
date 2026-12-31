@@ -102,7 +102,8 @@ sunrise-mod-api = {{ path = ".sunrise/sdk/api/crates/sunrise-mod-api" }}
 LIB_RS = """//! {nome}: mod para o Starling.
 //!
 //! Regras dos nossos ports (DevTools/Documentacao/Erros):
-//! - mob: perceber, mover e golpear no `entity_tick_pre/post` com `ServerHost`, não em goals;
+//! - mob: perceber, mover e golpear no `level_tick_post` com `ServerHost`, só nos mobs do mod, não em goals.
+//!   Nunca `entity_tick_pre/post`: basta um mod ouvir para o jogo parar em cada mob do mundo (Erros/09);
 //! - golpe: `alvo.hurt(host, "minecraft:mob_attack", dano, Some(e), Some(e))`;
 //! - nunca chamar, de dentro de um lock, função que trava o mesmo `Mutex`;
 //! - estado global zerado no `server_stopped`.
@@ -288,7 +289,10 @@ Guia para agentes de IA que vão trabalhar neste mod sem conhecer o Starling.
 
 ## Regras aprendidas a duras penas
 
-1. **Mobs:** perceber, mover e golpear no `entity_tick_pre/post` com `ServerHost`. Dentro de goals de
+1. **Mobs:** perceber, mover e golpear no `level_tick_post` com `ServerHost`, num laço só pelos mobs do mod
+   (guarde o id no `entity_join_level`, tire no `entity_leave_level`).
+   Nunca `entity_tick_pre/post`: basta um mod ouvir para o servidor parar em cada mob do mundo
+   (`DevTools/Documentacao/Erros/09-desempenho.md`). Dentro de goals de
    mod, leituras do jogador (`view_vector`, invisibilidade) voltam `None` e `move_to` não move.
 2. **Golpe:** `alvo.hurt(host, "minecraft:mob_attack", dano, Some(e), Some(e))`, não `do_hurt_target`.
 3. **Texturas:** no máximo 512×512; maiores podem ser descartadas sem aviso.

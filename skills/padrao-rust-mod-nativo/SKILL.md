@@ -18,7 +18,8 @@ registrados em `Documentacao/Erros/`. Siga sempre; quebrar uma delas exige motiv
 - Sem crates externos além do SDK (o `.smod` compila no aparelho do jogador).
 
 ## Mobs
-- Percepção, movimento e golpe ficam no `entity_tick_pre/post` com `ServerHost`. Goals de mod
+- Percepção, movimento e golpe ficam no `level_tick_post` com `ServerHost`, só nos mobs do mod.
+  Nunca `entity_tick_pre/post`: pesa em todos os mobs do jogo (`Documentacao/Erros/09-desempenho.md`). Goals de mod
   só decidem (skill `ia-de-mob-no-tick`).
 - Golpe: `alvo.hurt(host, "minecraft:mob_attack", dano, Some(e), Some(e))`, nunca `do_hurt_target`.
 - Olhar: `set_head_yaw` + `set_rotation` + `set_body_yaw`, não `GoalContext::look_at`.

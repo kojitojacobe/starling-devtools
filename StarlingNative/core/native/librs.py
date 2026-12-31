@@ -164,6 +164,11 @@ class NativeParts:
                     or any(v.attributes or v.add_drops for v in self.vanilla))
 
 
+def tipos_com_tick(parts, scripts) -> list[str]:
+    """Os mobs do mod que precisam de um tick no servidor (src/sm_tick.rs)."""
+    return sorted({s.kind for s in scripts} | set(parts.server_states) | set(parts.hitboxes))
+
+
 def cargo_toml(mod_id: str, version: str) -> str:
     return (
         "[package]\n"
@@ -1662,20 +1667,27 @@ def lib_rs(parts: NativeParts) -> str:
             f"    fn server_tick(&self, {'host' if uses else '_'}: &mut dyn ServerHost, _: &mut ServerTickEvent<'_>) {{\n"
             + ("        sm_rt::tick_server();\n" if all_scripts else "") + head + "\n".join(server_tick) + "\n    }")
 
-    if scripts or parts.server_states:
-        imports |= {"HostSide", "EntityTickPostEvent"}
-        tick = [f"        if event.kind == {s.module}::KIND {{\n"
-                f"            sm_rt::know(e.id(), {i});\n"
-                f"            {s.module}::tick(host, e);\n        }}" for i, s in enumerate(scripts)]
-        tick += [f"        if event.kind == {json.dumps(kind)} {{\n"
-                 f"            sm_estado::tick(host, e, &[{', '.join(json.dumps(n) for n in nomes)}]);\n        }}"
+    com_tick = tipos_com_tick(parts, scripts)
+    if com_tick:
+        mods.append("mod sm_tick;")
+        join_hooks.append("        sm_tick::entrou(event.subject.id(), event.kind, event.dimension);")
+        tick = [f"            if kind == {json.dumps(kind)} {{\n                sm_parte::tick(host, e, kind);\n            }}"
+                for kind in sorted(parts.hitboxes)]
+        tick += [f"            if kind == {s.module}::KIND {{\n"
+                 f"                sm_rt::know(id, {i});\n"
+                 f"                {s.module}::tick(host, e);\n            }}" for i, s in enumerate(scripts)]
+        tick += [f"            if kind == {json.dumps(kind)} {{\n"
+                 f"                sm_estado::tick(host, e, &[{', '.join(json.dumps(n) for n in nomes)}]);\n            }}"
                  for kind, nomes in sorted(parts.server_states.items())]
+        imports |= {"HostSide", "LevelTickPostEvent"}
         methods.append(
-            "    /// No servidor, a cada tick do mob: a IA dos scripts e as situações de animação.\n"
-            "    fn entity_tick_post(&self, host: HostSide<'_>, event: &mut EntityTickPostEvent<'_>) {\n"
+            "    /// No servidor, uma vez por mundo e por tick: as partes do corpo, a IA dos scripts e as situações de\n"
+            "    /// animação dos mobs do mod. Nunca por entity_tick_post, que pesa em todos os mobs do jogo (sm_tick.rs).\n"
+            "    fn level_tick_post(&self, host: HostSide<'_>, event: &mut LevelTickPostEvent) {\n"
             "        let HostSide::Server(host) = host else { return };\n"
-            "        let Some(e) = host.entity(event.entity) else { return };\n"
-            + "\n".join(tick) + "\n    }"
+            "        for (id, kind) in sm_tick::da_vez(&*host, event.level) {\n"
+            "            let Some(e) = sm_tick::anda(&*host, id, event.level) else { continue };\n"
+            + "\n".join(tick) + "\n        }\n    }"
         )
     if scripts:
         imports |= {"HostSide", "EntityJoinLevelEvent", "EntityLeaveLevelEvent", "Flow", "ServerHost"}
@@ -1812,12 +1824,12 @@ def lib_rs(parts: NativeParts) -> str:
             "            sm_estado::golpeou(event.source.causing as u32);\n        }"])
     if parts.projectiles:
         _projectile_impact(methods, imports)
+    if com_tick:
+        ganchos.inserir(methods, imports, "entity_leave_level", [
+            "        if matches!(host, HostSide::Server(_)) {\n"
+            "            sm_tick::saiu(event.entity, event.dimension);\n        }"])
+        ganchos.inserir(methods, imports, "server_stopped", ["        sm_tick::reset();"])
     if parts.hitboxes:
-        tipos = " | ".join(json.dumps(k) for k in sorted(parts.hitboxes))
-        ganchos.inserir(methods, imports, "entity_tick_post", [
-            f"        if matches!(event.kind, {tipos})\n            && let HostSide::Server(host) = &mut host\n"
-            "            && let Some(e) = host.entity(event.entity)\n        {\n"
-            "            sm_parte::tick(&mut **host, e, event.kind);\n        }"])
         ganchos.inserir(methods, imports, "server_stopped", ["        sm_parte::reset();"])
     if parts.damage_bonus:
         ganchos.inserir(methods, imports, "living_incoming_damage", [
